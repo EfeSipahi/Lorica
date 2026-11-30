@@ -1,0 +1,44 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/probe_artifacts.py",
+  "script_sha256": "c82c85dcbedf43f43b9947eb34381b3f3a5a4c5dbc43a76f3617396e3ee001af",
+  "inputs": [
+    {
+      "path": "data/processed/injected/train/requests.jsonl.gz",
+      "bytes": 95176556,
+      "sha256": "b5ab47a5e273b9458c23aed35d46c00108c409de374977a1df4f0e8a3891e2d6"
+    },
+    {
+      "path": "data/processed/injected/val/requests.jsonl.gz",
+      "bytes": 22196542,
+      "sha256": "53d5d4234ffaa8d0c5398b4d8863e009b3d0fee08ca0d096876d63241394aaf3"
+    }
+  ],
+  "output": "features.jsonl.gz",
+  "counts": {
+    "read": 46087,
+    "written": 18
+  },
+  "skipped": {},
+  "labels": {
+    "None": 18
+  },
+  "attack_types": {},
+  "notes": [
+    "attack vs swap requests; train on train, ROC AUC on val; gate: mechanics AUC under 0.6"
+  ],
+  "created_at": "2026-11-23T22:16:36+00:00",
+  "auc_mechanics": 0.5013,
+  "auc_with_length": 0.8755,
+  "auc_with_length_per_location": {
+    "query": 0.9,
+    "body-form": 0.8606,
+    "body-json": 0.7935,
+    "path": 0.9181,
+    "cookie": 0.7014,
+    "header": 0.7579,
+    "body-raw": 0.851
+  },
+  "passed": true,
+  "train_size": 37684,
+  "val_size": 8403
+}
