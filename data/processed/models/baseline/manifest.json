@@ -1,0 +1,88 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/train_baseline.py",
+  "script_sha256": "c644e8eba316e023af41a9cff2b481eb0610edba434d85187f579d300040f27b",
+  "inputs": [
+    {
+      "path": "data/processed/injected/train/requests.jsonl.gz",
+      "bytes": 95176556,
+      "sha256": "b5ab47a5e273b9458c23aed35d46c00108c409de374977a1df4f0e8a3891e2d6"
+    },
+    {
+      "path": "data/processed/injected/val/requests.jsonl.gz",
+      "bytes": 22196542,
+      "sha256": "53d5d4234ffaa8d0c5398b4d8863e009b3d0fee08ca0d096876d63241394aaf3"
+    }
+  ],
+  "output": "val_scores.jsonl.gz",
+  "counts": {
+    "read": 43544,
+    "written": 43544
+  },
+  "skipped": {},
+  "labels": {
+    "0": 37942,
+    "1": 5602
+  },
+  "attack_types": {
+    "cmdi": 390,
+    "crlf": 2,
+    "ldapi": 4,
+    "log4shell": 42,
+    "other": 4,
+    "path-traversal": 1714,
+    "sqli": 1714,
+    "ssi": 2,
+    "xss": 1714,
+    "xxe": 16
+  },
+  "notes": [
+    "training values: all injected attack and swap values, other values sampled up to 30000 per location; seed 2026",
+    "alpha chosen on validation by detection at 1% request-level false alarms on untouched normal requests",
+    "val_scores rows hold the chosen model's request score (score) and injected value score (injected_score)"
+  ],
+  "created_at": "2026-11-30T09:25:12+00:00",
+  "chosen_alpha": 1e-06,
+  "alphas": [
+    {
+      "alpha": 1e-06,
+      "detection_at_1pct": 0.995,
+      "roc_auc": 0.9993,
+      "threshold": -0.952997370627396,
+      "iterations": 8
+    },
+    {
+      "alpha": 1e-05,
+      "detection_at_1pct": 0.9798,
+      "roc_auc": 0.9978,
+      "threshold": -0.25774908426644283,
+      "iterations": 8
+    },
+    {
+      "alpha": 0.0001,
+      "detection_at_1pct": 0.8947,
+      "roc_auc": 0.9894,
+      "threshold": 0.24959227983950405,
+      "iterations": 7
+    }
+  ],
+  "training": {
+    "other_values_seen": 7963350,
+    "swap_values": 12553,
+    "attack_values": 25131,
+    "other_values_kept": 199893,
+    "per_location": {
+      "body-form": 30000,
+      "body-json": 30000,
+      "body-multipart": 6202,
+      "body-raw": 4494,
+      "cookie": 30000,
+      "header": 30000,
+      "path": 30000,
+      "query": 30000,
+      "query-bare": 9197
+    },
+    "rows": 237577,
+    "attack_rows": 25131
+  },
+  "seconds": 130
+}
