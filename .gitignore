@@ -27,6 +27,7 @@ __pycache__/
 /data/raw/*
 !/data/raw/.gitkeep
 !/data/raw/download_datasets.sh
+!/data/raw/download_datasets.py
 !/data/raw/DATASETS.md
 
 # Tekrar eğitim denemeleri; paylaşılacak deney bilinçli olarak eklenir.
