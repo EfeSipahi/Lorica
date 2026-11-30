@@ -1,4 +1,4 @@
-"""Run every phase 2 step in order and print a short summary from the manifests.
+"""Run every data step (phases 2 and 3) in order and print a short summary from the manifests.
 
 Usage (from the project root): python scripts/prepare_data.py [--only NAME ...]
 """
@@ -22,6 +22,9 @@ STEPS = [
     ('ecml-pkdd-2007', 'convert_ecml'),
     ('attack-values', 'merge_attack_values'),
     ('overlap', 'overlap_check'),
+    ('splits', 'split'),
+    ('injected/train', 'inject'),
+    ('probe', 'probe_artifacts'),
 ]
 
 
@@ -30,8 +33,10 @@ def summary(root, name):
         m = json.load(f)
     keys = ('counts', 'skipped', 'labels', 'attack_types', 'notes', 'exact_duplicates',
             'duplicates_removed', 'kept_per_first_source', 'value_length',
-            'excluded_by_reason', 'shape')
-    return {k: m[k] for k in keys if k in m and m[k]}
+            'excluded_by_reason', 'shape', 'per_split', 'attack_locations', 'swap_locations',
+            'swap_pools', 'slot_added', 'not_found_examples', 'auc_mechanics',
+            'auc_with_length', 'auc_with_length_per_location', 'passed')
+    return {k: m[k] for k in keys if k in m and (m[k] or m[k] is False)}
 
 
 def main(argv=None):
