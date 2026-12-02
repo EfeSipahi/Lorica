@@ -37,3 +37,7 @@ __pycache__/
 # yeniden üretilir. Yalnız manifest.json dosyaları repoya girer.
 /data/processed/common/*/*
 !/data/processed/common/*/manifest.json
+# Eğitim seti, model dosyaları ve skorlar da betiklerle yeniden üretilir; yalnız manifest.json girer.
+/data/processed/model/**
+!/data/processed/model/**/
+!/data/processed/model/**/manifest.json

@@ -1,0 +1,342 @@
+"""Step M1: make the training set by field-level injection (see docs/model-plan.md).
+
+Inputs:  data/processed/common/openappsec-legit-fields-v1/fields.jsonl.gz (normal fields)
+         data/processed/common/overlap-v1/attack-values.jsonl (attack values after step 9)
+Output:  data/processed/model/<name>/ (default training-set-v2)
+    train-fields.jsonl.gz   shuffled training fields: {location, value, label, attack_type, origin,
+                            value_id, count}; count = copies of a normal field before deduplication
+    val-requests.jsonl.gz   validation requests: normal, attack (one injected field), swap
+    test-requests.jsonl.gz  injected test requests, same kinds
+    manifest.json
+
+Split: sites (open-appsec site files) and attack values both go 80/10/10 into train, val and
+test by a keyed hash. Attack values are hashed by their skeleton, so near-copies stay together.
+
+Run from the repository root:
+    .venv/bin/python -I scripts/build_training_set.py [--force]
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import hashlib
+import random
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common_format as cf  # noqa: E402
+import model_features as mf  # noqa: E402
+
+LEGIT_FIELDS = cf.COMMON_DIR / "openappsec-legit-fields-v1" / "fields.jsonl.gz"
+VALUES = cf.COMMON_DIR / "overlap-v1" / "attack-values.jsonl"
+
+SPLIT_KEY = b"lorica-split-v1"
+SPLITS = (("train", 80), ("val", 10), ("test", 10))
+MAX_VALUE_CHARS = 4096
+
+GENERIC = {"query": 40, "body-form": 15, "body-json": 15, "cookie": 10, "header": 8,
+           "referer-query": 7, "path": 5}
+LOCATION_WEIGHTS = {
+    "path-traversal": {"query": 45, "body-form": 15, "body-json": 15, "path": 25},
+    "bare-path": {"query": 60, "body-form": 20, "body-json": 20},
+    "log4shell": {"header": 50, "query": 25, "body-json": 15, "cookie": 10},
+    "xxe": {"body-raw": 60, "query": 20, "body-form": 20},
+}
+HEADER_NAMES = (("User-Agent", 60), ("X-Forwarded-For", 20), ("X-Api-Version", 20))
+NEW_NAMES = ("id", "q", "page", "search", "name", "item", "cat", "ref")
+FILE_NAMES = ("file", "path", "page", "doc", "template", "include")
+
+_DIGITS = re.compile(r"\d+")
+_WS = re.compile(r"\s+")
+
+
+def split_of(key: str) -> str:
+    h = int.from_bytes(hashlib.blake2b(key.encode("utf-8", "surrogatepass"), key=SPLIT_KEY,
+                                       digest_size=8).digest(), "big") % 100
+    for name, share in SPLITS:
+        if h < share:
+            return name
+        h -= share
+    raise AssertionError
+
+
+def skeleton(value: str) -> str:
+    """Lower case, digit runs as 0, white space as one space: near-copies get one key."""
+    return _WS.sub(" ", _DIGITS.sub("0", value.lower())).strip()
+
+
+def weighted(rng: random.Random, table) -> str:
+    items = list(table.items()) if isinstance(table, dict) else list(table)
+    return rng.choices([k for k, _ in items], weights=[w for _, w in items])[0]
+
+
+def location_for(rng, attack_type, flags) -> str:
+    if "bare-path" in (flags or ()):
+        return weighted(rng, LOCATION_WEIGHTS["bare-path"])
+    return weighted(rng, LOCATION_WEIGHTS.get(attack_type, GENERIC))
+
+
+def path_dir(path: str) -> str:
+    return path[:path.rfind("/") + 1] or "/"
+
+
+def place(fields, location, value, rng, *, header_name="User-Agent", new_name="id"):
+    """Put value into one field at location: replace a field there, or add one.
+
+    fields: list of [location, name, value]. Returns (new fields, info).
+    When the request has no field at that location, the value goes into a new query parameter.
+    """
+    fields = [list(f) for f in fields]
+    if location == "body-raw":
+        rest = [f for f in fields if not f[0].startswith("body-")]
+        mode = "replace-body" if len(rest) < len(fields) else "add-body"
+        return rest + [["body-raw", None, value]], {"location": "body-raw", "name": None, "mode": mode}
+    if location == "header":
+        idx = [i for i, f in enumerate(fields)
+               if f[0] == "header" and (f[1] or "").lower() == header_name.lower()]
+        if idx:
+            fields[rng.choice(idx)][2] = value
+            return fields, {"location": "header", "name": header_name, "mode": "replace"}
+        fields.append(["header", header_name, value])
+        return fields, {"location": "header", "name": header_name, "mode": "add"}
+    idx = [i for i, f in enumerate(fields) if f[0] == location]
+    if idx:
+        i = rng.choice(idx)
+        if location == "path":
+            fields[i][2] = path_dir(fields[i][2]) + value
+        else:
+            fields[i][2] = value
+        return fields, {"location": location, "name": fields[i][1], "mode": "replace"}
+    fields.append(["query", new_name, value])
+    return fields, {"location": "query", "name": new_name, "mode": "add"}
+
+
+def load_values(counts):
+    """Attack values per split, and benign (label 0) values for training."""
+    attacks = {name: [] for name, _ in SPLITS}
+    benign = []
+    for v in cf.read_jsonl(VALUES):
+        if v["label"] is None:
+            counts["values_skipped_label_null"] += 1
+            continue
+        if len(v["value"]) > MAX_VALUE_CHARS:
+            counts["values_skipped_longer_than_4096"] += 1
+            continue
+        if v["label"] == 0:
+            benign.append(v)
+            continue
+        attacks[split_of(skeleton(v["value"]))].append(v)
+    for name, vals in attacks.items():
+        counts[f"attack_values_{name}"] = len(vals)
+    counts["benign_values"] = len(benign)
+    return attacks, benign
+
+
+def iter_requests(path):
+    """Yield (sample_id, group, [[location, name, value], ...]) from a fields file."""
+    current, group, fields = None, None, []
+    for f in cf.read_jsonl(path):
+        if f["sample_id"] != current:
+            if current is not None:
+                yield current, group, fields
+            current, group, fields = f["sample_id"], f["group"], []
+        fields.append([f["location"], f["name"], f["value"]])
+    if current is not None:
+        yield current, group, fields
+
+
+class Reservoir:
+    def __init__(self, size, rng):
+        self.size, self.rng, self.items, self.seen = size, rng, [], 0
+
+    def add(self, item):
+        self.seen += 1
+        if len(self.items) < self.size:
+            self.items.append(item)
+        else:
+            j = self.rng.randrange(self.seen)
+            if j < self.size:
+                self.items[j] = item
+
+
+def train_normal_fields(fields, rng, max_cookies, max_json, headers="C"):
+    """The fields of one training request that go into the training set."""
+    out, cookies, leaves = [], [], []
+    for loc, name, value in fields:
+        if not mf.scored(loc, name, headers):
+            continue
+        if loc == "cookie":
+            cookies.append((loc, value))
+        elif loc == "body-json":
+            leaves.append((loc, value))
+        else:
+            out.append((loc, value))
+    out += rng.sample(cookies, min(max_cookies, len(cookies)))
+    out += rng.sample(leaves, min(max_json, len(leaves)))
+    return out
+
+
+def make_eval_set(split, carriers, attack_values, rng, n_normal, n_attack, n_swap, counts):
+    """Normal, attack and swap requests from one split's carrier requests."""
+    rng.shuffle(carriers)
+    normal = carriers[:n_normal]
+    attack_carriers = carriers[n_normal:n_normal + n_attack]
+    swap_carriers = carriers[n_normal + n_attack:n_normal + n_attack + n_swap]
+    donors = collections.defaultdict(list)  # location -> [(site, value)]
+    for sid, site, fields in normal:
+        for loc, _, value in fields:
+            donors[loc].append((site, value))
+    out = []
+    for sid, site, fields in normal:
+        out.append({"request_id": sid, "kind": "normal", "label": 0, "site": site,
+                    "attack_type": None, "value_id": None, "injected": None, "fields": fields})
+    for (sid, site, fields), v in zip(attack_carriers, rng.choices(attack_values, k=len(attack_carriers))):
+        loc = location_for(rng, v["attack_type"], v["meta"].get("flags"))
+        new_name = rng.choice(FILE_NAMES if "bare-path" in v["meta"].get("flags", ()) else NEW_NAMES)
+        new, info = place(fields, loc, v["value"], rng, header_name=weighted(rng, HEADER_NAMES),
+                          new_name=new_name)
+        counts[f"{split}_attack_location:{info['location']}:{info['mode']}"] += 1
+        out.append({"request_id": sid + "+attack", "kind": "attack", "label": 1, "site": site,
+                    "attack_type": v["attack_type"], "value_id": v["value_id"], "injected": info,
+                    "fields": new})
+    for sid, site, fields in swap_carriers:
+        loc = weighted(rng, GENERIC)
+        pool = donors.get(loc) or donors.get("query", [])
+        donor = None
+        for _ in range(50):  # a value from another site
+            if pool:
+                d_site, d_value = rng.choice(pool)
+                if d_site != site:
+                    donor = d_value
+                    break
+        if donor is None:
+            counts[f"{split}_swap_no_donor"] += 1
+            continue
+        if loc == "path":
+            donor = donor[donor.rfind("/") + 1:] or donor
+        new, info = place(fields, loc, donor, rng, header_name=weighted(rng, HEADER_NAMES),
+                          new_name=rng.choice(NEW_NAMES))
+        out.append({"request_id": sid + "+swap", "kind": "swap", "label": 0, "site": site,
+                    "attack_type": None, "value_id": None, "injected": info, "fields": new})
+    for kind in ("normal", "attack", "swap"):
+        counts[f"{split}_requests_{kind}"] = sum(r["kind"] == kind for r in out)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--force", action="store_true", help="replace an existing output folder")
+    ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--train-request-rate", type=float, default=1.0,
+                    help="share of training requests whose fields are used (default 1.0)")
+    ap.add_argument("--max-cookies", type=int, default=4, help="cookies per training request")
+    ap.add_argument("--max-json", type=int, default=20, help="JSON leaves per training request")
+    ap.add_argument("--copies", type=int, default=2, help="training samples per attack value")
+    ap.add_argument("--eval-normal", type=int, default=15000)
+    ap.add_argument("--eval-attack", type=int, default=7500)
+    ap.add_argument("--eval-swap", type=int, default=7500)
+    ap.add_argument("--limit-requests", type=int, default=0, help="for tests: stop early")
+    ap.add_argument("--name", default="training-set-v2", help="output folder under data/processed/model")
+    ap.add_argument("--train-headers", choices=mf.HEADER_OPTIONS, default="C",
+                    help="header fields used as normal training data (training-set-v1: B)")
+    args = ap.parse_args()
+    for p in (LEGIT_FIELDS, VALUES):
+        if not p.exists():
+            sys.exit(f"missing {cf.rel(p)}")
+    out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
+    rng = random.Random(args.seed)
+    counts = collections.Counter()
+    attacks, benign = load_values(counts)
+
+    index = {}  # digest of (location, value) -> position in train
+    train = []  # (location, value, label, attack_type, origin, value_id)
+    occurrences = []  # copies of each normal training field before deduplication
+    path_dirs = Reservoir(50000, rng)
+    eval_size = args.eval_normal + args.eval_attack + args.eval_swap
+    carriers = {"val": Reservoir(eval_size, rng), "test": Reservoir(eval_size, rng)}
+    sites = {name: set() for name, _ in SPLITS}
+    for n, (sid, site, fields) in enumerate(iter_requests(LEGIT_FIELDS), 1):
+        split = split_of(site)
+        sites[split].add(site)
+        counts[f"requests_{split}"] += 1
+        if split == "train":
+            for loc, _, value in fields:
+                if loc == "path":
+                    path_dirs.add(path_dir(value))
+            if rng.random() < args.train_request_rate:
+                counts["train_requests_used"] += 1
+                for loc, value in train_normal_fields(fields, rng, args.max_cookies, args.max_json,
+                                                     args.train_headers):
+                    counts["train_normal_fields_before_dedup"] += 1
+                    key = hashlib.blake2b(f"{loc}\0{value}".encode("utf-8", "surrogatepass"),
+                                          digest_size=8).digest()
+                    i = index.get(key)
+                    if i is not None:
+                        occurrences[i] += 1
+                        continue
+                    index[key] = len(train)
+                    train.append((loc, value, 0, None, "openappsec", None))
+                    occurrences.append(1)
+        else:
+            carriers[split].add((sid, site, fields))
+        if n % 100000 == 0:
+            print(f"  {n:,} requests, {len(train):,} training fields", flush=True)
+        if args.limit_requests and n >= args.limit_requests:
+            break
+    del index
+    counts["train_normal_fields"] = len(train)
+    for name in sites:
+        counts[f"sites_{name}"] = len(sites[name])
+
+    dirs = path_dirs.items or ["/"]
+    for v in benign:
+        loc = weighted(rng, {"query": 50, "body-form": 25, "body-json": 25})
+        train.append((loc, v["value"], 0, None, "benign-value", v["value_id"]))
+    attack_locations = collections.Counter()
+    for v in attacks["train"]:
+        for _ in range(args.copies):
+            loc = location_for(rng, v["attack_type"], v["meta"].get("flags"))
+            value = rng.choice(dirs) + v["value"] if loc == "path" else v["value"]
+            train.append((loc, value, 1, v["attack_type"], "attack-value", v["value_id"]))
+            attack_locations[loc] += 1
+    occurrences += [1] * (len(train) - len(occurrences))
+    order = list(range(len(train)))
+    rng.shuffle(order)  # same permutation as shuffling train itself
+    labels = collections.Counter(t[2] for t in train)
+    types = collections.Counter(t[3] for t in train if t[2] == 1)
+    with cf.JsonlWriter(out_dir / "train-fields.jsonl.gz", lambda r: None) as w:
+        for i in order:
+            loc, value, label, attack_type, origin, value_id = train[i]
+            w.write({"location": loc, "value": value, "label": label, "attack_type": attack_type,
+                     "origin": origin, "value_id": value_id, "count": occurrences[i]})
+    del train, occurrences
+    print(f"train: {dict(labels)}")
+
+    for split in ("val", "test"):
+        reqs = make_eval_set(split, carriers[split].items, attacks[split], rng, args.eval_normal,
+                             args.eval_attack, args.eval_swap, counts)
+        with cf.JsonlWriter(out_dir / f"{split}-requests.jsonl.gz", lambda r: None) as w:
+            for r in reqs:
+                w.write(r)
+        print(f"{split}: {len(reqs):,} requests")
+
+    cf.write_manifest(
+        out_dir, script=Path(__file__), inputs=[LEGIT_FIELDS, VALUES], counts=dict(counts),
+        labels=dict(labels), attack_types=dict(types),
+        decoding="values as in the inputs (one decoding pass); features decode more later",
+        notes=["Sites and attack-value skeletons are split 80/10/10 by a keyed BLAKE2b hash.",
+               "Training normal fields: header fields of option --train-headers; at most --max-cookies "
+               "cookies and --max-json JSON leaves per request; exact copies removed.",
+               "Attack values: label 1 only, at most 4,096 characters; label-0 values are "
+               "training normal fields.",
+               "val/test requests: normal (untouched), attack (one injected field), swap (one "
+               "field replaced by a normal value from another site)."],
+        extra={"args": vars(args), "train_attack_locations": dict(attack_locations.most_common()),
+               "sites": {k: sorted(v) for k, v in sites.items() if k != "train"}})
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,269 @@
+{
+  "script": "scripts/train_model.py",
+  "script_sha256": "a0159cf43c52855f1ae2f5827ded9d1af72dfc7be4a64896833a623ad2046e0e",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/training-set-v1/train-fields.jsonl.gz",
+      "bytes": 727035951,
+      "sha256": "9758d6e8631f8fe3f8e08f6b2b1ef14e43f2c1e1104b6261e1f4a66e7c0281b3"
+    },
+    {
+      "path": "data/processed/model/training-set-v1/val-requests.jsonl.gz",
+      "bytes": 56893338,
+      "sha256": "ab5fcfc3d44efe19e700bf8ffa24670913b99aae3c494e7d4e4c08e519e74bee"
+    },
+    {
+      "path": "scripts/model_features.py",
+      "bytes": 5075,
+      "sha256": "3961d1f9ef99a46ae9b220232e4e3a2ee6f51b43b3ad9f870fd26e4ed7d2e852"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "model.joblib",
+      "bytes": 3869955,
+      "sha256": "d1fa341ae823444c517a4be0272ad2b3b0dc7c58cdf3db1a701e41cac7fec1f7"
+    },
+    {
+      "path": "val-scores.jsonl.gz",
+      "bytes": 446327,
+      "sha256": "95ead18d09fd3860dcea0a2c1fcf84f355f6b408fc18cc07fbad5f22eaac9e81",
+      "content_sha256": "da7ab8d911ac83c2d233173f18b295b0bfc1b67744ad8b87c14e2dc2e64b2dc9"
+    }
+  ],
+  "counts": {
+    "train_fields": 1421267,
+    "train_attack": 177770,
+    "train_normal": 1243497,
+    "val_requests": 30000
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Request score = highest score of the scored fields; alarm = score > threshold.",
+    "Thresholds give 1% false alarms on untouched validation requests.",
+    "Option A scores only the User-Agent header; option B all but fixed headers."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-02T21:30:29+00:00",
+  "args": {
+    "force": true,
+    "alpha": 2e-06,
+    "epochs": 3,
+    "batch": 50000,
+    "workers": 4,
+    "seed": 2026
+  },
+  "thresholds": {
+    "A": 4.260498714764274,
+    "B": 4.260498714764274
+  },
+  "train_check": {
+    "fields": 200000,
+    "accuracy_at_0": 0.9984
+  },
+  "validation": {
+    "A": {
+      "threshold": 4.260498714764274,
+      "requests": {
+        "normal": 15000,
+        "attack": 7500,
+        "swap": 7500
+      },
+      "false_alarms": 0.0007,
+      "detection": 0.8939,
+      "swap_false_alarms": 0.0025,
+      "roc_auc": 0.9827,
+      "per_attack_type": {
+        "cmdi": {
+          "n": 668,
+          "detection": 0.9117
+        },
+        "ldapi": {
+          "n": 4,
+          "detection": 1.0
+        },
+        "log4shell": {
+          "n": 2,
+          "detection": 0.0
+        },
+        "nosqli": {
+          "n": 1,
+          "detection": 1.0
+        },
+        "open-redirect": {
+          "n": 6,
+          "detection": 0.0
+        },
+        "other": {
+          "n": 10,
+          "detection": 0.5
+        },
+        "path-traversal": {
+          "n": 2921,
+          "detection": 0.911
+        },
+        "sqli": {
+          "n": 2282,
+          "detection": 0.8598
+        },
+        "ssi": {
+          "n": 8,
+          "detection": 0.5
+        },
+        "ssti": {
+          "n": 7,
+          "detection": 0.0
+        },
+        "xss": {
+          "n": 1584,
+          "detection": 0.9192
+        },
+        "xxe": {
+          "n": 7,
+          "detection": 0.2857
+        }
+      },
+      "per_location": {
+        "body-form": {
+          "n": 42,
+          "detection": 0.9048
+        },
+        "body-json": {
+          "n": 221,
+          "detection": 0.8778
+        },
+        "body-raw": {
+          "n": 5,
+          "detection": 0.0
+        },
+        "cookie": {
+          "n": 315,
+          "detection": 0.9492
+        },
+        "header": {
+          "n": 370,
+          "detection": 0.5703
+        },
+        "path": {
+          "n": 684,
+          "detection": 0.8114
+        },
+        "query": {
+          "n": 5820,
+          "detection": 0.9218
+        },
+        "referer-query": {
+          "n": 43,
+          "detection": 0.9767
+        }
+      }
+    },
+    "B": {
+      "threshold": 4.260498714764274,
+      "requests": {
+        "normal": 15000,
+        "attack": 7500,
+        "swap": 7500
+      },
+      "false_alarms": 0.0039,
+      "detection": 0.9127,
+      "swap_false_alarms": 0.0053,
+      "roc_auc": 0.9929,
+      "per_attack_type": {
+        "cmdi": {
+          "n": 668,
+          "detection": 0.9386
+        },
+        "ldapi": {
+          "n": 4,
+          "detection": 1.0
+        },
+        "log4shell": {
+          "n": 2,
+          "detection": 0.0
+        },
+        "nosqli": {
+          "n": 1,
+          "detection": 1.0
+        },
+        "open-redirect": {
+          "n": 6,
+          "detection": 0.0
+        },
+        "other": {
+          "n": 10,
+          "detection": 0.5
+        },
+        "path-traversal": {
+          "n": 2921,
+          "detection": 0.911
+        },
+        "sqli": {
+          "n": 2282,
+          "detection": 0.8904
+        },
+        "ssi": {
+          "n": 8,
+          "detection": 0.5
+        },
+        "ssti": {
+          "n": 7,
+          "detection": 0.0
+        },
+        "xss": {
+          "n": 1584,
+          "detection": 0.9527
+        },
+        "xxe": {
+          "n": 7,
+          "detection": 0.2857
+        }
+      },
+      "per_location": {
+        "body-form": {
+          "n": 42,
+          "detection": 0.9048
+        },
+        "body-json": {
+          "n": 221,
+          "detection": 0.8778
+        },
+        "body-raw": {
+          "n": 5,
+          "detection": 0.0
+        },
+        "cookie": {
+          "n": 315,
+          "detection": 0.9492
+        },
+        "header": {
+          "n": 370,
+          "detection": 0.9514
+        },
+        "path": {
+          "n": 684,
+          "detection": 0.8114
+        },
+        "query": {
+          "n": 5820,
+          "detection": 0.9218
+        },
+        "referer-query": {
+          "n": 43,
+          "detection": 0.9767
+        }
+      }
+    }
+  },
+  "validation_false_alarm_top_locations_B": {
+    "header": 49,
+    "body-form": 4,
+    "referer-query": 3,
+    "path": 2,
+    "query": 1
+  },
+  "seconds": 494
+}
