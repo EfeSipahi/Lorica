@@ -32,3 +32,8 @@ __pycache__/
 # Tekrar eğitim denemeleri; paylaşılacak deney bilinçli olarak eklenir.
 /archive/models/*-repeat/
 /archive/reports/*-repeat/
+
+# Ortak formattaki veri dosyaları büyüktür ve bazı kaynakların lisansı yoktur; betiklerle
+# yeniden üretilir. Yalnız manifest.json dosyaları repoya girer.
+/data/processed/common/*/*
+!/data/processed/common/*/manifest.json

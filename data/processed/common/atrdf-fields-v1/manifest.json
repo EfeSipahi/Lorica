@@ -1,0 +1,59 @@
+{
+  "script": "scripts/split_fields.py",
+  "script_sha256": "ee28283cdb98fd01939afacd47fe7d94552e5247a48250e7ff5111a038daf1dd",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/atrdf-v1/requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "fields.jsonl.gz",
+      "bytes": 234199606,
+      "sha256": "7347af5bfc50f0ae291aa2350e41e11b59aa2fed77395c731dedcdaffb97b0cc",
+      "content_sha256": "82dd4ff98fa97f02b00547fa885d9f39bf7d54276fe3459f979cebb965d1f9dc"
+    }
+  ],
+  "counts": {
+    "requests": 459049,
+    "fields": 6511295,
+    "body_empty": 434552,
+    "body_raw": 24497
+  },
+  "labels": {
+    "0": 5487605,
+    "None": 1023690
+  },
+  "attack_types": {},
+  "decoding": "One decoding pass per field, as a server does it (see docs/common-format.md)",
+  "notes": [
+    "Empty values are skipped and counted in skipped_empty.",
+    "fields_per_request: key 100 means 100 or more."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:38:36+00:00",
+  "locations": {
+    "header": 5732531,
+    "path": 459049,
+    "query": 274390,
+    "body-raw": 24497,
+    "cookie": 20828
+  },
+  "skipped_empty": {},
+  "fields_per_request": {
+    "6": 22960,
+    "8": 13657,
+    "13": 171050,
+    "14": 35802,
+    "15": 55020,
+    "16": 85869,
+    "17": 32625,
+    "18": 23844,
+    "19": 10530,
+    "20": 5222,
+    "21": 2470
+  }
+}

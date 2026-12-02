@@ -1,0 +1,52 @@
+{
+  "script": "scripts/convert_test_sets.py",
+  "script_sha256": "006f1dae9e37758ed097fae7a457636da659f6f84bff30f9fca249b9fdefb66b",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/csic-2010/normalTrafficTraining.txt",
+      "bytes": 20148988,
+      "sha256": "d51de812d9201ef2b173b6ae3e3e740c309047ac85545c06c51d6fb1ddbc1e63"
+    },
+    {
+      "path": "data/raw/csic-2010/normalTrafficTest.txt",
+      "bytes": 20151204,
+      "sha256": "f05dfc312d5d14fd1ed8371de27a9e4deab3dc09265f5d7f9df2643df8385089"
+    },
+    {
+      "path": "data/raw/csic-2010/anomalousTrafficTest.txt",
+      "bytes": 15734523,
+      "sha256": "12fa4f0d496ceb859bb2652abf7f0f0ed8c59e1d9ce501b8a9a0ef38a625c046"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0",
+      "content_sha256": "93dada19eca19b8f0f9b79295529e033ef3431600079f2e9c6269eaf24bbcf86"
+    }
+  ],
+  "counts": {
+    "requests_normalTrafficTraining.txt": 36000,
+    "requests_normalTrafficTest.txt": 36000,
+    "requests_anomalousTrafficTest.txt": 25065,
+    "written": 97065
+  },
+  "labels": {
+    "0": 72000,
+    "1": 25065
+  },
+  "attack_types": {},
+  "decoding": "Request blocks split on the request line; CRLF normalized to LF; UTF-8, else Latin-1 per request",
+  "notes": [
+    "CSIC has no attack types: attack_types is empty for anomalous requests."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:15:04+00:00",
+  "methods": {
+    "GET": 71088,
+    "POST": 25580,
+    "PUT": 397
+  }
+}

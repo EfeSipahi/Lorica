@@ -1,0 +1,56 @@
+{
+  "script": "scripts/convert_attack_values.py",
+  "script_sha256": "c109b68df0d73ab2e868b891e88e63e8a981a719f4c6c515e56ebcffa914e1ef",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/open-appsec/malicious.zip",
+      "bytes": 452537,
+      "sha256": "131314e5c13b07ec686e6b16b8010008063d977b5ff8eb552819c138c00b7b2b"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "values.jsonl",
+      "bytes": 14516130,
+      "sha256": "9fb1827dea1d55fbfe38e08a07b854304f0f3bbc119446e14e382ab4748e6f23"
+    }
+  ],
+  "counts": {
+    "records": 73924,
+    "excluded: too short to carry an attack on its own": 3,
+    "repeat_POST": 36962,
+    "pairs_GET+POST": 36962,
+    "written": 36962
+  },
+  "labels": {
+    "1": 36959,
+    "None": 3
+  },
+  "attack_types": {
+    "cmdi": 1255,
+    "log4shell": 110,
+    "path-traversal": 14157,
+    "sqli": 458,
+    "xss": 20944,
+    "xxe": 35
+  },
+  "decoding": "p= unwrapped, form-decoded once ('+' is a space)",
+  "notes": [],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T09:35:37+00:00",
+  "flags": {
+    "bare-path": 105
+  },
+  "per_file": {
+    "Malicious/cmdexe.json | label 1": 1231,
+    "Malicious/cmdexe.json | label None": 3,
+    "Malicious/log4shell.json | label 1": 110,
+    "Malicious/shellshock.json | label 1": 24,
+    "Malicious/sqli.json | label 1": 458,
+    "Malicious/traversal.json | label 1": 14157,
+    "Malicious/xss.json | label 1": 20944,
+    "Malicious/xxe.json | label 1": 35
+  },
+  "skipped_comment_lines_list": []
+}

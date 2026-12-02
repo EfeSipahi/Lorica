@@ -1,0 +1,119 @@
+{
+  "script": "scripts/split_fields.py",
+  "script_sha256": "ee28283cdb98fd01939afacd47fe7d94552e5247a48250e7ff5111a038daf1dd",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-v1/requests.jsonl.gz",
+      "bytes": 22789290,
+      "sha256": "8dbbf9d286347921291552d627e8819b532df3b1ca70d6c33b2775ab6a95e042"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "fields.jsonl.gz",
+      "bytes": 54327051,
+      "sha256": "3eb0eb588e8f5cb56a7c120dff4c2ad56fcc88978e4c617fd4b58371dfb5dcf2",
+      "content_sha256": "5b3ef84b0654078cb038bac6e1357c66190dea7a967e87ab4cce92954efd13a5"
+    }
+  ],
+  "counts": {
+    "requests": 50116,
+    "fields": 2627862,
+    "body_empty": 40842,
+    "referer_url": 25065,
+    "referer_not_url": 25051,
+    "body_form": 9274,
+    "requests_with_attack_fields": 15110,
+    "query_part_without_equals": 817
+  },
+  "labels": {
+    "0": 1869968,
+    "1": 15973,
+    "None": 741921
+  },
+  "attack_types": {},
+  "decoding": "One decoding pass per field, as a server does it (see docs/common-format.md)",
+  "notes": [
+    "Empty values are skipped and counted in skipped_empty.",
+    "fields_per_request: key 100 means 100 or more."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:36:44+00:00",
+  "locations": {
+    "header": 2004899,
+    "query": 256174,
+    "cookie": 169734,
+    "body-form": 71758,
+    "path": 50116,
+    "referer-host": 25065,
+    "referer-path": 25065,
+    "referer": 25051
+  },
+  "skipped_empty": {
+    "header": 16561
+  },
+  "fields_per_request": {
+    "11": 3,
+    "13": 2,
+    "14": 4,
+    "15": 11,
+    "16": 17,
+    "17": 22,
+    "18": 23,
+    "19": 23,
+    "20": 29,
+    "21": 33,
+    "22": 32,
+    "23": 40,
+    "24": 42,
+    "25": 40,
+    "26": 57,
+    "27": 55,
+    "28": 72,
+    "29": 69,
+    "30": 78,
+    "31": 84,
+    "32": 78,
+    "33": 92,
+    "34": 88,
+    "35": 90,
+    "36": 102,
+    "37": 116,
+    "38": 136,
+    "39": 136,
+    "40": 165,
+    "41": 165,
+    "42": 395,
+    "43": 1035,
+    "44": 1710,
+    "45": 2176,
+    "46": 2446,
+    "47": 2827,
+    "48": 2957,
+    "49": 2603,
+    "50": 2282,
+    "51": 2351,
+    "52": 2307,
+    "53": 2413,
+    "54": 2364,
+    "55": 2547,
+    "56": 2468,
+    "57": 2516,
+    "58": 2552,
+    "59": 2136,
+    "60": 1879,
+    "61": 1532,
+    "62": 1169,
+    "63": 818,
+    "64": 598,
+    "65": 485,
+    "66": 470,
+    "67": 403,
+    "68": 313,
+    "69": 218,
+    "70": 152,
+    "71": 69,
+    "72": 21
+  }
+}

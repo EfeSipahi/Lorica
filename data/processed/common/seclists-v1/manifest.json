@@ -1,0 +1,494 @@
+{
+  "script": "scripts/convert_attack_values.py",
+  "script_sha256": "c109b68df0d73ab2e868b891e88e63e8a981a719f4c6c515e56ebcffa914e1ef",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/seclists/Databases/MSSQL-Enumeration.fuzzdb.txt",
+      "bytes": 716,
+      "sha256": "10c0af74813d643a1388b8a7db8370c1505551f7868acb44ad48f212a43375ac"
+    },
+    {
+      "path": "data/raw/seclists/Databases/MySQL-Read-Local-Files.fuzzdb.txt",
+      "bytes": 210,
+      "sha256": "069d26198474bdf4ec7fdb4d6cdcafb5176a7ddd7b726a89ba48afdc429cd3a9"
+    },
+    {
+      "path": "data/raw/seclists/Databases/Postgres-Enumeration.fuzzdb.txt",
+      "bytes": 693,
+      "sha256": "c3dc48b6bed98929c2a1362cf0b1d48556f3dee762502e5c6a382a3dac3beff2"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/Generic-BlindSQLi.fuzzdb.txt",
+      "bytes": 1189,
+      "sha256": "22ba3d13dfb64307ecf34aa1c572840774ecd1f84fdd86b44998b0a16d76069a"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/Generic-SQLi.txt",
+      "bytes": 5383,
+      "sha256": "09e5930609e4ce0663505168432796881f493ec0e63643300166d36ed57d40ec"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/MSSQL.fuzzdb.txt",
+      "bytes": 1058,
+      "sha256": "294c2b98fcb89c911c2d0bb33ce789a1cbd03b06c3c5876712f4d0ca70a3f709"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/MySQL-SQLi-Login-Bypass.fuzzdb.txt",
+      "bytes": 373,
+      "sha256": "d8c4b6064db3b477226cef44acf3ad325bb3ae7f372c21512bb73f66f2680308"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/MySQL.fuzzdb.txt",
+      "bytes": 108,
+      "sha256": "f4aa035bf77a5faf6fb1f558a5043653ffbfa707ca05e433ccc42b6d1bc16c04"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/NoSQL.txt",
+      "bytes": 605,
+      "sha256": "f161a8cac3221bab78e89d96c8280c8aaea2d353835bc8777fb8fdf8611de0af"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/Oracle.fuzzdb.txt",
+      "bytes": 7873,
+      "sha256": "5f0329bfa5aa8b7559841c6fd7b4ca36f8558750c958f07132b1844335a0b859"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/SQLi-Polyglots.txt",
+      "bytes": 354,
+      "sha256": "098c986d85783cf01dfdcec6d4d2b839d234c36a1f2e0dc2a130d7b3de4ba9a3"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/quick-SQLi.txt",
+      "bytes": 1180,
+      "sha256": "99301faba9413833c02cf9d74a5a32a06482aea5b373f8e843edbca3ca2b0b7e"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqli.auth.bypass.txt",
+      "bytes": 1774,
+      "sha256": "07887121de5aeab2d5541c6b40142797addea4e1eaf808f43d236d3a7be2bc82"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/High-Risk-Payloads/boolean_blind.txt",
+      "bytes": 636,
+      "sha256": "b2d7b2ab7082deaee2c526740bf1c8efed899750bb0dd5e0fe7339f7de0514bb"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/High-Risk-Payloads/error_based.txt",
+      "bytes": 3449,
+      "sha256": "2e64f243af00d7227c49f4609ac2dd8bb6f70ca577b586c2973413e449603876"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/High-Risk-Payloads/time_blind.txt",
+      "bytes": 1496,
+      "sha256": "5e720b4b60e04377263a46e56415aa6d708e242040ea6e9804d3020816ba73b6"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/boolean_blind.txt",
+      "bytes": 4719,
+      "sha256": "1191ac1464b471f5e8b22462bd85926e46fe30ebf062cc1f2bc1a90914a4c2dc"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/error_based.txt",
+      "bytes": 7895,
+      "sha256": "b87234b9266f87c8867e58aa320e43e53ea51ef45870e52a3a69a08138080ee8"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/inline_query.txt",
+      "bytes": 875,
+      "sha256": "f707db25829993b4c0975344728b588d670a20be329219608280dec1727c2fa7"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/stacked_queries.txt",
+      "bytes": 489,
+      "sha256": "5f1dc1eb0fdb9988c0dbeaaf295b5ff113870682bb2bb26be444642e44ce9206"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/time_blind.txt",
+      "bytes": 1476,
+      "sha256": "11b469726538bbd46713fe04ddac710fd8adccb47d4de30c7de1982145efec9b"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/Medium-Risk-Payloads/stacked_queries.txt",
+      "bytes": 710,
+      "sha256": "0d24753aa33202a0924a7cfdb9ce276a44b6a05cd3592853bd5d83dbe1691e65"
+    },
+    {
+      "path": "data/raw/seclists/Databases/SQLi/sqlmap-risk-classified/Medium-Risk-Payloads/time_blind.txt",
+      "bytes": 3846,
+      "sha256": "88d70de77ea84c55960163a61e51adbb95b3d5ad9b64751fc09bc38ea650ad27"
+    },
+    {
+      "path": "data/raw/seclists/Databases/db2enumeration.fuzzdb.txt",
+      "bytes": 540,
+      "sha256": "8090f342a4f9cceb294d72c567b01d46ded7103391bfa75f37c1b6b0d3f61d3f"
+    },
+    {
+      "path": "data/raw/seclists/FormatString-Jhaddix.txt",
+      "bytes": 899,
+      "sha256": "c8586e9dd6552afcd859fe8d59c92bb5dcef027b4a17a4d412073ac0db9c13bb"
+    },
+    {
+      "path": "data/raw/seclists/HTML5sec-Injections-Jhaddix.txt",
+      "bytes": 17910,
+      "sha256": "647c93bf7ade4d284f3c5a50266e5dbcdf46d8d9778bfde77cdb456d03a3d4f1"
+    },
+    {
+      "path": "data/raw/seclists/JSON.Fuzzing.txt",
+      "bytes": 50011,
+      "sha256": "d09799771e01d32cc6b0fdb64ed1e6b452a62a7df7490d6bfb143dc5a94f8411"
+    },
+    {
+      "path": "data/raw/seclists/LDAP.Fuzzing.txt",
+      "bytes": 247,
+      "sha256": "558a7c3ef0faf7ab7bdcda3d2baecbe740011af135be8e077417d482dab4e6de"
+    },
+    {
+      "path": "data/raw/seclists/LFI/LFI-Jhaddix.txt",
+      "bytes": 32631,
+      "sha256": "2fe4a8e45cb25ced4cd21344744c7821acdf050ce07bf3299d7ef3529cacf1a3"
+    },
+    {
+      "path": "data/raw/seclists/LFI/LFI-LFISuite-pathtotest-huge.txt",
+      "bytes": 503867,
+      "sha256": "fde2f73c5696317cd36e382397a89926943eb8f5a48d26b854e0ecc856457570"
+    },
+    {
+      "path": "data/raw/seclists/LFI/LFI-LFISuite-pathtotest.txt",
+      "bytes": 22238,
+      "sha256": "aa19c81e1048550749dadc4b6fee70816be9e33a84587eb5e9eea5d95b1a40e8"
+    },
+    {
+      "path": "data/raw/seclists/LFI/LFI-linux-and-windows_by-1N3@CrowdShield.txt",
+      "bytes": 31921,
+      "sha256": "38e9eb759bf08b675f18791e248b46f4940e838e38aea2d134d29d475b415da6"
+    },
+    {
+      "path": "data/raw/seclists/LFI/Linux/LFI-etc-files-of-all-linux-packages.txt",
+      "bytes": 254377,
+      "sha256": "3d6738fe9cdd3f45c80ef89d118f43f82aa9db325c4994fc9599979214442af3"
+    },
+    {
+      "path": "data/raw/seclists/LFI/Linux/LFI-gracefulsecurity-linux.txt",
+      "bytes": 22906,
+      "sha256": "dcd7ccaa10ffbd06bfd8033a3df37ddf3de07933d5dfe8657f3b77bd851773dc"
+    },
+    {
+      "path": "data/raw/seclists/LFI/Linux/OMI-Agent-Linux.txt",
+      "bytes": 2165,
+      "sha256": "820cadd06868fef3fe66a7bead48ba40b44a0070a2b4f8ae07639ae9c5872993"
+    },
+    {
+      "path": "data/raw/seclists/LFI/Windows/Windows-LFI-Payloads_by-adeadfed.txt",
+      "bytes": 11840,
+      "sha256": "e5fb69a4e22c56daca2c4198e12a5c26280a96044227ad376de96e23bfd2094c"
+    },
+    {
+      "path": "data/raw/seclists/LFI/Windows/Windows-Paths.txt",
+      "bytes": 436221,
+      "sha256": "72294e6c4460df799e41276e8f3352e0ba6e0fcc75475f14839b2816034be4ba"
+    },
+    {
+      "path": "data/raw/seclists/Metacharacters.fuzzdb.txt",
+      "bytes": 816,
+      "sha256": "ee2241c0f31f3de75bf23c3233190c71f88b03c7129085dc49c8ae3e0b06c401"
+    },
+    {
+      "path": "data/raw/seclists/SSI-Injection-Jhaddix.txt",
+      "bytes": 2529,
+      "sha256": "c1f1c7fcfe85f5a4f68ce17c6e4593c09e15e7b04cd6c1c27b907d6132be4036"
+    },
+    {
+      "path": "data/raw/seclists/URI-XSS.fuzzdb.txt",
+      "bytes": 833,
+      "sha256": "2ddae4a63180a7281462e90ad419cdbd95c81934e83ab0b2744e258b2054b38f"
+    },
+    {
+      "path": "data/raw/seclists/UnixAttacks.fuzzdb.txt",
+      "bytes": 13406,
+      "sha256": "ad8f82b076aecb15094cdac8ec94aeaba5f52d742425154fdbf8a3d4361e259e"
+    },
+    {
+      "path": "data/raw/seclists/Windows-Attacks.fuzzdb.txt",
+      "bytes": 13201,
+      "sha256": "b2c36018c74c3f9fae2292773dd18377f60ea0d8cc233b48c79770f5f78a976c"
+    },
+    {
+      "path": "data/raw/seclists/XML-FUZZ.txt",
+      "bytes": 1946,
+      "sha256": "33759a3011c1313f75f40a00f905694f38f6d6345fd5a3c4604d973c20af6715"
+    },
+    {
+      "path": "data/raw/seclists/XSS/Polyglots/XSS-Polyglot-Ultimate-0xsobky.txt",
+      "bytes": 145,
+      "sha256": "d6f617a3d1eb534319b789f95e32afb75dbcffd1a5b08f96d8b325e4be260942"
+    },
+    {
+      "path": "data/raw/seclists/XSS/Polyglots/XSS-Polyglots-Dmiessler.txt",
+      "bytes": 930,
+      "sha256": "21b8bcb492594cf5f551bfee53273076ffbde200a1691e9099593840e4ea5f2a"
+    },
+    {
+      "path": "data/raw/seclists/XSS/Polyglots/XSS-Polyglots.txt",
+      "bytes": 1576,
+      "sha256": "6c834cacfcbf17699d91d383a3af500116237d17df83b4c3498caaec5832eafb"
+    },
+    {
+      "path": "data/raw/seclists/XSS/Polyglots/XSS-innerht-ml.txt",
+      "bytes": 8796,
+      "sha256": "406b680affe95874ca0ca53167ad8bd76152561783369bb5eea1fb3e366ac1eb"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-BruteLogic.txt",
+      "bytes": 4173,
+      "sha256": "9faf159b2952897d957b1a94906bd9e1d8be54fcde13952128527646e1a2d6c2"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-Bypass-Strings-BruteLogic.txt",
+      "bytes": 377,
+      "sha256": "4e4364eaec0ef608e1b2f450e41406c60962eb56ed611a840ef58a1b31f488d1"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-Cheat-Sheet-PortSwigger.txt",
+      "bytes": 410028,
+      "sha256": "344b5f92e66607d578ab5cf70181466dca4383a343c6bbe0362f6c2724c2fcbc"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-EnDe-evation.txt",
+      "bytes": 6010,
+      "sha256": "c707377e3f4d1863185706877f0adc7ee478f7efb661e53471432d607f397ea7"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-EnDe-h4k.txt",
+      "bytes": 14835,
+      "sha256": "5c8eb2bf8dc03ba040d070e05b124db7ba83509277f7c3e94d7ced9f76c75cdf"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-EnDe-mario.txt",
+      "bytes": 2892,
+      "sha256": "d3ade525ac105e9a4a64cabcc965b096bb72d8866f3d995bed5b32b5c75ec623"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-EnDe-xssAttacks.txt",
+      "bytes": 7467,
+      "sha256": "e466e200124add76bbcc5a1fea141865697ff1dbec507233cdcd7cf9502a4820"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-Fuzzing.txt",
+      "bytes": 259913,
+      "sha256": "7897685342bc26c0f2e717679beb582f2024637018e760fd1eed88957fae3634"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-Jhaddix.txt",
+      "bytes": 19065,
+      "sha256": "1b7ec661af015daa7d8d67d3c9032099275e346b503ec8686f8b7df4dca3ca69"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-OFJAAAH.txt",
+      "bytes": 200607,
+      "sha256": "b83f95d4756d5c7767bbdcc6b1bb4296a6cd287b67944d004c36f1ba9712510c"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-RSNAKE.txt",
+      "bytes": 4184,
+      "sha256": "bb601e32bb9cace19db8a3676a6255dc04283b7e07c35969bf66a7caf7d82e50"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-Somdev.txt",
+      "bytes": 828,
+      "sha256": "5832233207ab4bb41c23beaca76a0f00aa83d81e3383c32636db868302ecb6d0"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-Vectors-Mario.txt",
+      "bytes": 17590,
+      "sha256": "e2750a3d0011c5c1ae281d335fdb6489693b58589e1229a4405a5853a2b0807d"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/XSS-payloadbox.txt",
+      "bytes": 183559,
+      "sha256": "82a1fbe1a5b8d0f5076416996b337d14579ec9a558b04fe67e9c0ec10b2d2cb5"
+    },
+    {
+      "path": "data/raw/seclists/XSS/robot-friendly/xss-without-parentheses-semi-colons-portswigger.txt",
+      "bytes": 595,
+      "sha256": "e16f917ab4c9b45230cd4b8d7a56a23373c83840558ada53003c7467eaefd330"
+    },
+    {
+      "path": "data/raw/seclists/XXE-Fuzzing.txt",
+      "bytes": 4773,
+      "sha256": "0542e81dea83030b07a10d54583ee73dc089b7981642743a8d65f3c1cd871796"
+    },
+    {
+      "path": "data/raw/seclists/big-list-of-naughty-strings.txt",
+      "bytes": 28056,
+      "sha256": "9bc3cee68d957ce65fef9d6803ab9c9c0c61c08248cfb45a25feb288c4658bb5"
+    },
+    {
+      "path": "data/raw/seclists/command-injection-commix.txt",
+      "bytes": 940100,
+      "sha256": "e8a3d8e9251ecea011d58994856fb7aae8c9ef9c074d97b3868afbe1240769af"
+    },
+    {
+      "path": "data/raw/seclists/fuzz-Bo0oM.txt",
+      "bytes": 69136,
+      "sha256": "fab581f84330915e9c10770a35d6d0853d1247ce80670243e3a7475e537dc33b"
+    },
+    {
+      "path": "data/raw/seclists/login_bypass.txt",
+      "bytes": 14439,
+      "sha256": "c991cd49d454766f529583ec0b0bedf552652509a0494667d31ac78423593214"
+    },
+    {
+      "path": "data/raw/seclists/template-engines-expression.txt",
+      "bytes": 134,
+      "sha256": "a662fb7f107b403beff0ae8287c24f5fd589d3e29f60b103a1a5dfa08ed8831d"
+    },
+    {
+      "path": "data/raw/seclists/template-engines-identification.txt",
+      "bytes": 649,
+      "sha256": "d803f6744dc162c960e1e695858000336f51cf602a6677791aa98564377f4c65"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "values.jsonl",
+      "bytes": 18858674,
+      "sha256": "0bc125761e79d49d483cd7817bb5e55c7d684d18f61e0126e2901d3d8ff05107"
+    }
+  ],
+  "counts": {
+    "lines": 60893,
+    "skipped_comment_lines": 139,
+    "skipped_empty_lines": 130,
+    "excluded: too short to carry an attack on its own": 237,
+    "written": 60624
+  },
+  "labels": {
+    "0": 203,
+    "1": 55036,
+    "None": 5385
+  },
+  "attack_types": {
+    "cmdi": 8276,
+    "ldapi": 11,
+    "nosqli": 22,
+    "other": 926,
+    "path-traversal": 26928,
+    "sqli": 1719,
+    "ssi": 75,
+    "ssti": 35,
+    "xss": 16978,
+    "xxe": 66
+  },
+  "decoding": "each line percent-decoded once ('+' stays); big-list-of-naughty-strings: none",
+  "notes": [
+    "Comment lines that were skipped: see skipped_comment_lines_list."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T09:35:39+00:00",
+  "flags": {
+    "bare-path": 16083
+  },
+  "per_file": {
+    "Databases/MSSQL-Enumeration.fuzzdb.txt | label 1": 13,
+    "Databases/MySQL-Read-Local-Files.fuzzdb.txt | label 1": 2,
+    "Databases/Postgres-Enumeration.fuzzdb.txt | label 1": 19,
+    "Databases/SQLi/Generic-BlindSQLi.fuzzdb.txt | label 1": 41,
+    "Databases/SQLi/Generic-SQLi.txt | label 1": 246,
+    "Databases/SQLi/Generic-SQLi.txt | label None": 21,
+    "Databases/SQLi/MSSQL.fuzzdb.txt | label 1": 16,
+    "Databases/SQLi/MySQL-SQLi-Login-Bypass.fuzzdb.txt | label 1": 6,
+    "Databases/SQLi/MySQL.fuzzdb.txt | label 1": 6,
+    "Databases/SQLi/NoSQL.txt | label 1": 22,
+    "Databases/SQLi/Oracle.fuzzdb.txt | label 1": 54,
+    "Databases/SQLi/SQLi-Polyglots.txt | label 1": 3,
+    "Databases/SQLi/quick-SQLi.txt | label 1": 77,
+    "Databases/SQLi/sqli.auth.bypass.txt | label 1": 96,
+    "Databases/SQLi/sqlmap-risk-classified/High-Risk-Payloads/boolean_blind.txt | label 1": 9,
+    "Databases/SQLi/sqlmap-risk-classified/High-Risk-Payloads/error_based.txt | label 1": 23,
+    "Databases/SQLi/sqlmap-risk-classified/High-Risk-Payloads/time_blind.txt | label 1": 18,
+    "Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/boolean_blind.txt | label 1": 56,
+    "Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/error_based.txt | label 1": 52,
+    "Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/inline_query.txt | label 1": 8,
+    "Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/stacked_queries.txt | label 1": 9,
+    "Databases/SQLi/sqlmap-risk-classified/Low-Risk-Payloads/time_blind.txt | label 1": 21,
+    "Databases/SQLi/sqlmap-risk-classified/Medium-Risk-Payloads/stacked_queries.txt | label 1": 9,
+    "Databases/SQLi/sqlmap-risk-classified/Medium-Risk-Payloads/time_blind.txt | label 1": 31,
+    "Databases/db2enumeration.fuzzdb.txt | label 1": 12,
+    "FormatString-Jhaddix.txt | label 1": 73,
+    "FormatString-Jhaddix.txt | label None": 2,
+    "HTML5sec-Injections-Jhaddix.txt | label 1": 136,
+    "JSON.Fuzzing.txt | label None": 99,
+    "LDAP.Fuzzing.txt | label 1": 11,
+    "LDAP.Fuzzing.txt | label None": 15,
+    "LFI/LFI-Jhaddix.txt | label 1": 930,
+    "LFI/LFI-LFISuite-pathtotest-huge.txt | label 1": 9551,
+    "LFI/LFI-LFISuite-pathtotest.txt | label 1": 569,
+    "LFI/LFI-linux-and-windows_by-1N3@CrowdShield.txt | label 1": 1156,
+    "LFI/Linux/LFI-etc-files-of-all-linux-packages.txt | label 1": 8315,
+    "LFI/Linux/LFI-gracefulsecurity-linux.txt | label 1": 881,
+    "LFI/Linux/OMI-Agent-Linux.txt | label 1": 39,
+    "LFI/Windows/Windows-LFI-Payloads_by-adeadfed.txt | label 1": 215,
+    "LFI/Windows/Windows-Paths.txt | label 1": 5270,
+    "Metacharacters.fuzzdb.txt | label None": 118,
+    "SSI-Injection-Jhaddix.txt | label 1": 75,
+    "URI-XSS.fuzzdb.txt | label 1": 4,
+    "UnixAttacks.fuzzdb.txt | label 1": 434,
+    "UnixAttacks.fuzzdb.txt | label None": 77,
+    "Windows-Attacks.fuzzdb.txt | label 1": 419,
+    "Windows-Attacks.fuzzdb.txt | label None": 108,
+    "XML-FUZZ.txt | label 1": 14,
+    "XML-FUZZ.txt | label None": 45,
+    "XSS/Polyglots/XSS-Polyglot-Ultimate-0xsobky.txt | label 1": 1,
+    "XSS/Polyglots/XSS-Polyglots-Dmiessler.txt | label 1": 11,
+    "XSS/Polyglots/XSS-Polyglots.txt | label 1": 14,
+    "XSS/Polyglots/XSS-innerht-ml.txt | label 1": 49,
+    "XSS/robot-friendly/XSS-BruteLogic.txt | label 1": 114,
+    "XSS/robot-friendly/XSS-Bypass-Strings-BruteLogic.txt | label 1": 17,
+    "XSS/robot-friendly/XSS-Cheat-Sheet-PortSwigger.txt | label 1": 6047,
+    "XSS/robot-friendly/XSS-EnDe-evation.txt | label 1": 162,
+    "XSS/robot-friendly/XSS-EnDe-evation.txt | label None": 2,
+    "XSS/robot-friendly/XSS-EnDe-h4k.txt | label 1": 206,
+    "XSS/robot-friendly/XSS-EnDe-mario.txt | label 1": 52,
+    "XSS/robot-friendly/XSS-EnDe-xssAttacks.txt | label 1": 109,
+    "XSS/robot-friendly/XSS-Fuzzing.txt | label 1": 3807,
+    "XSS/robot-friendly/XSS-Jhaddix.txt | label 1": 110,
+    "XSS/robot-friendly/XSS-OFJAAAH.txt | label 1": 2975,
+    "XSS/robot-friendly/XSS-OFJAAAH.txt | label None": 1,
+    "XSS/robot-friendly/XSS-RSNAKE.txt | label 1": 73,
+    "XSS/robot-friendly/XSS-Somdev.txt | label 1": 22,
+    "XSS/robot-friendly/XSS-Vectors-Mario.txt | label 1": 137,
+    "XSS/robot-friendly/XSS-payloadbox.txt | label 1": 2689,
+    "XSS/robot-friendly/XSS-payloadbox.txt | label None": 1,
+    "XSS/robot-friendly/xss-without-parentheses-semi-colons-portswigger.txt | label 1": 8,
+    "XXE-Fuzzing.txt | label 1": 51,
+    "big-list-of-naughty-strings.txt | label 0": 203,
+    "big-list-of-naughty-strings.txt | label 1": 256,
+    "big-list-of-naughty-strings.txt | label None": 46,
+    "command-injection-commix.txt | label 1": 8262,
+    "fuzz-Bo0oM.txt | label None": 4842,
+    "login_bypass.txt | label 1": 888,
+    "login_bypass.txt | label None": 8,
+    "template-engines-expression.txt | label 1": 11,
+    "template-engines-identification.txt | label 1": 24
+  },
+  "skipped_comment_lines_list": [
+    "Databases/MSSQL-Enumeration.fuzzdb.txt:1: # ms-sqli info disclosure payload fuzzfile",
+    "Databases/MSSQL-Enumeration.fuzzdb.txt:3: # run wireshark or tcpdump, look for incoming smb or icmp packets from victim",
+    "Databases/MySQL-Read-Local-Files.fuzzdb.txt:1: # mysql local file disclosure through sqli",
+    "Databases/Postgres-Enumeration.fuzzdb.txt:1: # info disclosure payload fuzzfile for pgsql",
+    "Databases/SQLi/Generic-BlindSQLi.fuzzdb.txt:1: # from wapiti",
+    "Databases/SQLi/Generic-SQLi.txt:28: # from wapiti",
+    "Databases/SQLi/MSSQL.fuzzdb.txt:1: # you will need to customize/modify some of the vaules in the queries for best effect",
+    "Databases/SQLi/MySQL-SQLi-Login-Bypass.fuzzdb.txt:1: # regex replace as many as you can with your fuzzer for best results:",
+    "Databases/SQLi/MySQL-SQLi-Login-Bypass.fuzzdb.txt:3: # also try to brute force a list of possible usernames, including possile admin acct names",
+    "Databases/SQLi/Oracle.fuzzdb.txt:1: # contains statements from jbrofuzz",
+    "HTML5sec-Injections-Jhaddix.txt:1: ## From Paweł Krawczyk (https://github.com/kravietz/text-jso) and http://heideri.ch/jso/",
+    "URI-XSS.fuzzdb.txt:1: # Contains statements from jbrofuzz (13 April 2010)",
+    "UnixAttacks.fuzzdb.txt:1: # a wide sample of malicious input for unix-like targets",
+    "Windows-Attacks.fuzzdb.txt:1: # a wide sample of malicious input for windows targets",
+    "Windows-Attacks.fuzzdb.txt:454: # known cross platform source Code, file disclosure attack patterns - append after file or dir path",
+    "XML-FUZZ.txt:1: ## After XML Declaration",
+    "XML-FUZZ.txt:21: ## Element and Attrib Values"
+  ]
+}

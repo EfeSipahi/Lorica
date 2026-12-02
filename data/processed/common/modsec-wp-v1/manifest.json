@@ -1,0 +1,47 @@
+{
+  "script": "scripts/convert_test_sets.py",
+  "script_sha256": "006f1dae9e37758ed097fae7a457636da659f6f84bff30f9fca249b9fdefb66b",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/modsec-wp/combined_final_dataset_augmented.xlsx",
+      "bytes": 27822255,
+      "sha256": "f959c79e185502b03206f6fdeb29306a65571394c2f009dda503d43ba306d16d"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49",
+      "content_sha256": "db1e3df0b5c26eff924cd54b06b8c0a5d1e1f6364bdbe05d5aa49998fae163d8"
+    }
+  ],
+  "counts": {
+    "rows": 108883,
+    "rows_differing_from_first_row_of_transaction": 60,
+    "transactions": 27686,
+    "written": 27686
+  },
+  "labels": {
+    "0": 9125,
+    "1": 18561
+  },
+  "attack_types": {
+    "cmdi": 1257,
+    "other": 1892,
+    "path-traversal": 1006,
+    "sqli": 12820,
+    "xss": 1586
+  },
+  "decoding": "xlsx cells as text",
+  "notes": [
+    "One record per transaction_id; meta.rows = rows collapsed; meta.crs_rule_ids = rules from all rows."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:16:56+00:00",
+  "methods": {
+    "GET": 24968,
+    "POST": 2718
+  }
+}

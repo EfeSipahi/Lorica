@@ -1,0 +1,70 @@
+{
+  "script": "scripts/split_fields.py",
+  "script_sha256": "ee28283cdb98fd01939afacd47fe7d94552e5247a48250e7ff5111a038daf1dd",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/modsec-wp-v1/requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "fields.jsonl.gz",
+      "bytes": 1797554,
+      "sha256": "66928fe38ee520da543d674982b4b6b09ed28dc45d2a5bc9b5e67a576352522f",
+      "content_sha256": "c787edc32b8c7a73cb4f6f5b2c9353f0530b8d31036cc6c8d6e3011bebab9a7d"
+    }
+  ],
+  "counts": {
+    "requests": 27686,
+    "fields": 136776,
+    "body_empty": 25015,
+    "body_form": 755,
+    "query_part_without_equals": 368,
+    "body_raw": 1916
+  },
+  "labels": {
+    "0": 45087,
+    "None": 91689
+  },
+  "attack_types": {},
+  "decoding": "One decoding pass per field, as a server does it (see docs/common-format.md)",
+  "notes": [
+    "Empty values are skipped and counted in skipped_empty.",
+    "fields_per_request: key 100 means 100 or more."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:36:47+00:00",
+  "locations": {
+    "header": 55372,
+    "query": 47933,
+    "path": 27686,
+    "body-form": 3869,
+    "body-raw": 1916
+  },
+  "skipped_empty": {
+    "query": 736,
+    "body-form": 3
+  },
+  "fields_per_request": {
+    "3": 5508,
+    "4": 4731,
+    "5": 15274,
+    "6": 1113,
+    "7": 236,
+    "8": 377,
+    "9": 2,
+    "10": 15,
+    "11": 25,
+    "12": 55,
+    "13": 2,
+    "14": 2,
+    "15": 1,
+    "16": 12,
+    "17": 15,
+    "25": 7,
+    "38": 311
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "script": "scripts/split_fields.py",
+  "script_sha256": "ee28283cdb98fd01939afacd47fe7d94552e5247a48250e7ff5111a038daf1dd",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/srbh-2020-v1/requests.jsonl.gz",
+      "bytes": 25749651,
+      "sha256": "f516792e4eceb1c0d26b12aad226babbc923a03fd749f35aa815a18ba486e1d9"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "fields.jsonl.gz",
+      "bytes": 85360660,
+      "sha256": "2ef63fd3da9b7ca00f9c6ab5bc34ed1045765566c3f86454d1ad7bfaee8f2d57",
+      "content_sha256": "63c55090280a7471c23504befd6b890447c9e7c267031fa6924721b5a997231b"
+    }
+  ],
+  "counts": {
+    "requests": 907813,
+    "fields": 6515476,
+    "body_empty": 881070,
+    "query_part_without_equals": 3246,
+    "referer_url": 289626,
+    "body_form": 23707,
+    "referer-query_part_without_equals": 1171,
+    "body-form_part_without_equals": 1722,
+    "body_raw": 3036,
+    "referer_not_url": 1768
+  },
+  "labels": {
+    "0": 3411530,
+    "None": 3103946
+  },
+  "attack_types": {},
+  "decoding": "One decoding pass per field, as a server does it (see docs/common-format.md)",
+  "notes": [
+    "Empty values are skipped and counted in skipped_empty.",
+    "fields_per_request: key 100 means 100 or more."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:36:03+00:00",
+  "locations": {
+    "header": 3089423,
+    "cookie": 1654489,
+    "path": 907810,
+    "referer-host": 289626,
+    "referer-path": 289386,
+    "body-form": 135868,
+    "query": 116291,
+    "referer-query": 27779,
+    "body-raw": 3036,
+    "referer": 1768
+  },
+  "skipped_empty": {
+    "body-form": 17557,
+    "referer-path": 240,
+    "query": 148,
+    "path": 3
+  },
+  "fields_per_request": {
+    "1": 9,
+    "2": 9,
+    "3": 26817,
+    "4": 34986,
+    "5": 56318,
+    "6": 409043,
+    "7": 69616,
+    "8": 87439,
+    "9": 64375,
+    "10": 100855,
+    "11": 22970,
+    "12": 7475,
+    "13": 6799,
+    "14": 4213,
+    "15": 2035,
+    "16": 4200,
+    "17": 3704,
+    "18": 2161,
+    "19": 1075,
+    "20": 3309,
+    "21": 393,
+    "22": 8,
+    "23": 3,
+    "24": 1
+  }
+}

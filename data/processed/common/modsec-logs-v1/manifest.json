@@ -1,0 +1,200 @@
+{
+  "script": "scripts/convert_test_sets.py",
+  "script_sha256": "006f1dae9e37758ed097fae7a457636da659f6f84bff30f9fca249b9fdefb66b",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/owasp/01-Aug-2025/modsec_audit.anon.log",
+      "bytes": 15700182,
+      "sha256": "e9edee99a0ba06e2870793a5e901c67e23572004a295ca61d0a1af3ee70b8168"
+    },
+    {
+      "path": "data/raw/owasp/02-Aug-2025/modsec_audit.anon.log",
+      "bytes": 14011797,
+      "sha256": "e265a0753adbfd82b44c408e6fae7eeb0b0b634647513c9dfb619afb13dbce0b"
+    },
+    {
+      "path": "data/raw/owasp/03-Aug-2025/modsec_audit.anon.log",
+      "bytes": 13688518,
+      "sha256": "d249804b48d4e317d553d609a16bff00db0e0399277b0f0e32608b97fbba73d7"
+    },
+    {
+      "path": "data/raw/owasp/04-Aug-2025/modsec_audit.anon.log",
+      "bytes": 19051086,
+      "sha256": "b90ff25089610f3b4bdcc716b38c28d2682a87328fffe48e7c5f046050656071"
+    },
+    {
+      "path": "data/raw/owasp/05-Aug-2025/modsec_audit.anon.log",
+      "bytes": 12284012,
+      "sha256": "232d44048cfe1deafa21e7b6da586b011b2f10e0e48dcabe69d37162014e9ce5"
+    },
+    {
+      "path": "data/raw/owasp/06-Aug-2025/modsec_audit.anon.log",
+      "bytes": 9655572,
+      "sha256": "1834d6b2cbcf7f0caa9a02793ad72eb22740614096d2474bdc1f17ea4544209a"
+    },
+    {
+      "path": "data/raw/owasp/07-Aug-2025/modsec_audit.anon.log",
+      "bytes": 5207452,
+      "sha256": "30063af45ee0892d0f3d08b8a6de1bd8e7054cccc79714f97391b744e5715f64"
+    },
+    {
+      "path": "data/raw/owasp/08-Aug-2025/modsec_audit.anon.log",
+      "bytes": 6966788,
+      "sha256": "acd427e2eacd76b39713dab4485534dad08fd8a6de81fcdfb458439ad1c89320"
+    },
+    {
+      "path": "data/raw/owasp/09-Aug-2025/modsec_audit.anon.log",
+      "bytes": 9334725,
+      "sha256": "65f9f592a65d719028b8d8d9c1ae8d2e0c41f0a9dd7c5167a908a1742a3e7aaa"
+    },
+    {
+      "path": "data/raw/owasp/10-Aug-2025/modsec_audit.anon.log",
+      "bytes": 18915840,
+      "sha256": "d091a3332d6f1ebb7703a577cd6ac022fd94586fde43665eb162e37f87941958"
+    },
+    {
+      "path": "data/raw/owasp/11-Aug-2025/modsec_audit.anon.log",
+      "bytes": 8923257,
+      "sha256": "e429cada2b44aea7da627d9e7b9faa2fa0590ed48711753822fd78ec9f6d642a"
+    },
+    {
+      "path": "data/raw/owasp/12-Aug-2025/modsec_audit.anon.log",
+      "bytes": 6696690,
+      "sha256": "01010a1bfabbd7b75fee039760ac6005f498e40801efa3481f7e3140dfc66a3a"
+    },
+    {
+      "path": "data/raw/owasp/13-Aug-2025/modsec_audit.anon.log",
+      "bytes": 14787975,
+      "sha256": "251818f8ca475e21307cf748398df7b349075a8933001a4f35722e8fb83b91ab"
+    },
+    {
+      "path": "data/raw/owasp/14-Aug-2025/modsec_audit.anon.log",
+      "bytes": 25280186,
+      "sha256": "3fb551068ea6bf343dedc5e9d0c0d7908735154933d2c9b2d83af88217bdc9df"
+    },
+    {
+      "path": "data/raw/owasp/15-Aug-2025/modsec_audit.anon.log",
+      "bytes": 29819162,
+      "sha256": "8bc6ae7e900270c68e70a9158ebd76cfd345063be7b0bedd83b0b4b0bf7d5f35"
+    },
+    {
+      "path": "data/raw/owasp/16-Aug-2025/modsec_audit.anon.log",
+      "bytes": 28610507,
+      "sha256": "03301927a82403e5400af4f22e5a614bbec32c1e23b80eb98643ecd0bb0c90e1"
+    },
+    {
+      "path": "data/raw/owasp/17-Aug-2025/modsec_audit.anon.log",
+      "bytes": 16854779,
+      "sha256": "9bea3219dcd9f39985122cdbdb4545c98d0c94fb9f5bcf36fe2056a9be072bf2"
+    },
+    {
+      "path": "data/raw/owasp/18-Aug-2025/modsec_audit.anon.log",
+      "bytes": 9562224,
+      "sha256": "ea0bc64e0b39cbde66186460aa9197ba773233cce2ce0674687674968fcc90e7"
+    },
+    {
+      "path": "data/raw/owasp/19-Aug-2025/modsec_audit.anon.log",
+      "bytes": 10998728,
+      "sha256": "ef5a960ca07f6f6a91fcd8e47bac82f179818026ae04a61866be9f15c16819b8"
+    },
+    {
+      "path": "data/raw/owasp/20-Aug-2025/modsec_audit.anon.log",
+      "bytes": 7756179,
+      "sha256": "72647cec73408ef3ec0c2845fc361f758337961a78bb85c7fd64fdfb2065d999"
+    },
+    {
+      "path": "data/raw/owasp/21-Aug-2025/modsec_audit.anon.log",
+      "bytes": 7856891,
+      "sha256": "3600baddfdee7e746fa7f06a9758fa99d630e0743b2e2e8418dad8fac0526dae"
+    },
+    {
+      "path": "data/raw/owasp/22-Aug-2025/modsec_audit.anon.log",
+      "bytes": 7650484,
+      "sha256": "7acba81f46dd8285908af71e58306ce1d6db3278d86111881e9f0fced5ae89f8"
+    },
+    {
+      "path": "data/raw/owasp/23-Aug-2025/modsec_audit.anon.log",
+      "bytes": 10238170,
+      "sha256": "c9069bda57b9bd59ad9a4b91ef0519dd44347d5ccf253baebb699bea3aa8f255"
+    },
+    {
+      "path": "data/raw/owasp/24-Aug-2025/modsec_audit.anon.log",
+      "bytes": 9168597,
+      "sha256": "10db8569419b15a19a79be9b4109eea83e21817bb8611212217bed212bf2f962"
+    },
+    {
+      "path": "data/raw/owasp/25-Aug-2025/modsec_audit.anon.log",
+      "bytes": 9567254,
+      "sha256": "b0ac7beacb2ae921f615805871c83ec658bea9bf05197d4d3b2fe4029fcec020"
+    },
+    {
+      "path": "data/raw/owasp/27-Jul-2025/modsec_audit.anon.log",
+      "bytes": 7879784,
+      "sha256": "22424a36f73115a0dd6b06aa7a55aabd4959508a21761343db2dc24e5bba64ac"
+    },
+    {
+      "path": "data/raw/owasp/28-Jul-2025/modsec_audit.anon.log",
+      "bytes": 34162911,
+      "sha256": "c6986082519713f0f34f3c7564aeb8d406d5d0a27422781cb64fed40bde5ee8f"
+    },
+    {
+      "path": "data/raw/owasp/29-Jul-2025/modsec_audit.anon.log",
+      "bytes": 7871082,
+      "sha256": "c9013bfc843e2ee17d6e61ddfef3d341ee183ba5f022f11b452d85354f6efb50"
+    },
+    {
+      "path": "data/raw/owasp/30-Jul-2025/modsec_audit.anon.log",
+      "bytes": 8257881,
+      "sha256": "bc501e078c4e2ced796ded7ef606a107e0f74872b825e7723b395c46c05c1329"
+    },
+    {
+      "path": "data/raw/owasp/31-Jul-2025/modsec_audit.anon.log",
+      "bytes": 11204898,
+      "sha256": "dfbf2544119bd4d1cfcfc39a636e93cb173bce6a98a7b9accf07afed6b61d806"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "requests.jsonl.gz",
+      "bytes": 2245406,
+      "sha256": "92eecb30d7e37336ba91ec8ea4b2f008924e9b10b301816d73e69efab2320639",
+      "content_sha256": "bcca24ff7c2acb5e14ef206dd32d732b8a2c36f1a8c3789c796989d1f6d5d14b"
+    }
+  ],
+  "counts": {
+    "transactions": 151845,
+    "skipped_no_injection_tag": 90809,
+    "unmapped_target: REQUEST_URI (path and query)": 4704,
+    "body_not_logged": 1692,
+    "unmapped_target: REQUEST_HEADERS:Cookie (whole header)": 138,
+    "unmapped_target: ARGS (JSON name of several array items)": 14,
+    "unmapped_target: REQUEST_HEADERS (no name)": 4,
+    "written": 61036
+  },
+  "labels": {
+    "1": 61036
+  },
+  "attack_types": {
+    "cmdi": 5202,
+    "other": 50613,
+    "path-traversal": 1660,
+    "sqli": 4338,
+    "xss": 278
+  },
+  "decoding": "audit log sections B, C, H; UTF-8, else Latin-1",
+  "notes": [
+    "Only transactions with a CRS injection tag (label 1). Others are skipped: their label is not known. meta.attack_fields comes from the rule targets.",
+    "Labels come from CRS 3.2.3 detections, not from a manual review: some can be false positives.",
+    "Rule 930130 (restricted file access, e.g. /.env) has type 'other'."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:17:49+00:00",
+  "methods": {
+    "GET": 56257,
+    "POST": 4764,
+    "PUT": 12,
+    "DELETE": 2,
+    "HEAD": 1
+  }
+}

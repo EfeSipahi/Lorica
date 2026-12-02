@@ -1,0 +1,479 @@
+{
+  "script": "scripts/convert_attack_values.py",
+  "script_sha256": "c109b68df0d73ab2e868b891e88e63e8a981a719f4c6c515e56ebcffa914e1ef",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/payloadsallthethings/Command Injection/Intruder/command-execution-unix.txt",
+      "bytes": 1210,
+      "sha256": "93d437305481bcf88f2adb742cba0de8c447a0e62377b9acb481e82c887aa5d4"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Command Injection/Intruder/command_exec.txt",
+      "bytes": 20289,
+      "sha256": "e67a624f363af20b3c35b0016445454a7a36cfe85f9e4ce996b91755e602cf33"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Directory Traversal/Intruder/deep_traversal.txt",
+      "bytes": 69869,
+      "sha256": "b730e8b2e7fbf7bec7da7b34a2d3dd7e46fc4c199370f3e4fd766ff1419ce3d8"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Directory Traversal/Intruder/directory_traversal.txt",
+      "bytes": 8767,
+      "sha256": "9e97863bdb5ded069a1df215888aaa4feb2d000e067d2eefaafd1b37586fb204"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Directory Traversal/Intruder/dotdotpwn.txt",
+      "bytes": 1872006,
+      "sha256": "314043e8bc04dcb73381cc34caa9405b053cf0f9015c174db3c0c1fca7d1fb3d"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Directory Traversal/Intruder/traversals-8-deep-exotic-encoding.txt",
+      "bytes": 69843,
+      "sha256": "264bba03f964e6570087e6b3cfeea910bf751b968124c9018c6b1cb3661b5569"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/BSD-files.txt",
+      "bytes": 356,
+      "sha256": "61261698229e866b92acf97d5c779c54fcbc474e5d332fff27b9c5ef09a20b4f"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/JHADDIX_LFI.txt",
+      "bytes": 28366,
+      "sha256": "72f8385f3660da85e65d9bae538f435830a9710b5edd1947b0388d3524085a6f"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/LFI-FD-check.txt",
+      "bytes": 692,
+      "sha256": "8d4ef5d07fa444e3cdbfd922963c3492e0ca022bb6990a42cf44b348b63c09a8"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/LFI-WindowsFileCheck.txt",
+      "bytes": 2037,
+      "sha256": "97a5b81b6ee8a5fd35f3775eb7198db2631de1765ace3bacd30c71bf25349b2e"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/Linux-files.txt",
+      "bytes": 1554,
+      "sha256": "a6140e72d3c41ff8a98e7f6e48f03cbd77128041b0f798523c1ec42630e0fa5c"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/List_Of_File_To_Include.txt",
+      "bytes": 24556,
+      "sha256": "93c7d6ce76d19a4bcdc7b0e797e86aef1b4f648c9f5caa8e4a6007b8210a14a4"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/List_Of_File_To_Include_NullByteAdded.txt",
+      "bytes": 9551,
+      "sha256": "cc680485369be4ef37f1f0bfd4e2d691e9aeb525bc2bb9b09a76671ec1565c3d"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/Mac-files.txt",
+      "bytes": 232,
+      "sha256": "7c994ddc202bf6ae47f25e569a894f5fec41cceeb73de0d64cf5fa728a8caceb"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/Traversal.txt",
+      "bytes": 378306,
+      "sha256": "e9eeedaaa76cf8645053cddb532525bf47b4f78ce21670bd533c44861cb36d49"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/Web-files.txt",
+      "bytes": 235,
+      "sha256": "64887a7acd792d494a2ed1ad437f3457192d7bd4f36796ce87a659ec34413343"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/Windows-files.txt",
+      "bytes": 7065,
+      "sha256": "30c8a9f2685c2e4845456651d08c7e5227ce4b3632d692ca4fd90fb691242f5c"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/dot-slash-PathTraversal_and_LFI_pairing.txt",
+      "bytes": 65424,
+      "sha256": "ebb16821c2a656ea39cb30cd95cb3362ef1ecd00eb881c78833d41733c7f6613"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/php-filter-iconv.txt",
+      "bytes": 1389,
+      "sha256": "74a006043e51af20b656e3df58a67f04e445b5c84abd6861b4b3cc394093fff0"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/File Inclusion/Intruders/simple-check.txt",
+      "bytes": 157,
+      "sha256": "0b6d25ccc66f82f7f5f36fb4f6819fa18e3d8f59dd6a82a22e5e8062421fdae5"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/LDAP Injection/Intruder/LDAP_FUZZ.txt",
+      "bytes": 455,
+      "sha256": "57e33640bebbe7ea1a3468fc9e04439aeb8402fc3549ea83fc92a382fa8382cc"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/LDAP Injection/Intruder/LDAP_FUZZ_SMALL.txt",
+      "bytes": 208,
+      "sha256": "1b1404789d3a873fe8eb6f6b8cc191c51ce2570f799b910599f5b8d4bad24d83"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/LDAP Injection/Intruder/LDAP_attributes.txt",
+      "bytes": 180,
+      "sha256": "97cbbc3295d3b171677a415eebab7bb55d213476459d6ad76e96f07787ec37de"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/NoSQL Injection/Intruder/MongoDB.txt",
+      "bytes": 560,
+      "sha256": "4ed637e85b7509b54a93ea3a41181032383aba6b4ff4900cb11359cbc52601b4"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/NoSQL Injection/Intruder/NoSQL.txt",
+      "bytes": 696,
+      "sha256": "ba5994a56478bf3bbb8622c60f8a8ee0d79173e575346d1e1010c1e8f00f5431"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Open Redirect/Intruder/Open-Redirect-payloads.txt",
+      "bytes": 8504,
+      "sha256": "eefa55734998c9a95f7ecd6c034498beb5a42161266107cea05c06683dae4b4d"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Open Redirect/Intruder/open_redirect_wordlist.txt",
+      "bytes": 864,
+      "sha256": "749ae61dcace2d0815d4512a27e93b28e1ed8d417819e8143fe0e4f7dc1eb19a"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Open Redirect/Intruder/openredirects.txt",
+      "bytes": 2197,
+      "sha256": "fc7d3a814a89138fcf6b07bb357ce06aa4e7d0f755e38694d8ad64b13da5649d"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/Auth_Bypass.txt",
+      "bytes": 1202,
+      "sha256": "37c699933b6985816b53235d21efbcd89a6c3fa7538abab913bc6796ca481d9e"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/Auth_Bypass2.txt",
+      "bytes": 1873,
+      "sha256": "40f2e77d466ae55f782440a8b625df8930800f7599afe5f3bb4ac648794b9291"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/FUZZDB_MSSQL-WHERE_Time.txt",
+      "bytes": 1241,
+      "sha256": "a76872a8eec369cf3ff33dc376f01e85b67f9b8781e880d97ca930744e0d20a7"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/FUZZDB_MSSQL.txt",
+      "bytes": 1059,
+      "sha256": "7fc722e2eab2cbbc1917fb2cce6612c1eff2c9f66d344a9e374e41616791ab1f"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/FUZZDB_MSSQL_Enumeration.txt",
+      "bytes": 716,
+      "sha256": "10c0af74813d643a1388b8a7db8370c1505551f7868acb44ad48f212a43375ac"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/FUZZDB_MYSQL.txt",
+      "bytes": 108,
+      "sha256": "f4aa035bf77a5faf6fb1f558a5043653ffbfa707ca05e433ccc42b6d1bc16c04"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/FUZZDB_MySQL-WHERE_Time.txt",
+      "bytes": 1844,
+      "sha256": "46b57b87025e82cf0839b61fb46dc6c909d3f0e9cc00fc91d48ed1fd3e31a077"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/FUZZDB_MySQL_ReadLocalFiles.txt",
+      "bytes": 210,
+      "sha256": "069d26198474bdf4ec7fdb4d6cdcafb5176a7ddd7b726a89ba48afdc429cd3a9"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/FUZZDB_Oracle.txt",
+      "bytes": 7874,
+      "sha256": "8a0948085c1bb96074d3f58eeb0a2ddaedf21fb2d90c6855302727dd5dd14029"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/FUZZDB_Postgres_Enumeration.txt",
+      "bytes": 694,
+      "sha256": "aff0caaefefdb835bb799fb31ef7e77a81421d181d59c32a6e9850dcb3178dd7"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/Generic_ErrorBased.txt",
+      "bytes": 2928,
+      "sha256": "0db851ce365ffa9042b0609f692abc5e06e39c1af175503f12a9ae58e2459b32"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/Generic_Fuzz.txt",
+      "bytes": 90,
+      "sha256": "57dc54806d681efb0e2c990a9688202dab5152a759eba8489f56a87029e403b8"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/Generic_TimeBased.txt",
+      "bytes": 2529,
+      "sha256": "5151d74486f125e2cea74c5a4883036680892f36df2bd9aaa40fa42ecacda810"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/Generic_UnionSelect.txt",
+      "bytes": 37386,
+      "sha256": "97c0c29b5a7dd86522968f697aa945c99279a46bcfdc23abc91380b5843ddf10"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/SQL-Injection",
+      "bytes": 1117,
+      "sha256": "1d51160e3359506768927e68b8003bb69e3c70aabfd596dd600fdcdfb29bf137"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/SQLi_Polyglots.txt",
+      "bytes": 348,
+      "sha256": "06891d333220a7094ff6623a3d03224738c672fc3977b6d4a9f8de91c77c4bdf"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/payloads-sql-blind-MSSQL-INSERT",
+      "bytes": 6106,
+      "sha256": "a0b05510f01021773a34685eb0f70cc9360d64d54d8acd20ea0d85dedd8d7757"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/payloads-sql-blind-MSSQL-WHERE",
+      "bytes": 1242,
+      "sha256": "7d5eef5bd45c1369e3567c4c0d9998a118c4180d6660208b27b24574a0aa20ef"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/payloads-sql-blind-MySQL-INSERT",
+      "bytes": 6348,
+      "sha256": "e746d2830d993931f5e09048e37be9908014cb7bbc141e06a902a33ae8c88e4b"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/payloads-sql-blind-MySQL-ORDER_BY",
+      "bytes": 1521,
+      "sha256": "1b3243e360f0508423ce73e805d7e65a30cd664c0f30fd6af6e9e0f6c995937a"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/SQL Injection/Intruder/payloads-sql-blind-MySQL-WHERE",
+      "bytes": 1845,
+      "sha256": "ec1afee40908cd575d491846d3c0728e9a4d1d4e87986d161b11c98def5d3715"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/Server Side Template Injection/Intruder/ssti.fuzz",
+      "bytes": 7822,
+      "sha256": "c79d8cf64202da8333e50d7ae14ade1100e13f25676323846372b189fbb7d138"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/0xcela_event_handlers.txt",
+      "bytes": 1192,
+      "sha256": "6f296eb28a3c122a327702d07246320b0dc5e941aa9a4590617a2a3592eb1a39"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/BRUTELOGIC-XSS-JS.txt",
+      "bytes": 378,
+      "sha256": "aee4b0513aed4339802619596534929fb06056aebde329308b7bf67973c45791"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/BRUTELOGIC-XSS-STRINGS.txt",
+      "bytes": 4006,
+      "sha256": "9c3bff1e98c8809a96512fd1898628ab9bbe9bc59f20d10f0300299e20a5fedf"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/IntrudersXSS.txt",
+      "bytes": 11751,
+      "sha256": "37df594154abd07a8d380e69bbae7444134837a6c229522f066e17b34fa59982"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/JHADDIX_XSS.txt",
+      "bytes": 19076,
+      "sha256": "8465814a841462c2996e43c04df12419b428a9fa1205dc809feac6d5748bbad6"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/MarioXSSVectors.txt",
+      "bytes": 22876,
+      "sha256": "30416535d6f9d842cffdebab891ec91a67b5253a70fb64d560bc0d7e54826a70"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/RSNAKE_XSS.txt",
+      "bytes": 4185,
+      "sha256": "af3a62d97a170c4847343a653dd3bf0b5bd98671154327fde521fddff7818606"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/XSSDetection.txt",
+      "bytes": 8119,
+      "sha256": "19bcb9312beb0c676d3f4cb571ac9f5db387b4263fda289ed3dee068e4b4e063"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/XSS_Polyglots.txt",
+      "bytes": 1938,
+      "sha256": "9f6c3b5e327827b24bd30f7786fd4e0834a13ea5d3ebceee401e0d63f4e754eb"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/jsonp_endpoint.txt",
+      "bytes": 5818,
+      "sha256": "b4522fbcdf866dd788d0038299391486521ddb4f73640d74ead0332d1a4f5090"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/port_swigger_xss_cheatsheet_event_handlers.txt",
+      "bytes": 1402,
+      "sha256": "bf7ea694b7be2d88e96bcddf04ce7735023e075c2387c43429cb1c3e028148c4"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/xss_alert.txt",
+      "bytes": 46709,
+      "sha256": "d8785ece7a960c98835378e9d8ef4d174f571c80a05d7dbf63e2cd99881eda34"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/xss_alert_identifiable.txt",
+      "bytes": 47413,
+      "sha256": "088d7b46c52c70d804a28871dc457c9df9b4880dd186aad413c12791902d5043"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/xss_payloads_quick.txt",
+      "bytes": 1512,
+      "sha256": "596353b83f5d3159f20292a205e7b24fab439d859bc5770ef3cfa6a394b712b1"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XSS Injection/Intruders/xss_swf_fuzz.txt",
+      "bytes": 813,
+      "sha256": "bf80fdf32257dcaa379cac994264d0e23e7db1e1ddf86f0bb6d5685aaeed9a02"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XXE Injection/Intruders/XXE_Fuzzing.txt",
+      "bytes": 4493,
+      "sha256": "6fa2260a5405f62eb2b20038b041f4d292283ca423cbbe7fdb2c18644ba17769"
+    },
+    {
+      "path": "data/raw/payloadsallthethings/XXE Injection/Intruders/xml-attacks.txt",
+      "bytes": 7959,
+      "sha256": "9c05eddabe7ec82bb7f3f73ac7079c900e86b80031b6963c1cd3017f58ca9a17"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "values.jsonl",
+      "bytes": 15832708,
+      "sha256": "0c0131e34d7a2d4929ebae3addc2464c9ddf969c3c32887afde680f9d916e2a0"
+    }
+  ],
+  "counts": {
+    "lines": 36519,
+    "excluded: too short to carry an attack on its own": 80,
+    "skipped_empty_lines": 108,
+    "excluded: template with an unfilled {file} placeholder": 1799,
+    "skipped_comment_lines": 16,
+    "written": 36395
+  },
+  "labels": {
+    "1": 34163,
+    "None": 2232
+  },
+  "attack_types": {
+    "cmdi": 510,
+    "ldapi": 39,
+    "nosqli": 46,
+    "open-redirect": 325,
+    "path-traversal": 29217,
+    "sqli": 1433,
+    "ssti": 107,
+    "xss": 2373,
+    "xxe": 113
+  },
+  "decoding": "each line percent-decoded once ('+' stays)",
+  "notes": [
+    "Comment lines that were skipped: see skipped_comment_lines_list."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T09:35:40+00:00",
+  "flags": {
+    "bare-path": 2127
+  },
+  "per_file": {
+    "Command Injection/Intruder/command-execution-unix.txt | label 1": 80,
+    "Command Injection/Intruder/command-execution-unix.txt | label None": 3,
+    "Command Injection/Intruder/command_exec.txt | label 1": 430,
+    "Command Injection/Intruder/command_exec.txt | label None": 18,
+    "Directory Traversal/Intruder/deep_traversal.txt | label None": 912,
+    "Directory Traversal/Intruder/directory_traversal.txt | label 1": 140,
+    "Directory Traversal/Intruder/dotdotpwn.txt | label 1": 21144,
+    "Directory Traversal/Intruder/traversals-8-deep-exotic-encoding.txt | label None": 887,
+    "File Inclusion/Intruders/BSD-files.txt | label 1": 13,
+    "File Inclusion/Intruders/JHADDIX_LFI.txt | label 1": 879,
+    "File Inclusion/Intruders/LFI-FD-check.txt | label 1": 39,
+    "File Inclusion/Intruders/LFI-WindowsFileCheck.txt | label 1": 69,
+    "File Inclusion/Intruders/Linux-files.txt | label 1": 62,
+    "File Inclusion/Intruders/List_Of_File_To_Include.txt | label 1": 911,
+    "File Inclusion/Intruders/List_Of_File_To_Include_NullByteAdded.txt | label 1": 319,
+    "File Inclusion/Intruders/Mac-files.txt | label 1": 8,
+    "File Inclusion/Intruders/Traversal.txt | label 1": 4511,
+    "File Inclusion/Intruders/Traversal.txt | label None": 2,
+    "File Inclusion/Intruders/Web-files.txt | label 1": 14,
+    "File Inclusion/Intruders/Windows-files.txt | label 1": 212,
+    "File Inclusion/Intruders/dot-slash-PathTraversal_and_LFI_pairing.txt | label 1": 886,
+    "File Inclusion/Intruders/php-filter-iconv.txt | label None": 50,
+    "File Inclusion/Intruders/simple-check.txt | label 1": 10,
+    "LDAP Injection/Intruder/LDAP_FUZZ.txt | label 1": 25,
+    "LDAP Injection/Intruder/LDAP_FUZZ.txt | label None": 21,
+    "LDAP Injection/Intruder/LDAP_FUZZ_SMALL.txt | label 1": 14,
+    "LDAP Injection/Intruder/LDAP_FUZZ_SMALL.txt | label None": 6,
+    "LDAP Injection/Intruder/LDAP_attributes.txt | label None": 27,
+    "NoSQL Injection/Intruder/MongoDB.txt | label 1": 20,
+    "NoSQL Injection/Intruder/NoSQL.txt | label 1": 26,
+    "Open Redirect/Intruder/Open-Redirect-payloads.txt | label 1": 240,
+    "Open Redirect/Intruder/open_redirect_wordlist.txt | label 1": 18,
+    "Open Redirect/Intruder/openredirects.txt | label 1": 67,
+    "SQL Injection/Intruder/Auth_Bypass.txt | label 1": 78,
+    "SQL Injection/Intruder/Auth_Bypass2.txt | label 1": 117,
+    "SQL Injection/Intruder/Auth_Bypass2.txt | label None": 4,
+    "SQL Injection/Intruder/FUZZDB_MSSQL-WHERE_Time.txt | label 1": 40,
+    "SQL Injection/Intruder/FUZZDB_MSSQL.txt | label 1": 16,
+    "SQL Injection/Intruder/FUZZDB_MSSQL_Enumeration.txt | label 1": 13,
+    "SQL Injection/Intruder/FUZZDB_MYSQL.txt | label 1": 6,
+    "SQL Injection/Intruder/FUZZDB_MySQL-WHERE_Time.txt | label 1": 45,
+    "SQL Injection/Intruder/FUZZDB_MySQL_ReadLocalFiles.txt | label 1": 2,
+    "SQL Injection/Intruder/FUZZDB_Oracle.txt | label 1": 54,
+    "SQL Injection/Intruder/FUZZDB_Postgres_Enumeration.txt | label 1": 19,
+    "SQL Injection/Intruder/Generic_ErrorBased.txt | label 1": 154,
+    "SQL Injection/Intruder/Generic_Fuzz.txt | label 1": 7,
+    "SQL Injection/Intruder/Generic_Fuzz.txt | label None": 5,
+    "SQL Injection/Intruder/Generic_TimeBased.txt | label 1": 104,
+    "SQL Injection/Intruder/Generic_UnionSelect.txt | label 1": 424,
+    "SQL Injection/Intruder/SQL-Injection | label 1": 52,
+    "SQL Injection/Intruder/SQL-Injection | label None": 14,
+    "SQL Injection/Intruder/SQLi_Polyglots.txt | label 1": 2,
+    "SQL Injection/Intruder/payloads-sql-blind-MSSQL-INSERT | label 1": 107,
+    "SQL Injection/Intruder/payloads-sql-blind-MSSQL-WHERE | label 1": 40,
+    "SQL Injection/Intruder/payloads-sql-blind-MySQL-INSERT | label 1": 90,
+    "SQL Injection/Intruder/payloads-sql-blind-MySQL-ORDER_BY | label 1": 18,
+    "SQL Injection/Intruder/payloads-sql-blind-MySQL-WHERE | label 1": 45,
+    "Server Side Template Injection/Intruder/ssti.fuzz | label 1": 107,
+    "XSS Injection/Intruders/0xcela_event_handlers.txt | label None": 105,
+    "XSS Injection/Intruders/BRUTELOGIC-XSS-JS.txt | label 1": 17,
+    "XSS Injection/Intruders/BRUTELOGIC-XSS-STRINGS.txt | label 1": 110,
+    "XSS Injection/Intruders/IntrudersXSS.txt | label 1": 179,
+    "XSS Injection/Intruders/JHADDIX_XSS.txt | label 1": 110,
+    "XSS Injection/Intruders/MarioXSSVectors.txt | label 1": 271,
+    "XSS Injection/Intruders/MarioXSSVectors.txt | label None": 3,
+    "XSS Injection/Intruders/RSNAKE_XSS.txt | label 1": 73,
+    "XSS Injection/Intruders/XSSDetection.txt | label 1": 200,
+    "XSS Injection/Intruders/XSSDetection.txt | label None": 2,
+    "XSS Injection/Intruders/XSS_Polyglots.txt | label 1": 16,
+    "XSS Injection/Intruders/jsonp_endpoint.txt | label None": 57,
+    "XSS Injection/Intruders/port_swigger_xss_cheatsheet_event_handlers.txt | label None": 114,
+    "XSS Injection/Intruders/xss_alert.txt | label 1": 667,
+    "XSS Injection/Intruders/xss_alert_identifiable.txt | label 1": 667,
+    "XSS Injection/Intruders/xss_payloads_quick.txt | label 1": 39,
+    "XSS Injection/Intruders/xss_swf_fuzz.txt | label 1": 24,
+    "XXE Injection/Intruders/XXE_Fuzzing.txt | label 1": 48,
+    "XXE Injection/Intruders/xml-attacks.txt | label 1": 65,
+    "XXE Injection/Intruders/xml-attacks.txt | label None": 2
+  },
+  "skipped_comment_lines_list": [
+    "File Inclusion/Intruders/Traversal.txt:848: # Directory Traversal Fuzzing Code",
+    "File Inclusion/Intruders/Traversal.txt:849: # Luca \"ikki\" Carettoni - v0.1",
+    "File Inclusion/Intruders/Traversal.txt:851: # 847 attack vectors, 8 levels of recursion (Unix-like, Windows)",
+    "File Inclusion/Intruders/Traversal.txt:853: # Usage: replace boot.ini with the absolute URI of a local resource, then use ",
+    "File Inclusion/Intruders/Traversal.txt:854: # your favourite web application fuzzer (e.g. wfuzz)",
+    "File Inclusion/Intruders/Traversal.txt:3568: # Derived from the awesome \"Directory Traversal Fuzzing Code\" v0.2 by Luca Carettoni",
+    "File Inclusion/Intruders/Traversal.txt:3570: # separate fuzzfile for more flexibiity ",
+    "SQL Injection/Intruder/FUZZDB_MSSQL.txt:1: # you will need to customize/modify some of the values in the queries for best effect",
+    "SQL Injection/Intruder/FUZZDB_MSSQL_Enumeration.txt:1: # ms-sqli info disclosure payload fuzzfile",
+    "SQL Injection/Intruder/FUZZDB_MSSQL_Enumeration.txt:3: # run wireshark or tcpdump, look for incoming smb or icmp packets from victim",
+    "SQL Injection/Intruder/FUZZDB_MySQL_ReadLocalFiles.txt:1: # mysql local file disclosure through sqli",
+    "SQL Injection/Intruder/FUZZDB_Oracle.txt:1: # contains statements from jbrofuzz",
+    "SQL Injection/Intruder/FUZZDB_Postgres_Enumeration.txt:1: # info disclosure payload fuzzfile for pgsql",
+    "SQL Injection/Intruder/Generic_TimeBased.txt:1: # from wapiti",
+    "SQL Injection/Intruder/SQL-Injection:34: # Numeric",
+    "SQL Injection/Intruder/SQL-Injection:64: #\t    Hash comment"
+  ]
+}

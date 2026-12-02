@@ -1,0 +1,48 @@
+{
+  "script": "scripts/convert_attack_values.py",
+  "script_sha256": "c109b68df0d73ab2e868b891e88e63e8a981a719f4c6c515e56ebcffa914e1ef",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/httpparams/payload_full.csv",
+      "bytes": 1996540,
+      "sha256": "a4e62ba13435ad3dd583c5790db2175629020fc41c56e1b26baa02a9ae45f03d"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "values.jsonl",
+      "bytes": 3146744,
+      "sha256": "f80f7b6cc3617f639d2f2813ed3856a5e2b34e184c12e26bcff58cca34eece01"
+    }
+  ],
+  "counts": {
+    "records": 31067,
+    "skipped_norm_rows_copied_from_csic": 19304,
+    "excluded: too short to carry an attack on its own": 2,
+    "excluded: template with an unfilled {file} placeholder": 247,
+    "written": 11763
+  },
+  "labels": {
+    "1": 11514,
+    "None": 249
+  },
+  "attack_types": {
+    "cmdi": 88,
+    "path-traversal": 43,
+    "sqli": 10851,
+    "xss": 532
+  },
+  "decoding": "none: values are already decoded",
+  "notes": [],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T09:35:37+00:00",
+  "flags": {
+    "bare-path": 13
+  },
+  "per_file": {
+    "payload_full.csv | label 1": 11514,
+    "payload_full.csv | label None": 249
+  },
+  "skipped_comment_lines_list": []
+}

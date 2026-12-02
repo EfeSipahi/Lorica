@@ -1,0 +1,47 @@
+{
+  "script": "scripts/convert_attack_values.py",
+  "script_sha256": "c109b68df0d73ab2e868b891e88e63e8a981a719f4c6c515e56ebcffa914e1ef",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/modsec-learn-dataset/sqli_kaggle/sqli_parsed.json",
+      "bytes": 1761111,
+      "sha256": "e156b4a044e4992ec7b8ffc92152ce96a5009bc7d0ddb7222fd6c60e636381ff"
+    },
+    {
+      "path": "data/raw/modsec-learn-dataset/sqlmap/sqli_parsed.json",
+      "bytes": 2378247,
+      "sha256": "1ccefd385adfeeae041ec1eb2e7bb176ade791e02e4b0715f5269285646587f4"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "values.jsonl",
+      "bytes": 10830114,
+      "sha256": "710228dcee4fae6dfcaddc91e6073614cc390627e7fbcd3b680d054a75c54dcb"
+    }
+  ],
+  "counts": {
+    "records": 19623,
+    "excluded: too short to carry an attack on its own": 38,
+    "written": 19623
+  },
+  "labels": {
+    "1": 19585,
+    "None": 38
+  },
+  "attack_types": {
+    "sqli": 19585
+  },
+  "decoding": "p= unwrapped, form-decoded once ('+' is a space)",
+  "notes": [],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T09:35:37+00:00",
+  "flags": {},
+  "per_file": {
+    "sqli_kaggle/sqli_parsed.json | label 1": 11340,
+    "sqli_kaggle/sqli_parsed.json | label None": 38,
+    "sqlmap/sqli_parsed.json | label 1": 8245
+  },
+  "skipped_comment_lines_list": []
+}

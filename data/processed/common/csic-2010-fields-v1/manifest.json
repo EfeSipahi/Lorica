@@ -1,0 +1,56 @@
+{
+  "script": "scripts/split_fields.py",
+  "script_sha256": "ee28283cdb98fd01939afacd47fe7d94552e5247a48250e7ff5111a038daf1dd",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/csic-2010-v1/requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "fields.jsonl.gz",
+      "bytes": 20189637,
+      "sha256": "a65f4b1e764d57e04f387d097dae73e428c63396b8dfbd1c6083112d476bf792",
+      "content_sha256": "6621c3112b461543d6b5fba2655fdb551994805dc5bcb675b57228bea0f65793"
+    }
+  ],
+  "counts": {
+    "requests": 97065,
+    "fields": 1401775,
+    "body_empty": 71088,
+    "body_form": 25977,
+    "query_part_without_equals": 12
+  },
+  "labels": {
+    "0": 992000,
+    "None": 409775
+  },
+  "attack_types": {},
+  "decoding": "One decoding pass per field, as a server does it (see docs/common-format.md)",
+  "notes": [
+    "Empty values are skipped and counted in skipped_empty.",
+    "fields_per_request: key 100 means 100 or more."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:34:03+00:00",
+  "locations": {
+    "header": 925539,
+    "body-form": 142135,
+    "query": 139971,
+    "path": 97065,
+    "cookie": 97065
+  },
+  "skipped_empty": {},
+  "fields_per_request": {
+    "11": 45479,
+    "12": 8799,
+    "14": 12249,
+    "16": 10120,
+    "18": 6863,
+    "24": 6726,
+    "26": 6829
+  }
+}

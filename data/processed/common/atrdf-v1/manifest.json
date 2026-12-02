@@ -1,0 +1,61 @@
+{
+  "script": "scripts/convert_test_sets.py",
+  "script_sha256": "006f1dae9e37758ed097fae7a457636da659f6f84bff30f9fca249b9fdefb66b",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/raw/atrdf/dataset_1_train.7z",
+      "bytes": 879525,
+      "sha256": "29af96d8f701370aa12b3ca770ed23bb0963d76fe2506aa642a8f50350aa32f9"
+    },
+    {
+      "path": "data/raw/atrdf/dataset_2_train.7z",
+      "bytes": 24320434,
+      "sha256": "c55265fdf2fe87752691d067da8df33a3cc8d044aec52fe4ef57f046f1a48b6b"
+    },
+    {
+      "path": "data/raw/atrdf/dataset_3_train.7z",
+      "bytes": 44297033,
+      "sha256": "c3ea5f23644135a6ab1661ddcb4d426f4e815469807855126da5a910a6479d13"
+    },
+    {
+      "path": "data/raw/atrdf/dataset_4_train.7z",
+      "bytes": 54762203,
+      "sha256": "414ac6d36fb67b1a60fa9584aa319a0c396f72391e632ec4d1cef32b6a03946a"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157",
+      "content_sha256": "8b6224573ed9c87331fbb207fc959e4b9a9741e6dc865b2adfcfb7e271861408"
+    }
+  ],
+  "counts": {
+    "written": 459049
+  },
+  "labels": {
+    "0": 391747,
+    "1": 67302
+  },
+  "attack_types": {
+    "cmdi": 6977,
+    "crlf": 7142,
+    "log4shell": 6862,
+    "other": 13954,
+    "path-traversal": 7041,
+    "sqli": 13974,
+    "xss": 11352
+  },
+  "decoding": "JSON (UTF-8) streamed from 7z",
+  "notes": [
+    "Only dataset_N_train files: the val files have no Attack_Tag."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T10:17:39+00:00",
+  "methods": {
+    "GET": 427538,
+    "POST": 31511
+  }
+}

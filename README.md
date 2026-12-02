@@ -3,26 +3,48 @@
 An HTTP intrusion detection model. The model examines each value in an HTTP request (query and
 body values, path, some headers) and gives it a label: normal or attack.
 
-## Status (22 November 2026)
+## Status (24 November 2026)
 
-Data preparation, step 1 of 8 is complete: the common format. The data is not converted yet.
+Data preparation is complete (9 of 9 steps). All datasets are in one common format, and each
+request is split into fields. The next work is attack injection, feature extraction and training.
 
-- [Common format](docs/common-format.md): the two record types for all datasets.
-- [Data preparation plan](docs/data-preparation-plan.md): the 8 steps and the notes for each dataset.
+- [Common format](docs/common-format.md): the request, value and field records.
+- [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
+- [Attack values review](docs/attack-values-review.md): the labeling rules for the payload lists.
+
+To make the processed data again (from the project root, after the download):
+
+```bash
+.venv/bin/python -I scripts/convert_openappsec_legit.py
+.venv/bin/python -I scripts/convert_attack_values.py --source all
+.venv/bin/python -I scripts/merge_attack_values.py
+.venv/bin/python -I scripts/convert_test_sets.py --source all
+.venv/bin/python -I scripts/split_fields.py data/processed/common/<source>-v1/requests.jsonl.gz
+.venv/bin/python -I scripts/check_overlap.py
+```
+
+Run the splitter one time for each request folder: `openappsec-legit` and the six test sets.
+The outputs go to `data/processed/common/` (about 5.6 GB). Git keeps only their `manifest.json`
+files. To check a rebuild, compare the `outputs` in your manifests with the committed ones: use
+`content_sha256` for `.gz` files and `sha256` for other files. The compressed bytes of a `.gz`
+file can be different on another machine, because zlib versions compress differently.
+
+Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.
 
 ## Layout
 
 ```text
 Lorica/
 ├── data/raw/        # Downloaded datasets (not in git, see below)
-├── docs/            # Format and plan for the new work
+├── data/processed/  # Converted data (not in git; the manifests are in git)
+├── docs/            # Format, plan and review notes for the new work
+├── scripts/         # Data preparation scripts
+├── tests/           # Tests for the scripts
 ├── reports/         # Dataset research report
 ├── research_notes/  # Dataset research notes
 ├── archive/         # First experiment: 1,000 CSIC requests, 4 models (complete)
 └── requirements.txt # Python package versions
 ```
-
-New scripts go in `scripts/` and their tests go in `tests/`.
 
 ## Setup
 
@@ -36,6 +58,8 @@ python -m pip install -r requirements.txt
 
 The project uses Python 3.14.7 and scikit-learn 1.9.1 on Linux. `requirements.txt` gives all package
 versions. The saved models in `archive/models/` load only with scikit-learn 1.9.1.
+
+The ATRDF converter also needs the `7z` program (Fedora: `sudo dnf install 7zip`).
 
 ## Data
 

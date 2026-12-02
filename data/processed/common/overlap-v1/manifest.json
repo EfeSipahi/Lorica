@@ -1,0 +1,364 @@
+{
+  "script": "scripts/check_overlap.py",
+  "script_sha256": "23dcdf28a8e12b08a7049fb92c08a220a5b04c0d59b39145e4b60952e16fd9b3",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/attack-values-v1/values.jsonl",
+      "bytes": 52780718,
+      "sha256": "ee76d6dd1c7e518e79e78760cd5ac5e77da111e90c88879e187d740087d95c06"
+    },
+    {
+      "path": "data/processed/common/openappsec-legit-v1/requests.jsonl.gz",
+      "bytes": 1420361020,
+      "sha256": "e07a1d0bcc7c571751499c76983e8c78bb7643d7cc14fa11582e717849ec6fda"
+    },
+    {
+      "path": "data/processed/common/openappsec-legit-fields-v1/fields.jsonl.gz",
+      "bytes": 3780794226,
+      "sha256": "7ec73b984e4202f2453b927f2b40b2586bb5910a14ba59886984e65bbf7d503d"
+    },
+    {
+      "path": "data/processed/common/csic-2010-fields-v1/fields.jsonl.gz",
+      "bytes": 20189637,
+      "sha256": "a65f4b1e764d57e04f387d097dae73e428c63396b8dfbd1c6083112d476bf792"
+    },
+    {
+      "path": "data/processed/common/csic-2010-v1/requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-fields-v1/fields.jsonl.gz",
+      "bytes": 85360660,
+      "sha256": "2ef63fd3da9b7ca00f9c6ab5bc34ed1045765566c3f86454d1ad7bfaee8f2d57"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-v1/requests.jsonl.gz",
+      "bytes": 25749651,
+      "sha256": "f516792e4eceb1c0d26b12aad226babbc923a03fd749f35aa815a18ba486e1d9"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-fields-v1/fields.jsonl.gz",
+      "bytes": 54327051,
+      "sha256": "3eb0eb588e8f5cb56a7c120dff4c2ad56fcc88978e4c617fd4b58371dfb5dcf2"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-v1/requests.jsonl.gz",
+      "bytes": 22789290,
+      "sha256": "8dbbf9d286347921291552d627e8819b532df3b1ca70d6c33b2775ab6a95e042"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-fields-v1/fields.jsonl.gz",
+      "bytes": 1797554,
+      "sha256": "66928fe38ee520da543d674982b4b6b09ed28dc45d2a5bc9b5e67a576352522f"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-v1/requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49"
+    },
+    {
+      "path": "data/processed/common/atrdf-fields-v1/fields.jsonl.gz",
+      "bytes": 234199606,
+      "sha256": "7347af5bfc50f0ae291aa2350e41e11b59aa2fed77395c731dedcdaffb97b0cc"
+    },
+    {
+      "path": "data/processed/common/atrdf-v1/requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-fields-v1/fields.jsonl.gz",
+      "bytes": 6458482,
+      "sha256": "df00ba91bef767d8c3bf90e9327540eb9b4675fa2f85d49cb605c2fb84d6a479"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-v1/requests.jsonl.gz",
+      "bytes": 2245406,
+      "sha256": "92eecb30d7e37336ba91ec8ea4b2f008924e9b10b301816d73e69efab2320639"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "attack-values.jsonl",
+      "bytes": 52109549,
+      "sha256": "8c3ffd46668e48f0a0e9fb7f0185361ff71c10cddf3570d77baa2c9465471904"
+    },
+    {
+      "path": "openappsec-legit-excluded.jsonl",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "removed-values.jsonl",
+      "bytes": 478949,
+      "sha256": "67db2bf0a39b406d1a4c3be86ad4632c44cab8be521a01d7befd9af4c080ef79"
+    }
+  ],
+  "counts": {
+    "test_fields:csic-2010": 1401775,
+    "test_requests:csic-2010": 97065,
+    "test_fields:srbh-2020": 6515476,
+    "test_requests:srbh-2020": 907813,
+    "test_fields:ecml-pkdd-2007": 2627862,
+    "test_requests:ecml-pkdd-2007": 50116,
+    "test_fields:modsec-wp": 136776,
+    "test_requests:modsec-wp": 27686,
+    "test_fields:atrdf": 6511295,
+    "test_requests:atrdf": 459049,
+    "test_fields:modsec-logs": 435974,
+    "test_requests:modsec-logs": 61036,
+    "values_read": 119786,
+    "values_removed": 1723,
+    "values_kept": 118063,
+    "legit_requests_read": 1040242,
+    "legit_requests_same_without_headers_not_excluded": 6603,
+    "legit_fields_read": 56876593,
+    "legit_requests_excluded": 0,
+    "legit_fields_excluded": 0,
+    "test_label1_field_values_distinct": 15711,
+    "test_requests_distinct": 1176408
+  },
+  "labels": {
+    "0": 230,
+    "1": 111349,
+    "None": 6484
+  },
+  "attack_types": {},
+  "decoding": "exact text after the one decoding pass of each source",
+  "notes": [
+    "labels = labels of the kept training values.",
+    "Requests are compared on method, request_target, headers and body.",
+    "Normal fields are compared only with label-1 test fields (see the script)."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T11:02:32+00:00",
+  "removed_value_labels": {
+    "1": 1381,
+    "None": 326,
+    "0": 16
+  },
+  "removed_values_by_labels": {
+    "training 1 / test None": 1324,
+    "training None / test None": 293,
+    "training None / test 0": 123,
+    "training 1 / test 1": 59,
+    "training 1 / test 0": 41,
+    "training 0 / test None": 15,
+    "training 0 / test 0": 14,
+    "training None / test 1": 2
+  },
+  "removed_values_training_source_to_test_source": {
+    "seclists -> modsec-wp": 1293,
+    "openappsec-malicious -> modsec-wp": 1129,
+    "payloadsallthethings -> modsec-wp": 292,
+    "seclists -> modsec-logs": 120,
+    "seclists -> ecml-pkdd-2007": 97,
+    "payloadsallthethings -> modsec-logs": 77,
+    "seclists -> srbh-2020": 66,
+    "payloadsallthethings -> srbh-2020": 50,
+    "payloadsallthethings -> ecml-pkdd-2007": 38,
+    "modsec-learn -> ecml-pkdd-2007": 31,
+    "seclists -> csic-2010": 17,
+    "openappsec-malicious -> modsec-logs": 16,
+    "modsec-learn -> srbh-2020": 16,
+    "modsec-learn -> modsec-logs": 14,
+    "openappsec-malicious -> srbh-2020": 12,
+    "modsec-learn -> csic-2010": 7,
+    "httpparams -> modsec-wp": 6,
+    "httpparams -> modsec-logs": 6,
+    "modsec-learn -> modsec-wp": 6,
+    "httpparams -> ecml-pkdd-2007": 5,
+    "seclists -> atrdf": 5,
+    "modsec-learn -> atrdf": 4,
+    "httpparams -> srbh-2020": 3,
+    "gotestwaf -> modsec-wp": 3,
+    "payloadsallthethings -> csic-2010": 3,
+    "payloadsallthethings -> atrdf": 3,
+    "gotestwaf -> modsec-logs": 2,
+    "openappsec-malicious -> ecml-pkdd-2007": 2,
+    "gotestwaf -> srbh-2020": 1
+  },
+  "excluded_requests_per_test_source": {},
+  "excluded_fields_per_location": {},
+  "removed_value_examples": [
+    {
+      "value": "cat /etc/passwd",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020",
+        "modsec-wp",
+        "modsec-logs"
+      ]
+    },
+    {
+      "value": ";id",
+      "label": 1,
+      "test_sources": [
+        "ecml-pkdd-2007"
+      ]
+    },
+    {
+      "value": "phpinfo();",
+      "label": 1,
+      "test_sources": [
+        "modsec-logs"
+      ]
+    },
+    {
+      "value": " AND 1=1",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../apache2/logs/access.log",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../apache2/logs/error.log",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../apache/logs/access.log",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../apache/logs/error.log",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../apache/php/php.ini",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../bin/php.ini",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../boot.ini",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020"
+      ]
+    },
+    {
+      "value": "..\\..\\..\\..\\..\\..\\..\\..\\..\\..\\boot.ini",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020"
+      ]
+    },
+    {
+      "value": "..\\..\\..\\..\\..\\boot.ini",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020"
+      ]
+    },
+    {
+      "value": "/../../../../../../../../../../boot.ini",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020"
+      ]
+    },
+    {
+      "value": "///../../../../boot.ini",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020"
+      ]
+    },
+    {
+      "value": "À.À./À.À./À.À./À.À./boot.ini",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020"
+      ]
+    },
+    {
+      "value": "À.À./À.À./À.À./À.À./À.À./boot.ini",
+      "label": 1,
+      "test_sources": [
+        "srbh-2020"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../etc/apache2/conf/httpd.conf",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../etc/apache2/httpd.conf",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../etc/apache/conf/httpd.conf",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../etc/chrootUsers",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../etc/ftpchroot",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../etc/ftphosts",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../etc/group",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    },
+    {
+      "value": "../../../../../../../../../etc/http/conf/httpd.conf",
+      "label": 1,
+      "test_sources": [
+        "modsec-wp"
+      ]
+    }
+  ]
+}

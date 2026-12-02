@@ -1,0 +1,146 @@
+{
+  "script": "scripts/merge_attack_values.py",
+  "script_sha256": "5e674924a9ce70361f7847b96aa174f6efe55ee2f5cd8abee4aee6695d120593",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/openappsec-malicious-v1/values.jsonl",
+      "bytes": 14516130,
+      "sha256": "9fb1827dea1d55fbfe38e08a07b854304f0f3bbc119446e14e382ab4748e6f23"
+    },
+    {
+      "path": "data/processed/common/modsec-learn-v1/values.jsonl",
+      "bytes": 10830114,
+      "sha256": "710228dcee4fae6dfcaddc91e6073614cc390627e7fbcd3b680d054a75c54dcb"
+    },
+    {
+      "path": "data/processed/common/httpparams-v1/values.jsonl",
+      "bytes": 3146744,
+      "sha256": "f80f7b6cc3617f639d2f2813ed3856a5e2b34e184c12e26bcff58cca34eece01"
+    },
+    {
+      "path": "data/processed/common/gotestwaf-v1/values.jsonl",
+      "bytes": 830886,
+      "sha256": "e415f498e90a838401769d58975f7639589babef9d659d341f2fda0d2975fe17"
+    },
+    {
+      "path": "data/processed/common/seclists-v1/values.jsonl",
+      "bytes": 18858674,
+      "sha256": "0bc125761e79d49d483cd7817bb5e55c7d684d18f61e0126e2901d3d8ff05107"
+    },
+    {
+      "path": "data/processed/common/payloadsallthethings-v1/values.jsonl",
+      "bytes": 15832708,
+      "sha256": "0c0131e34d7a2d4929ebae3addc2464c9ddf969c3c32887afde680f9d916e2a0"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "values.jsonl",
+      "bytes": 52780718,
+      "sha256": "ee76d6dd1c7e518e79e78760cd5ac5e77da111e90c88879e187d740087d95c06"
+    }
+  ],
+  "counts": {
+    "read": 165575,
+    "read_per_source": {
+      "openappsec-malicious": 36962,
+      "modsec-learn": 19623,
+      "httpparams": 11763,
+      "gotestwaf": 208,
+      "seclists": 60624,
+      "payloadsallthethings": 36395
+    },
+    "distinct_values": 119790,
+    "label_conflicts_removed": 4,
+    "written": 119786,
+    "kept_per_first_source": {
+      "openappsec-malicious": 36961,
+      "modsec-learn": 19616,
+      "httpparams": 11320,
+      "gotestwaf": 175,
+      "seclists": 39494,
+      "payloadsallthethings": 12220
+    }
+  },
+  "labels": {
+    "0": 246,
+    "1": 112730,
+    "None": 6810
+  },
+  "attack_types": {
+    "cmdi": 9624,
+    "crlf": 7,
+    "ldapi": 11,
+    "log4shell": 110,
+    "nosqli": 27,
+    "open-redirect": 297,
+    "other": 362,
+    "path-traversal": 44800,
+    "sqli": 32669,
+    "ssi": 75,
+    "ssti": 144,
+    "xss": 24465,
+    "xxe": 139
+  },
+  "decoding": "as in each source folder",
+  "notes": [
+    "attack_types counts label-1 values only.",
+    "Type balance is not changed here; it is handled when training data is sampled."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-11-24T09:35:45+00:00",
+  "flags": {
+    "bare-path": 15473
+  },
+  "shared_values_between_sources": {
+    "openappsec-malicious & modsec-learn": 6,
+    "openappsec-malicious & httpparams": 55,
+    "openappsec-malicious & gotestwaf": 16,
+    "openappsec-malicious & seclists": 9764,
+    "openappsec-malicious & payloadsallthethings": 12320,
+    "modsec-learn & httpparams": 388,
+    "modsec-learn & seclists": 102,
+    "modsec-learn & payloadsallthethings": 31,
+    "httpparams & gotestwaf": 1,
+    "httpparams & seclists": 51,
+    "httpparams & payloadsallthethings": 57,
+    "gotestwaf & seclists": 8,
+    "gotestwaf & payloadsallthethings": 7,
+    "seclists & payloadsallthethings": 2791
+  },
+  "attack_value_length": {
+    "min": 3,
+    "p5": 19.0,
+    "median": 56.0,
+    "p95": 203.0,
+    "p99": 351.0,
+    "max": 131125
+  },
+  "label_conflicts": [
+    {
+      "value": "null",
+      "sources": [
+        "seclists"
+      ]
+    },
+    {
+      "value": "FALSE",
+      "sources": [
+        "seclists"
+      ]
+    },
+    {
+      "value": "NULL",
+      "sources": [
+        "seclists"
+      ]
+    },
+    {
+      "value": "TRUE",
+      "sources": [
+        "seclists"
+      ]
+    }
+  ]
+}
