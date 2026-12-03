@@ -14,6 +14,8 @@ traffic with injected attack values and scored on the six test sets.
 - [Attack values review](docs/attack-values-review.md): the labeling rules for the payload lists.
 - [Model plan](docs/model-plan.md): injection, features, model, metric and the versions.
 - [Model results](docs/model-results.md): results of baseline v1 and v2 and the next steps.
+- [open-appsec comparison](docs/openappsec-comparison.md): the open-appsec basic model against
+  baseline v2 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
 
 To make the processed data again (from the project root, after the download):
 

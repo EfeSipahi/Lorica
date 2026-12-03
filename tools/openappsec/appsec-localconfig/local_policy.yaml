@@ -1,0 +1,88 @@
+# open-appsec local policy for the Lorica comparison (schema v1beta2), based on
+# config/linux/v1beta2/default/local_policy.yaml (copy in ../upstream/). Changes:
+# - mode detect-learn (log only, never block); minimumConfidence medium;
+# - IPS, file security, snort, schema validation, anti-bot and rate limit inactive
+#   (only the web-attack ML engine is compared);
+# - the source of a request is the X-Lorica-Id header (one new source per request), so the
+#   per-source reputation does not carry from one test request to the next;
+# - security events go to the agent stdout (logToAgent: true) as JSON, not to the cloud;
+# - URL path, query and header logging on.
+apiVersion: v1beta2
+
+policies:
+  default:
+    mode: detect-learn
+    threatPreventionPractices: [lorica-threat-prevention]
+    accessControlPractices: [lorica-access-control]
+    customResponses: lorica-response
+    triggers: [lorica-log-trigger]
+    sourceIdentifiers: lorica-source
+    trustedSources: ""
+    exceptions: []
+  specificRules: []
+
+threatPreventionPractices:
+  - name: lorica-threat-prevention
+    practiceMode: inherited
+    webAttacks:
+      overrideMode: inherited
+      minimumConfidence: medium
+    intrusionPrevention:
+      overrideMode: inactive
+    fileSecurity:
+      overrideMode: inactive
+    snortSignatures:
+      overrideMode: inactive
+      configmap: []
+      files: []
+    schemaValidation:
+      overrideMode: inactive
+      configmap: []
+      files: []
+    antiBot:
+      overrideMode: inactive
+      injectedUris: []
+      validatedUris: []
+
+accessControlPractices:
+  - name: lorica-access-control
+    practiceMode: inherited
+    rateLimit:
+      overrideMode: inactive
+      rules: []
+
+logTriggers:
+  - name: lorica-log-trigger
+    accessControlLogging:
+      allowEvents: false
+      dropEvents: true
+    appsecLogging:
+      detectEvents: true
+      preventEvents: true
+      allWebRequests: false
+    extendedLogging:
+      urlPath: true
+      urlQuery: true
+      httpHeaders: true
+      requestBody: false
+    additionalSuspiciousEventsLogging:
+      enabled: true
+      minSeverity: high
+      responseBody: false
+      responseCode: true
+    logDestination:
+      cloud: false
+      logToAgent: true
+      stdout:
+        format: json
+
+sourcesIdentifiers:
+  - name: lorica-source
+    sourcesIdentifiers:
+      - identifier: headerkey
+        value: [x-lorica-id]
+
+customResponses:
+  - name: lorica-response
+    mode: response-code-only
+    httpResponseCode: 403

@@ -41,3 +41,11 @@ __pycache__/
 /data/processed/model/**
 !/data/processed/model/**/
 !/data/processed/model/**/manifest.json
+# open-appsec karşılaştırması: çalışma zamanı klasörleri (loglar, öğrenme verisi, veritabanı) repoya girmez.
+/tools/openappsec/appsec-config/
+/tools/openappsec/appsec-data/
+/tools/openappsec/appsec-logs/
+/tools/openappsec/appsec-smartsync-storage/
+/tools/openappsec/appsec-postgres-data/
+/tools/openappsec/appsec-localconfig/*
+!/tools/openappsec/appsec-localconfig/local_policy.yaml
