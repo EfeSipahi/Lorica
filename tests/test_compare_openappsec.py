@@ -196,6 +196,18 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(res["per_attack_type"]["sqli"]["openappsec_any"], 0.75)
         self.assertEqual(res["openappsec_incident_types"]["false_alarms"], {"SQL Injection": 1})
 
+    def test_model_or_rule(self):
+        rows = self.rows()
+        self.assertNotIn("C_or_rule", co.evaluate(rows, {"B": 0.85, "C": 0.85})["ours"])
+        for r, hit in zip(rows, (None, "dotenv", None, None, None, None, "vcs", None)):
+            r["rule"] = hit or ""
+        res = co.evaluate(rows, {"B": 0.85, "C": 0.85})
+        # model: attack 0.95 only; rule: one normal and one attack (0.8)
+        self.assertEqual(res["ours"]["C_or_rule"], {"detection": 0.5, "false_alarms": 0.5,
+                                                    "rule_detection": 0.25,
+                                                    "rule_false_alarms": 0.25})
+        self.assertEqual(res["per_attack_type"]["sqli"]["ours_C_or_rule_validation"], 0.5)
+
     def test_attacks_only_set(self):
         rows = [r for r in self.rows() if r["label"] == 1]
         res = co.evaluate(rows, {"B": 0.85, "C": 0.85})

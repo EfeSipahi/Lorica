@@ -3,19 +3,20 @@
 An HTTP intrusion detection model. The model examines each value in an HTTP request (query and
 body values, path, some headers) and gives it a label: normal or attack.
 
-## Status (3 December 2026)
+## Status (4 December 2026)
 
 Data preparation is complete (9 of 9 steps). All datasets are in one common format, and each
-request is split into fields. A first model (baseline v2) is trained on open-appsec normal
-traffic with injected attack values and scored on the six test sets.
+request is split into fields. The model (baseline v3) is trained on open-appsec normal traffic
+with injected attack values and scored on the six test sets. A sensitive-path rule is reported
+beside the model.
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
 - [Attack values review](docs/attack-values-review.md): the labeling rules for the payload lists.
 - [Model plan](docs/model-plan.md): injection, features, model, metric and the versions.
-- [Model results](docs/model-results.md): results of baseline v1 and v2 and the next steps.
+- [Model results](docs/model-results.md): results of baseline v1, v2 and v3 and the next steps.
 - [open-appsec comparison](docs/openappsec-comparison.md): the open-appsec basic model against
-  baseline v2 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
+  baseline v2 and v3 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
 
 To make the processed data again (from the project root, after the download):
 
@@ -34,16 +35,31 @@ files. To check a rebuild, compare the `outputs` in your manifests with the comm
 `content_sha256` for `.gz` files and `sha256` for other files. The compressed bytes of a `.gz`
 file can be different on another machine, because zlib versions compress differently.
 
-To make the training set, train the model and score it (about 25 minutes, 4.4 GB RAM at most):
+To make the training set, train the model (v3: a grid of 6 settings, 6 passes) and score it
+(about 40 minutes: build 10, training 22, evaluation 7). The training needs about 7.5 GB of
+memory: 6.2 GB of RAM and 1.3 GB of swap with the limit below. The other steps need at most
+6.2 GB:
 
 ```bash
 .venv/bin/python -I scripts/build_training_set.py
 .venv/bin/python -I scripts/train_model.py
 .venv/bin/python -I scripts/evaluate_model.py
+.venv/bin/python -I scripts/compare_thresholds.py --models baseline-v2 baseline-v3
 ```
 
-The outputs go to `data/processed/model/` (about 840 MB for one version). Git keeps only their
-`manifest.json` files.
+Run a long step with a memory limit. If the step uses too much memory, only that step stops;
+without a limit, the machine can swap and stop responding for hours. Set `MemoryMax` about
+1.5–2 GB below the RAM of the machine. With 8 GB of RAM, let the step use some swap:
+
+```bash
+export XDG_RUNTIME_DIR=/run/user/$(id -u)   # only needed in a shell without a login session
+systemd-run --user --scope -p MemoryMax=6200M -p MemorySwapMax=1536M \
+  .venv/bin/python -I scripts/train_model.py
+```
+
+The defaults make `training-set-v3` and `baseline-v3`. The [model plan](docs/model-plan.md#versions)
+gives the commands for v1 and v2. The outputs go to `data/processed/model/` (about 860 MB for
+v3). Git keeps only their `manifest.json` files.
 
 Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.
 

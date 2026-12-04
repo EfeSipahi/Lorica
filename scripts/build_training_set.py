@@ -2,7 +2,7 @@
 
 Inputs:  data/processed/common/openappsec-legit-fields-v1/fields.jsonl.gz (normal fields)
          data/processed/common/overlap-v1/attack-values.jsonl (attack values after step 9)
-Output:  data/processed/model/<name>/ (default training-set-v2)
+Output:  data/processed/model/<name>/ (default training-set-v3)
     train-fields.jsonl.gz   shuffled training fields: {location, value, label, attack_type, origin,
                             value_id, count}; count = copies of a normal field before deduplication
     val-requests.jsonl.gz   validation requests: normal, attack (one injected field), swap
@@ -12,8 +12,18 @@ Output:  data/processed/model/<name>/ (default training-set-v2)
 Split: sites (open-appsec site files) and attack values both go 80/10/10 into train, val and
 test by a keyed hash. Attack values are hashed by their skeleton, so near-copies stay together.
 
+training-set-v3 adds three kinds of normal (label 0) training fields, all from training sites:
+    url-value        URL values (Origin headers, Referer URLs, URL values of fields), put into a
+                     query, cookie or body-form field (--url-values)
+    swap             normal values from other training sites, placed like attack values
+                     (--swap-rate per attack field)
+    base64-decoded   the readable text inside base64 values (model_features.base64_text)
+These use their own random generator, so the validation and test requests are the same as in
+training-set-v2.
+
 Run from the repository root:
     .venv/bin/python -I scripts/build_training_set.py [--force]
+    training-set-v2: --name training-set-v2 --url-values 0 --swap-rate 0 --no-base64
 """
 
 from __future__ import annotations
@@ -29,6 +39,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common_format as cf  # noqa: E402
 import model_features as mf  # noqa: E402
+import path_rules as pr  # noqa: E402
 
 LEGIT_FIELDS = cf.COMMON_DIR / "openappsec-legit-fields-v1" / "fields.jsonl.gz"
 VALUES = cf.COMMON_DIR / "overlap-v1" / "attack-values.jsonl"
@@ -49,8 +60,12 @@ HEADER_NAMES = (("User-Agent", 60), ("X-Forwarded-For", 20), ("X-Api-Version", 2
 NEW_NAMES = ("id", "q", "page", "search", "name", "item", "cat", "ref")
 FILE_NAMES = ("file", "path", "page", "doc", "template", "include")
 
+URL_LOCATIONS = {"query": 50, "cookie": 25, "body-form": 25}
+SWAP_POOL = 200000
 _DIGITS = re.compile(r"\d+")
 _WS = re.compile(r"\s+")
+_URL = re.compile(r"^(?:https?:)?//[^\s/?#]+", re.IGNORECASE)
+MAX_URL_CHARS = 2048
 
 
 def split_of(key: str) -> str:
@@ -179,6 +194,37 @@ def train_normal_fields(fields, rng, max_cookies, max_json, headers="C"):
     return out
 
 
+def request_urls(fields):
+    """URL values of one request: Origin, the Referer as https://host/path, and field values
+    that are URLs."""
+    out, host, path = [], None, ""
+    for loc, name, value in fields:
+        if loc == "referer-host":
+            host = value
+        elif loc == "referer-path":
+            path = value
+        elif _URL.match(value) and len(value) <= MAX_URL_CHARS:
+            out.append(value)
+    if host:
+        out.append(f"https://{host}{path}")
+    return out
+
+
+def swap_value(rng, location, pool, dirs):
+    """A normal value from the pool, placed at location like an attack value. For the path, a
+    folder of another site gets the last part of the donor value. None when no donor fits."""
+    site, loc, value = rng.choice(pool)
+    if location != "path":
+        return value
+    if loc == "path":
+        value = value[value.rfind("/") + 1:]
+    for _ in range(20):
+        d_site, d = rng.choice(dirs)
+        if d_site != site:
+            return d + value if value.strip() else None
+    return None
+
+
 def make_eval_set(split, carriers, attack_values, rng, n_normal, n_attack, n_swap, counts):
     """Normal, attack and swap requests from one split's carrier requests."""
     rng.shuffle(carriers)
@@ -239,15 +285,22 @@ def main():
     ap.add_argument("--eval-attack", type=int, default=7500)
     ap.add_argument("--eval-swap", type=int, default=7500)
     ap.add_argument("--limit-requests", type=int, default=0, help="for tests: stop early")
-    ap.add_argument("--name", default="training-set-v2", help="output folder under data/processed/model")
+    ap.add_argument("--name", default="training-set-v3", help="output folder under data/processed/model")
     ap.add_argument("--train-headers", choices=mf.HEADER_OPTIONS, default="C",
                     help="header fields used as normal training data (training-set-v1: B)")
+    ap.add_argument("--url-values", type=int, default=50000,
+                    help="distinct URL values added as normal fields (0: none; v2: 0)")
+    ap.add_argument("--swap-rate", type=float, default=0.5,
+                    help="normal swap fields per attack field (0: none; v2: 0)")
+    ap.add_argument("--base64", action=argparse.BooleanOptionalAction, default=True,
+                    help="add the decoded text of base64 normal values (v2: --no-base64)")
     args = ap.parse_args()
     for p in (LEGIT_FIELDS, VALUES):
         if not p.exists():
             sys.exit(f"missing {cf.rel(p)}")
     out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
     rng = random.Random(args.seed)
+    xrng = random.Random(f"{args.seed}-training-set-v3")  # v3 additions only
     counts = collections.Counter()
     attacks, benign = load_values(counts)
 
@@ -255,6 +308,10 @@ def main():
     train = []  # (location, value, label, attack_type, origin, value_id)
     occurrences = []  # copies of each normal training field before deduplication
     path_dirs = Reservoir(50000, rng)
+    swap_pool = Reservoir(SWAP_POOL, xrng)  # (site, location, value) of training normal fields
+    swap_dirs = Reservoir(50000, xrng)  # (site, folder of a path)
+    urls = {}  # distinct URL values of training requests, in file order
+    rule_hits = collections.Counter()
     eval_size = args.eval_normal + args.eval_attack + args.eval_swap
     carriers = {"val": Reservoir(eval_size, rng), "test": Reservoir(eval_size, rng)}
     sites = {name: set() for name, _ in SPLITS}
@@ -266,11 +323,21 @@ def main():
             for loc, _, value in fields:
                 if loc == "path":
                     path_dirs.add(path_dir(value))
+                    if args.swap_rate:
+                        swap_dirs.add((site, path_dir(value)))
+            hit = pr.request_match(fields)
+            if hit:
+                rule_hits[hit] += 1
+            if args.url_values:
+                for u in request_urls(fields):
+                    urls.setdefault(u, None)
             if rng.random() < args.train_request_rate:
                 counts["train_requests_used"] += 1
                 for loc, value in train_normal_fields(fields, rng, args.max_cookies, args.max_json,
                                                      args.train_headers):
                     counts["train_normal_fields_before_dedup"] += 1
+                    if args.swap_rate and len(value.strip()) >= 3:
+                        swap_pool.add((site, loc, value))
                     key = hashlib.blake2b(f"{loc}\0{value}".encode("utf-8", "surrogatepass"),
                                           digest_size=8).digest()
                     i = index.get(key)
@@ -286,8 +353,41 @@ def main():
             print(f"  {n:,} requests, {len(train):,} training fields", flush=True)
         if args.limit_requests and n >= args.limit_requests:
             break
-    del index
     counts["train_normal_fields"] = len(train)
+    counts["path_rule_train_requests"] = sum(rule_hits.values())
+
+    # v3 additions: normal fields in a separate list, so that the main random generator makes the
+    # same calls as for training-set-v2.
+    extra, extra_occ = [], []
+
+    def add_extra(loc, value, origin, copies):
+        key = hashlib.blake2b(f"{loc}\0{value}".encode("utf-8", "surrogatepass"),
+                              digest_size=8).digest()
+        i = index.get(key)
+        if i is not None:  # already a training field: count the copies there
+            if i >= 0:
+                occurrences[i] += copies
+            else:
+                extra_occ[-i - 1] += copies
+            counts[f"{origin}_already_present"] += 1
+            return
+        index[key] = -len(extra) - 1
+        extra.append((loc, value, 0, None, origin, None))
+        extra_occ.append(copies)
+        counts[f"{origin}_fields"] += 1
+
+    if args.base64:
+        for i in range(len(train)):
+            loc, value = train[i][0], train[i][1]
+            text = mf.base64_text(value)
+            if text and len(text.strip()) >= 3:
+                add_extra(loc, text, "base64-decoded", occurrences[i])
+    if args.url_values:
+        counts["url_values_distinct"] = len(urls)
+        url_list = list(urls)
+        for u in xrng.sample(url_list, min(args.url_values, len(url_list))):
+            add_extra(weighted(xrng, URL_LOCATIONS), u, "url-value", 1)
+    del index, urls
     for name in sites:
         counts[f"sites_{name}"] = len(sites[name])
 
@@ -303,16 +403,39 @@ def main():
             train.append((loc, value, 1, v["attack_type"], "attack-value", v["value_id"]))
             attack_locations[loc] += 1
     occurrences += [1] * (len(train) - len(occurrences))
+    if args.swap_rate and swap_pool.items:
+        n_swap = round(args.swap_rate * sum(attack_locations.values()))
+        pool, sdirs = swap_pool.items, swap_dirs.items or [("", "/")]
+        swap_locations = collections.Counter()
+        for _ in range(3 * n_swap):
+            if counts["swap_fields"] >= n_swap:
+                break
+            v = xrng.choice(attacks["train"])
+            loc = location_for(xrng, v["attack_type"], v["meta"].get("flags"))
+            value = swap_value(xrng, loc, pool, sdirs)
+            if value is None or len(value.strip()) < 3:
+                counts["swap_skipped"] += 1
+                continue
+            extra.append((loc, value, 0, None, "swap", None))
+            extra_occ.append(1)
+            counts["swap_fields"] += 1
+            swap_locations[loc] += 1
+        counts.update({f"swap_location:{k}": n for k, n in swap_locations.items()})
     order = list(range(len(train)))
     rng.shuffle(order)  # same permutation as shuffling train itself
-    labels = collections.Counter(t[2] for t in train)
+    rows = [(train, occurrences, i) for i in order]
+    if extra:  # mix the v3 fields in with their own generator
+        rows += [(extra, extra_occ, j) for j in range(len(extra))]
+        xrng.shuffle(rows)
+    labels = collections.Counter(t[2] for t in train) + collections.Counter(t[2] for t in extra)
     types = collections.Counter(t[3] for t in train if t[2] == 1)
+    origins = collections.Counter(t[4] for t in train) + collections.Counter(t[4] for t in extra)
     with cf.JsonlWriter(out_dir / "train-fields.jsonl.gz", lambda r: None) as w:
-        for i in order:
-            loc, value, label, attack_type, origin, value_id = train[i]
+        for table, occ, i in rows:
+            loc, value, label, attack_type, origin, value_id = table[i]
             w.write({"location": loc, "value": value, "label": label, "attack_type": attack_type,
-                     "origin": origin, "value_id": value_id, "count": occurrences[i]})
-    del train, occurrences
+                     "origin": origin, "value_id": value_id, "count": occ[i]})
+    del train, occurrences, extra, extra_occ, rows
     print(f"train: {dict(labels)}")
 
     for split in ("val", "test"):
@@ -333,8 +456,14 @@ def main():
                "Attack values: label 1 only, at most 4,096 characters; label-0 values are "
                "training normal fields.",
                "val/test requests: normal (untouched), attack (one injected field), swap (one "
-               "field replaced by a normal value from another site)."],
+               "field replaced by a normal value from another site).",
+               "v3 normal fields (origins url-value, swap, base64-decoded) come from training "
+               "sites only and use their own random generator; val/test are as in "
+               "training-set-v2."],
         extra={"args": vars(args), "train_attack_locations": dict(attack_locations.most_common()),
+               "origins": dict(origins.most_common()),
+               "path_rule": {"version": pr.RULE_VERSION,
+                             "train_requests_matched": dict(rule_hits.most_common())},
                "sites": {k: sorted(v) for k, v in sites.items() if k != "train"}})
 
 

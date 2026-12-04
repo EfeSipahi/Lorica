@@ -11,10 +11,20 @@ Header options (which header fields are scored; see docs/model-plan.md):
 
 Normalization version 2 (baseline-v2 and later) also changes "+" to a space, because the
 splitter does not form-decode the path and the Referer path.
+
+Feature version 2 (baseline-v3) adds four columns after the location columns: the number of
+extra decoding passes that changed the text (0, 1 or 2, one column each) and log(1 + length) / 8
+of the value. Feature version 1 (baseline-v1 and v2) has only the n-grams and the location.
+A model file stores its feature version; a file without one has version 1.
+
+base64_text() finds base64 tokens in a value and returns the readable text inside them. From
+baseline-v3, such text is scored as one more value at the same location (field score = max).
 """
 
 from __future__ import annotations
 
+import base64
+import binascii
 import functools
 import html
 import multiprocessing
@@ -23,6 +33,8 @@ import shutil
 import sys
 from pathlib import Path
 from urllib.parse import unquote
+
+import math
 
 import numpy as np
 import scipy.sparse as sp
@@ -48,11 +60,23 @@ FIXED_HEADERS = frozenset({
 })
 HEADER_OPTIONS = ("A", "B", "C")
 NORM_VERSION = 2  # 1: baseline-v1 (no "+" change); a model file stores its version
+FEATURE_VERSION = 2  # 1: baseline-v1 and v2; 2: baseline-v3 (decoding passes and length)
+EXTRA_COLUMNS = {1: 0, 2: EXTRA_DECODE_PASSES + 1 + 1}
+LENGTH_SCALE = 8.0
 
 _WS = re.compile(r"\s+")
 _PERCENT = re.compile(r"%[0-9A-Fa-f]{2}|%u[0-9A-Fa-f]{4}")
 _ENTITY = re.compile(r"&(#\d+|#[xX][0-9A-Fa-f]+|[A-Za-z]+);")
 _SURROGATE = re.compile("[\ud800-\udfff]")
+# base64: a run of 16 or more characters of the standard or the URL-safe alphabet.
+_B64_TOKEN = re.compile(r"[A-Za-z0-9+/_-]{16,}={0,2}")
+_HEX_OR_DIGITS = re.compile(r"[0-9A-Fa-f]+")
+_READABLE_RUN = re.compile(r"[\x20-\x7e]{5,}")
+_WORDISH = re.compile(r"[A-Za-z0-9 ./_:-]")
+B64_MIN_TEXT = 8      # readable characters needed to accept the decoded text
+B64_WORDISH = 0.9     # share of letters, digits, space and ./_:- in a kept binary run
+B64_MAX_TOKENS = 3    # the longest tokens of a value that are tried
+B64_MAX_VALUE = 16384  # longer values are not searched
 
 _VECTORIZER = HashingVectorizer(analyzer="char", ngram_range=NGRAMS, n_features=N_HASH,
                                 alternate_sign=False, norm="l2", lowercase=False,
@@ -90,7 +114,13 @@ def _unquote_u(text: str) -> str:
 def normalize(value: str, version: int = NORM_VERSION) -> str:
     """Lower case, up to two more decoding passes, white space as one space, length limit.
     Version 2 also changes "+" to a space."""
+    return normalize_passes(value, version)[0]
+
+
+def normalize_passes(value: str, version: int = NORM_VERSION):
+    """normalize() and the number of extra decoding passes that changed the text (0-2)."""
     text = value
+    passes = 0
     for _ in range(EXTRA_DECODE_PASSES):
         before = text
         if _PERCENT.search(text):
@@ -99,6 +129,7 @@ def normalize(value: str, version: int = NORM_VERSION) -> str:
             text = html.unescape(text)
         if text == before:
             break
+        passes += 1
     text = text.lower()
     if version >= 2:
         text = text.replace("+", " ")
@@ -107,31 +138,100 @@ def normalize(value: str, version: int = NORM_VERSION) -> str:
         text = _SURROGATE.sub("�", text)
     if len(text) > MAX_CHARS:
         text = text[:HEAD] + text[-TAIL:]
-    return text
+    return text, passes
 
 
-def transform(pairs, version: int = NORM_VERSION) -> sp.csr_matrix:
-    """pairs: list of (location, value). Returns a CSR matrix with N_HASH + 11 columns."""
-    texts = [normalize(v, version) for _, v in pairs]
-    grams = _VECTORIZER.transform(texts)
+def n_columns(feature_version: int = 1) -> int:
+    return N_HASH + len(LOCATIONS) + EXTRA_COLUMNS[feature_version]
+
+
+def transform(pairs, version: int = NORM_VERSION, feature_version: int = 1) -> sp.csr_matrix:
+    """pairs: list of (location, value). Returns a CSR matrix with n_columns() columns:
+    N_HASH n-gram columns, 11 location columns, and for feature version 2 three columns for the
+    decoding passes and one for the length."""
+    done = [normalize_passes(v, version) for _, v in pairs]
+    grams = _VECTORIZER.transform([t for t, _ in done])
     n = len(pairs)
+    rows = np.arange(n)
     cols = np.fromiter((LOCATION_INDEX[loc] for loc, _ in pairs), dtype=np.int32, count=n)
-    loc = sp.csr_matrix((np.ones(n, dtype=np.float32), (np.arange(n), cols)),
+    loc = sp.csr_matrix((np.ones(n, dtype=np.float32), (rows, cols)),
                         shape=(n, len(LOCATIONS)))
-    return sp.hstack([grams, loc], format="csr", dtype=np.float32)
+    if feature_version == 1:
+        return sp.hstack([grams, loc], format="csr", dtype=np.float32)
+    if feature_version != 2:
+        raise ValueError(f"unknown feature version {feature_version}")
+    k = EXTRA_DECODE_PASSES + 1
+    passes = sp.csr_matrix((np.ones(n, dtype=np.float32),
+                            (rows, np.fromiter((p for _, p in done), dtype=np.int32, count=n))),
+                           shape=(n, k))
+    length = np.fromiter((math.log1p(len(v)) / LENGTH_SCALE for _, v in pairs),
+                         dtype=np.float32, count=n)
+    return sp.hstack([grams, loc, passes, sp.csr_matrix(length.reshape(-1, 1))],
+                     format="csr", dtype=np.float32)
+
+
+def _decode_b64(token: str):
+    core = token.rstrip("=")
+    if len(core) % 4 == 1 or _HEX_OR_DIGITS.fullmatch(core):
+        return None  # not base64 length, or a hex string / number (ids, hashes)
+    url_safe = "-" in core or "_" in core
+    if url_safe and ("+" in core or "/" in core):
+        return None  # mixed alphabets: a path or a word, not base64
+    try:
+        return base64.b64decode(core + "=" * (-len(core) % 4),
+                                altchars=b"-_" if url_safe else None, validate=True)
+    except (binascii.Error, ValueError):
+        return None
+
+
+def base64_text(value: str):
+    """The readable text inside the base64 tokens of a value, or None.
+
+    At most the B64_MAX_TOKENS longest tokens (16 or more characters) are decoded. Text that is
+    valid UTF-8 and mostly printable is kept whole. From other bytes (binary formats such as
+    serialized objects) the runs of 5 or more printable ASCII characters that are mostly letters,
+    digits, spaces and ./_:- (names, paths, commands) are kept, joined by spaces. The result needs
+    at least B64_MIN_TEXT characters, so random ids and binary data usually give None."""
+    if len(value) < 16 or len(value) > B64_MAX_VALUE:
+        return None
+    # Longest first; equal lengths in text order. A set alone has no fixed order (str hashes
+    # change per process), so without the second key two runs could pick other tokens.
+    tokens = sorted(set(_B64_TOKEN.findall(value)), key=lambda s: (-len(s), s))[:B64_MAX_TOKENS]
+    parts = []
+    for token in tokens:
+        raw = _decode_b64(token)
+        if not raw:
+            continue
+        try:
+            text = raw.decode("utf-8")
+            if sum(c.isprintable() or c in "\t\r\n" for c in text) >= 0.9 * len(text):
+                parts.append(text)
+                continue
+        except UnicodeDecodeError:
+            pass
+        parts.extend(run for run in _READABLE_RUN.findall(raw.decode("latin-1"))
+                     if len(_WORDISH.findall(run)) >= B64_WORDISH * len(run))
+    text = " ".join(parts)
+    if sum(not c.isspace() for c in text) < B64_MIN_TEXT:
+        return None
+    return text
 
 
 class ParallelTransform:
     """Runs transform() on several processes. Use as a context manager."""
 
-    def __init__(self, workers: int = 4, version: int = NORM_VERSION):
+    def __init__(self, workers: int = 4, version: int = NORM_VERSION, feature_version: int = 1):
         self.workers = workers
         self.pool = None
-        self.fn = functools.partial(transform, version=version)
+        self.fn = functools.partial(transform, version=version, feature_version=feature_version)
 
     def __enter__(self):
+        # "forkserver", not "fork": a forked worker starts as a copy of the caller. The caller
+        # often holds GB of loaded data, and Python touches those pages, so each worker
+        # slowly got its own copy (v3 training: 4 workers of 1.5-2.6 GB, out of memory).
+        # The hashing is the same in every process, so the results do not change.
         if self.workers > 1:
-            self.pool = multiprocessing.get_context("fork").Pool(self.workers)
+            self.pool = multiprocessing.get_context("forkserver").Pool(self.workers)
         return self
 
     def __exit__(self, *exc):

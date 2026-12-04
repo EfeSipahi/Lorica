@@ -1,4 +1,4 @@
-"""Compare open-appsec (basic "Simple model") with baseline-v2 on samples of the six test sets.
+"""Compare open-appsec (basic "Simple model") with our model on samples of the six test sets.
 
 Needs the open-appsec stack of tools/openappsec/ (see docs/openappsec-comparison.md):
 NGINX with the open-appsec attachment on 127.0.0.1:8088, detect-learn mode, events as JSON in the
@@ -31,6 +31,12 @@ Run from the repository root (the stack must be up):
     .venv/bin/python -I scripts/compare_openappsec.py --analyze-only    # results from saved files
     .venv/bin/python -I scripts/compare_openappsec.py --collect-only [--logs-dir DIR]
         # read the events again from the agent log files (or a copy of them), then the results
+    .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v3 \
+        --results-name openappsec-compare-v3
+        # another model against the saved replay and events; the results go to a new folder
+
+When the scores of the model have the sensitive-path rule (path_rule, from baseline-v3), the
+results also give "option C OR rule" at the validation threshold.
 
 The agent rotates its log files about once a minute (.logN.0.gz, .logN.1.gz, ...) and keeps only
 a few parts. The script reads all parts, and records whether they still reach back to the start
@@ -382,6 +388,13 @@ def evaluate(rows, thresholds):
             ours["detection_at_openappsec_false_alarms"] = {
                 level: rate(s[attack] > matched_t[o][level]) for level in CONF_LEVELS}
         res["ours"][o] = ours
+    if any(r.get("rule") is not None for r in rows):
+        rule = np.array([bool(r.get("rule")) for r in rows])
+        either = rule | (np.array([r["score_C"] for r in rows]) > thresholds["C"])
+        res["ours"]["C_or_rule"] = {"detection": rate(either[attack]),
+                                    "false_alarms": rate(either[normal]),
+                                    "rule_detection": rate(rule[attack]),
+                                    "rule_false_alarms": rate(rule[normal])}
 
     # Attacks found by each side: open-appsec at the default level, ours (B) at the validation
     # threshold and at the false-alarm rate of open-appsec's default level.
@@ -412,6 +425,10 @@ def evaluate(rows, thresholds):
             entry[f"ours_{o}_validation"] = rate(s > thresholds[o])
             if n_normal:
                 entry[f"ours_{o}_same_false_alarms"] = rate(s > matched_t[o][DEFAULT_LEVEL])
+        if "C_or_rule" in res["ours"]:
+            rule = np.array([bool(r.get("rule")) for r in rs])
+            sc = np.array([r["score_C"] for r in rs])
+            entry["ours_C_or_rule_validation"] = rate(rule | (sc > thresholds["C"]))
         per_type[name] = entry
     res["per_attack_type"] = per_type
     res["openappsec_incident_types"] = {
@@ -436,7 +453,7 @@ def evaluate_all(replay, events, scores, thresholds):
             base.append({"label": r["label"], "attack_types": r["attack_types"],
                          "xwad": r["xwad"], "oas_rank": conf_rank(ev and ev["eventConfidence"]),
                          "oas_type": ev and ev["waapIncidentType"],
-                         "score_B": sc["B"], "score_C": sc["C"]})
+                         "score_B": sc["B"], "score_C": sc["C"], "rule": sc.get("rule")})
         variants = {"original": base}
         if source == "srbh-2020":
             variants["x-wad"] = [dict(r, label=1, attack_types=["x-wad"]) if r["xwad"] else r
@@ -462,7 +479,8 @@ def load_scores(model, source, wanted):
     out = {}
     for r in cf.read_jsonl(path):
         if r["sample_id"] in wanted:
-            out[r["sample_id"]] = {"B": r["score_B"], "C": r["score_C"]}
+            out[r["sample_id"]] = {"B": r["score_B"], "C": r["score_C"],
+                                   "rule": (r["path_rule"] or "") if "path_rule" in r else None}
     return out, path
 
 
@@ -552,6 +570,9 @@ def main():
                     help="do not replay; read the events again from --logs-dir, then the results")
     ap.add_argument("--name", default="openappsec-compare-v1", help="output folder")
     ap.add_argument("--model", default="baseline-v2")
+    ap.add_argument("--results-name", default=None,
+                    help="with --analyze-only: write the results to this new folder (the replay "
+                         "and the events stay in --name)")
     ap.add_argument("--per-class", type=int, default=5000)
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--canary-every", type=int, default=250)
@@ -569,6 +590,8 @@ def main():
     args = ap.parse_args()
 
     out_dir = mf.MODEL_DIR / args.name
+    if args.results_name and not args.analyze_only:
+        sys.exit("--results-name needs --analyze-only")
     if args.analyze_only or args.collect_only:
         if not (out_dir / "replay.jsonl.gz").exists():
             sys.exit(f"missing {cf.rel(out_dir / 'replay.jsonl.gz')}")
@@ -639,7 +662,13 @@ def main():
         print("WARNING: the agent log files do not reach back to the start of the replay; "
               "events were lost (see the module doc)")
 
+    if args.results_name:
+        inputs_dir = out_dir
+        out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.results_name, args.force)
     inputs = [cf.COMMON_DIR / f"{s}-v1" / "requests.jsonl.gz" for s in TEST_SOURCES]
+    if args.results_name:
+        inputs += [inputs_dir / "replay.jsonl.gz", inputs_dir / "events.jsonl.gz",
+                   inputs_dir / "openappsec-info.json"]
     inputs += score_paths + [mf.MODEL_DIR / args.model / "model.joblib",
                              OAS_DIR / "docker-compose.yaml",
                              OAS_DIR / "appsec-localconfig" / "local_policy.yaml",
@@ -655,7 +684,7 @@ def main():
                "open-appsec: a request is flagged at a level when it has a Web Request event "
                "with eventConfidence at that level or higher. Prevent mode with "
                "minimumConfidence 'high' (the default) blocks High and Very High.",
-               "Ours: request score = highest field score of baseline-v2; alarm = score > "
+               f"Ours: request score = highest field score of {args.model}; alarm = score > "
                "threshold. 'detection_at_openappsec_false_alarms' sets our threshold on the "
                "normal sample so that we have at most as many false alarms as open-appsec.",
                "open-appsec ran in detect-learn mode: its online learning saw the test traffic."],
