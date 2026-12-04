@@ -61,7 +61,7 @@ share of attacks that the model finds.
 - **One change at a time:** switches for origins, type cap, weights, alpha, passes, extra feature
   columns, base64 and the threshold method. None of them needs a new training set. New training
   data (the fixes below) needs a new training set and a new cache. See the
-  [test method](model-plan.md#test-method-seed-runs). We did not run these changes yet.
+  [test method](model-plan.md#test-method-seed-runs). Step A (below) ran them.
 - **Results:** [seed runs](model-results.md#seed-runs).
 
 Measured times. The memory peak includes the file cache; the limit was 6.2 GB of RAM and
@@ -90,13 +90,48 @@ What the seed runs show:
   had 18 fewer training fields. So small changes of the training set can matter more than the
   seed, or 5 seeds are not enough. We cannot tell which yet.
 
+### Step A: done (4 December 2026)
+
+We trained v3 again 8 times, each time with one v3 change turned off, with the same 5 seeds as
+`seeds-v3` (2026–2030). One more run turned off three changes together. Each run took 12–15
+minutes; with the cache (159 s), all runs took about 2 hours. The threshold method, options B and
+C and the path rule needed no run: `seeds-v3` has them. Details and tables:
+[ablations](model-results.md#ablations-one-change-at-a-time). Commands:
+[one change at a time](model-plan.md#one-change-at-a-time).
+
+An effect is "clear" when at least 4 of 5 seeds agree in sign and the mean is larger than the
+v3 seed spread. What the ablations show:
+
+- **ECML false alarms (option B, 7.8% → 11.6%):** no single change is a clear cause. Swap values,
+  the sqrt weight and alpha 1e-6 cause it together: with all three off, ECML false alarms fall to
+  3.1%. But then the validation threshold goes back to the v2 level, and detection falls
+  everywhere (validation option C 98.4% → 91.2%, ModSec-WP option B 92.1% → 78.3%). Any one of
+  the three keeps the threshold low, so a single run shows only a small effect. Of the three,
+  alpha 1e-6 has the most stable single effect (all 5 seeds, and a lower ECML AUC with option B).
+- **ModSec-WP (option B, 81% → 92%):** swap values are the clear single cause (+3.6 points with
+  option B, +7.3 with option C). With option C, the type cap (+4.2) and alpha 1e-6 (+3.1) are
+  clear too.
+- **No measurable effect:** the decoding-pass feature and the length feature. URL values give
+  only fewer option B false alarms on ModSec-WP and ATRDF; base64 gives only a small AUC loss on
+  SR-BH X-WAD (test sets only).
+- **Validation:** no single change hurts it measurably. The three changes together clearly help
+  it (option C detection +7.2 points, AUC +0.014).
+- **v4 base: v3 as it is** (not trained; it is the same as v3). The fixes below are measured
+  against it. Fewer ECML false alarms must come from the fixes (normal header values), because
+  undoing the three changes also removes the detection.
+- **For the test method:** one change at a time can hide changes that stand in for each other.
+  Test such groups together too. Inside v3, the ECML false alarms of each seed follow its
+  validation threshold.
+- **Memory limit:** after a restart of WSL, the limit of the README did nothing. The command now
+  has `--slice=lorica.slice` and a test.
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
 |---|---|---|
 | `http://www.example.com` in a WordPress cookie scores 3.95. The URL values that v3 added are almost all `https://` | SR-BH: 383 of 400 sampled false alarms | Add normal `http://` URLs too, and URLs with paths and parameters |
 | `Cookie2: $Version="2"`: the `$`, `"` and `=` look like an injection | ECML: most of its 11.9% | Train with normal values of all standard headers, including the old cookie syntax (`$Version`, `$Path`) |
-| The cookie `ckm-ctx-sf=%2F`: the feature "decoded 1 time" makes it suspect | Validation: 31 requests | Remove the decoding-pass feature. It did not help detection ("decoded 2 times" got a negative weight) |
+| The cookie `ckm-ctx-sf=%2F`: the feature "decoded 1 time" makes it suspect | Validation: 31 requests | Remove the decoding-pass feature. It did not help detection ("decoded 2 times" got a negative weight). Step A: without it, no measurable change |
 | One threshold for all locations | All sets | A threshold for each location (query, cookie, header, …), all set on validation |
 
 ## Better detection
@@ -110,7 +145,7 @@ What the seed runs show:
 
 ## Order
 
-1. Step 1: faster training, several seeds, one change at a time.
+1. Step 1: faster training, several seeds, one change at a time. Done, with step A.
 2. The cheap fixes with the largest expected effect: `http://` URLs and normal header values
    (false alarms), long values in parts (log4shell), no decoding-pass feature.
 3. Deserialization and cmdi data.

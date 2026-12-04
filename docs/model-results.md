@@ -3,7 +3,9 @@
 Results of steps M1–M3 of the [model plan](model-plan.md): v1 and v2 on 3 December 2026, v3 on
 4 December 2026. The numbers come from `data/processed/model/baseline-v{1,2,3}/manifest.json`,
 `.../eval/manifest.json` and `data/processed/model/threshold-methods-v1/manifest.json`. The
-[seed runs](#seed-runs) come from `data/processed/model/seeds-v{2,3}/manifest.json`.
+[seed runs](#seed-runs) come from `data/processed/model/seeds-v{2,3}/manifest.json`, and the
+[ablations](#ablations-one-change-at-a-time) from `data/processed/model/ablation-v3-*/` and
+`data/processed/model/ablations-v3/manifest.json`.
 
 ## How to read the tables
 
@@ -86,7 +88,8 @@ False alarms on the 15,000 untouched validation requests, per option.
 ## What each v3 change did
 
 The nine changes were trained together, so the effect of one change cannot be separated
-exactly. The table gives the measured signs.
+exactly. The table gives the measured signs. Later, [step A](#ablations-one-change-at-a-time) measured each
+change alone, with 5 seeds.
 
 | # | Change | Result |
 |---|---|---|
@@ -234,6 +237,251 @@ The path rule has no seeds. "Model OR rule" uses the distinct threshold.
 - **For the next changes:** with v3, a gain of less than about 1 point on validation, 2 points on
   ECML, or 3 points on CSIC, SR-BH, ModSec-WP or ATRDF, is inside the seed spread. On the ModSecurity logs,
   even 14 points are inside it.
+
+## Ablations (one change at a time)
+
+Step A of the [improvement plan](improvement-plan.md), 4 December 2026. Each run is the v3 preset
+with one change turned off. All runs use the v3 cache and the same 5 seeds (2026–2030) as
+`seeds-v3`. The numbers come from `data/processed/model/ablation-v3-*/manifest.json` and
+`data/processed/model/ablations-v3/manifest.json` (`scripts/compare_ablations.py`).
+
+How to read the tables:
+
+- The **effect** of a v3 change is v3 minus the run without it, for each seed, in points. A
+  positive detection effect: with the change, the model finds more attacks. A positive
+  false-alarm effect: with the change, the model gives more false alarms.
+- Each cell gives the mean of the 5 differences, the lowest and the highest difference, and the
+  number of seeds that have the sign of the mean.
+- **Bold** means "clear": at least 4 of 5 seeds have the sign of the mean, and the mean is larger
+  than the v3 seed spread on that set (the last row). All other effects are "not measurable",
+  also when all 5 seeds agree.
+- Only validation may choose a setting. The test sets show an effect, but they do not choose.
+- The threshold method needs no run: its row is distinct minus request, inside `seeds-v3`.
+  Options B and C and the path rule need no run either, because each manifest has them.
+
+### The runs
+
+| Run | The v3 change that the run turns off | Training rows | Time | Memory peak |
+|---|---|---|---|---|
+| `no-url` | URL values: 41,214 training rows of origin `url-value` | 1,582,446 | 713 s | not known |
+| `no-swap` | Swap values: 88,885 training rows of origin `swap` | 1,534,775 | 734 s | not known |
+| `no-typecap` | Type cap 25% (the run has no cap) | 1,623,660 | 749 s | 5.07 GB, swap 0.005 GB |
+| `no-passes` | Decoding-pass feature (3 columns set to 0) | 1,623,660 | 794 s | 5.11 GB, swap 0.02 GB |
+| `no-length` | Length feature (1 column set to 0) | 1,623,660 | 781 s | 5.67 GB, swap 0.01 GB |
+| `no-base64` | base64 (see below) | 1,585,685 | 701 s | 5.70 GB, swap 0.002 GB |
+| `log-weight` | Normal weight sqrt(copies); the run uses the v2 weight 1 + ln(copies) | 1,623,660 | 770 s | 5.72 GB, swap 0 |
+| `alpha-2e-6` | alpha 1e-6; the run uses the v2 alpha 2e-6 | 1,623,660 | 754 s | 5.09 GB, swap 0.005 GB |
+| `fa-trio` | Swap values, the sqrt weight and alpha 1e-6 together | 1,534,775 | 859 s | 5.97 GB, swap 0.03 GB |
+
+The base64 run removes two things: the 37,975 training rows of decoded normal base64 text (origin
+`base64-decoded`), and, at scoring time, the decoded text as an extra scored value.
+
+The v3 training set has 168,074 more normal rows than the v2 set (exactly the three origins:
+41,214 + 88,885 + 37,975) and the same 177,770 attack rows. So these runs and the threshold
+method cover all differences between the v2 and the v3 model.
+
+The time is the run time in the manifest. Building the cache took 159 s; all runs together took
+about 2 hours. The memory peak (10^9 bytes) includes the file cache. The first two runs had no
+working memory limit (see [Problems](#problems-during-the-ablations)), so their memory peak is
+not known.
+
+### Option C
+
+The effect of each v3 change, in points.
+
+| v3 change | Validation det. | Validation FA | Injected test det. | ModSec-WP det. | ECML FA | SR-BH X-WAD det. | ATRDF det. | ModSecurity logs det. | ModSecurity logs, model OR rule |
+|---|---|---|---|---|---|---|---|---|---|
+| URL values (training) | −0.23 (−1.07 to +0.08) 3/5 | −0.32 (−1.32 to +0.24) 3/5 | −0.24 (−1.14 to +0.18) 3/5 | +1.76 (−2.27 to +8.40) 2/5 | −2.02 (−8.67 to +1.94) 3/5 | −1.32 (−5.88 to +1.28) 4/5 | −0.98 (−6.51 to +2.88) 3/5 | −6.99 (−36.95 to +2.49) 3/5 | −1.03 (−5.36 to +0.28) 2/5 |
+| Swap values (training) | +0.02 (−0.20 to +0.22) 2/5 | −0.24 (−1.00 to +1.24) 3/5 | +0.04 (−0.23 to +0.39) 3/5 | **+7.34 (+3.69 to +8.82) 5/5** | +1.94 (−0.76 to +3.89) 4/5 | +0.39 (−1.59 to +2.48) 2/5 | +0.53 (−0.26 to +2.82) 3/5 | −1.00 (−12.75 to +6.45) 3/5 | −0.27 (−2.22 to +0.57) 3/5 |
+| Type cap 25% | −0.26 (−0.42 to −0.14) 5/5 | −0.58 (−1.21 to +0.18) 4/5 | −0.26 (−0.44 to −0.14) 5/5 | **+4.18 (+0.16 to +9.01) 5/5** | −0.45 (−2.64 to +2.34) 4/5 | −0.41 (−0.74 to −0.07) 5/5 | +0.28 (−0.52 to +2.46) 2/5 | −3.58 (−13.17 to +1.05) 4/5 | +0.25 (−0.39 to +1.98) 1/5 |
+| Decoding-pass feature | −0.01 (−0.19 to +0.29) 3/5 | −0.15 (−1.28 to +0.19) 2/5 | −0.07 (−0.29 to +0.19) 3/5 | +0.08 (−0.44 to +0.94) 3/5 | +0.40 (−1.40 to +3.55) 3/5 | −0.19 (−0.62 to +0.37) 3/5 | −0.67 (−3.20 to +0.18) 2/5 | −0.29 (−1.13 to +0.56) 3/5 | −0.03 (−0.15 to +0.09) 3/5 |
+| Length feature | +0.09 (−0.08 to +0.30) 2/5 | +0.09 (−0.25 to +1.00) 1/5 | +0.05 (−0.09 to +0.18) 3/5 | −0.06 (−0.28 to +0.24) 3/5 | −0.62 (−1.19 to +0.09) 4/5 | −0.27 (−0.84 to +0.06) 4/5 | +0.67 (−0.02 to +3.09) 4/5 | −1.90 (−8.27 to +2.15) 4/5 | −0.50 (−2.31 to +0.15) 4/5 |
+| base64 (training rows and scoring) | +0.04 (−0.36 to +0.51) 3/5 | −0.49 (−1.40 to +0.09) 3/5 | +0.04 (−0.28 to +0.40) 2/5 | −0.02 (−2.32 to +3.44) 3/5 | +0.10 (−2.44 to +3.00) 3/5 | −0.75 (−2.42 to +1.39) 4/5 | −1.07 (−3.61 to +3.05) 3/5 | +0.89 (−10.55 to +12.71) 2/5 | +0.79 (+0.28 to +1.30) 5/5 |
+| Normal weight sqrt (v2: log) | +0.23 (+0.12 to +0.35) 5/5 | +0.35 (+0.02 to +1.22) 5/5 | +0.16 (+0.04 to +0.29) 5/5 | +1.04 (+0.03 to +3.89) 5/5 | +0.74 (+0.07 to +1.13) 5/5 | +0.15 (−0.20 to +0.47) 4/5 | +0.84 (+0.15 to +3.01) 5/5 | +1.95 (+0.38 to +4.94) 5/5 | +0.69 (+0.12 to +2.57) 5/5 |
+| alpha 1e-6 (v2: 2e-6) | +0.47 (+0.32 to +0.68) 5/5 | +0.23 (−0.05 to +1.00) 2/5 | +0.45 (+0.24 to +0.68) 5/5 | **+3.13 (+0.68 to +7.71) 5/5** | +2.84 (+1.17 to +4.35) 5/5 | +0.70 (+0.43 to +0.93) 5/5 | +0.90 (+0.05 to +3.06) 5/5 | +10.91 (+6.48 to +12.84) 5/5 | +0.99 (+0.29 to +2.88) 5/5 |
+| Swap + sqrt + alpha 1e-6 together | **+7.17 (+4.70 to +9.58) 5/5** | +0.74 (+0.43 to +1.59) 5/5 | **+7.78 (+5.58 to +9.81) 5/5** | **+16.10 (+14.35 to +17.96) 5/5** | **+9.73 (+7.13 to +12.42) 5/5** | **+52.65 (+49.83 to +57.06) 5/5** | **+6.76 (+5.17 to +8.02) 5/5** | **+20.04 (+11.43 to +25.46) 5/5** | **+4.82 (+2.60 to +5.72) 5/5** |
+| Distinct threshold (v2: request) | −0.17 (−0.38 to +0.23) 4/5 | −0.01 (−0.43 to +1.19) 4/5 | −0.15 (−0.33 to +0.19) 4/5 | −0.52 (−2.05 to +1.39) 4/5 | −4.17 (−9.72 to +0.74) 4/5 | −0.92 (−1.80 to +0.32) 4/5 | −0.63 (−1.25 to +0.07) 4/5 | −4.90 (−12.02 to +1.00) 4/5 | – |
+| v3 seed spread | 0.85 | 1.16 | 0.96 | 2.47 | 5.04 | 2.81 | 3.44 | 14.00 | 2.92 |
+
+### Option B
+
+| v3 change | Validation det. | Validation FA | ModSec-WP det. | ECML FA | ECML det. | SR-BH X-WAD det. | ATRDF det. |
+|---|---|---|---|---|---|---|---|
+| URL values (training) | −0.25 (−0.99 to +0.22) 4/5 | −0.46 (−1.29 to +0.26) 4/5 | −0.34 (−2.99 to +5.37) 4/5 | −1.43 (−9.03 to +2.65) 3/5 | −0.67 (−2.91 to +1.40) 3/5 | −1.36 (−6.05 to +1.18) 4/5 | −1.53 (−6.64 to +2.71) 3/5 |
+| Swap values (training) | −0.06 (−0.42 to +0.33) 3/5 | −0.59 (−1.41 to +1.03) 4/5 | **+3.60 (−1.02 to +7.62) 4/5** | +0.73 (−3.21 to +5.07) 4/5 | −0.06 (−1.45 to +1.07) 2/5 | +0.26 (−1.88 to +2.70) 2/5 | −0.22 (−2.35 to +1.49) 3/5 |
+| Type cap 25% | −0.28 (−0.44 to −0.15) 5/5 | −0.65 (−1.18 to +0.00) 4/5 | +1.83 (−0.55 to +8.04) 3/5 | −0.92 (−2.43 to +0.14) 4/5 | −0.19 (−0.88 to +0.20) 3/5 | −0.46 (−0.87 to −0.24) 5/5 | −0.45 (−0.72 to −0.18) 5/5 |
+| Decoding-pass feature | −0.06 (−0.19 to +0.02) 3/5 | −0.26 (−1.27 to +0.02) 3/5 | −0.19 (−0.54 to +0.13) 4/5 | −0.65 (−2.63 to +0.33) 3/5 | −0.41 (−1.30 to +0.11) 4/5 | −0.36 (−0.83 to −0.12) 5/5 | −0.76 (−3.31 to +0.05) 4/5 |
+| Length feature | +0.05 (−0.02 to +0.21) 3/5 | −0.18 (−0.37 to +0.00) 4/5 | −0.01 (−0.16 to +0.18) 3/5 | −0.40 (−0.85 to +0.10) 4/5 | +0.09 (−0.18 to +0.27) 4/5 | −0.19 (−0.35 to +0.01) 4/5 | +0.23 (+0.03 to +0.46) 5/5 |
+| base64 (training rows and scoring) | −0.10 (−0.38 to +0.14) 3/5 | −1.00 (−1.92 to +0.38) 4/5 | −1.01 (−2.41 to +0.17) 4/5 | −1.55 (−6.56 to +3.36) 4/5 | −0.47 (−1.62 to +0.36) 3/5 | −1.32 (−3.23 to +0.43) 4/5 | −2.07 (−4.12 to +0.11) 3/5 |
+| Normal weight sqrt (v2: log) | +0.09 (−0.07 to +0.25) 4/5 | −0.01 (−0.73 to +0.55) 1/5 | +0.15 (+0.01 to +0.33) 5/5 | +0.49 (+0.00 to +0.85) 4/5 | +0.51 (+0.24 to +0.80) 5/5 | +0.06 (−0.35 to +0.46) 2/5 | +0.23 (+0.05 to +0.37) 5/5 |
+| alpha 1e-6 (v2: 2e-6) | +0.29 (+0.18 to +0.42) 5/5 | −0.06 (−0.38 to +0.16) 3/5 | +1.40 (+0.41 to +4.02) 5/5 | +1.55 (+0.40 to +2.80) 5/5 | +0.57 (+0.19 to +1.29) 5/5 | +0.61 (+0.28 to +1.00) 5/5 | +0.79 (−0.04 to +2.98) 4/5 |
+| Swap + sqrt + alpha 1e-6 together | **+2.94 (+2.01 to +4.42) 5/5** | +0.72 (+0.46 to +1.42) 5/5 | **+13.77 (+12.56 to +15.05) 5/5** | **+8.47 (+4.79 to +12.16) 5/5** | **+7.80 (+4.97 to +10.42) 5/5** | **+4.41 (+2.50 to +6.33) 5/5** | +2.88 (+1.52 to +4.95) 5/5 |
+| Distinct threshold (v2: request) | +0.02 (−0.18 to +0.40) 1/5 | +0.17 (−0.31 to +1.25) 1/5 | −0.03 (−1.64 to +2.05) 3/5 | −1.37 (−6.52 to +1.43) 4/5 | −0.24 (−1.62 to +1.01) 4/5 | −0.19 (−0.95 to +0.69) 4/5 | −0.19 (−0.68 to +0.11) 3/5 |
+| v3 seed spread | 0.90 | 1.10 | 2.60 | 7.30 | 3.10 | 3.28 | 3.72 |
+
+### AUC (option C)
+
+| v3 change | Validation | ModSec-WP | ECML | SR-BH X-WAD | ATRDF | CSIC |
+|---|---|---|---|---|---|---|
+| URL values (training) | −0.0000 (−0.0003 to +0.0003) 2/5 | +0.0021 (−0.0054 to +0.0083) 3/5 | −0.0020 (−0.0093 to +0.0034) 3/5 | −0.0109 (−0.0205 to +0.0047) 4/5 | +0.0095 (−0.0518 to +0.1030) 3/5 | −0.0018 (−0.0210 to +0.0153) 2/5 |
+| Swap values (training) | +0.0001 (−0.0004 to +0.0004) 3/5 | −0.0017 (−0.0037 to +0.0028) 4/5 | −0.0024 (−0.0092 to +0.0028) 3/5 | −0.0059 (−0.0165 to −0.0008) 5/5 | +0.0107 (−0.0315 to +0.1130) 2/5 | −0.0041 (−0.0134 to +0.0066) 3/5 |
+| Type cap 25% | +0.0001 (−0.0001 to +0.0002) 3/5 | −0.0013 (−0.0036 to +0.0008) 4/5 | −0.0019 (−0.0029 to −0.0008) 5/5 | −0.0077 (−0.0121 to −0.0032) 5/5 | −0.0014 (−0.0257 to +0.0225) 3/5 | −0.0026 (−0.0050 to −0.0003) 5/5 |
+| Decoding-pass feature | +0.0000 (+0.0000 to +0.0001) 2/5 | −0.0003 (−0.0020 to +0.0007) 2/5 | −0.0009 (−0.0026 to +0.0027) 4/5 | −0.0020 (−0.0049 to +0.0014) 4/5 | −0.0031 (−0.0247 to +0.0084) 3/5 | +0.0012 (−0.0019 to +0.0030) 4/5 |
+| Length feature | +0.0001 (+0.0001 to +0.0001) 5/5 | −0.0006 (−0.0028 to +0.0016) 3/5 | +0.0010 (+0.0000 to +0.0021) 4/5 | −0.0004 (−0.0012 to +0.0009) 3/5 | +0.0061 (−0.0026 to +0.0192) 4/5 | −0.0004 (−0.0011 to +0.0004) 4/5 |
+| base64 (training rows and scoring) | +0.0001 (−0.0001 to +0.0003) 4/5 | −0.0006 (−0.0072 to +0.0078) 3/5 | −0.0017 (−0.0041 to +0.0004) 4/5 | **−0.0136 (−0.0224 to −0.0086) 5/5** | +0.0360 (+0.0082 to +0.0947) 5/5 | +0.0001 (−0.0050 to +0.0065) 3/5 |
+| Normal weight sqrt (v2: log) | +0.0002 (+0.0001 to +0.0002) 5/5 | +0.0005 (−0.0014 to +0.0019) 3/5 | +0.0020 (+0.0002 to +0.0037) 5/5 | −0.0017 (−0.0081 to +0.0011) 2/5 | +0.0317 (+0.0114 to +0.0754) 5/5 | +0.0014 (+0.0009 to +0.0023) 5/5 |
+| alpha 1e-6 (v2: 2e-6) | +0.0005 (+0.0004 to +0.0006) 5/5 | −0.0009 (−0.0026 to +0.0006) 3/5 | −0.0036 (−0.0045 to −0.0029) 5/5 | −0.0038 (−0.0064 to −0.0022) 5/5 | −0.0020 (−0.0211 to +0.0070) 2/5 | +0.0020 (−0.0009 to +0.0040) 4/5 |
+| Swap + sqrt + alpha 1e-6 together | **+0.0136 (+0.0098 to +0.0189) 5/5** | −0.0039 (−0.0071 to −0.0013) 5/5 | **+0.0126 (+0.0072 to +0.0249) 5/5** | **+0.2074 (+0.1894 to +0.2164) 5/5** | **+0.1326 (+0.1052 to +0.1972) 5/5** | +0.0078 (+0.0014 to +0.0174) 5/5 |
+| v3 seed spread | 0.0008 | 0.0060 | 0.0048 | 0.0124 | 0.0919 | 0.0201 |
+
+"Det." is detection and "FA" is false alarms, in points. The last two rows of the first two
+tables: the "Distinct threshold" row needs no run (see above). Its path-rule cell is empty,
+because the script compares only the model there.
+
+### Other clear effects of single changes
+
+The tables show only some sets. These are all other clear effects of the single runs:
+
+- **URL values:** fewer option B false alarms on ModSec-WP (−1.49 points, −4.23 to −0.01,
+  5/5) and on ATRDF (−0.44, −2.04 to +0.15, 4/5).
+- **Type cap:** fewer false alarms on ATRDF (C −0.20, −0.88 to 0.00, 4/5; B −0.41, −1.19 to
+  0.00, 4/5). The v3 ATRDF false alarms are already almost 0.
+- **base64:** a lower AUC on SR-BH X-WAD (C −0.0136, −0.0224 to −0.0086, 5/5; B −0.0135).
+- **alpha 1e-6:** a lower ECML AUC with option B (−0.0045, −0.0061 to −0.0034, 5/5), and more
+  option B detection on the ModSecurity logs (+9.17, +4.36 to +14.14, 5/5).
+- **Distinct threshold:** fewer option C false alarms on the injected test (−0.13, 4/5),
+  ModSec-WP (−0.80, 4/5) and SR-BH X-WAD (−0.79, 4/5).
+
+### Options B and C, and the path rule (from `seeds-v3`)
+
+- **Option C minus option B:** more ECML detection (+2.96, +1.87 to +3.42, 5/5) and a higher
+  ECML AUC (+0.0236, +0.0227 to +0.0247, 5/5), and fewer false alarms on the injected test (−0.12, 5/5). All three are
+  clear. On validation, option C finds 0.19 points less and gives 0.19 points fewer false
+  alarms (5/5 each, not measurable).
+- **Model OR path rule minus the model alone (option C):** ModSecurity logs +64.93 (+60.44 to
+  +73.91) and CSIC +4.95, both clear. On ECML the rule adds +2.30 points of false alarms (2.22 to
+  2.37 on every seed). The rule has no seed, so this cost is almost fixed, but it is smaller than
+  the ECML spread, so our rule calls it "not measurable". On validation the rule adds +0.02
+  detection and no false alarms.
+
+### The combined run (swap + sqrt + alpha 1e-6 off together)
+
+The single runs pointed at swap values, the sqrt weight and alpha 1e-6 for the ECML false alarms,
+but each single effect was small. So one more run turned off all three together. The result is
+much larger than the sum of the three single effects:
+
+| | v2 | v3 | v3 without the three |
+|---|---|---|---|
+| Validation, option C (detection / false alarms) | 96.48 / 0.32 | 98.37 / 0.76 | 91.20 / 0.02 |
+| Validation, option B | 98.19 / 0.45 | 98.56 / 0.95 | 95.62 / 0.23 |
+| ModSec-WP detection, B / C | 81.02 / 78.69 | 92.08 / 91.58 | 78.31 / 75.48 |
+| ECML false alarms, B / C | 7.78 / 3.99 | 11.58 / 11.11 | 3.11 / 1.38 |
+| SR-BH X-WAD detection, C | 38.48 | 72.09 | 19.45 |
+| Distinct threshold on validation, B | 2.43–2.95 | 0.77–2.25 | 2.56–3.08 |
+| Distinct threshold on validation, C | 3.67–4.05 | 1.32–2.40 | 3.50–4.20 |
+
+v2 uses its own method (request) for the results and the distinct method for the thresholds
+in the last two rows. The values are means over the 5 seeds; the thresholds are the lowest and
+highest seed.
+
+- **The three changes stand in for each other.** Without all three, the distinct threshold goes
+  back to the v2 level, and option C again misses many attacks, as in v2. In each single run,
+  the threshold stays low (option C: 1.37–2.81 without swap values, 1.46–2.60 with the log
+  weight, 1.43–2.23 with alpha 2e-6). So any one of the three is enough, and a single run shows
+  only a small effect.
+- **Validation shows the effect.** Together the three changes give clearly more validation
+  detection (C +7.17, B +2.94) and a higher validation AUC (C +0.0136). So the change is in the
+  ranking, not only in the threshold. Validation false alarms rise too (C +0.74, B +0.72, 5/5),
+  but by our rule this is not measurable.
+
+### ECML false alarms with option B (7.8% → 11.6%)
+
+- Paired by seed, v3 minus v2 is +3.81 points (−0.36 to +7.41, 4/5). The v3 seeds alone go from
+  7.98% to 15.28%, a spread of 7.30 points. So with 5 seeds, our rule cannot show a single effect
+  of 1–2 points on this set.
+- **No single change is a clear cause.** The single effects do not add up: the 8 single runs
+  give −2.20 points together.
+- **Swap values, the sqrt weight and alpha 1e-6 together cause the rise.** Together they add
+  +8.47 points (+4.79 to +12.16, 5/5, clear), more than v3 minus v2. They do this mainly through
+  the lower threshold.
+- Of the three, **alpha 1e-6** has the most stable single effect: +1.55 (+0.40 to +2.80) with
+  option B and +2.84 (+1.17 to +4.35) with option C, all 5 seeds. It also lowers the ECML AUC
+  with option B (−0.0045, clear), and v3 minus v2 is −0.0049. Swap values (+0.73, 4/5) and the
+  sqrt weight (+0.49, 4/5) push in the same direction.
+- Inside v3, the threshold of each seed explains most of the spread. With option B, the seed
+  with the lowest threshold (0.77) has the most ECML false alarms (15.28%), and the seed with the
+  highest threshold (2.25) has the fewest (7.98%).
+- **The false alarms are the price of the detection.** Without the three changes, ECML detection
+  also falls, by 7.80 points (B) and 15.95 points (C), both clear, and so does validation
+  detection.
+
+### ModSec-WP detection with option B (81.0% → 92.1%)
+
+- Paired by seed, v3 minus v2 is +11.06 points (+9.62 to +12.72, 5/5).
+- **Swap values are the clear single cause:** +3.60 (−1.02 to +7.62, 4/5) with option B, and
+  +7.34 (+3.69 to +8.82, 5/5) with option C.
+- With option C, the **type cap** (+4.18, 5/5) and **alpha 1e-6** (+3.13, 5/5) are clear too.
+  With option B they are not measurable (+1.83 with 3/5; +1.40 with 5/5, below the spread).
+- Swap values, the sqrt weight and alpha 1e-6 together add +13.77 (B) and +16.10 (C), both clear.
+  So these three explain the whole rise.
+- These changes also make ModSec-WP stable. With all v3 changes, option C goes from 90.26% to
+  92.73%. Without swap values it goes from 81.71% to 89.04%, without the type cap from 81.25% to
+  91.73%, and without alpha 1e-6 from 82.55% to 91.21%.
+
+### Verdict per change
+
+"Validation" means that validation shows the effect. "Test only" means that only test sets show
+it; such an effect cannot choose a setting.
+
+| v3 change | Verdict | Where | Evidence |
+|---|---|---|---|
+| URL values | Helped a little | Fewer option B false alarms on ModSec-WP (−1.49) and ATRDF (−0.44). No measurable effect on detection or on validation | Test only |
+| Swap values | Helped | ModSec-WP detection (C +7.34, B +3.60). Alone, no measurable effect on validation | Test only (alone); validation (with the sqrt weight and alpha 1e-6) |
+| Type cap 25% | Helped | ModSec-WP detection (C +4.18), fewer ATRDF false alarms. On validation, all 5 seeds find slightly less (−0.26), below the spread | Test only |
+| Decoding-pass feature | No measurable effect | Nowhere | – |
+| Length feature | No measurable effect | Nowhere | – |
+| base64 | Hurt a little | Lower SR-BH X-WAD AUC (−0.0136). No measurable effect on detection or false alarms | Test only |
+| Normal weight sqrt | No measurable effect alone | Helped together with swap values and alpha 1e-6 | Validation (together) |
+| alpha 1e-6 | Helped and hurt | Helped: ModSec-WP (C +3.13), ModSecurity logs (B +9.17). Hurt: ECML AUC (B −0.0045); all 5 seeds also give more ECML false alarms, below the spread | Test only (alone); validation (together) |
+| Swap + sqrt + alpha 1e-6 | Helped, with a cost | Validation detection (C +7.17, B +2.94) and AUC (C +0.0136); detection on every test set. Cost: ECML false alarms (B +8.47, C +9.73), SR-BH X-WAD false alarms (C +3.84), injected-test false alarms (C +0.19, B +0.27) | Validation |
+| Distinct threshold | Helped | Fewer option C false alarms on the injected test, ModSec-WP and SR-BH X-WAD. No measurable effect on validation | Test only |
+| Option C (against B) | Helped | ECML detection (+2.96) and AUC, fewer injected-test false alarms | Test only |
+| Path rule | Helped, with a cost | ModSecurity logs (+64.93), CSIC (+4.95). Cost: +2.30 ECML false alarms on every seed | Test only |
+
+### v4 base (recommendation, not trained)
+
+**The v3 preset as it is:** option C, the distinct threshold and the path rule, with all eight
+v3 training and feature changes.
+
+- No change hurts validation measurably. Validation clearly supports swap values, the sqrt
+  weight and alpha 1e-6 together.
+- These three also cause the higher ECML false alarms. But any one of them is enough on
+  validation, and validation cannot choose which one to drop. Only test sets show a difference
+  (alpha 1e-6 lowers the ECML AUC, but it helps ModSec-WP), and the test sets must not choose.
+  If a later step must lower the ECML false alarms with a setting, alpha 2e-6 is the first
+  candidate to test.
+- The planned fixes (normal header values such as `Cookie2: $Version`, `http://` URLs) are the
+  way to lower the ECML and SR-BH false alarms. Undoing the three changes would remove the
+  detection too.
+- The decoding-pass and length features had no measurable effect. The plan already removes the
+  decoding-pass feature as a fix; step A shows that this costs nothing measurable. That fix is
+  not part of the base.
+- Keep base64: its only clear effect is a small AUC loss on SR-BH X-WAD (test only), and the
+  planned deserialization fix needs the decoded text.
+
+**For the test method:** one change at a time can hide changes that stand in for each other.
+Here, any one of three changes kept the threshold low. So a later step should also test such
+groups together.
+
+### Problems during the ablations
+
+- After a restart of WSL, `systemd-run --user --scope -p MemoryMax=...` put the run into
+  `app.slice`, and there the memory controller was off. So the limit did nothing, and the first
+  two runs (URL values, swap values) have no memory peak. The fix: `--slice=lorica.slice`. A
+  test (600 MB under a 300 MB limit) must stop with "Killed". The [README](../README.md) now
+  has this command and the test.
+- The first chain of runs was stopped after the swap run, and a new chain with the fix ran the
+  rest. The swap run had finished normally.
 
 ## v3 findings
 

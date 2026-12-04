@@ -203,8 +203,29 @@ Commands (one change, the v3 cache must exist):
 .venv/bin/python -I scripts/feature_cache.py delete --set training-set-v3
 ```
 
+The ablation runs of step A (each run turns off one v3 change; the v3 cache must exist):
+
+```bash
+P=".venv/bin/python -I scripts/seed_runs.py --preset v3"
+$P --name ablation-v3-no-url --exclude-origin url-value
+$P --name ablation-v3-no-swap --exclude-origin swap
+$P --name ablation-v3-no-typecap --type-cap 0
+$P --name ablation-v3-no-passes --drop-features passes
+$P --name ablation-v3-no-length --drop-features length
+$P --name ablation-v3-no-base64 --exclude-origin base64-decoded --no-base64
+$P --name ablation-v3-log-weight --normal-weight log
+$P --name ablation-v3-alpha-2e-6 --alpha 2e-6
+$P --name ablation-v3-fa-trio --exclude-origin swap --normal-weight log --alpha 2e-6
+.venv/bin/python -I scripts/compare_ablations.py
+```
+
+`compare_ablations.py` compares each run with `seeds-v3`, paired by seed, and writes
+`data/processed/model/ablations-v3/manifest.json`. It also gives the effect of the threshold
+method (distinct against request), from `seeds-v3` alone.
+
 Run each step with the memory limit of the README. The results are in
-[model results](model-results.md#seed-runs).
+[model results](model-results.md#seed-runs) and
+[ablations](model-results.md#ablations-one-change-at-a-time).
 
 ## Steps
 

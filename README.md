@@ -55,9 +55,14 @@ without a limit, the machine can swap and stop responding for hours. Set `Memory
 
 ```bash
 export XDG_RUNTIME_DIR=/run/user/$(id -u)   # only needed in a shell without a login session
-systemd-run --user --scope -p MemoryMax=6200M -p MemorySwapMax=1536M \
+systemd-run --user --scope --slice=lorica.slice -p MemoryMax=6200M -p MemorySwapMax=1536M \
   .venv/bin/python -I scripts/train_model.py
 ```
+
+Keep `--slice=lorica.slice`. Without it, the scope goes to `app.slice`, and on some starts of
+WSL the memory controller is not on there: then the limit does nothing. To check the limit,
+run `systemd-run --user --scope --slice=lorica.slice -p MemoryMax=300M -p MemorySwapMax=0
+.venv/bin/python -c "bytearray(600 * 2**20)"`. This test must stop with "Killed".
 
 The defaults make `training-set-v3` and `baseline-v3`. The [model plan](docs/model-plan.md#versions)
 gives the commands for v1 and v2. The outputs go to `data/processed/model/` (about 860 MB for
