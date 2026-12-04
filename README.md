@@ -17,6 +17,8 @@ beside the model.
 - [Model results](docs/model-results.md): results of baseline v1, v2 and v3 and the next steps.
 - [open-appsec comparison](docs/openappsec-comparison.md): the open-appsec basic model against
   baseline v2 and v3 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
+- [Improvement plan](docs/improvement-plan.md): the known causes of missed attacks and false
+  alarms after v3, the fix for each cause, and the test method (step 1).
 
 To make the processed data again (from the project root, after the download):
 
