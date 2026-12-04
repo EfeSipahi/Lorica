@@ -2,7 +2,8 @@
 
 Results of steps M1–M3 of the [model plan](model-plan.md): v1 and v2 on 3 December 2026, v3 on
 4 December 2026. The numbers come from `data/processed/model/baseline-v{1,2,3}/manifest.json`,
-`.../eval/manifest.json` and `data/processed/model/threshold-methods-v1/manifest.json`.
+`.../eval/manifest.json` and `data/processed/model/threshold-methods-v1/manifest.json`. The
+[seed runs](#seed-runs) come from `data/processed/model/seeds-v{2,3}/manifest.json`.
 
 ## How to read the tables
 
@@ -123,6 +124,116 @@ attacks (for example the 1,892 ModSec-WP "other" requests) can sit near the thre
 change of the model moves all of them. So a difference of a few points between two versions on
 one test set is not a reliable result. To compare versions well, train each version with several
 seeds and give the range.
+
+## Seed runs
+
+Step 1 of the [improvement plan](improvement-plan.md), on 4 December 2026. We trained v2 and v3
+each with 5 seeds (2026–2030), with the setting of each baseline and no grid (see the
+[test method](model-plan.md#test-method-seed-runs)). The seed changes only the training order
+and the `random_state` of the model. Each seed gets its own thresholds on validation. The
+numbers come from `data/processed/model/seeds-v2/manifest.json` and
+`data/processed/model/seeds-v3/manifest.json`.
+
+Seed 2026 gives exactly baseline-v2 and baseline-v3: the same coefficients, the same thresholds,
+and the same test results (86 numbers for v2 and 93 for v3, no difference).
+
+Each cell gives the mean over the 5 seeds, then the lowest and the highest value, in %. AUC is
+not in %.
+
+### Option C
+
+v2 uses its threshold method (request), v3 uses its method (distinct).
+
+| Test set | Detection v2 | Detection v3 | False alarms v2 | False alarms v3 | AUC v2 | AUC v3 |
+|---|---|---|---|---|---|---|
+| Validation | 96.48 (96.00–97.49) | 98.37 (97.76–98.61) | 0.32 (0.24–0.41) | 0.76 (0.45–1.61) | 0.9863 (0.9846–0.9898) | 0.9986 (0.9980–0.9988) |
+| Injected test | 96.60 (95.71–97.87) | 98.77 (98.11–99.07) | 0.11 (0.06–0.23) | 0.24 (0.17–0.28) | 0.9879 (0.9851–0.9922) | 0.9993 (0.9990–0.9995) |
+| CSIC 2010 | 15.01 (14.04–16.39) | 18.68 (17.34–19.57) | 0.00 (0.00–0.01) | 0.02 (0.01–0.03) | 0.6087 (0.6064–0.6136) | 0.6117 (0.6048–0.6249) |
+| SR-BH 2020 | 42.16 (32.33–72.61) | 73.82 (72.37–75.27) | 7.22 (3.91–18.63) | 19.01 (18.67–19.33) | 0.4846 (0.4146–0.6952) | 0.8314 (0.8281–0.8369) |
+| SR-BH 2020, X-WAD labels | 38.48 (28.27–70.84) | 72.09 (70.70–73.51) | 0.88 (0.11–3.85) | 3.90 (3.85–4.06) | 0.4143 (0.3202–0.7098) | 0.8994 (0.8940–0.9064) |
+| ECML/PKDD 2007 | 86.30 (84.00–90.17) | 92.43 (91.48–93.03) | 3.99 (3.19–6.10) | 11.11 (8.64–13.68) | 0.9459 (0.9412–0.9544) | 0.9603 (0.9577–0.9625) |
+| ModSec-WP | 78.69 (78.18–79.78) | 91.58 (90.26–92.73) | 0.05 (0.04–0.07) | 0.34 (0.16–0.55) | 0.9804 (0.9787–0.9814) | 0.9777 (0.9746–0.9806) |
+| ATRDF 2023 | 32.98 (32.64–34.11) | 35.27 (34.29–37.73) | 0.00 (0.00–0.00) | 0.00 (0.00–0.01) | 0.6649 (0.6632–0.6706) | 0.7979 (0.7690–0.8609) |
+| ModSecurity logs (body logged) | 8.50 (5.80–12.47) | 25.85 (17.09–31.09) | – | – | – | – |
+
+### Option B
+
+| Test set | Detection v2 | Detection v3 | False alarms v2 | False alarms v3 | AUC v2 | AUC v3 |
+|---|---|---|---|---|---|---|
+| Validation | 98.19 (98.05–98.32) | 98.56 (97.93–98.83) | 0.45 (0.45–0.45) | 0.95 (0.57–1.67) | 0.9973 (0.9972–0.9974) | 0.9986 (0.9981–0.9988) |
+| Injected test | 98.57 (98.48–98.67) | 98.98 (98.48–99.19) | 0.27 (0.25–0.29) | 0.36 (0.28–0.44) | 0.9986 (0.9986–0.9987) | 0.9994 (0.9991–0.9995) |
+| CSIC 2010 | 19.09 (18.99–19.18) | 19.02 (17.86–19.84) | 0.02 (0.02–0.03) | 0.03 (0.01–0.05) | 0.6087 (0.6064–0.6136) | 0.6117 (0.6048–0.6249) |
+| SR-BH 2020 | 74.24 (73.78–74.46) | 74.61 (72.76–76.24) | 19.08 (18.93–19.20) | 19.34 (18.75–20.23) | 0.8200 (0.8154–0.8251) | 0.8315 (0.8281–0.8373) |
+| SR-BH 2020, X-WAD labels | 72.51 (72.01–72.69) | 72.82 (71.07–74.35) | 3.88 (3.87–3.89) | 4.17 (3.85–5.09) | 0.8760 (0.8698–0.8838) | 0.8995 (0.8943–0.9069) |
+| ECML/PKDD 2007 | 88.06 (87.72–88.32) | 89.47 (88.06–91.16) | 7.78 (6.80–8.34) | 11.58 (7.98–15.28) | 0.9416 (0.9404–0.9437) | 0.9367 (0.9350–0.9390) |
+| ModSec-WP | 81.02 (80.31–81.53) | 92.08 (90.92–93.52) | 0.23 (0.09–0.41) | 0.42 (0.21–0.58) | 0.9804 (0.9787–0.9814) | 0.9777 (0.9746–0.9806) |
+| ATRDF 2023 | 34.32 (34.21–34.43) | 35.47 (34.24–37.96) | 0.01 (0.00–0.02) | 0.05 (0.00–0.19) | 0.7491 (0.7465–0.7520) | 0.7980 (0.7652–0.8512) |
+| ModSecurity logs (body logged) | 21.47 (14.58–27.14) | 29.62 (25.71–32.86) | – | – | – | – |
+
+### Both threshold methods (option C)
+
+Detection / false alarms. The manifests have both methods for each seed, so v2 with the distinct
+method needed no extra run.
+
+| Test set | v2 request | v2 distinct | v3 request | v3 distinct |
+|---|---|---|---|---|
+| Validation | 96.48 (96.00–97.49) / 0.32 (0.24–0.41) | 93.75 (92.72–94.63) / 0.02 (0.02–0.02) | 98.54 (97.53–98.99) / 0.77 (0.42–0.98) | 98.37 (97.76–98.61) / 0.76 (0.45–1.61) |
+| Injected test | 96.60 (95.71–97.87) / 0.11 (0.06–0.23) | 93.03 (92.01–93.92) / 0.04 (0.03–0.05) | 98.93 (97.92–99.32) / 0.37 (0.27–0.46) | 98.77 (98.11–99.07) / 0.24 (0.17–0.28) |
+| CSIC 2010 | 15.01 (14.04–16.39) / 0.00 (0.00–0.01) | 11.76 (9.99–13.21) / 0.00 (0.00–0.00) | 19.06 (16.64–19.91) / 0.03 (0.01–0.06) | 18.68 (17.34–19.57) / 0.02 (0.01–0.03) |
+| SR-BH 2020 | 42.16 (32.33–72.61) / 7.22 (3.91–18.63) | 27.35 (25.30–29.43) / 3.16 (2.84–3.54) | 74.81 (72.03–77.28) / 19.77 (18.60–21.43) | 73.82 (72.37–75.27) / 19.01 (18.67–19.33) |
+| SR-BH 2020, X-WAD labels | 38.48 (28.27–70.84) / 0.88 (0.11–3.85) | 23.77 (21.91–25.72) / 0.08 (0.07–0.10) | 73.01 (70.38–75.31) / 4.69 (3.84–6.31) | 72.09 (70.70–73.51) / 3.90 (3.85–4.06) |
+| ECML/PKDD 2007 | 86.30 (84.00–90.17) / 3.99 (3.19–6.10) | 78.08 (75.51–80.64) / 1.88 (1.57–2.45) | 93.61 (91.07–95.45) / 15.28 (7.90–21.56) | 92.43 (91.48–93.03) / 11.11 (8.64–13.68) |
+| ModSec-WP | 78.69 (78.18–79.78) / 0.05 (0.04–0.07) | 76.35 (75.70–77.13) / 0.04 (0.04–0.04) | 92.11 (88.87–93.94) / 1.14 (0.16–4.16) | 91.58 (90.26–92.73) / 0.34 (0.16–0.55) |
+| ATRDF 2023 | 32.98 (32.64–34.11) / 0.00 (0.00–0.00) | 29.08 (26.60–32.04) / 0.00 (0.00–0.00) | 35.90 (34.22–38.98) / 0.24 (0.00–1.16) | 35.27 (34.29–37.73) / 0.00 (0.00–0.01) |
+| ModSecurity logs (body logged) | 8.50 (5.80–12.47) / – | 5.24 (5.13–5.35) / – | 30.75 (22.93–37.74) / – | 25.85 (17.09–31.09) / – |
+
+### Path rule (v3, option C)
+
+The path rule has no seeds. "Model OR rule" uses the distinct threshold.
+
+| Test set | Rule detection | Rule false alarms | Model OR rule detection | Model OR rule false alarms |
+|---|---|---|---|---|
+| Validation | 0.23 | 0.00 | 98.39 (97.77–98.63) | 0.76 (0.45–1.61) |
+| Injected test | 0.25 | 0.00 | 98.77 (98.11–99.07) | 0.24 (0.17–0.28) |
+| CSIC 2010 | 4.95 | 0.00 | 23.63 (22.29–24.52) | 0.02 (0.01–0.03) |
+| SR-BH 2020 | 0.69 | 0.07 | 74.49 (73.04–75.95) | 19.07 (18.74–19.40) |
+| SR-BH 2020, X-WAD labels | 0.53 | 0.08 | 72.61 (71.21–74.03) | 3.98 (3.93–4.14) |
+| ECML/PKDD 2007 | 2.53 | 2.59 | 92.62 (91.70–93.20) | 13.41 (11.00–15.90) |
+| ModSec-WP | 0.00 | 0.01 | 91.58 (90.26–92.73) | 0.35 (0.18–0.56) |
+| ATRDF 2023 | 0.00 | 0.00 | 35.27 (34.29–37.73) | 0.00 (0.00–0.01) |
+| ModSecurity logs (body logged) | 80.19 | – | 90.78 (88.61–91.53) | – |
+
+### Seed-run findings
+
+- **v3 finds more than v2 with option C.** On every test set, the lowest v3 detection is higher
+  than the highest v2 detection, except SR-BH (one v2 seed, see below). But v3 also gives more
+  false alarms: SR-BH 19.0% against 7.2%, ECML 11.1% against 4.0%. AUC does not depend on the
+  threshold: v3 is higher on the injected test, SR-BH, ECML and ATRDF. On ModSec-WP and CSIC the
+  AUC ranges of v2 and v3 overlap.
+- **With option B, the gain of v3 is small.** Only ModSec-WP is clearly better (81.0% → 92.1%).
+  On the other test sets the detection ranges of v2 and v3 overlap. So most of the option C gain
+  probably comes from the threshold: v2 C had the `*/*` problem.
+- **v2 option C is not stable.** On SR-BH, seed 2027 finds 72.6% with 18.6% false alarms. The
+  other 4 seeds find 32–38% with 3.9–4.9% false alarms. Its validation threshold is lower (2.33
+  against 2.88–3.15). The v2 C threshold sits on the score of one common value (`Accept: */*`),
+  so a small change moves many SR-BH requests across it. With the distinct method, v2 SR-BH stays
+  at 25–29%.
+- **The spread of v3** (highest minus lowest detection, option C): validation 0.9 points,
+  injected test 1.0, CSIC 2.2, SR-BH 2.9, ECML 1.6, ModSec-WP 2.5, ATRDF 3.4, ModSecurity logs
+  14.0. Per attack type it is larger: ATRDF cmdi 46.9–74.1%, ModSec-WP cmdi 41.8–57.5%. The ECML
+  false alarms go from 8.6% to 13.7%.
+- **The distinct threshold can give more than 1% false alarms** on untouched validation requests:
+  0.45–1.61% for v3 (seed 2028: 1.61%).
+- **The first v3 run is outside the seed range.** It found 82.5% on ModSec-WP ("other" 5.5%). The 5
+  seeds find 90.3–92.7% ("other" 93.5–99.8%). That run used a training set with 18 fewer fields.
+  So either these 18 fields matter, or 5 seeds do not show all possible results. We cannot tell
+  which.
+- **The path rule** adds the most on the ModSecurity logs: the rule alone finds 80.2%, the model
+  25.9%, and both together 90.8%. On ECML the rule alone gives 2.6% false alarms (the `db-dump`
+  pattern), and model OR rule gives 13.4% against 11.1% for the model.
+- **For the next changes:** with v3, a gain of less than about 1 point on validation, 2 points on
+  ECML, or 3 points on CSIC, SR-BH, ModSec-WP or ATRDF, is inside the seed spread. On the ModSecurity logs,
+  even 14 points are inside it.
 
 ## v3 findings
 
@@ -280,4 +391,4 @@ Option C is worse now, for a reason that can be fixed (finding 4 below).
 | The decoding-pass feature does not mark double encoding as suspect | Validation | `%2F` cookie false alarms |
 | The path rule pattern `db-dump` matches random paths | ECML | 2.6% false alarms |
 | Bad values with no attack text | CSIC | AUC 0.610 |
-| Test results change between training runs | All test sets | ModSec-WP 82.5% or 91.9% |
+| Test results change between training runs | All test sets | ModSec-WP 82.5% or 91.9%. 5 seeds of v3: ModSecurity logs 17.1–31.1%, ATRDF 34.3–37.7% (see [seed runs](#seed-runs)) |

@@ -123,6 +123,89 @@ Commands for v3 (the defaults):
 .venv/bin/python -I scripts/compare_thresholds.py --models baseline-v2 baseline-v3
 ```
 
+## Test method: seed runs
+
+This is step 1 of the [improvement plan](improvement-plan.md#step-1-the-test-method). One
+training run is not enough to compare two versions: a different training order alone can move a
+test result by several points. So we train one fixed setting with several seeds, and we compare
+the mean and the range over the seeds.
+
+### Feature cache
+
+`scripts/feature_cache.py` makes the n-grams and the hashes of a training set one time, and keeps
+them on disk. Every pass, seed and setting then reads the cache.
+
+- The cache keeps the n-gram counts of each training field (before the L2 norm), and per field:
+  the location, the extra decoding passes, the length, the label, the copies, the attack type and
+  the origin. The script makes the columns of feature version 1 or 2 from these.
+- The rows from the cache are exactly the rows of `model_features.transform()`.
+  `tests/test_seed_runs.py` checks this, and checks that a model trained from the cache has
+  exactly the coefficients of a model trained from `transform()`.
+- Folder: `data/processed/model/cache/<training set>-norm<version>/`. Git ignores it. Size: about
+  6 bytes per non-zero (`training-set-v2`: 3.29 GB, `training-set-v3`: 3.68 GB).
+- Keep only one cache on disk. `build` refuses to start when another cache exists, and stops when
+  less than 2 GB of disk is free. Delete the cache after the runs.
+- The cache stores the training file and its sha256. If the training file changes, the cache is
+  refused, and you must make it again.
+
+### Seed runs
+
+`scripts/seed_runs.py` trains one fixed setting (a preset, no grid) with several seeds. The
+default seeds are 2026–2030.
+
+- The seed sets the training order (a new shuffle before each pass) and the `random_state` of
+  `SGDClassifier`. The training set stays the same.
+- Seed 2026 with an unchanged preset gives exactly the baseline model. The manifest records this
+  check (`baseline_check`).
+- Each seed gets its own thresholds on validation, with both threshold methods (`request` and
+  `distinct`). The preset gives the main method. Test sets never set a threshold.
+- Scoring makes the features of each test batch one time, and scores them with all the seed
+  models.
+- Output: `data/processed/model/<name>/` (default `seeds-<preset>`): `models.joblib` and
+  `manifest.json`. The manifest has the results of each seed, and a summary per test set,
+  threshold method and option (B and C): mean, lowest, highest, range and standard deviation.
+  For v3 it also has the path rule alone and "model OR rule".
+
+| Preset | Training set | Normal weight | alpha | Passes | Type cap | Features | base64 | Threshold |
+|---|---|---|---|---|---|---|---|---|
+| v2 | `training-set-v2` | 1 + ln(copies) | 2e-6 | 3 | none | version 1 | no | request |
+| v3 | `training-set-v3` | sqrt(copies) | 1e-6 | 3 | 25% | version 2 | yes | distinct |
+
+### One change at a time
+
+These switches change one setting of a preset. They do not need a new training set or a new cache:
+
+| Switch | Change |
+|---|---|
+| `--exclude-origin swap url-value base64-decoded` | Leave out the training rows of these origins (v3 additions) |
+| `--type-cap 0` | No type cap |
+| `--normal-weight log`, `sqrt` or `none` | Weight of a normal field |
+| `--alpha`, `--epochs` | Model settings |
+| `--feature-version 1` | No extra columns |
+| `--drop-features passes` or `length` | Set one group of extra columns (feature version 2) to 0 |
+| `--no-base64` | Do not score the text inside base64 values. To leave out the decoded training rows too, add `--exclude-origin base64-decoded` |
+| `--threshold-method request` or `distinct` | The main threshold method. Both methods are always in the manifest |
+
+These changes need a new training set (`build_training_set.py`) and then a new cache: other
+attack values, another injection or location table, another normal sample, and new kinds of
+training rows (for example normal `http://` URLs, header values, deserialization or cmdi data).
+A change of the normalization version needs a new cache only.
+
+Compare a change with the same seeds as its preset. A difference that is smaller than the range
+over the seeds is not a measured gain.
+
+Commands (one change, the v3 cache must exist):
+
+```bash
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v3
+.venv/bin/python -I scripts/seed_runs.py --preset v3
+.venv/bin/python -I scripts/seed_runs.py --preset v3 --exclude-origin swap --name seeds-v3-no-swap
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v3
+```
+
+Run each step with the memory limit of the README. The results are in
+[model results](model-results.md#seed-runs).
+
 ## Steps
 
 | # | Step | Script | Output | Done when |

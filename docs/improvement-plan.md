@@ -47,6 +47,49 @@ share of attacks that the model finds.
    be general, each choice comes from validation, and the report must say that we used the
    test errors for the analysis.
 
+### Step 1: done (4 December 2026)
+
+- **Feature cache** (`scripts/feature_cache.py`): the n-gram counts of each training field, made
+  one time and kept on disk (git ignores the folder). The rows are exactly the rows of
+  `model_features.transform()` (tested). Size: 3.29 GB for `training-set-v2`, 3.68 GB for
+  `training-set-v3`. Only one cache is on disk at a time. After the runs we deleted it.
+- **Seed runs** (`scripts/seed_runs.py`): one fixed setting (a preset), no grid, 5 seeds. The
+  seed sets the training order and the `random_state` of the model. Each seed gets its own
+  thresholds on validation. All seed models score each test set in one pass.
+- **Check:** seed 2026 gives exactly baseline-v2 and baseline-v3 (the same coefficients,
+  thresholds and test results).
+- **One change at a time:** switches for origins, type cap, weights, alpha, passes, extra feature
+  columns, base64 and the threshold method. None of them needs a new training set. New training
+  data (the fixes below) needs a new training set and a new cache. See the
+  [test method](model-plan.md#test-method-seed-runs). We did not run these changes yet.
+- **Results:** [seed runs](model-results.md#seed-runs).
+
+Measured times. The memory peak includes the file cache; the limit was 6.2 GB of RAM and
+1.5 GB of swap.
+
+| Work | v2 | v3 | Before |
+|---|---|---|---|
+| Make the cache (4 processes) | 130 s | 159 s | About 123 s in each pass |
+| Load the cache | 23 s | 31 s | – |
+| Train one seed (3 passes) | 44–46 s | 45–59 s | Grid of v3: 22.3 min |
+| Validation and injected test, 5 seeds | 49 s | 64 s | – |
+| Six test sets, 5 seeds | 369 s | 403 s | 7 min for one model |
+| Seed run in all (5 models) | 11.3 min | 12.8 min | v3 grid and scoring of one model: about 29 min |
+| Memory peak: cache / seed run | 5.6 / 5.8 GB, swap 0 / 0.06 GB | 5.2 / 6.2 GB, swap 0 / 0.1 GB | Training: 7.5 GB with swap |
+
+So 5 v3 models, scored on all test sets, now take about 16 minutes with the cache. Before, the
+v3 grid and the scoring of the chosen model took about 29 minutes.
+
+What the seed runs show:
+
+- One run is not enough. v2 option C on SR-BH found 32–73% over the 5 seeds. v3 on the
+  ModSecurity logs found 17–31%.
+- With v3, a gain of less than about 1 point on validation, or 2–3 points on most test sets, is
+  inside the seed spread. A fix must give more than this to count as a gain.
+- The first v3 run (ModSec-WP 82.5%) is outside the range of the 5 seeds (90.3–92.7%). That run
+  had 18 fewer training fields. So small changes of the training set can matter more than the
+  seed, or 5 seeds are not enough. We cannot tell which yet.
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |

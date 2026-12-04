@@ -39,6 +39,7 @@ import math
 import numpy as np
 import scipy.sparse as sp
 from sklearn.feature_extraction.text import HashingVectorizer
+from sklearn.preprocessing import normalize as sk_normalize
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common_format as cf  # noqa: E402
@@ -81,6 +82,9 @@ B64_MAX_VALUE = 16384  # longer values are not searched
 _VECTORIZER = HashingVectorizer(analyzer="char", ngram_range=NGRAMS, n_features=N_HASH,
                                 alternate_sign=False, norm="l2", lowercase=False,
                                 dtype=np.float32)
+# The same hasher without the norm: n-gram counts (raw_features, feature cache).
+_COUNTER = HashingVectorizer(analyzer="char", ngram_range=NGRAMS, n_features=N_HASH,
+                             alternate_sign=False, norm=None, lowercase=False, dtype=np.float32)
 
 
 def prepare_model_dir(out_dir: Path, force: bool) -> Path:
@@ -145,29 +149,51 @@ def n_columns(feature_version: int = 1) -> int:
     return N_HASH + len(LOCATIONS) + EXTRA_COLUMNS[feature_version]
 
 
+def raw_features(pairs, version: int = NORM_VERSION):
+    """The parts of transform() before the L2 norm, for the feature cache (feature_cache.py):
+    n-gram counts (CSR, float32, sorted columns in each row), location index, extra decoding
+    passes and length of each value."""
+    done = [normalize_passes(v, version) for _, v in pairs]
+    counts = _COUNTER.transform([t for t, _ in done])
+    n = len(pairs)
+    loc = np.fromiter((LOCATION_INDEX[loc] for loc, _ in pairs), dtype=np.int32, count=n)
+    passes = np.fromiter((p for _, p in done), dtype=np.int32, count=n)
+    lengths = np.fromiter((len(v) for _, v in pairs), dtype=np.int64, count=n)
+    return counts, loc, passes, lengths
+
+
+def assemble(counts, loc, passes, lengths, feature_version: int = 1) -> sp.csr_matrix:
+    """The rows of transform() from raw_features(). counts is changed in place (L2 norm), as
+    HashingVectorizer(norm="l2") does it."""
+    if feature_version not in EXTRA_COLUMNS:
+        raise ValueError(f"unknown feature version {feature_version}")
+    grams = sk_normalize(counts, norm="l2", copy=False)
+    n = grams.shape[0]
+    rows = np.arange(n)
+    loc_m = sp.csr_matrix((np.ones(n, dtype=np.float32), (rows, np.asarray(loc, dtype=np.int32))),
+                          shape=(n, len(LOCATIONS)))
+    if feature_version == 1:
+        return sp.hstack([grams, loc_m], format="csr", dtype=np.float32)
+    k = EXTRA_DECODE_PASSES + 1
+    passes_m = sp.csr_matrix((np.ones(n, dtype=np.float32),
+                              (rows, np.asarray(passes, dtype=np.int32))), shape=(n, k))
+    length = np.fromiter((math.log1p(int(x)) / LENGTH_SCALE for x in lengths),
+                         dtype=np.float32, count=n)
+    return sp.hstack([grams, loc_m, passes_m, sp.csr_matrix(length.reshape(-1, 1))],
+                     format="csr", dtype=np.float32)
+
+
 def transform(pairs, version: int = NORM_VERSION, feature_version: int = 1) -> sp.csr_matrix:
     """pairs: list of (location, value). Returns a CSR matrix with n_columns() columns:
     N_HASH n-gram columns, 11 location columns, and for feature version 2 three columns for the
-    decoding passes and one for the length."""
-    done = [normalize_passes(v, version) for _, v in pairs]
-    grams = _VECTORIZER.transform([t for t, _ in done])
-    n = len(pairs)
-    rows = np.arange(n)
-    cols = np.fromiter((LOCATION_INDEX[loc] for loc, _ in pairs), dtype=np.int32, count=n)
-    loc = sp.csr_matrix((np.ones(n, dtype=np.float32), (rows, cols)),
-                        shape=(n, len(LOCATIONS)))
-    if feature_version == 1:
-        return sp.hstack([grams, loc], format="csr", dtype=np.float32)
-    if feature_version != 2:
+    decoding passes and one for the length.
+
+    The n-gram part is the same as _VECTORIZER.transform(): HashingVectorizer counts the
+    n-grams and then applies the L2 norm; here the two steps are apart (raw_features, assemble),
+    so the feature cache can store the counts and give exactly the same rows."""
+    if feature_version not in EXTRA_COLUMNS:
         raise ValueError(f"unknown feature version {feature_version}")
-    k = EXTRA_DECODE_PASSES + 1
-    passes = sp.csr_matrix((np.ones(n, dtype=np.float32),
-                            (rows, np.fromiter((p for _, p in done), dtype=np.int32, count=n))),
-                           shape=(n, k))
-    length = np.fromiter((math.log1p(len(v)) / LENGTH_SCALE for _, v in pairs),
-                         dtype=np.float32, count=n)
-    return sp.hstack([grams, loc, passes, sp.csr_matrix(length.reshape(-1, 1))],
-                     format="csr", dtype=np.float32)
+    return assemble(*raw_features(pairs, version), feature_version=feature_version)
 
 
 def _decode_b64(token: str):

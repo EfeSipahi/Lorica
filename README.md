@@ -63,6 +63,19 @@ The defaults make `training-set-v3` and `baseline-v3`. The [model plan](docs/mod
 gives the commands for v1 and v2. The outputs go to `data/processed/model/` (about 860 MB for
 v3). Git keeps only their `manifest.json` files.
 
+To compare versions or one change, use seed runs ([test method](docs/model-plan.md#test-method-seed-runs)).
+Make the feature cache of the training set one time, train one fixed setting with 5 seeds and
+score all seeds together, then delete the cache. For v3 this takes about 16 minutes (cache 3,
+5 seeds with scoring 13), and the cache needs about 3.7 GB of disk. Keep only one cache on disk.
+Run each step with the memory limit above (peak 6.2 GB with the file cache, 0.1 GB swap):
+
+```bash
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v3
+.venv/bin/python -I scripts/seed_runs.py --preset v3
+.venv/bin/python -I scripts/seed_runs.py --preset v3 --exclude-origin swap --name seeds-v3-no-swap
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v3
+```
+
 Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.
 
 ## Layout
