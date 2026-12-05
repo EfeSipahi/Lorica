@@ -177,7 +177,7 @@ These switches change one setting of a preset. They do not need a new training s
 
 | Switch | Change |
 |---|---|
-| `--exclude-origin swap url-value base64-decoded` | Leave out the training rows of these origins (v3 additions) |
+| `--exclude-origin swap url-value base64-decoded` | Leave out the training rows of these origins (v3 additions; with `training-set-v3-b1` also `url-http` and `header-std`) |
 | `--type-cap 0` | No type cap |
 | `--normal-weight log`, `sqrt` or `none` | Weight of a normal field |
 | `--alpha`, `--epochs` | Model settings |
@@ -223,9 +223,43 @@ $P --name ablation-v3-fa-trio --exclude-origin swap --normal-weight log --alpha 
 `data/processed/model/ablations-v3/manifest.json`. It also gives the effect of the threshold
 method (distinct against request), from `seeds-v3` alone.
 
+### Fix runs (step B1)
+
+A fix that adds new training rows needs a new training set. `build_training_set.py` makes the
+new rows with a third random generator and puts them in at random places after the order of all
+other rows is final. With the new origins left out (`--exclude-origin`), the training rows are
+exactly the rows of the old set, in the same order, so a run without them reproduces `seeds-v3`
+exactly (seed 2026 gives `baseline-v3`). `tests/test_step_b1.py` checks this on a small set.
+
+Step B1 adds two origins, both off by default:
+
+| Switch of `build_training_set.py` | Origin | Rows |
+|---|---|---|
+| `--http-urls 50000` | `url-http` | `http://` forms of the training URLs, with and without `www.`, with paths and query parameters of training URLs, some percent-encoded; query, cookie or body-form |
+| `--header-values 50000` | `header-std` | Values of standard request headers from `scripts/header_values.py` (RFC 9110, 9111, 7234, 7617, 6750, 7616, 2965); location header |
+
+```bash
+.venv/bin/python -I scripts/build_training_set.py --name training-set-v3-b1 --http-urls 50000 --header-values 50000
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v3-b1
+P=".venv/bin/python -I scripts/seed_runs.py --preset v3 --set training-set-v3-b1"
+$P --name b1-http-urls --exclude-origin header-std
+$P --name b1-header-values --exclude-origin url-http
+$P --name b1-both
+.venv/bin/python -I scripts/compare_ablations.py --name b1-vs-v3 --runs b1-http-urls b1-header-values b1-both
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v3-b1
+```
+
+The check that the old rows did not change: `$P --name b1-check-2026 --exclude-origin url-http
+header-std --seeds 2026 --sources none` must give exactly the coefficients of `baseline-v3`.
+
+With `--runs`, `compare_ablations.py` gives the effect as the fix run minus `seeds-v3` (fix minus
+v3), paired by seed, with the same verdict rule and the v3 seed spread. It also adds the
+detection at 1% false alarms on each test set (a ranking metric).
+
 Run each step with the memory limit of the README. The results are in
-[model results](model-results.md#seed-runs) and
-[ablations](model-results.md#ablations-one-change-at-a-time).
+[model results](model-results.md#seed-runs),
+[ablations](model-results.md#ablations-one-change-at-a-time) and
+[step B1](model-results.md#step-b1-http-urls-and-standard-header-values).
 
 ## Steps
 

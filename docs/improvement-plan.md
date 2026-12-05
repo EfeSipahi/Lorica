@@ -125,12 +125,44 @@ v3 seed spread. What the ablations show:
 - **Memory limit:** after a restart of WSL, the limit of the README did nothing. The command now
   has `--slice=lorica.slice` and a test.
 
+### Step B1: done (5 December 2026)
+
+Two fixes for false alarms: normal `http://` URLs (origin `url-http`) and normal values of
+standard request headers (origin `header-std`, made from the HTTP standards by
+`scripts/header_values.py`). Both are new normal training rows in `training-set-v3-b1`. Without
+the two origins, the training rows are exactly those of `training-set-v3` (checked row by row,
+and seed 2026 gives exactly `baseline-v3`). Three runs with the 5 seeds of `seeds-v3`: each fix
+alone and both. Each run took about 12.5 minutes. The cache, the check run, the three runs and
+the comparison took 43 minutes together, plus the build of the training set. Details and tables:
+[step B1](model-results.md#step-b1-http-urls-and-standard-header-values). Commands:
+[fix runs](model-plan.md#fix-runs-step-b1).
+
+What B1 shows:
+
+- **SR-BH:** the cookie `http://www.example.com` is no longer a false alarm in any seed. SR-BH
+  X-WAD false alarms fall from 3.90% to 0.31% (both fixes, clear).
+- **But about half of the v3 SR-BH detection came from this normal cookie.** Many SR-BH attack
+  requests carry the same cookie, and v3 marked them because of it. With the fix, SR-BH X-WAD
+  detection falls from 72.1% to 42.3% (clear): this is the real detection of the payloads. At
+  1% false alarms on the set, the model now finds 47.2% instead of 24.5% (clear). So the v3
+  SR-BH numbers were too high, and later runs must compare SR-BH only with runs that have the
+  `http://` fix.
+- **ECML:** with header values, no seed has the `Cookie2: $Version="2"` false alarms (v3: 3 of 5
+  seeds, about 1,000 requests each). The ECML false-alarm rate does not fall measurably: the
+  other ECML false alarms are random synthetic values, not standard header values. So the
+  earlier claim "most of its 11.9%" was wrong: `Cookie2` was about 2.8 points of it.
+- **Validation:** no measurable change of detection. Option B false alarms rise by about 1 point
+  with each fix alone (clear), mainly because one frequent consent cookie is above the threshold
+  in more seeds.
+- **Other test sets:** no measurable change.
+- **Recommendation (open for a decision):** take both fixes into the v4 base.
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
 |---|---|---|
-| `http://www.example.com` in a WordPress cookie scores 3.95. The URL values that v3 added are almost all `https://` | SR-BH: 383 of 400 sampled false alarms | Add normal `http://` URLs too, and URLs with paths and parameters |
-| `Cookie2: $Version="2"`: the `$`, `"` and `=` look like an injection | ECML: most of its 11.9% | Train with normal values of all standard headers, including the old cookie syntax (`$Version`, `$Path`) |
+| `http://www.example.com` in a WordPress cookie scores 3.95. The URL values that v3 added are almost all `https://` | SR-BH: 383 of 400 sampled false alarms | Add normal `http://` URLs too, and URLs with paths and parameters. **Done (B1):** no more such false alarms |
+| `Cookie2: $Version="2"`: the `$`, `"` and `=` look like an injection | ECML: about 2.8 points of its 11.9%, in 3 of 5 seeds | Train with normal values of all standard headers, including the old cookie syntax (`$Version`, `$Path`). **Done (B1):** the `Cookie2` false alarms are gone with header values alone, but the ECML rate does not fall measurably |
 | The cookie `ckm-ctx-sf=%2F`: the feature "decoded 1 time" makes it suspect | Validation: 31 requests | Remove the decoding-pass feature. It did not help detection ("decoded 2 times" got a negative weight). Step A: without it, no measurable change |
 | One threshold for all locations | All sets | A threshold for each location (query, cookie, header, …), all set on validation |
 
@@ -147,6 +179,6 @@ v3 seed spread. What the ablations show:
 
 1. Step 1: faster training, several seeds, one change at a time. Done, with step A.
 2. The cheap fixes with the largest expected effect: `http://` URLs and normal header values
-   (false alarms), long values in parts (log4shell), no decoding-pass feature.
+   (false alarms; done, step B1), long values in parts (log4shell), no decoding-pass feature.
 3. Deserialization and cmdi data.
 4. Later: a non-linear model.

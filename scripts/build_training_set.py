@@ -21,9 +21,21 @@ training-set-v3 adds three kinds of normal (label 0) training fields, all from t
 These use their own random generator, so the validation and test requests are the same as in
 training-set-v2.
 
+Step B1 of docs/improvement-plan.md (off by default) adds two more kinds of normal fields:
+    url-http         http:// forms of the training URLs, with and without "www.", with paths and
+                     query parameters of training URLs, some percent-encoded; put into a query,
+                     cookie or body-form field (--http-urls)
+    header-std       normal values of standard request headers, made from the HTTP standards by
+                     scripts/header_values.py (--header-values); location "header"
+They use a third random generator and are put in at random places AFTER the order of all other
+rows is final. A B1 value that is already a training field is not added. So the rows of the other
+origins are exactly the rows of training-set-v3, in the same order, and the validation and test
+requests do not change.
+
 Run from the repository root:
     .venv/bin/python -I scripts/build_training_set.py [--force]
     training-set-v2: --name training-set-v2 --url-values 0 --swap-rate 0 --no-base64
+    training-set-v3-b1: --name training-set-v3-b1 --http-urls 50000 --header-values 50000
 """
 
 from __future__ import annotations
@@ -34,10 +46,12 @@ import hashlib
 import random
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common_format as cf  # noqa: E402
+import header_values as hv  # noqa: E402
 import model_features as mf  # noqa: E402
 import path_rules as pr  # noqa: E402
 
@@ -66,6 +80,9 @@ _DIGITS = re.compile(r"\d+")
 _WS = re.compile(r"\s+")
 _URL = re.compile(r"^(?:https?:)?//[^\s/?#]+", re.IGNORECASE)
 MAX_URL_CHARS = 2048
+_URL_PARTS = re.compile(r"^(?:https?:)?//([^\s/?#]+)([^?#]*)(\?[^#]*)?", re.IGNORECASE)
+_IP_HOST = re.compile(r"^[\d.:\[\]]+$")
+HTTP_URL_ROUNDS = 4  # at most this many variants per training URL
 
 
 def split_of(key: str) -> str:
@@ -210,6 +227,72 @@ def request_urls(fields):
     return out
 
 
+def url_parts(url: str):
+    """(host, path, query) of an absolute or scheme-relative URL; None when it is not one."""
+    m = _URL_PARTS.match(url)
+    if not m:
+        return None
+    return m.group(1), m.group(2), m.group(3) or ""
+
+
+def bare_domain(host: str) -> bool:
+    """True for a registered domain without a subdomain (example.com, example.co.uk): the only
+    hosts that get "www." in front."""
+    name = host.split(":")[0].lower()
+    if _IP_HOST.match(name):
+        return False
+    parts = name.split(".")
+    return len(parts) == 2 or (len(parts) == 3 and len(parts[2]) == 2 and len(parts[1]) <= 3)
+
+
+def http_variant(rng, url, paths, queries):
+    """An http:// form of a training URL: "www." added or removed, the path kept, removed or
+    taken from another training URL, sometimes a query of a training URL, sometimes
+    percent-encoded as a whole (as URL values in query and cookie fields often are)."""
+    parts = url_parts(url)
+    if parts is None:
+        return None
+    host, path, query = parts
+    if rng.random() < 0.5:
+        if host.lower().startswith("www."):
+            host = host[4:]
+        elif bare_domain(host):
+            host = "www." + host
+    r = rng.random()
+    if r < 0.3:
+        path = ""
+    elif r < 0.45:
+        path = "/"
+    elif r >= 0.8 or not path:
+        path = rng.choice(paths) if paths else "/"
+    r = rng.random()
+    if r < 0.3:
+        query = query or (rng.choice(queries) if queries else "")
+    elif r < 0.45 and queries:
+        query = rng.choice(queries)
+    else:
+        query = ""
+    if query and not path:
+        path = "/"
+    value = f"http://{host}{path}{query}"
+    if rng.random() < 0.2:
+        value = urllib.parse.quote(value, safe="")
+    return value if len(value) <= MAX_URL_CHARS else None
+
+
+def insert_rows(rows, new, rng):
+    """rows with the items of new put in at random places. The order inside rows and the order
+    inside new do not change, so removing the new items gives rows again."""
+    slots = sorted(rng.randrange(len(rows) + 1) for _ in range(len(new)))
+    out, k = [], 0
+    for pos, item in zip(slots, new):
+        out.extend(rows[k:pos])
+        out.append(item)
+        k = pos
+    out.extend(rows[k:])
+    return out
+
+
 def swap_value(rng, location, pool, dirs):
     """A normal value from the pool, placed at location like an attack value. For the path, a
     folder of another site gets the last part of the donor value. None when no donor fits."""
@@ -294,6 +377,10 @@ def main():
                     help="normal swap fields per attack field (0: none; v2: 0)")
     ap.add_argument("--base64", action=argparse.BooleanOptionalAction, default=True,
                     help="add the decoded text of base64 normal values (v2: --no-base64)")
+    ap.add_argument("--http-urls", type=int, default=0,
+                    help="step B1: distinct http:// URL variants added as normal fields (0: none)")
+    ap.add_argument("--header-values", type=int, default=0,
+                    help="step B1: distinct standard header values added as normal fields (0: none)")
     args = ap.parse_args()
     for p in (LEGIT_FIELDS, VALUES):
         if not p.exists():
@@ -328,7 +415,7 @@ def main():
             hit = pr.request_match(fields)
             if hit:
                 rule_hits[hit] += 1
-            if args.url_values:
+            if args.url_values or args.http_urls:
                 for u in request_urls(fields):
                     urls.setdefault(u, None)
             if rng.random() < args.train_request_rate:
@@ -382,12 +469,12 @@ def main():
             text = mf.base64_text(value)
             if text and len(text.strip()) >= 3:
                 add_extra(loc, text, "base64-decoded", occurrences[i])
+    url_list = list(urls)
     if args.url_values:
         counts["url_values_distinct"] = len(urls)
-        url_list = list(urls)
         for u in xrng.sample(url_list, min(args.url_values, len(url_list))):
             add_extra(weighted(xrng, URL_LOCATIONS), u, "url-value", 1)
-    del index, urls
+    del urls
     for name in sites:
         counts[f"sites_{name}"] = len(sites[name])
 
@@ -427,15 +514,54 @@ def main():
     if extra:  # mix the v3 fields in with their own generator
         rows += [(extra, extra_occ, j) for j in range(len(extra))]
         xrng.shuffle(rows)
-    labels = collections.Counter(t[2] for t in train) + collections.Counter(t[2] for t in extra)
+    # Step B1: new normal fields with a third generator, put in after the order above is final.
+    b1, b1_occ = [], []
+    if args.http_urls or args.header_values:
+        brng = random.Random(f"{args.seed}-training-set-b1")
+
+        def add_b1(loc, value, origin, copies):
+            key = hashlib.blake2b(f"{loc}\0{value}".encode("utf-8", "surrogatepass"),
+                                  digest_size=8).digest()
+            if key in index or len(value.strip()) < 3:  # never change a v3 row
+                counts[f"{origin}_already_present"] += 1
+                return
+            index[key] = None
+            b1.append((loc, value, 0, None, origin, None))
+            b1_occ.append(copies)
+            counts[f"{origin}_fields"] += 1
+
+        if args.http_urls and url_list:
+            parsed = [url_parts(u) for u in url_list]
+            paths = sorted({p[1] for p in parsed if p and p[1] not in ("", "/")})
+            queries = sorted({p[2] for p in parsed if p and p[2]})
+            counts["url-http_training_urls"] = len(url_list)
+            for _ in range(HTTP_URL_ROUNDS):
+                if counts["url-http_fields"] >= args.http_urls:
+                    break
+                for u in brng.sample(url_list, len(url_list)):
+                    if counts["url-http_fields"] >= args.http_urls:
+                        break
+                    value = http_variant(brng, u, paths, queries)
+                    if value is not None:
+                        add_b1(weighted(brng, URL_LOCATIONS), value, "url-http", 1)
+        if args.header_values:
+            for value, copies in hv.generate(args.header_values, args.seed):
+                add_b1("header", value, "header-std", copies)
+        new = [(b1, b1_occ, j) for j in range(len(b1))]
+        brng.shuffle(new)
+        rows = insert_rows(rows, new, brng)
+    del index
+    labels = (collections.Counter(t[2] for t in train) + collections.Counter(t[2] for t in extra)
+              + collections.Counter(t[2] for t in b1))
     types = collections.Counter(t[3] for t in train if t[2] == 1)
-    origins = collections.Counter(t[4] for t in train) + collections.Counter(t[4] for t in extra)
+    origins = (collections.Counter(t[4] for t in train) + collections.Counter(t[4] for t in extra)
+               + collections.Counter(t[4] for t in b1))
     with cf.JsonlWriter(out_dir / "train-fields.jsonl.gz", lambda r: None) as w:
         for table, occ, i in rows:
             loc, value, label, attack_type, origin, value_id = table[i]
             w.write({"location": loc, "value": value, "label": label, "attack_type": attack_type,
                      "origin": origin, "value_id": value_id, "count": occ[i]})
-    del train, occurrences, extra, extra_occ, rows
+    del train, occurrences, extra, extra_occ, b1, b1_occ, rows
     print(f"train: {dict(labels)}")
 
     for split in ("val", "test"):
@@ -459,7 +585,10 @@ def main():
                "field replaced by a normal value from another site).",
                "v3 normal fields (origins url-value, swap, base64-decoded) come from training "
                "sites only and use their own random generator; val/test are as in "
-               "training-set-v2."],
+               "training-set-v2.",
+               "Step B1 normal fields (origins url-http, header-std; off by default) use a third "
+               "random generator and are put in at random places after the other rows are in "
+               "their final order; without them the rows are those of training-set-v3."],
         extra={"args": vars(args), "train_attack_locations": dict(attack_locations.most_common()),
                "origins": dict(origins.most_common()),
                "path_rule": {"version": pr.RULE_VERSION,

@@ -15,6 +15,16 @@ class PairedTest(unittest.TestCase):
         self.assertAlmostEqual(p["base_spread"], 0.02)
         self.assertEqual(p["verdict"], "clear")
 
+    def test_fix_is_run_minus_base(self):
+        base = {1: 0.10, 2: 0.12, 3: 0.11}
+        run = {1: 0.05, 2: 0.06, 3: 0.08}
+        p = ca.paired(base, run, fix=True)
+        self.assertAlmostEqual(p["mean"], -(0.05 + 0.06 + 0.03) / 3)
+        self.assertAlmostEqual(p["min"], -0.06)
+        self.assertAlmostEqual(p["max"], -0.03)
+        self.assertAlmostEqual(p["base_spread"], 0.02)  # the spread of the base, not of the run
+        self.assertEqual(p["verdict"], "clear")
+
     def test_only_common_seeds(self):
         p = ca.paired({1: 0.5, 2: 0.6}, {2: 0.4, 3: 0.1})
         self.assertEqual(p["seeds"], 1)

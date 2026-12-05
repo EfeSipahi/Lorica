@@ -5,7 +5,8 @@ Results of steps M1–M3 of the [model plan](model-plan.md): v1 and v2 on 3 Dece
 `.../eval/manifest.json` and `data/processed/model/threshold-methods-v1/manifest.json`. The
 [seed runs](#seed-runs) come from `data/processed/model/seeds-v{2,3}/manifest.json`, and the
 [ablations](#ablations-one-change-at-a-time) from `data/processed/model/ablation-v3-*/` and
-`data/processed/model/ablations-v3/manifest.json`.
+`data/processed/model/ablations-v3/manifest.json`, and [step B1](#step-b1-http-urls-and-standard-header-values)
+from `data/processed/model/b1-*/manifest.json`.
 
 ## How to read the tables
 
@@ -483,6 +484,151 @@ groups together.
 - The first chain of runs was stopped after the swap run, and a new chain with the fix ran the
   rest. The swap run had finished normally.
 
+## Step B1: `http://` URLs and standard header values
+
+Step B1 of the [improvement plan](improvement-plan.md), 5 December 2026. Two fixes for false
+alarms add new normal (label 0) training rows. Nothing else changes: the v3 preset, the same 5
+seeds (2026–2030) and the same validation and test requests. The numbers come from
+`data/processed/model/b1-*/manifest.json` and `data/processed/model/b1-vs-v3/manifest.json`
+(`scripts/compare_ablations.py --runs`).
+
+### The new training rows
+
+`training-set-v3-b1` is `training-set-v3` plus two new origins:
+
+| Origin | Rows | What | Location |
+|---|---|---|---|
+| `url-http` | 50,000 | `http://` forms of the 52,252 distinct URLs of the training sites (the URLs of origin `url-value`). Each variant: `www.` removed or added with probability 1/2 (added only to a domain without a subdomain; 28% of the rows have `www.`); the path kept, removed, or taken from another training URL; about half get a query of a training URL; 21% are percent-encoded as a whole, as URL values in query and cookie fields often are. 8,094 variants were already training fields and were not added | query 49%, body-form 26%, cookie 25% (the table of `url-value`) |
+| `header-std` | 49,962 | Values of standard request headers, made by `scripts/header_values.py` from the grammar and the examples of RFC 9110 (Accept and Accept-* with q-values, If-Match with ETags, If-Range, Range, HTTP-dates in the three formats, Via, Max-Forwards, From, Upgrade, Expect, Content-Type), RFC 9111 (Cache-Control, Pragma), RFC 7234 (Warning), RFC 7617, 6750 and 7616 (Basic, Bearer and Digest Authorization), X-Forwarded-For, and RFC 2965 (`Cookie2: $Version="1"`). Host names and addresses are the reserved example domains and documentation addresses. The module reads no file. Copies: how many times the generator made the value (`$Version="1"`: 427). 38 values were already training fields and were not added | header |
+
+The new rows have their own random generator. They are put in at random places after the order
+of all other rows is final. So:
+
+- With `--exclude-origin url-http header-std`, the training rows are exactly the rows of
+  `training-set-v3`, in the same order. The check: all 1,626,630 rows are equal, row by row, and
+  the validation and test files have the same content hash. Seed 2026 trained this way has
+  exactly the coefficients and thresholds of `baseline-v3` and of seed 2026 of `seeds-v3`, and
+  the same validation and injected-test results. `tests/test_step_b1.py` builds a small set two
+  times and checks the same.
+- So each run below differs from `seeds-v3` only by its new rows, and the effects are paired by
+  seed.
+
+| Run | Training rows | New rows | Time | Memory peak |
+|---|---|---|---|---|
+| `b1-http-urls` | 1,673,660 | `url-http` | 750 s | 5.66 GB, swap 0.002 GB |
+| `b1-header-values` | 1,673,622 | `header-std` | 747 s | 5.73 GB, swap 0.07 GB |
+| `b1-both` | 1,723,622 | both | 749 s | 5.76 GB, swap 0.06 GB |
+
+The training set build had a peak of 7.0 GB (with the file cache, no swap). The cache took
+160 s and 3.90 GB of disk. We deleted it after the runs.
+
+### Results: the mean of the 5 seeds
+
+| Set | Option | v3 (`seeds-v3`) | `http://` URLs | Header values | Both |
+|---|---|---|---|---|---|
+| Validation | C | 98.37 / 0.76 | 98.44 / 0.94 | 98.40 / 1.47 | 98.44 / 1.22 |
+| Validation | B | 98.56 / 0.95 | 98.73 / 2.05 | 98.71 / 2.08 | 98.64 / 1.63 |
+| Injected test | C | 98.77 / 0.24 | 98.82 / 0.21 | 98.84 / 0.34 | 98.85 / 0.30 |
+| ModSec-WP | C | 91.58 / 0.34 | 91.66 / 0.25 | 91.96 / 0.34 | 91.91 / 0.97 |
+| ECML | C | 92.43 / 11.11 | 92.34 / 11.63 | 92.52 / 10.09 | 92.23 / 10.86 |
+| ECML | B | 89.47 / 11.58 | 89.71 / 13.28 | 89.44 / 10.60 | 88.68 / 9.51 |
+| SR-BH X-WAD | C | 72.09 / 3.90 | 39.27 / 0.28 | 67.26 / 3.16 | 42.29 / 0.31 |
+| SR-BH X-WAD, detection at 1% false alarms on the set | C | 24.46 | 46.06 | 38.87 | 47.22 |
+| ATRDF | C | 35.27 / 0.00 | 35.33 / 0.01 | 35.50 / 0.06 | 35.79 / 0.04 |
+| CSIC | C | 18.68 / 0.02 | 19.25 / 0.02 | 18.85 / 0.02 | 18.36 / 0.02 |
+| ModSecurity logs | C | 25.85 | 23.90 | 25.43 | 24.93 |
+
+Each cell is detection / false alarms in %. "Detection at 1% false alarms on the set" puts the
+threshold on the test set itself, so it only shows how well the model ranks the requests.
+
+### Effects (fix minus v3), option C
+
+The effect is the fix run minus `seeds-v3`, for each seed, in points: mean (lowest to highest)
+and the number of seeds with the sign of the mean. A positive detection effect: the fix finds
+more attacks. A negative false-alarm effect: the fix gives fewer false alarms. **Bold** means
+clear, with the same rule as for the ablations.
+
+| Fix | Validation det. | Validation FA | ModSec-WP det. | ECML FA | SR-BH X-WAD det. | SR-BH X-WAD FA | SR-BH X-WAD det. at 1% FA | ATRDF det. | ModSecurity logs det. |
+|---|---|---|---|---|---|---|---|---|---|
+| `http://` URLs | +0.07 (−0.32 to +0.32) 3/5 | +0.18 (−0.36 to +0.97) 2/5 | +0.08 (−0.28 to +1.06) 2/5 | +0.53 (−3.68 to +5.58) 3/5 | **−32.82 (−38.77 to −29.67) 5/5** | **−3.62 (−3.88 to −3.41) 5/5** | **+21.59 (+14.87 to +27.29) 5/5** | +0.07 (−2.99 to +3.54) 3/5 | −1.95 (−14.70 to +10.43) 3/5 |
+| Header values | +0.03 (−0.73 to +0.97) 3/5 | +0.71 (+0.25 to +1.35) 5/5 | +0.38 (−1.18 to +2.19) 3/5 | −1.02 (−3.54 to +2.08) 3/5 | −4.83 (−28.46 to +3.87) 3/5 | −0.74 (−3.55 to +0.05) 3/5 | **+14.41 (+6.20 to +25.15) 5/5** | +0.23 (−2.05 to +3.35) 2/5 | −0.41 (−5.92 to +8.20) 2/5 |
+| Both | +0.08 (−0.30 to +0.40) 3/5 | +0.47 (−1.20 to +1.92) 3/5 | +0.33 (−2.12 to +1.79) 4/5 | −0.25 (−7.79 to +4.74) 1/5 | **−29.80 (−32.78 to −26.48) 5/5** | **−3.59 (−3.75 to −3.49) 5/5** | **+22.76 (+19.27 to +25.43) 5/5** | +0.53 (−1.00 to +2.99) 4/5 | −0.91 (−13.75 to +10.15) 2/5 |
+| v3 seed spread | 0.85 | 1.16 | 2.47 | 5.04 | 2.81 | 0.21 | 12.02 | 3.44 | 14.00 |
+
+Option B, the effects that differ from option C:
+
+| Fix | Validation FA | ECML FA | SR-BH X-WAD det. | SR-BH X-WAD FA |
+|---|---|---|---|---|
+| `http://` URLs | **+1.11 (+0.58 to +1.64) 5/5** | +1.69 (−5.57 to +5.56) 4/5 | **−30.55 (−37.13 to −25.79) 5/5** | **−3.21 (−4.88 to −0.44) 5/5** |
+| Header values | **+1.13 (+0.49 to +1.57) 5/5** | −0.98 (−4.52 to +2.84) 4/5 | −4.25 (−26.43 to +4.51) 2/5 | −0.99 (−3.79 to +0.07) 2/5 |
+| Both | +0.69 (−1.14 to +1.84) 4/5 | −2.08 (−9.80 to +3.08) 4/5 | **−29.07 (−31.36 to −27.23) 5/5** | **−3.67 (−4.20 to −3.25) 5/5** |
+| v3 seed spread | 1.10 | 7.30 | 3.28 | 1.24 |
+
+AUC, option C:
+
+| Fix | Validation | ModSec-WP | ECML | SR-BH X-WAD | ATRDF | CSIC |
+|---|---|---|---|---|---|---|
+| `http://` URLs | −0.0001 (−0.0002 to +0.0001) 3/5 | **+0.0099 (+0.0039 to +0.0155) 5/5** | −0.0015 (−0.0046 to +0.0036) 4/5 | +0.0023 (−0.0150 to +0.0131) 3/5 | +0.0192 (−0.0542 to +0.0475) 4/5 | −0.0012 (−0.0140 to +0.0072) 2/5 |
+| Header values | −0.0002 (−0.0009 to +0.0005) 3/5 | +0.0043 (+0.0001 to +0.0081) 5/5 | **+0.0070 (−0.0011 to +0.0105) 4/5** | **+0.0228 (+0.0054 to +0.0366) 5/5** | +0.0324 (−0.0534 to +0.0882) 3/5 | +0.0057 (−0.0111 to +0.0188) 4/5 |
+| Both | −0.0002 (−0.0007 to +0.0002) 3/5 | **+0.0118 (+0.0081 to +0.0150) 5/5** | +0.0014 (−0.0059 to +0.0073) 3/5 | **−0.0453 (−0.0763 to +0.0126) 4/5** | −0.0125 (−0.1025 to +0.0498) 3/5 | −0.0026 (−0.0236 to +0.0092) 3/5 |
+| v3 seed spread | 0.0008 | 0.0060 | 0.0048 | 0.0124 | 0.0919 | 0.0201 |
+
+### What B1 shows
+
+We looked at the test-set errors for this analysis (the scores of single values and the top
+fields of the false alarms and the detected attacks). Nothing in the new rows comes from a test
+set, and no choice used a test set.
+
+1. **The `http://` fix removes the SR-BH cookie false alarms completely.** The cookie
+   `comment_author_url_<hash>=http://www.example.com` scored 3.0–5.0 in v3, above the threshold
+   of all 5 seeds. With the fix it scores −0.3 to 1.6 (`http://` URLs) or −3.0 to −0.4 (both),
+   below the threshold of all 5 seeds. In v3 it was the top field of 14,771–15,015 of the
+   15,361–16,207 SR-BH false alarms of each seed; with the fix, of none. SR-BH X-WAD false alarms fall from
+   3.90% to 0.28–0.31%, and the SR-BH "original" false alarms from 19.0% to 6.1–6.6%.
+2. **About half of the v3 SR-BH detection came from this normal cookie.** Many SR-BH attack
+   requests carry the same WordPress cookie. In v3 seed 2026, the cookie was the top field of
+   195,600 of the 373,896 detected attack requests: the model marked these requests because of
+   the cookie, not because of the payload. With the fix, the model finds an SR-BH attack only
+   through its payload, and option C detection falls from 72.1% to 39.3–42.3%. Per attack type
+   (option C, v3 → both): CRLF 82.2% → 10.6%, SQL injection 88.0% → 57.6%, X-WAD 66.9% →
+   26.5%, cmdi 91.1% → 83.0%, path traversal 93.8% → 93.3%. So the v3 number was too high, and
+   the B1 number is the real detection of the payloads. At the same 1% false-alarm rate on the
+   set, the fix finds about twice as many attacks (24.5% → 47.2%, clear). The SR-BH AUC falls
+   with both fixes (−0.045, 4/5), because the cookie was more frequent in attack requests than
+   in normal ones.
+3. **The header fix removes the `Cookie2` false alarms, but the ECML rate stays.** In v3,
+   `Cookie2: $Version="2"` was the top field of about 1,000 ECML false alarms (2.8% of the
+   normal requests) in 3 of 5 seeds. With header values, in none of the 5 seeds; with both
+   fixes, in 2 of 5. The training rows have the RFC 2965 value `$Version="1"`, not `"2"`. The
+   ECML false-alarm rate does not fall measurably (−1.02, 3/5), because the per-seed threshold
+   moves and other ECML values take the place: random synthetic values with quotes and
+   brackets, in cookies, in the query and in `Pragma` (`l='iind'`). These are not standard
+   header values, so normal header data cannot fix them (finding 9 of v2). The ECML AUC rises
+   a little (+0.0070, clear).
+4. **Validation does not change measurably, except option B false alarms.** Validation
+   detection and AUC: no measurable effect. Option B false alarms rise by 1.1 points with each
+   fix alone (clear), and by 0.69 with both (not measurable). The cause is mainly one value: a
+   consent cookie (a TCF string of 151 of the 15,000 normal validation requests) is above the
+   threshold in more seeds. With the distinct threshold, each value counts once, so one frequent
+   value can move the request rate by about 1 point. A threshold for each location (step B2)
+   may change this.
+5. **Other sets: no measurable change.** ModSec-WP, ATRDF, CSIC and the ModSecurity logs stay
+   inside the seed spread. The ModSec-WP AUC rises a little (+0.0118 with both, clear).
+
+### B1 verdict
+
+| Fix | Verdict | Evidence |
+|---|---|---|
+| `http://` URLs | Helped: removes a whole class of false alarms (SR-BH cookie URL) and shows the real SR-BH detection; ranking at 1% false alarms nearly doubles. Cost: none on validation detection; option B validation false alarms +1.1 (one consent cookie) | Test only (SR-BH); validation: no measurable loss |
+| Header values | Helped a little: no more `Cookie2: $Version` false alarms; higher ECML and SR-BH AUC. The ECML rate does not fall measurably | Test only |
+| Both | As `http://` URLs, plus most of the header effect | Test only; validation: no measurable change |
+
+Recommendation (the decision is open): take both fixes into the v4 base. They add only normal
+data from the training sites and from the HTTP standards, validation shows no measurable loss,
+and they remove known false-alarm causes. From now on, compare SR-BH detection only with runs
+that have the `http://` fix: the v3 SR-BH detection (72%) counted requests that the model found
+through a normal cookie.
+
 ## v3 findings
 
 1. **`http://` is the problem, not URLs.** 383 of 400 sampled SR-BH false alarms (X-WAD
@@ -632,8 +778,8 @@ Option C is worse now, for a reason that can be fixed (finding 4 below).
 
 | Problem | Where | Measured |
 |---|---|---|
-| False alarms on random synthetic values and headers | ECML | 11.8% (option C) |
-| `http://` URL values look like attacks | SR-BH | 383 of 400 sampled false alarms |
+| False alarms on random synthetic values and headers | ECML | 11.8% (option C). After step B1 (header values), no seed has the `Cookie2: $Version` false alarms (v3: 3 of 5 seeds; both fixes: 2 of 5), but the rate did not fall measurably |
+| `http://` URL values look like attacks | SR-BH | 383 of 400 sampled false alarms. Fixed in [step B1](#step-b1-http-urls-and-standard-header-values): SR-BH X-WAD false alarms 3.90% → 0.31%; about half of the v3 SR-BH detection came from this cookie |
 | A short payload inside a long normal value | ATRDF log4shell | 1.7% found |
 | No deserialization payloads in training | ATRDF cookies ("other") | 0% found |
 | The decoding-pass feature does not mark double encoding as suspect | Validation | `%2F` cookie false alarms |
