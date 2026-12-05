@@ -261,6 +261,38 @@ Run each step with the memory limit of the README. The results are in
 [ablations](model-results.md#ablations-one-change-at-a-time) and
 [step B1](model-results.md#step-b1-http-urls-and-standard-header-values).
 
+### Scoring runs (steps B2 and B3)
+
+A change of the scoring needs no training. `scripts/scoring_runs.py` loads the 5 seed models of
+a seed run (`models.joblib`), scores validation, the injected test and the six test sets again,
+and writes one folder for each variant, with the results in the format of `seed_runs.py` (both
+threshold methods). Each variant sets its thresholds again on the normal validation requests.
+
+| Variant | Folder | What changes |
+|---|---|---|
+| `location` | `b2-location-thresholds` | A threshold for each location. Each location gets the same share of its distinct normal values above its threshold; the budget is the number of distinct normal values above the one threshold. A location with fewer than 2,000 distinct normal values takes the threshold of all values together |
+| `parts-window` | `b3-long-parts-window` | A value of more than 100 characters is also scored in windows of 100 characters with half overlap (at most 64; longer windows for very long values). The field gets the highest score |
+| `parts-split` | `b3-long-parts-split` | The same with parts cut at `&`, `;`, `,` and white space and joined again up to 100 characters; a `${...}` expression is a part alone (`scripts/value_parts.py`) |
+
+The script also scores in the way of `seed_runs.py` and compares each number with the manifest of
+the seed run (the check must find no difference). The details of the two methods are in the
+module text of `scripts/scoring_runs.py` and `scripts/value_parts.py`.
+
+```bash
+.venv/bin/python -I scripts/scoring_runs.py --models b1-both --variants location parts-window parts-split
+.venv/bin/python -I scripts/scoring_runs.py --models seeds-v3 --variants location --suffix=-v3
+C=".venv/bin/python -I scripts/compare_ablations.py"
+$C --name b2-b3-vs-b1 --base b1-both --runs b2-location-thresholds b3-long-parts-window b3-long-parts-split
+$C --name b2-b3-vs-b1-request --base b1-both --method request --runs b2-location-thresholds b3-long-parts-window b3-long-parts-split
+$C --name b2-vs-v3 --runs b2-location-thresholds-v3
+```
+
+With `--base`, `compare_ablations.py` compares the fix runs with another base run, and the
+verdict uses the seed spread of that base. With `--method request`, it uses the thresholds of the
+method "request" (1% of the normal validation requests): this compares the variants at the same
+false-alarm rate on validation. Fix runs also get the effect on each attack type (option C,
+method distinct).
+
 ## Steps
 
 | # | Step | Script | Output | Done when |

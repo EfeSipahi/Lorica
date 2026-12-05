@@ -249,7 +249,10 @@ def source_scores(source, models, score, s, batch_fields=200000):
     return ids, info, scores, rule
 
 
-def source_results(source, ids, info, scores, rule, seeds, thresholds, main_method):
+def source_results(source, ids, info, scores, rule, seeds, thresholds, main_method,
+                   methods=METHODS):
+    """Results per seed on one test set. scores[seed, option, request]; thresholds[seed][method]
+    [option]. scoring_runs.py gives only the method "distinct"."""
     variants = {"original": None}
     if source == "srbh-2020":
         variants["x-wad"] = None
@@ -273,7 +276,7 @@ def source_results(source, ids, info, scores, rule, seeds, thresholds, main_meth
                "seeds": []}
         for k, seed in enumerate(seeds):
             row = {"seed": seed}
-            for m in METHODS:
+            for m in methods:
                 row[m] = {o: quick_metrics(labels, scores[k, j, sel], thresholds[k][m][o],
                                            rule=r if o == "C" else None,
                                            groups=groups if (o == "C" and m == main_method)

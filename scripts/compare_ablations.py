@@ -22,12 +22,18 @@ run: the threshold method (distinct minus request), the option (C minus B) and t
 Fixes (step B and later): with --runs, each run ADDS a change to v3, and the effect is the run
 minus v3 (fix minus v3), paired by seed, with the same verdict rule and the same v3 spread. So a
 positive detection effect means that the fix helped detection, and a negative false-alarm effect
-means that the fix removed false alarms.
+means that the fix removed false alarms. --base gives another base run (for example b1-both: v3
+with the B1 fixes), and the spread is then the spread of that base. --method request compares
+with the thresholds of the method "request" (1% of the normal validation requests). Fix runs
+also get the effect on each attack type of the test sets (option C, method distinct only: the
+seed runs keep the types only for the main method).
 
 Run from the repository root, after the runs:
     .venv/bin/python -I scripts/compare_ablations.py
     .venv/bin/python -I scripts/compare_ablations.py --name b1-vs-v3 \
         --runs b1-http-urls b1-header-values b1-both
+    .venv/bin/python -I scripts/compare_ablations.py --name b2-b3-vs-b1 --base b1-both \
+        --runs b2-location-thresholds b3-long-parts-window b3-long-parts-split
 """
 
 from __future__ import annotations
@@ -90,14 +96,26 @@ def seed_values(results: dict, source: str, variant, option: str, metric: str,
     return out
 
 
-def rule_values(results: dict, source: str, variant, metric: str) -> dict:
-    """{seed: value} of "model OR path rule", option C, the v3 threshold method."""
+def rule_values(results: dict, source: str, variant, metric: str, method: str = METHOD) -> dict:
+    """{seed: value} of "model OR path rule", option C (default: the v3 threshold method)."""
     if variant is None:  # validation and injected-test
-        return {e["seed"]: e[METHOD]["C_or_rule"][metric] for e in results[source]
-                if e[METHOD]["C_or_rule"].get(metric) is not None}
-    return {e["seed"]: e[METHOD]["C"]["model_or_rule"][metric]
+        return {e["seed"]: e[method]["C_or_rule"][metric] for e in results[source]
+                if e[method]["C_or_rule"].get(metric) is not None}
+    return {e["seed"]: e[method]["C"]["model_or_rule"][metric]
             for e in results[source][variant]["seeds"]
-            if e[METHOD]["C"]["model_or_rule"].get(metric) is not None}
+            if e[method]["C"]["model_or_rule"].get(metric) is not None}
+
+
+def type_values(results: dict, source: str, variant) -> dict:
+    """{attack type: {seed: detection}}, option C, method distinct (test sets only)."""
+    out = {}
+    if variant is None:
+        return out
+    for e in results[source][variant]["seeds"]:
+        for t, v in (e.get(METHOD, {}).get("C", {}).get("per_attack_type") or {}).items():
+            if v is not None:
+                out.setdefault(t, {})[e["seed"]] = v
+    return out
 
 
 def paired(base: dict, run: dict, fix: bool = False) -> dict | None:
@@ -131,13 +149,19 @@ def main():
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--runs", nargs="+",
                     help="fix runs (folders) that each add a change to v3: effect = run minus v3")
+    ap.add_argument("--base", default=BASE, help="base run of the fix runs (default seeds-v3)")
+    ap.add_argument("--method", choices=["distinct", "request"], default=METHOD,
+                    help="threshold method of the fix comparison (default distinct)")
     args = ap.parse_args()
     fix = bool(args.runs)
     if fix and args.name == "ablations-v3":
         sys.exit("give --name for a comparison of fix runs")
-    run_list = [(f, f, "added to v3") for f in args.runs] if fix else RUNS
+    if not fix and (args.base != BASE or args.method != METHOD):
+        sys.exit("--base and --method are for fix runs (--runs)")
+    base_name, method = args.base, args.method
+    run_list = [(f, f, f"added to {base_name}") for f in args.runs] if fix else RUNS
 
-    base_path = mf.MODEL_DIR / BASE / "manifest.json"
+    base_path = mf.MODEL_DIR / base_name / "manifest.json"
     base = json.loads(base_path.read_text(encoding="utf-8"))
     inputs, effects, runs = [base_path], {}, {}
     for short, folder, change in run_list:
@@ -146,7 +170,7 @@ def main():
             sys.exit(f"missing {cf.rel(path)}")
         run = json.loads(path.read_text(encoding="utf-8"))
         if run["seeds"] != base["seeds"]:
-            sys.exit(f"{folder}: seeds {run['seeds']} differ from {BASE} {base['seeds']}")
+            sys.exit(f"{folder}: seeds {run['seeds']} differ from {base_name} {base['seeds']}")
         inputs.append(path)
         runs[short] = {"folder": folder, ("change_added" if fix else "change_turned_off"): change,
                        "changed_from_preset": run.get("changed_from_preset"),
@@ -158,20 +182,28 @@ def main():
             effects[short][key] = {}
             for o in OPTIONS:
                 for metric in (FIX_METRICS if fix else METRICS):
-                    b = seed_values(base["results"], source, variant, o, metric)
-                    r = seed_values(run["results"], source, variant, o, metric)
+                    b = seed_values(base["results"], source, variant, o, metric, method)
+                    r = seed_values(run["results"], source, variant, o, metric, method)
                     p = paired(b, r, fix)
                     if p is not None:
                         effects[short][key][f"{o} {metric}"] = p
             if source == "modsec-logs":
                 effects[short][key]["C model_or_rule detection"] = paired(
-                    rule_values(base["results"], source, variant, "detection"),
-                    rule_values(run["results"], source, variant, "detection"), fix)
+                    rule_values(base["results"], source, variant, "detection", method),
+                    rule_values(run["results"], source, variant, "detection", method), fix)
+            if fix and method == METHOD:
+                bt = type_values(base["results"], source, variant)
+                rt = type_values(run["results"], source, variant)
+                for typ in sorted(set(bt) & set(rt)):
+                    p = paired(bt[typ], rt[typ], fix)
+                    if p is not None:
+                        effects[short][key][f"C type {typ}"] = p
 
     if fix:
         for short in effects:
             for o in OPTIONS:
-                print(f"\n== {short} minus v3, option {o}, points (AUC as AUC)")
+                print(f"\n== {short} minus {base_name}, option {o}, method {method}, points "
+                      f"(AUC as AUC)")
                 for key, _, _ in SETS:
                     row = []
                     for metric in FIX_METRICS:
@@ -182,16 +214,27 @@ def main():
                                        f", {p['max'] * scale:+.2f}] {p['same_sign']}/{p['seeds']} "
                                        f"{p['verdict']}")
                     print(f"  {key:16} " + " | ".join(row))
+            if method == METHOD:
+                print(f"\n== {short} minus {base_name}: detection per attack type, option C, "
+                      "points")
+                for key, _, _ in SETS:
+                    row = [f"{name[7:]} {p['mean'] * 100:+.1f} {p['same_sign']}/{p['seeds']}"
+                           f"{'*' if p['verdict'] == 'clear' else ''}"
+                           for name, p in effects[short][key].items() if name.startswith("C type ")]
+                    if row:
+                        print(f"  {key:16} " + ", ".join(row))
         out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
         cf.write_manifest(
             out_dir, script=Path(__file__), inputs=inputs,
             counts={"runs": len(run_list), "seeds": len(base["seeds"])},
-            notes=["effect = the fix run minus v3 (seeds-v3), paired by seed; threshold method "
-                   f"{METHOD}; detection and false alarms as rates, AUC as AUC",
+            notes=[f"effect = the fix run minus the base ({base_name}), paired by seed; "
+                   f"threshold method {method}; detection and false alarms as rates, AUC as AUC",
                    "verdict: clear = at least 4 of 5 seeds have the sign of the mean and the mean "
-                   "is larger than the v3 seed spread on that set; else not measurable",
-                   "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only"],
-            extra={"base": BASE, "seeds": base["seeds"], "method": METHOD, "direction":
+                   "is larger than the seed spread of the base on that set; else not measurable",
+                   "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only",
+                   "C type <t>: detection of attack type t on a test set, option C, method "
+                   "distinct (only when the comparison uses the method distinct)"],
+            extra={"base": base_name, "seeds": base["seeds"], "method": method, "direction":
                    "run minus base", "runs": runs, "effects": effects})
         print(f"\nwrote {cf.rel(out_dir / 'manifest.json')}")
         return

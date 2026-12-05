@@ -82,7 +82,9 @@ Run each step with the memory limit above (peak 6.2 GB with the file cache, 0.1 
 ```
 
 A fix that adds new training rows needs a new training set and its own cache. Step B1 shows how,
-in [fix runs](docs/model-plan.md#fix-runs-step-b1).
+in [fix runs](docs/model-plan.md#fix-runs-step-b1). A change of the scoring (steps B2 and B3)
+needs no training: `scripts/scoring_runs.py` scores the saved seed models again, in
+[scoring runs](docs/model-plan.md#scoring-runs-steps-b2-and-b3).
 
 Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.
 

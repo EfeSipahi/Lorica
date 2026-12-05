@@ -89,14 +89,18 @@ class FieldTable:
     [location, name, value, label]. A field is scored when its value has at least min_chars
     characters and at least one header option scores it. With decode_base64, the readable text
     inside a base64 value (model_features.base64_text) is one more scored value of the same field.
+    parts: None, or a function value -> list of (kind, part) (value_parts.parts); each part is one
+    more scored value of the same field. kind[j] tells what entry j is: 0 the value, 1 the base64
+    text, 2 or more a part. request_scores() uses all entries.
     """
 
-    def __init__(self, requests, min_chars=0, decode_base64=False, version=mf.NORM_VERSION):
+    def __init__(self, requests, min_chars=0, decode_base64=False, version=mf.NORM_VERSION,
+                 parts=None):
         opts = mf.HEADER_OPTIONS
         self.n = len(requests)
         self.version = version
         index, self.pairs = {}, []
-        req, pid, mem, lab = [], [], [], []
+        req, pid, mem, lab, kind = [], [], [], [], []
         for r, fields in enumerate(requests):
             for f in fields:
                 loc, name, value = f[0], f[1], f[2]
@@ -105,12 +109,14 @@ class FieldTable:
                 m = tuple(mf.scored(loc, name, o) for o in opts)
                 if not any(m):
                     continue
-                values = [value]
+                values = [(0, value)]
                 if decode_base64:
                     text = mf.base64_text(value)
                     if text is not None and not short(text, min_chars):
-                        values.append(text)
-                for v in values:
+                        values.append((1, text))
+                if parts is not None:
+                    values += [(kd, p) for kd, p in parts(value) if not short(p, min_chars)]
+                for kd, v in values:
                     k = index.setdefault((loc, v), len(self.pairs))
                     if k == len(self.pairs):
                         self.pairs.append((loc, v))
@@ -118,10 +124,12 @@ class FieldTable:
                     pid.append(k)
                     mem.append(m)
                     lab.append(-1 if len(f) < 4 or f[3] is None else int(f[3]))
+                    kind.append(kd)
         self.req = np.asarray(req, dtype=np.int64)
         self.pid = np.asarray(pid, dtype=np.int64)
         self.mem = np.asarray(mem, dtype=bool).reshape(-1, len(opts))
         self.lab = np.asarray(lab, dtype=np.int8)
+        self.kind = np.asarray(kind, dtype=np.int8)
         self._keys = None
 
     def pair_scores(self, models, pt, batch=50000):

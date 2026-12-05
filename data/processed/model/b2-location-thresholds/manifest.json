@@ -1,0 +1,6454 @@
+{
+  "script": "scripts/scoring_runs.py",
+  "script_sha256": "662b0abdf9681d471678212c4f2fdecedcdc1fb7ac11879ed5831d9f79774a81",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/b1-both/models.joblib",
+      "bytes": 19284748,
+      "sha256": "830d3e62bdc7af936281bb11288eb53a1e4a9e2595500a2a7ad3360cc1aae314"
+    },
+    {
+      "path": "data/processed/model/b1-both/manifest.json",
+      "bytes": 118056,
+      "sha256": "cb12f7643e6d0f98566d2f3ff6aa6eb7f52277ed8d9c1dcd6c15b26020232eae"
+    },
+    {
+      "path": "data/processed/model/training-set-v3-b1/val-requests.jsonl.gz",
+      "bytes": 56951730,
+      "sha256": "6596f6421ebb0336ed1c91860b9dbd947a3d425b979a5848c2807096b4be392e"
+    },
+    {
+      "path": "data/processed/model/training-set-v3-b1/test-requests.jsonl.gz",
+      "bytes": 68962890,
+      "sha256": "af166a49faa73e3172972fa0e4bbad224df94b3cc1676af39c1b635d09e7f899"
+    },
+    {
+      "path": "scripts/model_features.py",
+      "bytes": 12369,
+      "sha256": "c0f901bcffe0843072c59cfca01b8de828e2ada798478f26aa3381c10c1c979d"
+    },
+    {
+      "path": "scripts/path_rules.py",
+      "bytes": 3805,
+      "sha256": "77747c0452dca3b35701c5bc3faa5b4ea754953225ec9f06cd7bbe9fd966564f"
+    },
+    {
+      "path": "scripts/train_model.py",
+      "bytes": 26440,
+      "sha256": "89910fbd0825c92241cc116f61e5005ac2ddadf35ef45a4485b77eed03912baa"
+    },
+    {
+      "path": "scripts/evaluate_model.py",
+      "bytes": 13181,
+      "sha256": "c1146f93ccc9c69113a71782481d1a12cc0c45fb9108d4c65dec3ab7050fc878"
+    },
+    {
+      "path": "scripts/seed_runs.py",
+      "bytes": 25836,
+      "sha256": "e634cd8abdce00c56ad63b1bb5dea79e86aa7783180ca57aba44db0349846410"
+    },
+    {
+      "path": "scripts/value_parts.py",
+      "bytes": 5930,
+      "sha256": "5fc182553e7757e29439ca41de747c9ecdc2ffc03b75509415d53c8f5e5bb980"
+    },
+    {
+      "path": "data/processed/common/csic-2010-v1/requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0"
+    },
+    {
+      "path": "data/processed/common/csic-2010-fields-v1/fields.jsonl.gz",
+      "bytes": 20189637,
+      "sha256": "a65f4b1e764d57e04f387d097dae73e428c63396b8dfbd1c6083112d476bf792"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-v1/requests.jsonl.gz",
+      "bytes": 25749651,
+      "sha256": "f516792e4eceb1c0d26b12aad226babbc923a03fd749f35aa815a18ba486e1d9"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-fields-v1/fields.jsonl.gz",
+      "bytes": 85360660,
+      "sha256": "2ef63fd3da9b7ca00f9c6ab5bc34ed1045765566c3f86454d1ad7bfaee8f2d57"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-v1/requests.jsonl.gz",
+      "bytes": 22789290,
+      "sha256": "8dbbf9d286347921291552d627e8819b532df3b1ca70d6c33b2775ab6a95e042"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-fields-v1/fields.jsonl.gz",
+      "bytes": 54327051,
+      "sha256": "3eb0eb588e8f5cb56a7c120dff4c2ad56fcc88978e4c617fd4b58371dfb5dcf2"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-v1/requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-fields-v1/fields.jsonl.gz",
+      "bytes": 1797554,
+      "sha256": "66928fe38ee520da543d674982b4b6b09ed28dc45d2a5bc9b5e67a576352522f"
+    },
+    {
+      "path": "data/processed/common/atrdf-v1/requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157"
+    },
+    {
+      "path": "data/processed/common/atrdf-fields-v1/fields.jsonl.gz",
+      "bytes": 234199606,
+      "sha256": "7347af5bfc50f0ae291aa2350e41e11b59aa2fed77395c731dedcdaffb97b0cc"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-v1/requests.jsonl.gz",
+      "bytes": 2245406,
+      "sha256": "92eecb30d7e37336ba91ec8ea4b2f008924e9b10b301816d73e69efab2320639"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-fields-v1/fields.jsonl.gz",
+      "bytes": 6458482,
+      "sha256": "df00ba91bef767d8c3bf90e9327540eb9b4675fa2f85d49cb605c2fb84d6a479"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "seeds": 5
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "The models of the seed run in 'models', scored again; no training.",
+    "Thresholds per seed and method on the normal validation requests; the main method is distinct.",
+    "check_against_models: the scoring of seed_runs.py, done here again, compared with the seed run's manifest (must be equal).",
+    "table_counts: entries by kind (0 value, 1 base64 text, 2 window part, 3 split part), distinct pairs and their characters, for all variants of the run.",
+    "location: the 'threshold' of the results is 0 on the request score max(field score - threshold of its location); the thresholds per location are in each validation row (location_thresholds)."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-05T19:29:54+00:00",
+  "models": "b1-both",
+  "variant": "location",
+  "settings": {
+    "set": "training-set-v3-b1",
+    "normal_weight": "sqrt",
+    "alpha": 1e-06,
+    "epochs": 3,
+    "type_cap": 0.25,
+    "feature_version": 2,
+    "base64": true,
+    "threshold_method": "distinct",
+    "min_chars": 3,
+    "norm_version": 2,
+    "exclude_origin": [],
+    "drop_features": [],
+    "baseline": "baseline-v3"
+  },
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "changed_from_preset": [
+    "scoring: location"
+  ],
+  "training": {
+    "rows": 1723622,
+    "normal": 1545852,
+    "attack": 177770,
+    "skipped_short": 2970,
+    "excluded_by_origin": {},
+    "type_cap_factors": {
+      "xss": 1.1891924435406187,
+      "path-traversal": 0.6273999096504602,
+      "sqli": 0.85243401872027,
+      "cmdi": 2.5503557901985534,
+      "open-redirect": 2.5503557901985534,
+      "log4shell": 2.5503557901985534,
+      "xxe": 2.5503557901985534,
+      "other": 2.5503557901985534,
+      "ssi": 2.5503557901985534,
+      "ssti": 2.5503557901985534,
+      "crlf": 2.5503557901985534,
+      "ldapi": 2.5503557901985534,
+      "nosqli": 2.5503557901985534
+    }
+  },
+  "check_against_models": {
+    "values_compared": 1264,
+    "values_different": 0,
+    "first_differences": [],
+    "equal": true
+  },
+  "seconds": {
+    "validation": 64,
+    "injected-test": 62,
+    "csic-2010": 19,
+    "srbh-2020": 167,
+    "ecml-pkdd-2007": 43,
+    "modsec-wp": 6,
+    "atrdf": 629,
+    "modsec-logs": 8,
+    "total": 999
+  },
+  "table_counts": {
+    "validation": {
+      "entries_by_kind": {
+        "0": 1297928,
+        "1": 29318,
+        "2": 858107,
+        "3": 791002
+      },
+      "pairs": 370005,
+      "pair_chars": 97811599
+    },
+    "injected-test": {
+      "entries_by_kind": {
+        "0": 1469322,
+        "1": 47987,
+        "2": 1061930,
+        "3": 990740
+      },
+      "pairs": 385367,
+      "pair_chars": 85744170
+    },
+    "csic-2010": {
+      "entries_by_kind": {
+        "0": 1259953,
+        "2": 1426,
+        "3": 1676
+      },
+      "pairs": 215462,
+      "pair_chars": 4709527
+    },
+    "srbh-2020": {
+      "entries_by_kind": {
+        "0": 6141746,
+        "1": 4,
+        "2": 1356611,
+        "3": 1308537
+      },
+      "pairs": 632463,
+      "pair_chars": 53526505
+    },
+    "ecml-pkdd-2007": {
+      "entries_by_kind": {
+        "0": 2435040,
+        "1": 50401,
+        "2": 46158,
+        "3": 45560
+      },
+      "pairs": 975989,
+      "pair_chars": 26809926
+    },
+    "modsec-wp": {
+      "entries_by_kind": {
+        "0": 114832,
+        "1": 2,
+        "2": 58511,
+        "3": 47599
+      },
+      "pairs": 55490,
+      "pair_chars": 6254269
+    },
+    "atrdf": {
+      "entries_by_kind": {
+        "0": 5771297,
+        "1": 26875,
+        "2": 4696159,
+        "3": 3689078
+      },
+      "pairs": 7404214,
+      "pair_chars": 863614963
+    },
+    "modsec-logs": {
+      "entries_by_kind": {
+        "0": 411196,
+        "1": 820,
+        "2": 118599,
+        "3": 114075
+      },
+      "pairs": 34161,
+      "pair_chars": 2790008
+    }
+  },
+  "summary": {
+    "validation": {
+      "request": {
+        "B": {
+          "threshold": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "detection": {
+            "mean": 0.9818,
+            "min": 0.978,
+            "max": 0.9865,
+            "range": 0.0085,
+            "std": 0.0033
+          },
+          "false_alarms": {
+            "mean": 0.0036,
+            "min": 0.001,
+            "max": 0.0063,
+            "range": 0.0053,
+            "std": 0.0019
+          },
+          "swap_false_alarms": {
+            "mean": 0.0031,
+            "min": 0.0015,
+            "max": 0.0052,
+            "range": 0.0037,
+            "std": 0.0013
+          },
+          "roc_auc": {
+            "mean": 0.9982,
+            "min": 0.998,
+            "max": 0.9983,
+            "range": 0.0003,
+            "std": 0.0001
+          }
+        },
+        "C": {
+          "threshold": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "detection": {
+            "mean": 0.9811,
+            "min": 0.9761,
+            "max": 0.9865,
+            "range": 0.0104,
+            "std": 0.0037
+          },
+          "false_alarms": {
+            "mean": 0.0041,
+            "min": 0.001,
+            "max": 0.0073,
+            "range": 0.0063,
+            "std": 0.0023
+          },
+          "swap_false_alarms": {
+            "mean": 0.0035,
+            "min": 0.0016,
+            "max": 0.0061,
+            "range": 0.0045,
+            "std": 0.0017
+          },
+          "roc_auc": {
+            "mean": 0.9977,
+            "min": 0.9973,
+            "max": 0.9983,
+            "range": 0.001,
+            "std": 0.0004
+          }
+        },
+        "C_or_rule": {
+          "detection": {
+            "mean": 0.9812,
+            "min": 0.9763,
+            "max": 0.9867,
+            "range": 0.0104,
+            "std": 0.0037
+          },
+          "false_alarms": {
+            "mean": 0.0041,
+            "min": 0.001,
+            "max": 0.0073,
+            "range": 0.0063,
+            "std": 0.0023
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "threshold": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "detection": {
+            "mean": 0.9883,
+            "min": 0.9869,
+            "max": 0.9892,
+            "range": 0.0023,
+            "std": 0.0009
+          },
+          "false_alarms": {
+            "mean": 0.0208,
+            "min": 0.0163,
+            "max": 0.024,
+            "range": 0.0077,
+            "std": 0.0031
+          },
+          "swap_false_alarms": {
+            "mean": 0.0192,
+            "min": 0.0151,
+            "max": 0.0224,
+            "range": 0.0073,
+            "std": 0.0029
+          },
+          "roc_auc": {
+            "mean": 0.9982,
+            "min": 0.998,
+            "max": 0.9983,
+            "range": 0.0003,
+            "std": 0.0001
+          }
+        },
+        "C": {
+          "threshold": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "detection": {
+            "mean": 0.9862,
+            "min": 0.982,
+            "max": 0.9887,
+            "range": 0.0067,
+            "std": 0.003
+          },
+          "false_alarms": {
+            "mean": 0.0191,
+            "min": 0.0146,
+            "max": 0.0241,
+            "range": 0.0095,
+            "std": 0.0047
+          },
+          "swap_false_alarms": {
+            "mean": 0.0175,
+            "min": 0.014,
+            "max": 0.0216,
+            "range": 0.0076,
+            "std": 0.0037
+          },
+          "roc_auc": {
+            "mean": 0.9977,
+            "min": 0.9973,
+            "max": 0.9983,
+            "range": 0.001,
+            "std": 0.0004
+          }
+        },
+        "C_or_rule": {
+          "detection": {
+            "mean": 0.9863,
+            "min": 0.9821,
+            "max": 0.9888,
+            "range": 0.0067,
+            "std": 0.003
+          },
+          "false_alarms": {
+            "mean": 0.0191,
+            "min": 0.0146,
+            "max": 0.0241,
+            "range": 0.0095,
+            "std": 0.0047
+          }
+        }
+      }
+    },
+    "injected-test": {
+      "request": {
+        "B": {
+          "threshold": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "detection": {
+            "mean": 0.9858,
+            "min": 0.9816,
+            "max": 0.9899,
+            "range": 0.0083,
+            "std": 0.0031
+          },
+          "false_alarms": {
+            "mean": 0.0027,
+            "min": 0.0012,
+            "max": 0.0049,
+            "range": 0.0037,
+            "std": 0.0015
+          },
+          "swap_false_alarms": {
+            "mean": 0.0024,
+            "min": 0.0015,
+            "max": 0.0044,
+            "range": 0.0029,
+            "std": 0.0012
+          },
+          "roc_auc": {
+            "mean": 0.9991,
+            "min": 0.9989,
+            "max": 0.9993,
+            "range": 0.0004,
+            "std": 0.0002
+          }
+        },
+        "C": {
+          "threshold": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "detection": {
+            "mean": 0.9849,
+            "min": 0.9783,
+            "max": 0.9905,
+            "range": 0.0122,
+            "std": 0.0045
+          },
+          "false_alarms": {
+            "mean": 0.0031,
+            "min": 0.0013,
+            "max": 0.0051,
+            "range": 0.0038,
+            "std": 0.0017
+          },
+          "swap_false_alarms": {
+            "mean": 0.003,
+            "min": 0.0013,
+            "max": 0.0048,
+            "range": 0.0035,
+            "std": 0.0015
+          },
+          "roc_auc": {
+            "mean": 0.9987,
+            "min": 0.9983,
+            "max": 0.9993,
+            "range": 0.001,
+            "std": 0.0004
+          }
+        },
+        "C_or_rule": {
+          "detection": {
+            "mean": 0.9849,
+            "min": 0.9783,
+            "max": 0.9905,
+            "range": 0.0122,
+            "std": 0.0045
+          },
+          "false_alarms": {
+            "mean": 0.0031,
+            "min": 0.0013,
+            "max": 0.0051,
+            "range": 0.0038,
+            "std": 0.0017
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "threshold": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "detection": {
+            "mean": 0.9916,
+            "min": 0.9909,
+            "max": 0.9924,
+            "range": 0.0015,
+            "std": 0.0006
+          },
+          "false_alarms": {
+            "mean": 0.0042,
+            "min": 0.0031,
+            "max": 0.0059,
+            "range": 0.0028,
+            "std": 0.0014
+          },
+          "swap_false_alarms": {
+            "mean": 0.0042,
+            "min": 0.0031,
+            "max": 0.0055,
+            "range": 0.0024,
+            "std": 0.0012
+          },
+          "roc_auc": {
+            "mean": 0.9991,
+            "min": 0.9989,
+            "max": 0.9993,
+            "range": 0.0004,
+            "std": 0.0002
+          }
+        },
+        "C": {
+          "threshold": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "detection": {
+            "mean": 0.9901,
+            "min": 0.9873,
+            "max": 0.992,
+            "range": 0.0047,
+            "std": 0.0023
+          },
+          "false_alarms": {
+            "mean": 0.0049,
+            "min": 0.0039,
+            "max": 0.0065,
+            "range": 0.0026,
+            "std": 0.0013
+          },
+          "swap_false_alarms": {
+            "mean": 0.0048,
+            "min": 0.0036,
+            "max": 0.0065,
+            "range": 0.0029,
+            "std": 0.0013
+          },
+          "roc_auc": {
+            "mean": 0.9987,
+            "min": 0.9983,
+            "max": 0.9993,
+            "range": 0.001,
+            "std": 0.0004
+          }
+        },
+        "C_or_rule": {
+          "detection": {
+            "mean": 0.9901,
+            "min": 0.9873,
+            "max": 0.992,
+            "range": 0.0047,
+            "std": 0.0023
+          },
+          "false_alarms": {
+            "mean": 0.0049,
+            "min": 0.0039,
+            "max": 0.0065,
+            "range": 0.0026,
+            "std": 0.0013
+          }
+        }
+      }
+    },
+    "csic-2010": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.3266,
+              "min": 0.1437,
+              "max": 1.0,
+              "range": 0.8563,
+              "std": 0.3765
+            },
+            "false_alarms": {
+              "mean": 0.2,
+              "min": 0.0,
+              "max": 1.0,
+              "range": 1.0,
+              "std": 0.4472
+            },
+            "roc_auc": {
+              "mean": 0.5847,
+              "min": 0.5736,
+              "max": 0.5901,
+              "range": 0.0165,
+              "std": 0.0068
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1694,
+              "min": 0.1472,
+              "max": 0.1803,
+              "range": 0.0331,
+              "std": 0.0136
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.3262,
+              "min": 0.1474,
+              "max": 1.0,
+              "range": 0.8526,
+              "std": 0.3768
+            },
+            "false_alarms": {
+              "mean": 0.2,
+              "min": 0.0,
+              "max": 1.0,
+              "range": 1.0,
+              "std": 0.4472
+            },
+            "roc_auc": {
+              "mean": 0.5847,
+              "min": 0.5762,
+              "max": 0.5884,
+              "range": 0.0122,
+              "std": 0.0051
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1695,
+              "min": 0.1524,
+              "max": 0.1769,
+              "range": 0.0245,
+              "std": 0.0103
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.3658,
+                "min": 0.1969,
+                "max": 1.0,
+                "range": 0.8031,
+                "std": 0.3546
+              },
+              "false_alarms": {
+                "mean": 0.2,
+                "min": 0.0,
+                "max": 1.0,
+                "range": 1.0,
+                "std": 0.4472
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.8352,
+              "min": 0.1761,
+              "max": 1.0,
+              "range": 0.8239,
+              "std": 0.3685
+            },
+            "false_alarms": {
+              "mean": 0.8,
+              "min": 0.0001,
+              "max": 1.0,
+              "range": 0.9999,
+              "std": 0.4472
+            },
+            "roc_auc": {
+              "mean": 0.5847,
+              "min": 0.5736,
+              "max": 0.5901,
+              "range": 0.0165,
+              "std": 0.0068
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1694,
+              "min": 0.1472,
+              "max": 0.1803,
+              "range": 0.0331,
+              "std": 0.0136
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.8322,
+              "min": 0.161,
+              "max": 1.0,
+              "range": 0.839,
+              "std": 0.3752
+            },
+            "false_alarms": {
+              "mean": 0.8,
+              "min": 0.0,
+              "max": 1.0,
+              "range": 1.0,
+              "std": 0.4472
+            },
+            "roc_auc": {
+              "mean": 0.5847,
+              "min": 0.5762,
+              "max": 0.5884,
+              "range": 0.0122,
+              "std": 0.0051
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1695,
+              "min": 0.1524,
+              "max": 0.1769,
+              "range": 0.0245,
+              "std": 0.0103
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.8421,
+                "min": 0.2105,
+                "max": 1.0,
+                "range": 0.7895,
+                "std": 0.3531
+              },
+              "false_alarms": {
+                "mean": 0.8,
+                "min": 0.0,
+                "max": 1.0,
+                "range": 1.0,
+                "std": 0.4472
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "(none)": {
+            "mean": 0.8322,
+            "min": 0.161,
+            "max": 1.0,
+            "range": 0.839,
+            "std": 0.3752
+          }
+        }
+      }
+    },
+    "srbh-2020": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.466,
+              "min": 0.4408,
+              "max": 0.4934,
+              "range": 0.0526,
+              "std": 0.0247
+            },
+            "false_alarms": {
+              "mean": 0.1007,
+              "min": 0.0843,
+              "max": 0.1197,
+              "range": 0.0354,
+              "std": 0.0126
+            },
+            "roc_auc": {
+              "mean": 0.7858,
+              "min": 0.7818,
+              "max": 0.7892,
+              "range": 0.0074,
+              "std": 0.0033
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1156,
+              "min": 0.1082,
+              "max": 0.1254,
+              "range": 0.0172,
+              "std": 0.0074
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.4721,
+              "min": 0.4504,
+              "max": 0.5035,
+              "range": 0.0531,
+              "std": 0.0194
+            },
+            "false_alarms": {
+              "mean": 0.1007,
+              "min": 0.0979,
+              "max": 0.1057,
+              "range": 0.0078,
+              "std": 0.0032
+            },
+            "roc_auc": {
+              "mean": 0.7885,
+              "min": 0.7787,
+              "max": 0.7985,
+              "range": 0.0198,
+              "std": 0.0082
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1156,
+              "min": 0.108,
+              "max": 0.1265,
+              "range": 0.0185,
+              "std": 0.008
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.479,
+                "min": 0.4573,
+                "max": 0.5104,
+                "range": 0.0531,
+                "std": 0.0194
+              },
+              "false_alarms": {
+                "mean": 0.1014,
+                "min": 0.0986,
+                "max": 0.1064,
+                "range": 0.0078,
+                "std": 0.0032
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.5311,
+              "min": 0.4749,
+              "max": 0.561,
+              "range": 0.0861,
+              "std": 0.0328
+            },
+            "false_alarms": {
+              "mean": 0.156,
+              "min": 0.102,
+              "max": 0.205,
+              "range": 0.103,
+              "std": 0.0403
+            },
+            "roc_auc": {
+              "mean": 0.7858,
+              "min": 0.7818,
+              "max": 0.7892,
+              "range": 0.0074,
+              "std": 0.0033
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1156,
+              "min": 0.1082,
+              "max": 0.1254,
+              "range": 0.0172,
+              "std": 0.0074
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.5211,
+              "min": 0.4692,
+              "max": 0.55,
+              "range": 0.0808,
+              "std": 0.0309
+            },
+            "false_alarms": {
+              "mean": 0.1355,
+              "min": 0.1014,
+              "max": 0.1787,
+              "range": 0.0773,
+              "std": 0.028
+            },
+            "roc_auc": {
+              "mean": 0.7885,
+              "min": 0.7787,
+              "max": 0.7985,
+              "range": 0.0198,
+              "std": 0.0082
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1156,
+              "min": 0.108,
+              "max": 0.1265,
+              "range": 0.0185,
+              "std": 0.008
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.5279,
+                "min": 0.4761,
+                "max": 0.5567,
+                "range": 0.0806,
+                "std": 0.0308
+              },
+              "false_alarms": {
+                "mean": 0.1362,
+                "min": 0.1021,
+                "max": 0.1794,
+                "range": 0.0773,
+                "std": 0.028
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.8349,
+            "min": 0.8209,
+            "max": 0.8467,
+            "range": 0.0258,
+            "std": 0.0092
+          },
+          "crlf": {
+            "mean": 0.1164,
+            "min": 0.1075,
+            "max": 0.128,
+            "range": 0.0205,
+            "std": 0.0087
+          },
+          "other": {
+            "mean": 0.0554,
+            "min": 0.0437,
+            "max": 0.0684,
+            "range": 0.0247,
+            "std": 0.01
+          },
+          "path-traversal": {
+            "mean": 0.9331,
+            "min": 0.9318,
+            "max": 0.9345,
+            "range": 0.0027,
+            "std": 0.0012
+          },
+          "sqli": {
+            "mean": 0.6418,
+            "min": 0.5679,
+            "max": 0.6835,
+            "range": 0.1156,
+            "std": 0.044
+          }
+        }
+      },
+      "x-wad": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.4148,
+              "min": 0.3955,
+              "max": 0.4362,
+              "range": 0.0407,
+              "std": 0.0197
+            },
+            "false_alarms": {
+              "mean": 0.0506,
+              "min": 0.0296,
+              "max": 0.0729,
+              "range": 0.0433,
+              "std": 0.0153
+            },
+            "roc_auc": {
+              "mean": 0.8103,
+              "min": 0.8032,
+              "max": 0.8174,
+              "range": 0.0142,
+              "std": 0.0061
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.3454,
+              "min": 0.3122,
+              "max": 0.3722,
+              "range": 0.06,
+              "std": 0.0251
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.4199,
+              "min": 0.4039,
+              "max": 0.4458,
+              "range": 0.0419,
+              "std": 0.0157
+            },
+            "false_alarms": {
+              "mean": 0.0499,
+              "min": 0.0459,
+              "max": 0.0537,
+              "range": 0.0078,
+              "std": 0.0029
+            },
+            "roc_auc": {
+              "mean": 0.8138,
+              "min": 0.7993,
+              "max": 0.828,
+              "range": 0.0287,
+              "std": 0.0123
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.3482,
+              "min": 0.3288,
+              "max": 0.3681,
+              "range": 0.0393,
+              "std": 0.0171
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.4252,
+                "min": 0.4092,
+                "max": 0.451,
+                "range": 0.0418,
+                "std": 0.0156
+              },
+              "false_alarms": {
+                "mean": 0.0506,
+                "min": 0.0466,
+                "max": 0.0545,
+                "range": 0.0079,
+                "std": 0.003
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.4739,
+              "min": 0.4249,
+              "max": 0.5027,
+              "range": 0.0778,
+              "std": 0.0291
+            },
+            "false_alarms": {
+              "mean": 0.1105,
+              "min": 0.048,
+              "max": 0.1669,
+              "range": 0.1189,
+              "std": 0.0475
+            },
+            "roc_auc": {
+              "mean": 0.8103,
+              "min": 0.8032,
+              "max": 0.8174,
+              "range": 0.0142,
+              "std": 0.0061
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.3454,
+              "min": 0.3122,
+              "max": 0.3722,
+              "range": 0.06,
+              "std": 0.0251
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.4642,
+              "min": 0.4201,
+              "max": 0.4931,
+              "range": 0.073,
+              "std": 0.0271
+            },
+            "false_alarms": {
+              "mean": 0.0863,
+              "min": 0.048,
+              "max": 0.134,
+              "range": 0.086,
+              "std": 0.0314
+            },
+            "roc_auc": {
+              "mean": 0.8138,
+              "min": 0.7993,
+              "max": 0.828,
+              "range": 0.0287,
+              "std": 0.0123
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.3482,
+              "min": 0.3288,
+              "max": 0.3681,
+              "range": 0.0393,
+              "std": 0.0171
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.4694,
+                "min": 0.4253,
+                "max": 0.4983,
+                "range": 0.073,
+                "std": 0.0271
+              },
+              "false_alarms": {
+                "mean": 0.087,
+                "min": 0.0487,
+                "max": 0.1347,
+                "range": 0.086,
+                "std": 0.0314
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.8349,
+            "min": 0.8209,
+            "max": 0.8467,
+            "range": 0.0258,
+            "std": 0.0092
+          },
+          "crlf": {
+            "mean": 0.1164,
+            "min": 0.1075,
+            "max": 0.128,
+            "range": 0.0205,
+            "std": 0.0087
+          },
+          "other": {
+            "mean": 0.0554,
+            "min": 0.0437,
+            "max": 0.0684,
+            "range": 0.0247,
+            "std": 0.01
+          },
+          "path-traversal": {
+            "mean": 0.9331,
+            "min": 0.9318,
+            "max": 0.9345,
+            "range": 0.0027,
+            "std": 0.0012
+          },
+          "sqli": {
+            "mean": 0.6418,
+            "min": 0.5679,
+            "max": 0.6835,
+            "range": 0.1156,
+            "std": 0.044
+          },
+          "x-wad": {
+            "mean": 0.2914,
+            "min": 0.2708,
+            "max": 0.3206,
+            "range": 0.0498,
+            "std": 0.0187
+          }
+        }
+      }
+    },
+    "ecml-pkdd-2007": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.8995,
+              "min": 0.8514,
+              "max": 0.9791,
+              "range": 0.1277,
+              "std": 0.0533
+            },
+            "false_alarms": {
+              "mean": 0.3747,
+              "min": 0.0964,
+              "max": 0.9324,
+              "range": 0.836,
+              "std": 0.3731
+            },
+            "roc_auc": {
+              "mean": 0.9111,
+              "min": 0.9043,
+              "max": 0.9208,
+              "range": 0.0165,
+              "std": 0.007
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.6508,
+              "min": 0.613,
+              "max": 0.6925,
+              "range": 0.0795,
+              "std": 0.03
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.9384,
+              "min": 0.8979,
+              "max": 0.9741,
+              "range": 0.0762,
+              "std": 0.0288
+            },
+            "false_alarms": {
+              "mean": 0.4504,
+              "min": 0.1121,
+              "max": 0.7285,
+              "range": 0.6164,
+              "std": 0.2556
+            },
+            "roc_auc": {
+              "mean": 0.9301,
+              "min": 0.9107,
+              "max": 0.9447,
+              "range": 0.034,
+              "std": 0.0125
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.6401,
+              "min": 0.6026,
+              "max": 0.6919,
+              "range": 0.0893,
+              "std": 0.0351
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9402,
+                "min": 0.9012,
+                "max": 0.9749,
+                "range": 0.0737,
+                "std": 0.0279
+              },
+              "false_alarms": {
+                "mean": 0.465,
+                "min": 0.1354,
+                "max": 0.7362,
+                "range": 0.6008,
+                "std": 0.2492
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.9658,
+              "min": 0.9316,
+              "max": 0.9905,
+              "range": 0.0589,
+              "std": 0.0236
+            },
+            "false_alarms": {
+              "mean": 0.8036,
+              "min": 0.5325,
+              "max": 0.9988,
+              "range": 0.4663,
+              "std": 0.1979
+            },
+            "roc_auc": {
+              "mean": 0.9111,
+              "min": 0.9043,
+              "max": 0.9208,
+              "range": 0.0165,
+              "std": 0.007
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.6508,
+              "min": 0.613,
+              "max": 0.6925,
+              "range": 0.0795,
+              "std": 0.03
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.9746,
+              "min": 0.9529,
+              "max": 0.9932,
+              "range": 0.0403,
+              "std": 0.0198
+            },
+            "false_alarms": {
+              "mean": 0.7371,
+              "min": 0.4076,
+              "max": 0.9709,
+              "range": 0.5633,
+              "std": 0.2438
+            },
+            "roc_auc": {
+              "mean": 0.9301,
+              "min": 0.9107,
+              "max": 0.9447,
+              "range": 0.034,
+              "std": 0.0125
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.6401,
+              "min": 0.6026,
+              "max": 0.6919,
+              "range": 0.0893,
+              "std": 0.0351
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9754,
+                "min": 0.9543,
+                "max": 0.9936,
+                "range": 0.0393,
+                "std": 0.0193
+              },
+              "false_alarms": {
+                "mean": 0.7442,
+                "min": 0.4235,
+                "max": 0.9719,
+                "range": 0.5484,
+                "std": 0.2374
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.9187,
+            "min": 0.848,
+            "max": 0.9739,
+            "range": 0.1259,
+            "std": 0.0579
+          },
+          "ldapi": {
+            "mean": 0.9936,
+            "min": 0.9807,
+            "max": 1.0,
+            "range": 0.0193,
+            "std": 0.0083
+          },
+          "path-traversal": {
+            "mean": 0.9686,
+            "min": 0.9429,
+            "max": 0.9913,
+            "range": 0.0484,
+            "std": 0.0239
+          },
+          "sqli": {
+            "mean": 0.9745,
+            "min": 0.9512,
+            "max": 0.9952,
+            "range": 0.044,
+            "std": 0.0209
+          },
+          "ssi": {
+            "mean": 0.9771,
+            "min": 0.9488,
+            "max": 0.9968,
+            "range": 0.048,
+            "std": 0.0205
+          },
+          "xpathi": {
+            "mean": 0.9999,
+            "min": 0.9996,
+            "max": 1.0,
+            "range": 0.0004,
+            "std": 0.0002
+          },
+          "xss": {
+            "mean": 0.9948,
+            "min": 0.9841,
+            "max": 0.9995,
+            "range": 0.0154,
+            "std": 0.0065
+          }
+        }
+      }
+    },
+    "modsec-wp": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.9184,
+              "min": 0.9069,
+              "max": 0.9405,
+              "range": 0.0336,
+              "std": 0.0131
+            },
+            "false_alarms": {
+              "mean": 0.0326,
+              "min": 0.0309,
+              "max": 0.0335,
+              "range": 0.0026,
+              "std": 0.001
+            },
+            "roc_auc": {
+              "mean": 0.9789,
+              "min": 0.9771,
+              "max": 0.9808,
+              "range": 0.0037,
+              "std": 0.0015
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.8133,
+              "min": 0.7791,
+              "max": 0.8842,
+              "range": 0.1051,
+              "std": 0.0408
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.9043,
+              "min": 0.859,
+              "max": 0.9283,
+              "range": 0.0693,
+              "std": 0.0268
+            },
+            "false_alarms": {
+              "mean": 0.0326,
+              "min": 0.031,
+              "max": 0.0335,
+              "range": 0.0025,
+              "std": 0.001
+            },
+            "roc_auc": {
+              "mean": 0.9784,
+              "min": 0.9775,
+              "max": 0.9799,
+              "range": 0.0024,
+              "std": 0.001
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.804,
+              "min": 0.7816,
+              "max": 0.8521,
+              "range": 0.0705,
+              "std": 0.0295
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9043,
+                "min": 0.859,
+                "max": 0.9283,
+                "range": 0.0693,
+                "std": 0.0268
+              },
+              "false_alarms": {
+                "mean": 0.0327,
+                "min": 0.0311,
+                "max": 0.0336,
+                "range": 0.0025,
+                "std": 0.001
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.9394,
+              "min": 0.9234,
+              "max": 0.9453,
+              "range": 0.0219,
+              "std": 0.0092
+            },
+            "false_alarms": {
+              "mean": 0.0349,
+              "min": 0.0339,
+              "max": 0.0373,
+              "range": 0.0034,
+              "std": 0.0014
+            },
+            "roc_auc": {
+              "mean": 0.9789,
+              "min": 0.9771,
+              "max": 0.9808,
+              "range": 0.0037,
+              "std": 0.0015
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.8133,
+              "min": 0.7791,
+              "max": 0.8842,
+              "range": 0.1051,
+              "std": 0.0408
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.9339,
+              "min": 0.9168,
+              "max": 0.9442,
+              "range": 0.0274,
+              "std": 0.0118
+            },
+            "false_alarms": {
+              "mean": 0.034,
+              "min": 0.0334,
+              "max": 0.0345,
+              "range": 0.0011,
+              "std": 0.0005
+            },
+            "roc_auc": {
+              "mean": 0.9784,
+              "min": 0.9775,
+              "max": 0.9799,
+              "range": 0.0024,
+              "std": 0.001
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.804,
+              "min": 0.7816,
+              "max": 0.8521,
+              "range": 0.0705,
+              "std": 0.0295
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9339,
+                "min": 0.9168,
+                "max": 0.9442,
+                "range": 0.0274,
+                "std": 0.0118
+              },
+              "false_alarms": {
+                "mean": 0.0341,
+                "min": 0.0335,
+                "max": 0.0346,
+                "range": 0.0011,
+                "std": 0.0005
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.5114,
+            "min": 0.4328,
+            "max": 0.5744,
+            "range": 0.1416,
+            "std": 0.055
+          },
+          "other": {
+            "mean": 0.9328,
+            "min": 0.9276,
+            "max": 0.9355,
+            "range": 0.0079,
+            "std": 0.0035
+          },
+          "path-traversal": {
+            "mean": 0.9751,
+            "min": 0.9732,
+            "max": 0.9771,
+            "range": 0.0039,
+            "std": 0.0015
+          },
+          "sqli": {
+            "mean": 0.9842,
+            "min": 0.9689,
+            "max": 0.9927,
+            "range": 0.0238,
+            "std": 0.0117
+          },
+          "xss": {
+            "mean": 0.8372,
+            "min": 0.8304,
+            "max": 0.8575,
+            "range": 0.0271,
+            "std": 0.0116
+          }
+        }
+      }
+    },
+    "atrdf": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.3481,
+              "min": 0.339,
+              "max": 0.3707,
+              "range": 0.0317,
+              "std": 0.013
+            },
+            "false_alarms": {
+              "mean": 0.0002,
+              "min": 0.0001,
+              "max": 0.0003,
+              "range": 0.0002,
+              "std": 0.0001
+            },
+            "roc_auc": {
+              "mean": 0.7431,
+              "min": 0.7365,
+              "max": 0.7558,
+              "range": 0.0193,
+              "std": 0.0078
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.3777,
+              "min": 0.3753,
+              "max": 0.3818,
+              "range": 0.0065,
+              "std": 0.0026
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.3517,
+              "min": 0.3436,
+              "max": 0.3737,
+              "range": 0.0301,
+              "std": 0.0126
+            },
+            "false_alarms": {
+              "mean": 0.0001,
+              "min": 0.0001,
+              "max": 0.0002,
+              "range": 0.0001,
+              "std": 0.0001
+            },
+            "roc_auc": {
+              "mean": 0.7371,
+              "min": 0.7303,
+              "max": 0.7415,
+              "range": 0.0112,
+              "std": 0.0043
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.385,
+              "min": 0.3808,
+              "max": 0.393,
+              "range": 0.0122,
+              "std": 0.005
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.3517,
+                "min": 0.3436,
+                "max": 0.3737,
+                "range": 0.0301,
+                "std": 0.0126
+              },
+              "false_alarms": {
+                "mean": 0.0001,
+                "min": 0.0001,
+                "max": 0.0002,
+                "range": 0.0001,
+                "std": 0.0001
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.3759,
+              "min": 0.3455,
+              "max": 0.4032,
+              "range": 0.0577,
+              "std": 0.0205
+            },
+            "false_alarms": {
+              "mean": 0.0129,
+              "min": 0.0008,
+              "max": 0.0302,
+              "range": 0.0294,
+              "std": 0.011
+            },
+            "roc_auc": {
+              "mean": 0.7431,
+              "min": 0.7365,
+              "max": 0.7558,
+              "range": 0.0193,
+              "std": 0.0078
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.3777,
+              "min": 0.3753,
+              "max": 0.3818,
+              "range": 0.0065,
+              "std": 0.0026
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.3753,
+              "min": 0.3464,
+              "max": 0.3859,
+              "range": 0.0395,
+              "std": 0.0163
+            },
+            "false_alarms": {
+              "mean": 0.0047,
+              "min": 0.0005,
+              "max": 0.0121,
+              "range": 0.0116,
+              "std": 0.0044
+            },
+            "roc_auc": {
+              "mean": 0.7371,
+              "min": 0.7303,
+              "max": 0.7415,
+              "range": 0.0112,
+              "std": 0.0043
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.385,
+              "min": 0.3808,
+              "max": 0.393,
+              "range": 0.0122,
+              "std": 0.005
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.3753,
+                "min": 0.3464,
+                "max": 0.3859,
+                "range": 0.0395,
+                "std": 0.0163
+              },
+              "false_alarms": {
+                "mean": 0.0047,
+                "min": 0.0005,
+                "max": 0.0121,
+                "range": 0.0116,
+                "std": 0.0044
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.6869,
+            "min": 0.469,
+            "max": 0.7414,
+            "range": 0.2724,
+            "std": 0.1218
+          },
+          "crlf": {
+            "mean": 0.0009,
+            "min": 0.0007,
+            "max": 0.0011,
+            "range": 0.0004,
+            "std": 0.0002
+          },
+          "log4shell": {
+            "mean": 0.0597,
+            "min": 0.0417,
+            "max": 0.0769,
+            "range": 0.0352,
+            "std": 0.0153
+          },
+          "other": {
+            "mean": 0.0005,
+            "min": 0.0003,
+            "max": 0.0006,
+            "range": 0.0003,
+            "std": 0.0001
+          },
+          "path-traversal": {
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "sqli": {
+            "mean": 0.5239,
+            "min": 0.5029,
+            "max": 0.554,
+            "range": 0.0511,
+            "std": 0.02
+          },
+          "xss": {
+            "mean": 0.5004,
+            "min": 0.5004,
+            "max": 0.5005,
+            "range": 0.0001,
+            "std": 0.0
+          }
+        }
+      }
+    },
+    "modsec-logs": {
+      "body logged": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.2303,
+              "min": 0.1379,
+              "max": 0.2893,
+              "range": 0.1514,
+              "std": 0.0566
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.23,
+              "min": 0.1663,
+              "max": 0.2924,
+              "range": 0.1261,
+              "std": 0.0449
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.8859,
+                "min": 0.8748,
+                "max": 0.9057,
+                "range": 0.0309,
+                "std": 0.0142
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.3639,
+              "min": 0.2837,
+              "max": 0.4144,
+              "range": 0.1307,
+              "std": 0.0552
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.328,
+              "min": 0.2414,
+              "max": 0.4065,
+              "range": 0.1651,
+              "std": 0.0643
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9033,
+                "min": 0.8791,
+                "max": 0.9154,
+                "range": 0.0363,
+                "std": 0.0141
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.5527,
+            "min": 0.3228,
+            "max": 0.6162,
+            "range": 0.2934,
+            "std": 0.1286
+          },
+          "other": {
+            "mean": 0.2757,
+            "min": 0.2002,
+            "max": 0.3571,
+            "range": 0.1569,
+            "std": 0.0648
+          },
+          "path-traversal": {
+            "mean": 0.7503,
+            "min": 0.7479,
+            "max": 0.7527,
+            "range": 0.0048,
+            "std": 0.0019
+          },
+          "sqli": {
+            "mean": 0.7983,
+            "min": 0.7329,
+            "max": 0.8837,
+            "range": 0.1508,
+            "std": 0.0702
+          },
+          "xss": {
+            "mean": 0.7299,
+            "min": 0.7196,
+            "max": 0.7417,
+            "range": 0.0221,
+            "std": 0.0084
+          }
+        }
+      }
+    }
+  },
+  "results": {
+    "main_method": "distinct",
+    "validation": [
+      {
+        "seed": 2026,
+        "thresholds": {
+          "request": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          },
+          "distinct": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          }
+        },
+        "location_thresholds": {
+          "request": {
+            "A": {
+              "tail_share": 0.0005900091779172413,
+              "keys_all": 70234,
+              "keys_budget": 38,
+              "keys_above": 19,
+              "shift": 0.5472474098205566,
+              "request_alarms": 94,
+              "groups": 3898,
+              "group_alarms": 18,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.1580534109523715,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 1.6622820028713168,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "body-raw": {
+                  "threshold": 1.820291055147928,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.7109012731960238,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": 1.820291055147928,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.6058259138515414,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.9039063581874789,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "referer-host": {
+                  "threshold": 1.820291055147928,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.820291055147928,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.820291055147928,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.0005884083553955505,
+              "keys_all": 72606,
+              "keys_budget": 38,
+              "keys_above": 19,
+              "shift": 0.5472474098205566,
+              "request_alarms": 94,
+              "groups": 676,
+              "group_alarms": 18,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.1580534109523715,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 1.6622820028713168,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "body-raw": {
+                  "threshold": 1.7526607641628207,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.7109012731960238,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": -1.411274420315939,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.820291055147928,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.9039063581874789,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "referer-host": {
+                  "threshold": 1.7526607641628207,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.7526607641628207,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.7526607641628207,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0005006675567398392,
+              "keys_all": 76217,
+              "keys_budget": 35,
+              "keys_above": 21,
+              "shift": 0.39443397521972656,
+              "request_alarms": 110,
+              "groups": 918,
+              "group_alarms": 20,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.0052399763515414,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 1.7115593084743441,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "body-raw": {
+                  "threshold": 1.714465154116434,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.7109012731960238,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": -1.0091719499179899,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "path": {
+                  "threshold": 1.667477620547098,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.8709764608791293,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "referer-host": {
+                  "threshold": 1.714465154116434,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.714465154116434,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.714465154116434,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            }
+          },
+          "distinct": {
+            "A": {
+              "tail_share": 0.0005900091779172413,
+              "keys_all": 70234,
+              "keys_budget": 38,
+              "keys_above": 38,
+              "shift": 0.0,
+              "request_alarms": 357,
+              "groups": 3898,
+              "group_alarms": 37,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.610806001131815,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "body-json": {
+                  "threshold": 1.1150345930507601,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 11
+                },
+                "body-raw": {
+                  "threshold": 1.2730436453273715,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.1636538633754672,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 12
+                },
+                "header": {
+                  "threshold": 1.2730436453273715,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.0585785040309847,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "query": {
+                  "threshold": 1.3566589483669222,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 8
+                },
+                "referer-host": {
+                  "threshold": 1.2730436453273715,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.2730436453273715,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.2730436453273715,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.0005884083553955505,
+              "keys_all": 72606,
+              "keys_budget": 38,
+              "keys_above": 38,
+              "shift": 0.0,
+              "request_alarms": 360,
+              "groups": 676,
+              "group_alarms": 37,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.610806001131815,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "body-json": {
+                  "threshold": 1.1150345930507601,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 11
+                },
+                "body-raw": {
+                  "threshold": 1.205413354342264,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.1636538633754672,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 12
+                },
+                "header": {
+                  "threshold": -1.9585218301364957,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "path": {
+                  "threshold": 1.2730436453273715,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "query": {
+                  "threshold": 1.3566589483669222,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 8
+                },
+                "referer-host": {
+                  "threshold": 1.205413354342264,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.205413354342264,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.205413354342264,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0005006675567398392,
+              "keys_all": 76217,
+              "keys_budget": 35,
+              "keys_above": 35,
+              "shift": 0.0,
+              "request_alarms": 361,
+              "groups": 918,
+              "group_alarms": 34,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.610806001131815,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "body-json": {
+                  "threshold": 1.3171253332546176,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 10
+                },
+                "body-raw": {
+                  "threshold": 1.3200311788967074,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.3164672979762972,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 10
+                },
+                "header": {
+                  "threshold": -1.4036059251377164,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "path": {
+                  "threshold": 1.2730436453273715,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "query": {
+                  "threshold": 1.4765424856594027,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "referer-host": {
+                  "threshold": 1.3200311788967074,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.3200311788967074,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.3200311788967074,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            }
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9865,
+            "false_alarms": 0.0063,
+            "swap_false_alarms": 0.0052,
+            "roc_auc": 0.9982
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9865,
+            "false_alarms": 0.0073,
+            "swap_false_alarms": 0.0061,
+            "roc_auc": 0.9983
+          },
+          "C_or_rule": {
+            "detection": 0.9867,
+            "false_alarms": 0.0073,
+            "swap_false_alarms": 0.0061
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9892,
+            "false_alarms": 0.024,
+            "swap_false_alarms": 0.0224,
+            "roc_auc": 0.9982,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.875,
+              "other": 0.8125,
+              "path-traversal": 0.9895,
+              "sqli": 0.9892,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.996,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9883,
+            "false_alarms": 0.0241,
+            "swap_false_alarms": 0.0216,
+            "roc_auc": 0.9983,
+            "per_attack_type": {
+              "cmdi": 0.9834,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.875,
+              "other": 0.8125,
+              "path-traversal": 0.9888,
+              "sqli": 0.9874,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.996,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9884,
+            "false_alarms": 0.0241,
+            "swap_false_alarms": 0.0216
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "thresholds": {
+          "request": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          },
+          "distinct": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          }
+        },
+        "location_thresholds": {
+          "request": {
+            "A": {
+              "tail_share": 0.0004969437956546687,
+              "keys_all": 70234,
+              "keys_budget": 31,
+              "keys_above": 15,
+              "shift": 0.8567748069763184,
+              "request_alarms": 56,
+              "groups": 3056,
+              "group_alarms": 14,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.7459499517672414,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 1.6264316717379446,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "body-raw": {
+                  "threshold": 1.2919747511141653,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.9909073988192434,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": 1.2919747511141653,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 0.9734403768771047,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.5658566633456106,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 1.2919747511141653,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.2919747511141653,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.2919747511141653,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.00045889602726925866,
+              "keys_all": 72606,
+              "keys_budget": 30,
+              "keys_above": 15,
+              "shift": 0.8518457412719727,
+              "request_alarms": 56,
+              "groups": 821,
+              "group_alarms": 14,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.7410208860628957,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 1.6215026060335989,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "body-raw": {
+                  "threshold": 1.315965382217681,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.9909073988192434,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": -1.0864150842435008,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 0.968511311172759,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.7521145025484914,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 1.315965382217681,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.315965382217681,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.315965382217681,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0003478606569594455,
+              "keys_all": 76217,
+              "keys_budget": 24,
+              "keys_above": 16,
+              "shift": 0.5267877578735352,
+              "request_alarms": 69,
+              "groups": 593,
+              "group_alarms": 15,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.4159629026644582,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 1.4950954595797414,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "body-raw": {
+                  "threshold": 1.3704669157259817,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.9909073988192434,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": -1.2974858602292185,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "path": {
+                  "threshold": 0.7715956846468801,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.4828154722445364,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 1.3704669157259817,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.3704669157259817,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.3704669157259817,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            }
+          },
+          "distinct": {
+            "A": {
+              "tail_share": 0.0004969437956546687,
+              "keys_all": 70234,
+              "keys_budget": 31,
+              "keys_above": 31,
+              "shift": 0.0,
+              "request_alarms": 342,
+              "groups": 3056,
+              "group_alarms": 30,
+              "locations": {
+                "body-form": {
+                  "threshold": 1.889175144790923,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 0.7696568647616262,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 9
+                },
+                "body-raw": {
+                  "threshold": 0.4351999441378469,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.13413259184292503,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 10
+                },
+                "header": {
+                  "threshold": 0.4351999441378469,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 0.11666556990078636,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "query": {
+                  "threshold": 0.7090818563692922,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "referer-host": {
+                  "threshold": 0.4351999441378469,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 0.4351999441378469,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 0.4351999441378469,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.00045889602726925866,
+              "keys_all": 72606,
+              "keys_budget": 30,
+              "keys_above": 30,
+              "shift": 0.0,
+              "request_alarms": 348,
+              "groups": 821,
+              "group_alarms": 29,
+              "locations": {
+                "body-form": {
+                  "threshold": 1.889175144790923,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 0.7696568647616262,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 9
+                },
+                "body-raw": {
+                  "threshold": 0.46411964094570823,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.13906165754727073,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 9
+                },
+                "header": {
+                  "threshold": -1.9382608255154734,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "path": {
+                  "threshold": 0.11666556990078636,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "query": {
+                  "threshold": 0.9002687612765188,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "referer-host": {
+                  "threshold": 0.46411964094570823,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 0.46411964094570823,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 0.46411964094570823,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0003478606569594455,
+              "keys_all": 76217,
+              "keys_budget": 24,
+              "keys_above": 24,
+              "shift": 0.0,
+              "request_alarms": 359,
+              "groups": 593,
+              "group_alarms": 23,
+              "locations": {
+                "body-form": {
+                  "threshold": 1.889175144790923,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 0.9683077017062063,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "body-raw": {
+                  "threshold": 0.8436791578524465,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.46411964094570823,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "header": {
+                  "threshold": -1.8242736181027537,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "path": {
+                  "threshold": 0.24480792677334495,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "query": {
+                  "threshold": 0.9560277143710012,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "referer-host": {
+                  "threshold": 0.8436791578524465,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 0.8436791578524465,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 0.8436791578524465,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            }
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9792,
+            "false_alarms": 0.0037,
+            "swap_false_alarms": 0.0029,
+            "roc_auc": 0.9981
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.982,
+            "false_alarms": 0.0046,
+            "swap_false_alarms": 0.0035,
+            "roc_auc": 0.9974
+          },
+          "C_or_rule": {
+            "detection": 0.9821,
+            "false_alarms": 0.0046,
+            "swap_false_alarms": 0.0035
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.988,
+            "false_alarms": 0.0232,
+            "swap_false_alarms": 0.0211,
+            "roc_auc": 0.9981,
+            "per_attack_type": {
+              "cmdi": 0.9864,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.875,
+              "other": 0.75,
+              "path-traversal": 0.9885,
+              "sqli": 0.987,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9954,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9879,
+            "false_alarms": 0.0239,
+            "swap_false_alarms": 0.0212,
+            "roc_auc": 0.9974,
+            "per_attack_type": {
+              "cmdi": 0.9864,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.875,
+              "other": 0.75,
+              "path-traversal": 0.9885,
+              "sqli": 0.987,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9947,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.988,
+            "false_alarms": 0.0239,
+            "swap_false_alarms": 0.0212
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "thresholds": {
+          "request": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          },
+          "distinct": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          }
+        },
+        "location_thresholds": {
+          "request": {
+            "A": {
+              "tail_share": 0.0003975550365223035,
+              "keys_all": 70234,
+              "keys_budget": 25,
+              "keys_above": 14,
+              "shift": 0.61376953125,
+              "request_alarms": 53,
+              "groups": 2209,
+              "group_alarms": 13,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.412899701677569,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 1.65468618162752,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "body-raw": {
+                  "threshold": 1.4683844734060845,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.0833723235952935,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": 1.4683844734060845,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.7495524574148735,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.2908808875906548,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "referer-host": {
+                  "threshold": 1.4683844734060845,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.4683844734060845,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.4683844734060845,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.000377429703715135,
+              "keys_all": 72606,
+              "keys_budget": 23,
+              "keys_above": 16,
+              "shift": 0.39346742630004883,
+              "request_alarms": 55,
+              "groups": 1326,
+              "group_alarms": 15,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.1925975967276177,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 1.4343840766775688,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "body-raw": {
+                  "threshold": 1.2480823684561333,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.0833723235952935,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": 0.6282937217581352,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.5292503524649224,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.2403099227774224,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "referer-host": {
+                  "threshold": 1.2480823684561333,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.2480823684561333,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.2480823684561333,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0002499999999999023,
+              "keys_all": 76217,
+              "keys_budget": 16,
+              "keys_above": 13,
+              "shift": 0.21782779693603516,
+              "request_alarms": 64,
+              "groups": 792,
+              "group_alarms": 12,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.4115492988455376,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 1.8169257331717095,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "body-raw": {
+                  "threshold": 1.445978849016436,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.0833723235952935,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": 0.4526540923941216,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "path": {
+                  "threshold": 1.408240048967608,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.5614850211966118,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "referer-host": {
+                  "threshold": 1.445978849016436,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.445978849016436,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.445978849016436,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            }
+          },
+          "distinct": {
+            "A": {
+              "tail_share": 0.0003975550365223035,
+              "keys_all": 70234,
+              "keys_budget": 25,
+              "keys_above": 25,
+              "shift": 0.0,
+              "request_alarms": 299,
+              "groups": 2209,
+              "group_alarms": 24,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.799130170427569,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 1.04091665037752,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "body-raw": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.46960279234529345,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 8
+                },
+                "header": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.1357829261648735,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "query": {
+                  "threshold": 0.6771113563406548,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "referer-host": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.000377429703715135,
+              "keys_all": 72606,
+              "keys_budget": 23,
+              "keys_above": 23,
+              "shift": 0.0,
+              "request_alarms": 297,
+              "groups": 1326,
+              "group_alarms": 22,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.799130170427569,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 1.04091665037752,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "body-raw": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.6899048972952446,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "header": {
+                  "threshold": 0.23482629545808642,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.1357829261648735,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "query": {
+                  "threshold": 0.8468424964773735,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "referer-host": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 0.8546149421560845,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0002499999999999023,
+              "keys_all": 76217,
+              "keys_budget": 16,
+              "keys_above": 16,
+              "shift": 0.0,
+              "request_alarms": 219,
+              "groups": 792,
+              "group_alarms": 15,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.1937215019095024,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 1.5990979362356743,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "body-raw": {
+                  "threshold": 1.2281510520804009,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.8655445266592583,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "header": {
+                  "threshold": 0.23482629545808642,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "path": {
+                  "threshold": 1.1904122520315727,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 1.3436572242605767,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 1.2281510520804009,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.2281510520804009,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.2281510520804009,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            }
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9829,
+            "false_alarms": 0.0037,
+            "swap_false_alarms": 0.0031,
+            "roc_auc": 0.9983
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9803,
+            "false_alarms": 0.0043,
+            "swap_false_alarms": 0.0036,
+            "roc_auc": 0.9976
+          },
+          "C_or_rule": {
+            "detection": 0.9804,
+            "false_alarms": 0.0043,
+            "swap_false_alarms": 0.0036
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9869,
+            "false_alarms": 0.0198,
+            "swap_false_alarms": 0.0179,
+            "roc_auc": 0.9983,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.8125,
+              "path-traversal": 0.9879,
+              "sqli": 0.9852,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9947,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.982,
+            "false_alarms": 0.0146,
+            "swap_false_alarms": 0.014,
+            "roc_auc": 0.9976,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.625,
+              "other": 0.75,
+              "path-traversal": 0.9826,
+              "sqli": 0.9789,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9914,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9821,
+            "false_alarms": 0.0146,
+            "swap_false_alarms": 0.014
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "thresholds": {
+          "request": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          },
+          "distinct": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          }
+        },
+        "location_thresholds": {
+          "request": {
+            "A": {
+              "tail_share": 0.00039333945194601174,
+              "keys_all": 70234,
+              "keys_budget": 24,
+              "keys_above": 14,
+              "shift": 0.934180736541748,
+              "request_alarms": 53,
+              "groups": 2747,
+              "group_alarms": 13,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.3383569272451386,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 2.388151124327658,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "body-raw": {
+                  "threshold": 2.2810072453908905,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.6512178929738983,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": 2.2810072453908905,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.627143338530539,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 2.497694924681662,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 2.2810072453908905,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 2.2810072453908905,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 2.2810072453908905,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.000377429703715135,
+              "keys_all": 72606,
+              "keys_budget": 23,
+              "keys_above": 14,
+              "shift": 0.707056999206543,
+              "request_alarms": 53,
+              "groups": 1140,
+              "group_alarms": 13,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.1112331899099335,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 2.161027386992453,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "body-raw": {
+                  "threshold": 2.0538835080556854,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.6512178929738983,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": 0.6129030736379608,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.4000196011953339,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 2.270571187346457,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 2.0538835080556854,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 2.0538835080556854,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 2.0538835080556854,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0002622263012959339,
+              "keys_all": 76217,
+              "keys_budget": 17,
+              "keys_above": 10,
+              "shift": 0.6384639739990234,
+              "request_alarms": 49,
+              "groups": 574,
+              "group_alarms": 10,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.042640164702414,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 3.050445988982199,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "body-raw": {
+                  "threshold": 2.3622006925039276,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.6512178929738983,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "header": {
+                  "threshold": 0.5443100484304413,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 1.6954140218191132,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 2.7068843396596893,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 2.3622006925039276,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 2.3622006925039276,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 2.3622006925039276,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            }
+          },
+          "distinct": {
+            "A": {
+              "tail_share": 0.00039333945194601174,
+              "keys_all": 70234,
+              "keys_budget": 24,
+              "keys_above": 24,
+              "shift": 0.0,
+              "request_alarms": 296,
+              "groups": 2747,
+              "group_alarms": 23,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.4041761907033905,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 1.45397038778591,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "body-raw": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.7170371564321503,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 8
+                },
+                "header": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 0.6929626019887909,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "query": {
+                  "threshold": 1.563514188139914,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "referer-host": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.000377429703715135,
+              "keys_all": 72606,
+              "keys_budget": 23,
+              "keys_above": 23,
+              "shift": 0.0,
+              "request_alarms": 245,
+              "groups": 1140,
+              "group_alarms": 22,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.4041761907033905,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 1.45397038778591,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "body-raw": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 0.9441608937673553,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "header": {
+                  "threshold": -0.09415392556858215,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 0.6929626019887909,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "query": {
+                  "threshold": 1.563514188139914,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "referer-host": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.3468265088491425,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0002622263012959339,
+              "keys_all": 76217,
+              "keys_budget": 17,
+              "keys_above": 17,
+              "shift": 0.0,
+              "request_alarms": 220,
+              "groups": 574,
+              "group_alarms": 16,
+              "locations": {
+                "body-form": {
+                  "threshold": 2.4041761907033905,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 2.4119820149831757,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "body-raw": {
+                  "threshold": 1.7237367185049042,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 1.0127539189748749,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "header": {
+                  "threshold": -0.09415392556858215,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "path": {
+                  "threshold": 1.0569500478200897,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 2.068420365660666,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 1.7237367185049042,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 1.7237367185049042,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 1.7237367185049042,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 1
+                }
+              }
+            }
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9824,
+            "false_alarms": 0.0035,
+            "swap_false_alarms": 0.0028,
+            "roc_auc": 0.9983
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9761,
+            "false_alarms": 0.0033,
+            "swap_false_alarms": 0.0027,
+            "roc_auc": 0.9973
+          },
+          "C_or_rule": {
+            "detection": 0.9763,
+            "false_alarms": 0.0033,
+            "swap_false_alarms": 0.0027
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9883,
+            "false_alarms": 0.0163,
+            "swap_false_alarms": 0.0151,
+            "roc_auc": 0.9983,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.625,
+              "other": 0.8125,
+              "path-traversal": 0.9898,
+              "sqli": 0.987,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9954,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9841,
+            "false_alarms": 0.0147,
+            "swap_false_alarms": 0.0143,
+            "roc_auc": 0.9973,
+            "per_attack_type": {
+              "cmdi": 0.9834,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.625,
+              "other": 0.75,
+              "path-traversal": 0.9859,
+              "sqli": 0.9825,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9907,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9843,
+            "false_alarms": 0.0147,
+            "swap_false_alarms": 0.0143
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "thresholds": {
+          "request": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          },
+          "distinct": {
+            "A": 0.0,
+            "B": 0.0,
+            "C": 0.0
+          }
+        },
+        "location_thresholds": {
+          "request": {
+            "A": {
+              "tail_share": 0.0004969437956546687,
+              "keys_all": 70234,
+              "keys_budget": 30,
+              "keys_above": 9,
+              "shift": 1.2723736763000488,
+              "request_alarms": 15,
+              "groups": 3509,
+              "group_alarms": 8,
+              "locations": {
+                "body-form": {
+                  "threshold": 4.800310018267957,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 4.648741605487195,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "body-raw": {
+                  "threshold": 4.043882730212537,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 3.6722253586915405,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "header": {
+                  "threshold": 4.043882730212537,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 3.3813313271668823,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 3.437283399310437,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 4.043882730212537,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 4.043882730212537,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 4.043882730212537,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.00045889602726925866,
+              "keys_all": 72606,
+              "keys_budget": 29,
+              "keys_above": 9,
+              "shift": 1.2103180885314941,
+              "request_alarms": 15,
+              "groups": 600,
+              "group_alarms": 8,
+              "locations": {
+                "body-form": {
+                  "threshold": 4.738254430499402,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 4.58668601771864,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "body-raw": {
+                  "threshold": 3.9889959122804077,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 3.6722253586915405,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "header": {
+                  "threshold": 1.4540675904420288,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 3.3192757393983277,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 3.437121751513806,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 3.9889959122804077,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 3.9889959122804077,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 3.9889959122804077,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0003478606569594455,
+              "keys_all": 76217,
+              "keys_budget": 23,
+              "keys_above": 9,
+              "shift": 0.968684196472168,
+              "request_alarms": 15,
+              "groups": 589,
+              "group_alarms": 8,
+              "locations": {
+                "body-form": {
+                  "threshold": 4.496620538440076,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "body-json": {
+                  "threshold": 4.601440313067761,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 4
+                },
+                "body-raw": {
+                  "threshold": 4.0267056252625855,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 3.6722253586915405,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "header": {
+                  "threshold": 1.5629566933778198,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 3.155348184314099,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "query": {
+                  "threshold": 3.26997459193739,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "referer-host": {
+                  "threshold": 4.0267056252625855,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 4.0267056252625855,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 4.0267056252625855,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            }
+          },
+          "distinct": {
+            "A": {
+              "tail_share": 0.0004969437956546687,
+              "keys_all": 70234,
+              "keys_budget": 30,
+              "keys_above": 30,
+              "shift": 0.0,
+              "request_alarms": 343,
+              "groups": 3509,
+              "group_alarms": 29,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.5279363419679077,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 3.376367929187146,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 9
+                },
+                "body-raw": {
+                  "threshold": 2.771509053912488,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 2.3998516823914917,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 10
+                },
+                "header": {
+                  "threshold": 2.771509053912488,
+                  "keys": 9,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "path": {
+                  "threshold": 2.1089576508668335,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "query": {
+                  "threshold": 2.164909723010388,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "referer-host": {
+                  "threshold": 2.771509053912488,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 2.771509053912488,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 2.771509053912488,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "B": {
+              "tail_share": 0.00045889602726925866,
+              "keys_all": 72606,
+              "keys_budget": 29,
+              "keys_above": 29,
+              "shift": 0.0,
+              "request_alarms": 314,
+              "groups": 600,
+              "group_alarms": 28,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.5279363419679077,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 3.376367929187146,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 9
+                },
+                "body-raw": {
+                  "threshold": 2.7786778237489136,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 2.4619072701600464,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 9
+                },
+                "header": {
+                  "threshold": 0.24374950191053468,
+                  "keys": 2381,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "path": {
+                  "threshold": 2.1089576508668335,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 3
+                },
+                "query": {
+                  "threshold": 2.226803662982312,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "referer-host": {
+                  "threshold": 2.7786778237489136,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 2.7786778237489136,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 2.7786778237489136,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            },
+            "C": {
+              "tail_share": 0.0003478606569594455,
+              "keys_all": 76217,
+              "keys_budget": 23,
+              "keys_above": 23,
+              "shift": 0.0,
+              "request_alarms": 270,
+              "groups": 589,
+              "group_alarms": 22,
+              "locations": {
+                "body-form": {
+                  "threshold": 3.5279363419679077,
+                  "keys": 4000,
+                  "own_threshold": true,
+                  "keys_above": 1
+                },
+                "body-json": {
+                  "threshold": 3.6327561165955933,
+                  "keys": 20123,
+                  "own_threshold": true,
+                  "keys_above": 6
+                },
+                "body-raw": {
+                  "threshold": 3.0580214287904175,
+                  "keys": 487,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "cookie": {
+                  "threshold": 2.7035411622193726,
+                  "keys": 21196,
+                  "own_threshold": true,
+                  "keys_above": 7
+                },
+                "header": {
+                  "threshold": 0.5942724969056519,
+                  "keys": 5992,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "path": {
+                  "threshold": 2.186663987841931,
+                  "keys": 6798,
+                  "own_threshold": true,
+                  "keys_above": 2
+                },
+                "query": {
+                  "threshold": 2.301290395465222,
+                  "keys": 15254,
+                  "own_threshold": true,
+                  "keys_above": 5
+                },
+                "referer-host": {
+                  "threshold": 3.0580214287904175,
+                  "keys": 272,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-path": {
+                  "threshold": 3.0580214287904175,
+                  "keys": 1111,
+                  "own_threshold": false,
+                  "keys_above": 0
+                },
+                "referer-query": {
+                  "threshold": 3.0580214287904175,
+                  "keys": 984,
+                  "own_threshold": false,
+                  "keys_above": 0
+                }
+              }
+            }
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.978,
+            "false_alarms": 0.001,
+            "swap_false_alarms": 0.0015,
+            "roc_auc": 0.998
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9805,
+            "false_alarms": 0.001,
+            "swap_false_alarms": 0.0016,
+            "roc_auc": 0.9978
+          },
+          "C_or_rule": {
+            "detection": 0.9807,
+            "false_alarms": 0.001,
+            "swap_false_alarms": 0.0016
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9891,
+            "false_alarms": 0.0209,
+            "swap_false_alarms": 0.0197,
+            "roc_auc": 0.998,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.8125,
+              "path-traversal": 0.9902,
+              "sqli": 0.9883,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.996,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9887,
+            "false_alarms": 0.018,
+            "swap_false_alarms": 0.0163,
+            "roc_auc": 0.9978,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.8125,
+              "path-traversal": 0.9898,
+              "sqli": 0.9874,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.996,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9888,
+            "false_alarms": 0.018,
+            "swap_false_alarms": 0.0163
+          }
+        }
+      }
+    ],
+    "validation_path_rule": {
+      "detection": 0.0023,
+      "false_alarms": 0.0,
+      "swap_false_alarms": 0.0
+    },
+    "injected-test": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9899,
+            "false_alarms": 0.0049,
+            "swap_false_alarms": 0.0044,
+            "roc_auc": 0.9993
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9905,
+            "false_alarms": 0.0051,
+            "swap_false_alarms": 0.0048,
+            "roc_auc": 0.9993
+          },
+          "C_or_rule": {
+            "detection": 0.9905,
+            "false_alarms": 0.0051
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9924,
+            "false_alarms": 0.0059,
+            "swap_false_alarms": 0.0055,
+            "roc_auc": 0.9993
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.992,
+            "false_alarms": 0.0065,
+            "swap_false_alarms": 0.0065,
+            "roc_auc": 0.9993
+          },
+          "C_or_rule": {
+            "detection": 0.992,
+            "false_alarms": 0.0065
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9843,
+            "false_alarms": 0.0028,
+            "swap_false_alarms": 0.0023,
+            "roc_auc": 0.9991
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9869,
+            "false_alarms": 0.0041,
+            "swap_false_alarms": 0.0036,
+            "roc_auc": 0.9985
+          },
+          "C_or_rule": {
+            "detection": 0.9869,
+            "false_alarms": 0.0041
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9916,
+            "false_alarms": 0.0055,
+            "swap_false_alarms": 0.0055,
+            "roc_auc": 0.9991
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9915,
+            "false_alarms": 0.0062,
+            "swap_false_alarms": 0.006,
+            "roc_auc": 0.9985
+          },
+          "C_or_rule": {
+            "detection": 0.9915,
+            "false_alarms": 0.0062
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9869,
+            "false_alarms": 0.0029,
+            "swap_false_alarms": 0.0024,
+            "roc_auc": 0.9993
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9848,
+            "false_alarms": 0.0039,
+            "swap_false_alarms": 0.0036,
+            "roc_auc": 0.9987
+          },
+          "C_or_rule": {
+            "detection": 0.9848,
+            "false_alarms": 0.0039
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9909,
+            "false_alarms": 0.0031,
+            "swap_false_alarms": 0.0031,
+            "roc_auc": 0.9993
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9873,
+            "false_alarms": 0.0039,
+            "swap_false_alarms": 0.0037,
+            "roc_auc": 0.9987
+          },
+          "C_or_rule": {
+            "detection": 0.9873,
+            "false_alarms": 0.0039
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9864,
+            "false_alarms": 0.0015,
+            "swap_false_alarms": 0.0015,
+            "roc_auc": 0.9991
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9783,
+            "false_alarms": 0.0013,
+            "swap_false_alarms": 0.0013,
+            "roc_auc": 0.9983
+          },
+          "C_or_rule": {
+            "detection": 0.9783,
+            "false_alarms": 0.0013
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9912,
+            "false_alarms": 0.0031,
+            "swap_false_alarms": 0.0032,
+            "roc_auc": 0.9991
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.988,
+            "false_alarms": 0.0039,
+            "swap_false_alarms": 0.0036,
+            "roc_auc": 0.9983
+          },
+          "C_or_rule": {
+            "detection": 0.988,
+            "false_alarms": 0.0039
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.9816,
+            "false_alarms": 0.0012,
+            "swap_false_alarms": 0.0015,
+            "roc_auc": 0.9989
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9841,
+            "false_alarms": 0.0013,
+            "swap_false_alarms": 0.0015,
+            "roc_auc": 0.9988
+          },
+          "C_or_rule": {
+            "detection": 0.9841,
+            "false_alarms": 0.0013
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.0,
+            "detection": 0.992,
+            "false_alarms": 0.0032,
+            "swap_false_alarms": 0.0035,
+            "roc_auc": 0.9989
+          },
+          "C": {
+            "threshold": 0.0,
+            "detection": 0.9917,
+            "false_alarms": 0.0039,
+            "swap_false_alarms": 0.0044,
+            "roc_auc": 0.9988
+          },
+          "C_or_rule": {
+            "detection": 0.9917,
+            "false_alarms": 0.0039
+          }
+        }
+      }
+    ],
+    "injected-test_path_rule": {
+      "detection": 0.0025,
+      "false_alarms": 0.0,
+      "swap_false_alarms": 0.0
+    },
+    "csic-2010": {
+      "original": {
+        "requests": {
+          "normal": 72000,
+          "attack": 25065
+        },
+        "path_rule": {
+          "detection": 0.0495,
+          "false_alarms": 0.0
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5832,
+                "detection_at_1pct_on_this_set": 0.1665
+              },
+              "C": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5884,
+                "detection_at_1pct_on_this_set": 0.1769,
+                "model_or_rule": {
+                  "detection": 1.0,
+                  "false_alarms": 1.0
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5832,
+                "detection_at_1pct_on_this_set": 0.1665
+              },
+              "C": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5884,
+                "detection_at_1pct_on_this_set": 0.1769,
+                "model_or_rule": {
+                  "detection": 1.0,
+                  "false_alarms": 1.0
+                },
+                "per_attack_type": {
+                  "(none)": 1.0
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.1563,
+                "false_alarms": 0.0,
+                "roc_auc": 0.5866,
+                "detection_at_1pct_on_this_set": 0.1733
+              },
+              "C": {
+                "detection": 0.1724,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.5873,
+                "detection_at_1pct_on_this_set": 0.1746,
+                "model_or_rule": {
+                  "detection": 0.2219,
+                  "false_alarms": 0.0001
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5866,
+                "detection_at_1pct_on_this_set": 0.1733
+              },
+              "C": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5873,
+                "detection_at_1pct_on_this_set": 0.1746,
+                "model_or_rule": {
+                  "detection": 1.0,
+                  "false_alarms": 1.0
+                },
+                "per_attack_type": {
+                  "(none)": 1.0
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.1709,
+                "false_alarms": 0.0,
+                "roc_auc": 0.5901,
+                "detection_at_1pct_on_this_set": 0.1803
+              },
+              "C": {
+                "detection": 0.1535,
+                "false_alarms": 0.0,
+                "roc_auc": 0.588,
+                "detection_at_1pct_on_this_set": 0.1761,
+                "model_or_rule": {
+                  "detection": 0.203,
+                  "false_alarms": 0.0
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.1761,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.5901,
+                "detection_at_1pct_on_this_set": 0.1803
+              },
+              "C": {
+                "detection": 0.161,
+                "false_alarms": 0.0,
+                "roc_auc": 0.588,
+                "detection_at_1pct_on_this_set": 0.1761,
+                "model_or_rule": {
+                  "detection": 0.2105,
+                  "false_alarms": 0.0
+                },
+                "per_attack_type": {
+                  "(none)": 0.161
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.1623,
+                "false_alarms": 0.0,
+                "roc_auc": 0.5898,
+                "detection_at_1pct_on_this_set": 0.1797
+              },
+              "C": {
+                "detection": 0.1577,
+                "false_alarms": 0.0,
+                "roc_auc": 0.5838,
+                "detection_at_1pct_on_this_set": 0.1675,
+                "model_or_rule": {
+                  "detection": 0.2073,
+                  "false_alarms": 0.0
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5898,
+                "detection_at_1pct_on_this_set": 0.1797
+              },
+              "C": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5838,
+                "detection_at_1pct_on_this_set": 0.1675,
+                "model_or_rule": {
+                  "detection": 1.0,
+                  "false_alarms": 1.0
+                },
+                "per_attack_type": {
+                  "(none)": 1.0
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.1437,
+                "false_alarms": 0.0,
+                "roc_auc": 0.5736,
+                "detection_at_1pct_on_this_set": 0.1472
+              },
+              "C": {
+                "detection": 0.1474,
+                "false_alarms": 0.0,
+                "roc_auc": 0.5762,
+                "detection_at_1pct_on_this_set": 0.1524,
+                "model_or_rule": {
+                  "detection": 0.1969,
+                  "false_alarms": 0.0
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5736,
+                "detection_at_1pct_on_this_set": 0.1472
+              },
+              "C": {
+                "detection": 1.0,
+                "false_alarms": 1.0,
+                "roc_auc": 0.5762,
+                "detection_at_1pct_on_this_set": 0.1524,
+                "model_or_rule": {
+                  "detection": 1.0,
+                  "false_alarms": 1.0
+                },
+                "per_attack_type": {
+                  "(none)": 1.0
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "srbh-2020": {
+      "original": {
+        "requests": {
+          "normal": 525193,
+          "attack": 382620
+        },
+        "path_rule": {
+          "detection": 0.0069,
+          "false_alarms": 0.0007
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.4916,
+                "false_alarms": 0.1197,
+                "roc_auc": 0.7892,
+                "detection_at_1pct_on_this_set": 0.1206
+              },
+              "C": {
+                "detection": 0.5035,
+                "false_alarms": 0.1057,
+                "roc_auc": 0.7985,
+                "detection_at_1pct_on_this_set": 0.1205,
+                "model_or_rule": {
+                  "detection": 0.5104,
+                  "false_alarms": 0.1064
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5437,
+                "false_alarms": 0.1856,
+                "roc_auc": 0.7892,
+                "detection_at_1pct_on_this_set": 0.1206
+              },
+              "C": {
+                "detection": 0.5369,
+                "false_alarms": 0.1256,
+                "roc_auc": 0.7985,
+                "detection_at_1pct_on_this_set": 0.1205,
+                "model_or_rule": {
+                  "detection": 0.5437,
+                  "false_alarms": 0.1263
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8467,
+                  "crlf": 0.117,
+                  "other": 0.0573,
+                  "path-traversal": 0.9335,
+                  "sqli": 0.6642
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.4504,
+                "false_alarms": 0.0985,
+                "roc_auc": 0.7818,
+                "detection_at_1pct_on_this_set": 0.1151
+              },
+              "C": {
+                "detection": 0.4706,
+                "false_alarms": 0.1017,
+                "roc_auc": 0.7819,
+                "detection_at_1pct_on_this_set": 0.1152,
+                "model_or_rule": {
+                  "detection": 0.4775,
+                  "false_alarms": 0.1024
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5365,
+                "false_alarms": 0.1456,
+                "roc_auc": 0.7818,
+                "detection_at_1pct_on_this_set": 0.1151
+              },
+              "C": {
+                "detection": 0.527,
+                "false_alarms": 0.1341,
+                "roc_auc": 0.7819,
+                "detection_at_1pct_on_this_set": 0.1152,
+                "model_or_rule": {
+                  "detection": 0.5337,
+                  "false_alarms": 0.1348
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8354,
+                  "crlf": 0.1213,
+                  "other": 0.0684,
+                  "path-traversal": 0.9338,
+                  "sqli": 0.6462
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.4408,
+                "false_alarms": 0.0843,
+                "roc_auc": 0.7892,
+                "detection_at_1pct_on_this_set": 0.1089
+              },
+              "C": {
+                "detection": 0.4504,
+                "false_alarms": 0.0979,
+                "roc_auc": 0.7936,
+                "detection_at_1pct_on_this_set": 0.108,
+                "model_or_rule": {
+                  "detection": 0.4573,
+                  "false_alarms": 0.0986
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4749,
+                "false_alarms": 0.102,
+                "roc_auc": 0.7892,
+                "detection_at_1pct_on_this_set": 0.1089
+              },
+              "C": {
+                "detection": 0.4692,
+                "false_alarms": 0.1014,
+                "roc_auc": 0.7936,
+                "detection_at_1pct_on_this_set": 0.108,
+                "model_or_rule": {
+                  "detection": 0.4761,
+                  "false_alarms": 0.1021
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8209,
+                  "crlf": 0.1075,
+                  "other": 0.0437,
+                  "path-traversal": 0.932,
+                  "sqli": 0.5679
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.4934,
+                "false_alarms": 0.101,
+                "roc_auc": 0.7841,
+                "detection_at_1pct_on_this_set": 0.1254
+              },
+              "C": {
+                "detection": 0.4662,
+                "false_alarms": 0.0981,
+                "roc_auc": 0.7787,
+                "detection_at_1pct_on_this_set": 0.1265,
+                "model_or_rule": {
+                  "detection": 0.4731,
+                  "false_alarms": 0.0987
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5394,
+                "false_alarms": 0.1417,
+                "roc_auc": 0.7841,
+                "detection_at_1pct_on_this_set": 0.1254
+              },
+              "C": {
+                "detection": 0.5225,
+                "false_alarms": 0.1375,
+                "roc_auc": 0.7787,
+                "detection_at_1pct_on_this_set": 0.1265,
+                "model_or_rule": {
+                  "detection": 0.5294,
+                  "false_alarms": 0.1382
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8342,
+                  "crlf": 0.1084,
+                  "other": 0.0471,
+                  "path-traversal": 0.9318,
+                  "sqli": 0.6472
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.4539,
+                "false_alarms": 0.0998,
+                "roc_auc": 0.7846,
+                "detection_at_1pct_on_this_set": 0.1082
+              },
+              "C": {
+                "detection": 0.4697,
+                "false_alarms": 0.1,
+                "roc_auc": 0.7899,
+                "detection_at_1pct_on_this_set": 0.108,
+                "model_or_rule": {
+                  "detection": 0.4766,
+                  "false_alarms": 0.1007
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.561,
+                "false_alarms": 0.205,
+                "roc_auc": 0.7846,
+                "detection_at_1pct_on_this_set": 0.1082
+              },
+              "C": {
+                "detection": 0.55,
+                "false_alarms": 0.1787,
+                "roc_auc": 0.7899,
+                "detection_at_1pct_on_this_set": 0.108,
+                "model_or_rule": {
+                  "detection": 0.5567,
+                  "false_alarms": 0.1794
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8373,
+                  "crlf": 0.128,
+                  "other": 0.0604,
+                  "path-traversal": 0.9345,
+                  "sqli": 0.6835
+                }
+              }
+            }
+          }
+        ]
+      },
+      "x-wad": {
+        "requests": {
+          "normal": 399190,
+          "attack": 508623
+        },
+        "path_rule": {
+          "detection": 0.0053,
+          "false_alarms": 0.0008
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.4362,
+                "false_alarms": 0.0729,
+                "roc_auc": 0.8174,
+                "detection_at_1pct_on_this_set": 0.3122
+              },
+              "C": {
+                "detection": 0.4458,
+                "false_alarms": 0.0537,
+                "roc_auc": 0.828,
+                "detection_at_1pct_on_this_set": 0.3409,
+                "model_or_rule": {
+                  "detection": 0.451,
+                  "false_alarms": 0.0545
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4844,
+                "false_alarms": 0.1482,
+                "roc_auc": 0.8174,
+                "detection_at_1pct_on_this_set": 0.3122
+              },
+              "C": {
+                "detection": 0.4758,
+                "false_alarms": 0.0736,
+                "roc_auc": 0.828,
+                "detection_at_1pct_on_this_set": 0.3409,
+                "model_or_rule": {
+                  "detection": 0.481,
+                  "false_alarms": 0.0744
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8467,
+                  "crlf": 0.117,
+                  "other": 0.0573,
+                  "path-traversal": 0.9335,
+                  "sqli": 0.6642,
+                  "x-wad": 0.2904
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.4011,
+                "false_alarms": 0.0502,
+                "roc_auc": 0.8032,
+                "detection_at_1pct_on_this_set": 0.3287
+              },
+              "C": {
+                "detection": 0.4188,
+                "false_alarms": 0.0514,
+                "roc_auc": 0.803,
+                "detection_at_1pct_on_this_set": 0.3288,
+                "model_or_rule": {
+                  "detection": 0.424,
+                  "false_alarms": 0.0521
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4781,
+                "false_alarms": 0.0966,
+                "roc_auc": 0.8032,
+                "detection_at_1pct_on_this_set": 0.3287
+              },
+              "C": {
+                "detection": 0.4694,
+                "false_alarms": 0.0834,
+                "roc_auc": 0.803,
+                "detection_at_1pct_on_this_set": 0.3288,
+                "model_or_rule": {
+                  "detection": 0.4746,
+                  "false_alarms": 0.0842
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8354,
+                  "crlf": 0.1213,
+                  "other": 0.0684,
+                  "path-traversal": 0.9338,
+                  "sqli": 0.6462,
+                  "x-wad": 0.2948
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.3955,
+                "false_alarms": 0.0296,
+                "roc_auc": 0.8152,
+                "detection_at_1pct_on_this_set": 0.3722
+              },
+              "C": {
+                "detection": 0.4039,
+                "false_alarms": 0.0459,
+                "roc_auc": 0.8222,
+                "detection_at_1pct_on_this_set": 0.3681,
+                "model_or_rule": {
+                  "detection": 0.4092,
+                  "false_alarms": 0.0466
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4249,
+                "false_alarms": 0.048,
+                "roc_auc": 0.8152,
+                "detection_at_1pct_on_this_set": 0.3722
+              },
+              "C": {
+                "detection": 0.4201,
+                "false_alarms": 0.048,
+                "roc_auc": 0.8222,
+                "detection_at_1pct_on_this_set": 0.3681,
+                "model_or_rule": {
+                  "detection": 0.4253,
+                  "false_alarms": 0.0487
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8209,
+                  "crlf": 0.1075,
+                  "other": 0.0437,
+                  "path-traversal": 0.932,
+                  "sqli": 0.5679,
+                  "x-wad": 0.2708
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.4359,
+                "false_alarms": 0.0503,
+                "roc_auc": 0.8054,
+                "detection_at_1pct_on_this_set": 0.366
+              },
+              "C": {
+                "detection": 0.4127,
+                "false_alarms": 0.05,
+                "roc_auc": 0.7993,
+                "detection_at_1pct_on_this_set": 0.3391,
+                "model_or_rule": {
+                  "detection": 0.4179,
+                  "false_alarms": 0.0508
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4792,
+                "false_alarms": 0.0929,
+                "roc_auc": 0.8054,
+                "detection_at_1pct_on_this_set": 0.366
+              },
+              "C": {
+                "detection": 0.4626,
+                "false_alarms": 0.0923,
+                "roc_auc": 0.7993,
+                "detection_at_1pct_on_this_set": 0.3391,
+                "model_or_rule": {
+                  "detection": 0.4678,
+                  "false_alarms": 0.0931
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8342,
+                  "crlf": 0.1084,
+                  "other": 0.0471,
+                  "path-traversal": 0.9318,
+                  "sqli": 0.6472,
+                  "x-wad": 0.2806
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.4052,
+                "false_alarms": 0.0501,
+                "roc_auc": 0.8105,
+                "detection_at_1pct_on_this_set": 0.3477
+              },
+              "C": {
+                "detection": 0.4185,
+                "false_alarms": 0.0485,
+                "roc_auc": 0.8163,
+                "detection_at_1pct_on_this_set": 0.3642,
+                "model_or_rule": {
+                  "detection": 0.4238,
+                  "false_alarms": 0.0492
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5027,
+                "false_alarms": 0.1669,
+                "roc_auc": 0.8105,
+                "detection_at_1pct_on_this_set": 0.3477
+              },
+              "C": {
+                "detection": 0.4931,
+                "false_alarms": 0.134,
+                "roc_auc": 0.8163,
+                "detection_at_1pct_on_this_set": 0.3642,
+                "model_or_rule": {
+                  "detection": 0.4983,
+                  "false_alarms": 0.1347
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8373,
+                  "crlf": 0.128,
+                  "other": 0.0604,
+                  "path-traversal": 0.9345,
+                  "sqli": 0.6835,
+                  "x-wad": 0.3206
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ecml-pkdd-2007": {
+      "original": {
+        "requests": {
+          "normal": 35006,
+          "attack": 15110
+        },
+        "path_rule": {
+          "detection": 0.0253,
+          "false_alarms": 0.0259
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.9791,
+                "false_alarms": 0.9324,
+                "roc_auc": 0.9043,
+                "detection_at_1pct_on_this_set": 0.6612
+              },
+              "C": {
+                "detection": 0.9741,
+                "false_alarms": 0.7285,
+                "roc_auc": 0.9361,
+                "detection_at_1pct_on_this_set": 0.6579,
+                "model_or_rule": {
+                  "detection": 0.9749,
+                  "false_alarms": 0.7362
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9905,
+                "false_alarms": 0.9988,
+                "roc_auc": 0.9043,
+                "detection_at_1pct_on_this_set": 0.6612
+              },
+              "C": {
+                "detection": 0.9923,
+                "false_alarms": 0.9394,
+                "roc_auc": 0.9361,
+                "detection_at_1pct_on_this_set": 0.6579,
+                "model_or_rule": {
+                  "detection": 0.9926,
+                  "false_alarms": 0.9408
+                },
+                "per_attack_type": {
+                  "cmdi": 0.9692,
+                  "ldapi": 0.9996,
+                  "path-traversal": 0.9908,
+                  "sqli": 0.9952,
+                  "ssi": 0.9941,
+                  "xpathi": 1.0,
+                  "xss": 0.9995
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.8631,
+                "false_alarms": 0.1374,
+                "roc_auc": 0.9092,
+                "detection_at_1pct_on_this_set": 0.613
+              },
+              "C": {
+                "detection": 0.9314,
+                "false_alarms": 0.3347,
+                "roc_auc": 0.9302,
+                "detection_at_1pct_on_this_set": 0.6232,
+                "model_or_rule": {
+                  "detection": 0.9334,
+                  "false_alarms": 0.3522
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9704,
+                "false_alarms": 0.8451,
+                "roc_auc": 0.9092,
+                "detection_at_1pct_on_this_set": 0.613
+              },
+              "C": {
+                "detection": 0.9799,
+                "false_alarms": 0.802,
+                "roc_auc": 0.9302,
+                "detection_at_1pct_on_this_set": 0.6232,
+                "model_or_rule": {
+                  "detection": 0.9807,
+                  "false_alarms": 0.8078
+                },
+                "per_attack_type": {
+                  "cmdi": 0.9344,
+                  "ldapi": 0.9978,
+                  "path-traversal": 0.9739,
+                  "sqli": 0.9789,
+                  "ssi": 0.9817,
+                  "xpathi": 1.0,
+                  "xss": 0.9973
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.8758,
+                "false_alarms": 0.1178,
+                "roc_auc": 0.9158,
+                "detection_at_1pct_on_this_set": 0.6333
+              },
+              "C": {
+                "detection": 0.9323,
+                "false_alarms": 0.3958,
+                "roc_auc": 0.929,
+                "detection_at_1pct_on_this_set": 0.6248,
+                "model_or_rule": {
+                  "detection": 0.934,
+                  "false_alarms": 0.4115
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9316,
+                "false_alarms": 0.5325,
+                "roc_auc": 0.9158,
+                "detection_at_1pct_on_this_set": 0.6333
+              },
+              "C": {
+                "detection": 0.9545,
+                "false_alarms": 0.5655,
+                "roc_auc": 0.929,
+                "detection_at_1pct_on_this_set": 0.6248,
+                "model_or_rule": {
+                  "detection": 0.9558,
+                  "false_alarms": 0.5769
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8679,
+                  "ldapi": 0.9807,
+                  "path-traversal": 0.9429,
+                  "sqli": 0.9512,
+                  "ssi": 0.9639,
+                  "xpathi": 0.9996,
+                  "xss": 0.9841
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.928,
+                "false_alarms": 0.5893,
+                "roc_auc": 0.9055,
+                "detection_at_1pct_on_this_set": 0.6541
+              },
+              "C": {
+                "detection": 0.9565,
+                "false_alarms": 0.6808,
+                "roc_auc": 0.9107,
+                "detection_at_1pct_on_this_set": 0.6026,
+                "model_or_rule": {
+                  "detection": 0.9577,
+                  "false_alarms": 0.6899
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9828,
+                "false_alarms": 0.9668,
+                "roc_auc": 0.9055,
+                "detection_at_1pct_on_this_set": 0.6541
+              },
+              "C": {
+                "detection": 0.9932,
+                "false_alarms": 0.9709,
+                "roc_auc": 0.9107,
+                "detection_at_1pct_on_this_set": 0.6026,
+                "model_or_rule": {
+                  "detection": 0.9936,
+                  "false_alarms": 0.9719
+                },
+                "per_attack_type": {
+                  "cmdi": 0.9739,
+                  "ldapi": 1.0,
+                  "path-traversal": 0.9913,
+                  "sqli": 0.993,
+                  "ssi": 0.9968,
+                  "xpathi": 1.0,
+                  "xss": 0.9995
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.8514,
+                "false_alarms": 0.0964,
+                "roc_auc": 0.9208,
+                "detection_at_1pct_on_this_set": 0.6925
+              },
+              "C": {
+                "detection": 0.8979,
+                "false_alarms": 0.1121,
+                "roc_auc": 0.9447,
+                "detection_at_1pct_on_this_set": 0.6919,
+                "model_or_rule": {
+                  "detection": 0.9012,
+                  "false_alarms": 0.1354
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9537,
+                "false_alarms": 0.6746,
+                "roc_auc": 0.9208,
+                "detection_at_1pct_on_this_set": 0.6925
+              },
+              "C": {
+                "detection": 0.9529,
+                "false_alarms": 0.4076,
+                "roc_auc": 0.9447,
+                "detection_at_1pct_on_this_set": 0.6919,
+                "model_or_rule": {
+                  "detection": 0.9543,
+                  "false_alarms": 0.4235
+                },
+                "per_attack_type": {
+                  "cmdi": 0.848,
+                  "ldapi": 0.9899,
+                  "path-traversal": 0.9442,
+                  "sqli": 0.9543,
+                  "ssi": 0.9488,
+                  "xpathi": 1.0,
+                  "xss": 0.9934
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "modsec-wp": {
+      "original": {
+        "requests": {
+          "normal": 9125,
+          "attack": 18561
+        },
+        "path_rule": {
+          "detection": 0.0,
+          "false_alarms": 0.0001
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.9405,
+                "false_alarms": 0.0335,
+                "roc_auc": 0.9776,
+                "detection_at_1pct_on_this_set": 0.798
+              },
+              "C": {
+                "detection": 0.9283,
+                "false_alarms": 0.0335,
+                "roc_auc": 0.9788,
+                "detection_at_1pct_on_this_set": 0.8126,
+                "model_or_rule": {
+                  "detection": 0.9283,
+                  "false_alarms": 0.0336
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9453,
+                "false_alarms": 0.0343,
+                "roc_auc": 0.9776,
+                "detection_at_1pct_on_this_set": 0.798
+              },
+              "C": {
+                "detection": 0.9442,
+                "false_alarms": 0.0343,
+                "roc_auc": 0.9788,
+                "detection_at_1pct_on_this_set": 0.8126,
+                "model_or_rule": {
+                  "detection": 0.9442,
+                  "false_alarms": 0.0344
+                },
+                "per_attack_type": {
+                  "cmdi": 0.5744,
+                  "other": 0.9345,
+                  "path-traversal": 0.9771,
+                  "sqli": 0.9927,
+                  "xss": 0.8361
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.9156,
+                "false_alarms": 0.0327,
+                "roc_auc": 0.9808,
+                "detection_at_1pct_on_this_set": 0.8842
+              },
+              "C": {
+                "detection": 0.9195,
+                "false_alarms": 0.0331,
+                "roc_auc": 0.9799,
+                "detection_at_1pct_on_this_set": 0.8521,
+                "model_or_rule": {
+                  "detection": 0.9195,
+                  "false_alarms": 0.0332
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9408,
+                "false_alarms": 0.0345,
+                "roc_auc": 0.9808,
+                "detection_at_1pct_on_this_set": 0.8842
+              },
+              "C": {
+                "detection": 0.9272,
+                "false_alarms": 0.0342,
+                "roc_auc": 0.9799,
+                "detection_at_1pct_on_this_set": 0.8521,
+                "model_or_rule": {
+                  "detection": 0.9272,
+                  "false_alarms": 0.0343
+                },
+                "per_attack_type": {
+                  "cmdi": 0.5179,
+                  "other": 0.9355,
+                  "path-traversal": 0.9751,
+                  "sqli": 0.9742,
+                  "xss": 0.8317
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.9179,
+                "false_alarms": 0.0333,
+                "roc_auc": 0.9797,
+                "detection_at_1pct_on_this_set": 0.8003
+              },
+              "C": {
+                "detection": 0.9071,
+                "false_alarms": 0.0329,
+                "roc_auc": 0.9784,
+                "detection_at_1pct_on_this_set": 0.7816,
+                "model_or_rule": {
+                  "detection": 0.9071,
+                  "false_alarms": 0.033
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9234,
+                "false_alarms": 0.0339,
+                "roc_auc": 0.9797,
+                "detection_at_1pct_on_this_set": 0.8003
+              },
+              "C": {
+                "detection": 0.9168,
+                "false_alarms": 0.0335,
+                "roc_auc": 0.9784,
+                "detection_at_1pct_on_this_set": 0.7816,
+                "model_or_rule": {
+                  "detection": 0.9168,
+                  "false_alarms": 0.0336
+                },
+                "per_attack_type": {
+                  "cmdi": 0.4328,
+                  "other": 0.9276,
+                  "path-traversal": 0.9732,
+                  "sqli": 0.9689,
+                  "xss": 0.8304
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.9111,
+                "false_alarms": 0.0328,
+                "roc_auc": 0.9792,
+                "detection_at_1pct_on_this_set": 0.805
+              },
+              "C": {
+                "detection": 0.859,
+                "false_alarms": 0.031,
+                "roc_auc": 0.9775,
+                "detection_at_1pct_on_this_set": 0.7873,
+                "model_or_rule": {
+                  "detection": 0.859,
+                  "false_alarms": 0.0311
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9425,
+                "false_alarms": 0.0343,
+                "roc_auc": 0.9792,
+                "detection_at_1pct_on_this_set": 0.805
+              },
+              "C": {
+                "detection": 0.9372,
+                "false_alarms": 0.0334,
+                "roc_auc": 0.9775,
+                "detection_at_1pct_on_this_set": 0.7873,
+                "model_or_rule": {
+                  "detection": 0.9372,
+                  "false_alarms": 0.0335
+                },
+                "per_attack_type": {
+                  "cmdi": 0.4853,
+                  "other": 0.9308,
+                  "path-traversal": 0.9742,
+                  "sqli": 0.9927,
+                  "xss": 0.8304
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.9069,
+                "false_alarms": 0.0309,
+                "roc_auc": 0.9771,
+                "detection_at_1pct_on_this_set": 0.7791
+              },
+              "C": {
+                "detection": 0.9078,
+                "false_alarms": 0.0327,
+                "roc_auc": 0.9775,
+                "detection_at_1pct_on_this_set": 0.7865,
+                "model_or_rule": {
+                  "detection": 0.9078,
+                  "false_alarms": 0.0328
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9452,
+                "false_alarms": 0.0373,
+                "roc_auc": 0.9771,
+                "detection_at_1pct_on_this_set": 0.7791
+              },
+              "C": {
+                "detection": 0.9442,
+                "false_alarms": 0.0345,
+                "roc_auc": 0.9775,
+                "detection_at_1pct_on_this_set": 0.7865,
+                "model_or_rule": {
+                  "detection": 0.9442,
+                  "false_alarms": 0.0346
+                },
+                "per_attack_type": {
+                  "cmdi": 0.5465,
+                  "other": 0.9355,
+                  "path-traversal": 0.9761,
+                  "sqli": 0.9927,
+                  "xss": 0.8575
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "atrdf": {
+      "original": {
+        "requests": {
+          "normal": 391747,
+          "attack": 67302
+        },
+        "path_rule": {
+          "detection": 0.0,
+          "false_alarms": 0.0
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.3471,
+                "false_alarms": 0.0002,
+                "roc_auc": 0.7379,
+                "detection_at_1pct_on_this_set": 0.3818
+              },
+              "C": {
+                "detection": 0.3504,
+                "false_alarms": 0.0002,
+                "roc_auc": 0.7303,
+                "detection_at_1pct_on_this_set": 0.393,
+                "model_or_rule": {
+                  "detection": 0.3504,
+                  "false_alarms": 0.0002
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4032,
+                "false_alarms": 0.0302,
+                "roc_auc": 0.7379,
+                "detection_at_1pct_on_this_set": 0.3818
+              },
+              "C": {
+                "detection": 0.3859,
+                "false_alarms": 0.0026,
+                "roc_auc": 0.7303,
+                "detection_at_1pct_on_this_set": 0.393,
+                "model_or_rule": {
+                  "detection": 0.3859,
+                  "false_alarms": 0.0026
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7414,
+                  "crlf": 0.0008,
+                  "log4shell": 0.0474,
+                  "other": 0.0005,
+                  "path-traversal": 1.0,
+                  "sqli": 0.554,
+                  "xss": 0.5004
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.3411,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.7454,
+                "detection_at_1pct_on_this_set": 0.3766
+              },
+              "C": {
+                "detection": 0.3464,
+                "false_alarms": 0.0002,
+                "roc_auc": 0.7387,
+                "detection_at_1pct_on_this_set": 0.3864,
+                "model_or_rule": {
+                  "detection": 0.3464,
+                  "false_alarms": 0.0002
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3752,
+                "false_alarms": 0.0071,
+                "roc_auc": 0.7454,
+                "detection_at_1pct_on_this_set": 0.3766
+              },
+              "C": {
+                "detection": 0.3817,
+                "false_alarms": 0.0043,
+                "roc_auc": 0.7387,
+                "detection_at_1pct_on_this_set": 0.3864,
+                "model_or_rule": {
+                  "detection": 0.3817,
+                  "false_alarms": 0.0043
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7414,
+                  "crlf": 0.0011,
+                  "log4shell": 0.0726,
+                  "other": 0.0006,
+                  "path-traversal": 1.0,
+                  "sqli": 0.5207,
+                  "xss": 0.5004
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.3425,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.7558,
+                "detection_at_1pct_on_this_set": 0.3788
+              },
+              "C": {
+                "detection": 0.3442,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.739,
+                "detection_at_1pct_on_this_set": 0.3808,
+                "model_or_rule": {
+                  "detection": 0.3442,
+                  "false_alarms": 0.0001
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3455,
+                "false_alarms": 0.0008,
+                "roc_auc": 0.7558,
+                "detection_at_1pct_on_this_set": 0.3788
+              },
+              "C": {
+                "detection": 0.3464,
+                "false_alarms": 0.0005,
+                "roc_auc": 0.739,
+                "detection_at_1pct_on_this_set": 0.3808,
+                "model_or_rule": {
+                  "detection": 0.3464,
+                  "false_alarms": 0.0005
+                },
+                "per_attack_type": {
+                  "cmdi": 0.469,
+                  "crlf": 0.0007,
+                  "log4shell": 0.0417,
+                  "other": 0.0003,
+                  "path-traversal": 1.0,
+                  "sqli": 0.5029,
+                  "xss": 0.5004
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.3707,
+                "false_alarms": 0.0003,
+                "roc_auc": 0.7401,
+                "detection_at_1pct_on_this_set": 0.3753
+              },
+              "C": {
+                "detection": 0.3737,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.736,
+                "detection_at_1pct_on_this_set": 0.3838,
+                "model_or_rule": {
+                  "detection": 0.3737,
+                  "false_alarms": 0.0001
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3772,
+                "false_alarms": 0.0127,
+                "roc_auc": 0.7401,
+                "detection_at_1pct_on_this_set": 0.3753
+              },
+              "C": {
+                "detection": 0.3799,
+                "false_alarms": 0.0041,
+                "roc_auc": 0.736,
+                "detection_at_1pct_on_this_set": 0.3838,
+                "model_or_rule": {
+                  "detection": 0.3799,
+                  "false_alarms": 0.0041
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7414,
+                  "crlf": 0.001,
+                  "log4shell": 0.0769,
+                  "other": 0.0006,
+                  "path-traversal": 1.0,
+                  "sqli": 0.5102,
+                  "xss": 0.5005
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.339,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.7365,
+                "detection_at_1pct_on_this_set": 0.3762
+              },
+              "C": {
+                "detection": 0.3436,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.7415,
+                "detection_at_1pct_on_this_set": 0.3812,
+                "model_or_rule": {
+                  "detection": 0.3436,
+                  "false_alarms": 0.0001
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3784,
+                "false_alarms": 0.0135,
+                "roc_auc": 0.7365,
+                "detection_at_1pct_on_this_set": 0.3762
+              },
+              "C": {
+                "detection": 0.3826,
+                "false_alarms": 0.0121,
+                "roc_auc": 0.7415,
+                "detection_at_1pct_on_this_set": 0.3812,
+                "model_or_rule": {
+                  "detection": 0.3826,
+                  "false_alarms": 0.0121
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7414,
+                  "crlf": 0.001,
+                  "log4shell": 0.0599,
+                  "other": 0.0006,
+                  "path-traversal": 1.0,
+                  "sqli": 0.5316,
+                  "xss": 0.5004
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "modsec-logs": {
+      "body logged": {
+        "requests": {
+          "normal": 0,
+          "attack": 59344
+        },
+        "path_rule": {
+          "detection": 0.8019,
+          "false_alarms": null
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.2893,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2924,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9057,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4144,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.4065,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9154,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6152,
+                  "other": 0.3571,
+                  "path-traversal": 0.7503,
+                  "sqli": 0.8837,
+                  "xss": 0.7269
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.225,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2388,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.8779,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3878,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.3724,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9051,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6046,
+                  "other": 0.3254,
+                  "path-traversal": 0.7515,
+                  "sqli": 0.7432,
+                  "xss": 0.7269
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.2506,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2276,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.8749,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.2837,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2414,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.8791,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.3228,
+                  "other": 0.2002,
+                  "path-traversal": 0.7479,
+                  "sqli": 0.7329,
+                  "xss": 0.7196
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.2488,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.225,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.8748,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4029,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2988,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9103,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6048,
+                  "other": 0.2327,
+                  "path-traversal": 0.7491,
+                  "sqli": 0.8631,
+                  "xss": 0.7343
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.1379,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.1663,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.8963,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3308,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.321,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9068,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6162,
+                  "other": 0.2632,
+                  "path-traversal": 0.7527,
+                  "sqli": 0.7685,
+                  "xss": 0.7417
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "location_rule": {
+    "min_keys": 2000,
+    "budget": 0.01,
+    "q_low": 1e-06,
+    "bisections": 40
+  }
+}
