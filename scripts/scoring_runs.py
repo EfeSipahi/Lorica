@@ -13,6 +13,8 @@ Variants (each one alone; the folder names are the defaults):
   parts-window  (B3, b3-long-parts-window) a value of more than 100 characters is also scored in
                 windows, and the field gets the highest score (value_parts.py)
   parts-split   (B3, b3-long-parts-split) the same with parts cut at delimiters
+  parts-split-jndi  (b3-split-jndi) the parts of parts-split, only for values that hold "${" after
+                the normalization of the model; all other values are scored without parts
 The thresholds of each variant, seed and method come from the untouched normal requests of
 validation. Test sets never set a threshold. Both threshold methods of seed_runs.py are given:
 "distinct" is the main method (v3); "request" (1% of the normal validation requests) compares the
@@ -74,7 +76,7 @@ import train_model as tm  # noqa: E402
 import value_parts as vp  # noqa: E402
 
 VARIANTS = {"location": "b2-location-thresholds", "parts-window": "b3-long-parts-window",
-            "parts-split": "b3-long-parts-split"}
+            "parts-split": "b3-long-parts-split", "parts-split-jndi": "b3-split-jndi"}
 METHOD = "distinct"            # the main threshold method (v3)
 METHODS = sr.METHODS           # ("request", "distinct")
 MIN_KEYS = 2000   # a location with fewer distinct normal keys takes the threshold of all keys
@@ -242,7 +244,8 @@ def make_table(fields_list, s, part_methods):
 
 def kinds_of(variant):
     return {"same": (0, 1), "location": (0, 1), "parts-window": (0, 1, vp.KIND["window"]),
-            "parts-split": (0, 1, vp.KIND["split"])}[variant]
+            "parts-split": (0, 1, vp.KIND["split"]),
+            "parts-split-jndi": (0, 1, vp.KIND["split-jndi"])}[variant]
 
 
 def table_counts(table):

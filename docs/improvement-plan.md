@@ -6,9 +6,9 @@ lists the known causes of missed attacks and false alarms, and a fix for each ca
 
 Status: step 1 (the test method), step A and steps B1–B4 are done. Each fix was tested alone with
 5 seeds. Baseline v4 has the fixes that were kept: both B1 fixes and the cmdi and log4shell data
-of B4 (see [baseline v4](#baseline-v4-done-6-december-2026)). Not kept: B2, B3 (also not on v4)
-and the deserialization data of B4. A deserialization rule on the decoded structure is reported
-beside the model. Open: a non-linear model.
+of B4 (see [baseline v4](#baseline-v4-done-6-december-2026)). Not kept: B2, B3 (also not on v4,
+and not only for `${` values) and the deserialization data of B4. A deserialization rule on the
+decoded structure is reported beside the model. Open: a non-linear model.
 
 A **false alarm** is a normal request that the model marks as an attack. **Detection** is the
 share of attacks that the model finds.
@@ -269,8 +269,17 @@ Details: [baseline v4](model-results.md#baseline-v4).
   expression now (32.10% → 58.29%, +26.19, clear), but with the v4 threshold method it lowers
   validation detection clearly (−0.91, 5/5) and costs detection on ModSec-WP (−7.44), ECML
   (−6.06) and CSIC (−2.21). With the method request, only the ATRDF ranking gain is clear (+4.43
-  at 1% on the set). The clear loss on validation, the only fair set, decides: B3 stays out. A narrower form (parts only for values with `${`) would need its own validation test.
+  at 1% on the set). The clear loss on validation, the only fair set, decides: B3 stays out.
   Details: [B3 on v4](model-results.md#step-b3-on-v4-long-values-in-parts).
+- **Split only for values with `${` (`b3-split-jndi-v4`): not kept, by a small margin.** ATRDF
+  log4shell 32.10% → 69.06% (+36.96, clear), ATRDF +3.51 (distinct) and +4.11 (request), both
+  clear. But with the v4 threshold method, validation detection falls by 0.19 (5/5, spread 0.18:
+  clear), because normal template values with `${` get parts that raise the distinct threshold.
+  With the method request, validation does not change and no other set changes measurably. A
+  "v4.1" (v4 with this scoring, no new training) needs a decision on the threshold method first.
+- **open-appsec sample with the rules** (`openappsec-compare-v4-rules`): ATRDF 32.0% → 54.6% with
+  the deserialization rule, no false alarm; at open-appsec's false alarms 70.5% (open-appsec
+  63.9%). No change on the other sets.
 - **Deserialization rule (`scripts/deser_rules.py`): reported beside the model.** It flags a
   serialized object by its structure (pickle with a global lookup and a call, Java object stream,
   PHP object, .NET BinaryFormatter or `$type`, node-serialize), with static parsing only. No
@@ -309,5 +318,7 @@ Details: [baseline v4](model-results.md#baseline-v4).
 4. Baseline v4: v3 with the kept fixes (B1, B4 cmdi and log4shell). Done.
 5. B3 split scoring on the v4 models (not kept) and a deserialization rule on the decoded
    structure (reported beside the model). Done.
-6. Next: a non-linear model; an allow-list per site for real serialized objects in normal
-   traffic; parts scoring only for values with `${` (with its own validation test).
+6. Parts only for values with `${` (not kept: a small clear loss on validation with the
+   distinct threshold), and the open-appsec sample with the rules. Done.
+7. Next: a decision on the threshold method (distinct or request) for the `${` parts; a
+   non-linear model; an allow-list per site for real serialized objects in normal traffic.

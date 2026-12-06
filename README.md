@@ -117,7 +117,10 @@ scores of `evaluate_model.py` (about 2 minutes):
 ```bash
 .venv/bin/python -I scripts/scoring_runs.py --models seeds-v4 --variants parts-window parts-split \
   --suffix=-v4
+.venv/bin/python -I scripts/scoring_runs.py --models seeds-v4 --variants parts-split-jndi --suffix=-v4
 .venv/bin/python -I scripts/deser_rules.py --model baseline-v4
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 --deser-rule \
+  --results-name openappsec-compare-v4-rules
 ```
 
 Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.

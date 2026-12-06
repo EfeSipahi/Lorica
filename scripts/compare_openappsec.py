@@ -38,6 +38,13 @@ Run from the repository root (the stack must be up):
 When the scores of the model have the sensitive-path rule (path_rule, from baseline-v3), the
 results also give "option C OR rule" at the validation threshold.
 
+With --deser-rule, the results also give the deserialization rule (scripts/deser_rules.py, on the
+fields of each sampled request): "C_or_deser" (option C OR the rule) and "C_or_deser_or_path" (OR
+the path rule too), at the validation threshold and at open-appsec's false alarms. Without the
+option, the results are as before.
+    .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 \
+        --deser-rule --results-name openappsec-compare-v4-rules
+
 The agent rotates its log files about once a minute (.logN.0.gz, .logN.1.gz, ...) and keeps only
 a few parts. The script reads all parts, and records whether they still reach back to the start
 of the replay ("logs_cover_replay"). If they do not, events were lost: copy the log files during
@@ -357,6 +364,27 @@ def rate(mask):
     return round(float(mask.mean()), 4) if len(mask) else None
 
 
+def rule_results(rule, scores, t, labels, k_by_level):
+    """Option C OR a binary rule: at the threshold t, and at open-appsec's false alarms (the
+    highest threshold with at most k normal alarms of rule OR model; None when the rule alone
+    has more than k)."""
+    normal, attack = labels == 0, labels == 1
+    either = rule | (scores > t)
+    out = {"detection": rate(either[attack]), "false_alarms": rate(either[normal]),
+           "rule_detection": rate(rule[attack]), "rule_false_alarms": rate(rule[normal])}
+    if normal.any() and attack.any():
+        r0 = int((rule & normal).sum())
+        at = {}
+        for level, k in k_by_level.items():
+            if k < r0:
+                at[level] = None
+                continue
+            tk = threshold_for_count(scores[normal & ~rule], k - r0)
+            at[level] = rate((rule | (scores > tk))[attack])
+        out["detection_at_openappsec_false_alarms"] = at
+    return out
+
+
 def evaluate(rows, thresholds):
     """Results for one test set variant.
 
@@ -395,6 +423,15 @@ def evaluate(rows, thresholds):
                                     "false_alarms": rate(either[normal]),
                                     "rule_detection": rate(rule[attack]),
                                     "rule_false_alarms": rate(rule[normal])}
+    deser_on = any(r.get("deser") is not None for r in rows)
+    if deser_on:
+        sc = np.array([r["score_C"] for r in rows])
+        deser = np.array([bool(r.get("deser")) for r in rows])
+        path = np.array([bool(r.get("rule")) for r in rows])
+        k_by_level = {lv: res["openappsec"][lv]["false_alarm_count"] for lv in CONF_LEVELS}
+        res["ours"]["C_or_deser"] = rule_results(deser, sc, thresholds["C"], labels, k_by_level)
+        res["ours"]["C_or_deser_or_path"] = rule_results(deser | path, sc, thresholds["C"],
+                                                         labels, k_by_level)
 
     # Attacks found by each side: open-appsec at the default level, ours (B) at the validation
     # threshold and at the false-alarm rate of open-appsec's default level.
@@ -429,6 +466,13 @@ def evaluate(rows, thresholds):
             rule = np.array([bool(r.get("rule")) for r in rs])
             sc = np.array([r["score_C"] for r in rs])
             entry["ours_C_or_rule_validation"] = rate(rule | (sc > thresholds["C"]))
+        if deser_on:
+            sc = np.array([r["score_C"] for r in rs]) > thresholds["C"]
+            deser = np.array([bool(r.get("deser")) for r in rs])
+            path = np.array([bool(r.get("rule")) for r in rs])
+            entry["deser_rule"] = rate(deser)
+            entry["ours_C_or_deser_validation"] = rate(deser | sc)
+            entry["ours_C_or_deser_or_path_validation"] = rate(deser | path | sc)
         per_type[name] = entry
     res["per_attack_type"] = per_type
     res["openappsec_incident_types"] = {
@@ -453,7 +497,8 @@ def evaluate_all(replay, events, scores, thresholds):
             base.append({"label": r["label"], "attack_types": r["attack_types"],
                          "xwad": r["xwad"], "oas_rank": conf_rank(ev and ev["eventConfidence"]),
                          "oas_type": ev and ev["waapIncidentType"],
-                         "score_B": sc["B"], "score_C": sc["C"], "rule": sc.get("rule")})
+                         "score_B": sc["B"], "score_C": sc["C"], "rule": sc.get("rule"),
+                         "deser": sc.get("deser")})
         variants = {"original": base}
         if source == "srbh-2020":
             variants["x-wad"] = [dict(r, label=1, attack_types=["x-wad"]) if r["xwad"] else r
@@ -587,6 +632,8 @@ def main():
     ap.add_argument("--docker", default="sudo -n docker", help="command that runs docker")
     ap.add_argument("--logs-dir", type=Path, default=OAS_DIR / "appsec-logs",
                     help="folder with the agent log files")
+    ap.add_argument("--deser-rule", action="store_true",
+                    help="also report option C OR the deserialization rule (deser_rules.py)")
     args = ap.parse_args()
 
     out_dir = mf.MODEL_DIR / args.name
@@ -643,6 +690,19 @@ def main():
             sys.exit(f"{len(missing)} sampled {source} requests have no {args.model} score")
         scores.update(got)
         score_paths.append(path)
+    if args.deser_rule:
+        import deser_rules as dr
+        import evaluate_model as em
+        for source in TEST_SOURCES:
+            wanted = {r["sample_id"] for r in requests if r["source"] == source}
+            fpath = cf.COMMON_DIR / f"{source}-fields-v1" / "fields.jsonl.gz"
+            for sid, fields in em.iter_requests(fpath):
+                if sid in wanted:
+                    scores[sid]["deser"] = dr.request_scan(fields)[0] is not None
+            for sid in wanted:  # a request without fields has no alarm
+                scores[sid].setdefault("deser", False)
+            score_paths.append(fpath)
+        score_paths.append(Path(dr.__file__))
 
     results = evaluate_all(requests, events, scores, thresholds)
     learned = sum(1 for e in events.values() if e["learned_indicators"])

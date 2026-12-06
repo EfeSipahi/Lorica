@@ -408,6 +408,15 @@ $C --name b3-vs-v4 --runs b3-long-parts-window-v4 b3-long-parts-split-v4
 $C --name b3-vs-v4-request --method request --runs b3-long-parts-window-v4 b3-long-parts-split-v4
 ```
 
+The variant `parts-split-jndi` uses the split parts only for values whose normalized form holds
+`${` (`value_parts.py`, method `split-jndi`); all other values get no parts (8 minutes):
+
+```bash
+.venv/bin/python -I scripts/scoring_runs.py --models seeds-v4 --variants parts-split-jndi --suffix=-v4
+$C --name b3-jndi-vs-v4 --runs b3-split-jndi-v4
+$C --name b3-jndi-vs-v4-request --method request --runs b3-split-jndi-v4
+```
+
 With `--base`, `compare_ablations.py` compares the fix runs with another base run, and the
 verdict uses the seed spread of that base. With `--method request`, it uses the thresholds of the
 method "request" (1% of the normal validation requests): this compares the variants at the same

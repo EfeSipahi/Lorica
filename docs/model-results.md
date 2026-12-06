@@ -10,7 +10,7 @@ from `data/processed/model/b1-*/manifest.json`, and [steps B2 and B3](#steps-b2-
 from `data/processed/model/b2-*/` and `b3-*/`, and [step B4](#step-b4-attack-data-for-deserialization-cmdi-and-log4shell)
 from `data/processed/model/b4-*/manifest.json`. [Baseline v4](#baseline-v4) (6 December 2026)
 comes from `data/processed/model/baseline-v4/`, `seeds-v4/` and the `v4-*` folders,
-[B3 on v4](#step-b3-on-v4-long-values-in-parts) from `b3-*-v4/`, and the
+[B3 on v4](#step-b3-on-v4-long-values-in-parts) from `b3-*-v4/` and `b3-jndi-*`, and the
 [deserialization rule](#deserialization-rule) from `deser-rule-v1/`.
 
 ## How to read the tables
@@ -1259,6 +1259,40 @@ only clear gain is the ranking of one test set. The log4shell gain is real (the 
 long URL is found when the URL is cut at `${`, `;` and `&`), but scoring every long value in parts
 raises the normal scores everywhere. A narrower form, for example parts only for values that hold
 `${`, would need its own test on validation.
+
+### Split only for values with `${` (`b3-split-jndi-v4`)
+
+The B3 split parts, but only for a value whose normalized form (percent and HTML decoding) holds
+`${`; all other values are scored as in v4 (`scoring_runs.py` variant `parts-split-jndi`, 8
+minutes; paired with `seeds-v4` in `b3-jndi-vs-v4` and `b3-jndi-vs-v4-request`). In validation,
+1,777 values get such parts. The scoring check against the seed run passed.
+
+| Set (option C) | v4 distinct | split-jndi distinct | v4 request | split-jndi request |
+|---|---|---|---|---|
+| Validation | 98.70 / 1.05 | 98.51 / 1.02 | 98.61 / 0.62 | 98.61 / 0.65 |
+| Injected test | 98.99 / 0.33 | 98.87 / 0.42 | 98.92 / 0.43 | 98.92 / 0.58 |
+| ModSec-WP | 92.69 / 0.47 | 92.23 / 0.44 | 92.58 / 0.40 | 92.58 / 0.40 |
+| ECML | 92.84 / 12.87 | 92.02 / 11.17 | 92.04 / 13.97 | 92.04 / 13.97 |
+| SR-BH X-WAD | 43.59 / 0.35 | 42.03 / 0.32 | 43.72 / 0.44 | 43.79 / 0.44 |
+| ATRDF | 39.03 / 0.29 | 42.54 / 0.13 | 39.12 / 0.26 | 43.23 / 0.26 |
+| CSIC | 19.56 / 0.05 | 19.41 / 0.04 | 19.64 / 0.33 | 19.64 / 0.33 |
+| ModSecurity logs (detection) | 36.08 | 32.61 | 36.67 | 36.68 |
+
+- **ATRDF log4shell** (distinct): 32.10% → 69.06% (+36.96, 5/5, clear). ATRDF detection +3.51
+  (distinct) and +4.11 (request), both clear; ATRDF detection at 1% on the set +4.44 (clear).
+- **Method distinct:** validation detection −0.19 (5/5; the v4 spread is 0.18, so clear), ECML
+  detection −0.81 and false alarms −1.70 (clear). The reason: normal values with `${` (templates)
+  get parts that score higher, and these new distinct values raise the distinct threshold (seed
+  2026: 1.295 → 1.570).
+- **Method request:** the thresholds do not change. Validation detection is the same (+0.00),
+  validation false alarms +0.03 (not measurable), injected-test false alarms +0.16 (not
+  measurable); all other sets are the same, except ATRDF.
+
+**Verdict: not kept, by a small margin.** With the v4 threshold method, validation detection falls
+clearly, although only just above the seed spread (−0.19 against 0.18). With the method request it
+would be a clear ATRDF gain with no measurable cost on validation. A "v4.1" with it would be v4
+with `parts-split-jndi` scoring (no new training set); it needs a decision on the threshold method
+first.
 
 ## Deserialization rule
 

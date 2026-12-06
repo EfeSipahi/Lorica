@@ -18,6 +18,10 @@ A value never gets more than MAX_PARTS parts. When it needs more, the parts get 
 grows so that MAX_PARTS windows with half overlap cover the value (method window), and the parts
 of the method split may have up to that length.
 
+split-jndi  the parts of the method split, but only for a value whose normalized form
+        (model_features.normalize: percent and HTML decoding, lower case) holds "${". All other
+        values get no parts, so they are scored as without parts.
+
 The parts are cut from the value as it is in the request. The model normalizes each part as it
 normalizes a value.
 """
@@ -26,12 +30,18 @@ from __future__ import annotations
 
 import math
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import model_features as mf  # noqa: E402
 
 LONG_VALUE = 100   # a value with more characters gets parts
 PART_CHARS = 100   # length of a part (method split: the highest length)
 MAX_PARTS = 64     # parts of one value, at most
-METHODS = ("window", "split")
-KIND = {"window": 2, "split": 3}  # kind codes in train_model.FieldTable (0 value, 1 base64 text)
+METHODS = ("window", "split", "split-jndi")
+KIND = {"window": 2, "split": 3, "split-jndi": 4}  # kind codes in train_model.FieldTable
+# (0 value, 1 base64 text)
 
 # A delimiter run, a "${" (starts a part) or a "}" (ends a part).
 _CUT = re.compile(r"[&;,\s]+|\$\{|\}")
@@ -142,6 +152,9 @@ def parts(value: str, methods) -> list[tuple[int, str]]:
             out += [(KIND[m], p) for p in window_parts(value)]
         elif m == "split":
             out += [(KIND[m], p) for p in split_parts(value)]
+        elif m == "split-jndi":
+            if len(value) > LONG_VALUE and "${" in mf.normalize(value):
+                out += [(KIND[m], p) for p in split_parts(value)]
         else:
             raise ValueError(m)
     return out

@@ -239,5 +239,31 @@ class MetricsTest(unittest.TestCase):
         self.assertIn("x-wad", res["x-wad"]["per_attack_type"])
 
 
+class RuleResultsTest(unittest.TestCase):
+    def test_rule_or_model_at_validation_and_matched_false_alarms(self):
+        labels = np.array([0, 0, 0, 0, 1, 1, 1, 1], dtype=np.int8)
+        scores = np.array([0.1, 0.5, 0.9, 0.2, 0.95, 0.3, 0.8, 0.1])
+        rule = np.array([False, False, False, True, False, True, False, False])
+        res = co.rule_results(rule, scores, 0.85, labels, {"High": 1, "Very High": 0, "Low": 2})
+        self.assertEqual(res["detection"], 0.5)        # 0.95 and the rule
+        self.assertEqual(res["false_alarms"], 0.5)     # 0.9 and the rule
+        self.assertEqual(res["rule_detection"], 0.25)
+        at = res["detection_at_openappsec_false_alarms"]
+        self.assertIsNone(at["Very High"])             # the rule alone has 1 false alarm
+        self.assertEqual(at["High"], 0.5)              # threshold above all normal scores
+        self.assertEqual(at["Low"], 0.75)              # one more normal alarm allowed: 0.9
+
+    def test_evaluate_without_deser_has_no_new_keys(self):
+        rows = [{"label": lab, "attack_types": [], "oas_rank": 0, "oas_type": None,
+                 "score_B": sc, "score_C": sc, "rule": None}
+                for lab, sc in ((0, 0.1), (0, 0.2), (1, 0.9), (1, 0.3))]
+        res = co.evaluate(rows, {"B": 0.5, "C": 0.5})
+        self.assertNotIn("C_or_deser", res["ours"])
+        rows = [dict(r, deser=(i == 3)) for i, r in enumerate(rows)]
+        res = co.evaluate(rows, {"B": 0.5, "C": 0.5})
+        self.assertEqual(res["ours"]["C_or_deser"]["detection"], 1.0)
+        self.assertEqual(res["per_attack_type"]["(none)"]["deser_rule"], 0.5)
+
+
 if __name__ == "__main__":
     unittest.main()

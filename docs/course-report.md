@@ -554,26 +554,32 @@ On validation, v4 has the threshold 1.295 and finds 98.61% with 0.46% false alar
 
 The same 55,000 sampled requests and open-appsec events (Section 6.7); one model each (seed 2026).
 
-| Test set | open-appsec High+ | v3 C | v4 C | v4 C OR rule | At open-appsec's FA: v3 C → v4 C |
-|---|---|---|---|---|---|
-| ModSec-WP | 86.7 / 4.4 | 91.8 / 0.40 | 92.7 / 0.28 | 92.7 / 0.28 | 94.3 → 95.8 |
-| ECML/PKDD 2007 | 20.2 / 0.3 | 92.9 / 11.9 | 92.2 / 13.2 | 92.3 / 15.6 | 53.2 → 42.7 |
-| SR-BH 2020, X-WAD | 63.2 / 1.1 | 74.2 / 3.7 | 44.3 / 0.13 | 44.8 / 0.24 | 30.6 → 51.0 |
-| ATRDF | 63.9 / 12.7 | 30.5 / 0 | 32.0 / 0 | 32.0 / 0 | 54.3 → 49.2 |
-| CSIC 2010 | 20.8 / 2.6 | 19.6 / 0.02 | 19.6 / 0.10 | 25.0 / 0.10 | 22.6 → 21.8 |
-| ModSecurity logs | 87.4 | 28.8 | 32.8 | 92.8 | – |
+| Test set | open-appsec High+ | v3 C | v4 C | v4 C OR deser rule | v4 C OR both rules | At open-appsec's FA: v3 C → v4 C → v4 C OR both rules |
+|---|---|---|---|---|---|---|
+| ModSec-WP | 86.7 / 4.4 | 91.8 / 0.40 | 92.7 / 0.28 | 92.7 / 0.28 | 92.7 / 0.28 | 94.3 → 95.8 → 95.8 |
+| ECML/PKDD 2007 | 20.2 / 0.3 | 92.9 / 11.9 | 92.2 / 13.2 | 92.2 / 13.2 | 92.3 / 15.6 | 53.2 → 42.7 → – |
+| SR-BH 2020, X-WAD | 63.2 / 1.1 | 74.2 / 3.7 | 44.3 / 0.13 | 44.3 / 0.13 | 44.8 / 0.24 | 30.6 → 51.0 → 51.3 |
+| ATRDF | 63.9 / 12.7 | 30.5 / 0 | 32.0 / 0 | 54.6 / 0 | 54.6 / 0 | 54.3 → 49.2 → 70.5 |
+| CSIC 2010 | 20.8 / 2.6 | 19.6 / 0.02 | 19.6 / 0.10 | 19.6 / 0.10 | 25.0 / 0.10 | 22.6 → 21.8 → 27.2 |
+| ModSecurity logs | 87.4 | 28.8 | 32.8 | 32.9 | 92.8 | – |
+
+"Both rules" is the deserialization rule (Section 4.8) and the path rule (Section 4.7). On ECML the
+path rule alone has more false alarms than open-appsec, so that cell is empty.
 
 - **SR-BH:** at its validation threshold, v4 finds fewer attacks than v3 (44.3% against 74.2%), but
   it has far fewer false alarms (0.13%; open-appsec 1.1%). At open-appsec's false alarms, v4 finds
   51.0% (v3 30.6%, open-appsec 63.2%).
-- **ATRDF:** open-appsec is still much better: log4shell 36.1% (v3 2.7%, open-appsec 96.7%), sqli
-  55.3% (open-appsec 100%), cmdi 45.9% (v3 75.7%; this depends on the seed).
+- **ATRDF:** with the deserialization rule, v4 finds 54.6% with no false alarm, and 70.5% at
+  open-appsec's false alarms (open-appsec 63.9%). The cookie attacks: open-appsec 16.9%, v4 OR rule
+  99.8%. open-appsec is still much better on log4shell (v4 36.1%, open-appsec 96.7%), sqli (55.3%
+  against 100%) and cmdi (45.9% against 100%; the v4 number depends on the seed).
 - **ECML:** at open-appsec's false alarms, v4 finds 42.7% (v3 53.2%): the cmdi rows cost ranking on
   ECML, as in the seed runs. It is still more than open-appsec (20.2%).
 
 ### 7.6 What v4 does not fix
 
-In ATRDF log4shell, the long URL around the expression still hides it (32.10% found). The ATRDF
+In ATRDF log4shell, the long URL around the expression still hides it (32.10% found; split scoring
+of `${` values finds 69.06%, but it is not kept, Section 7.7). The ATRDF
 cookie attacks are not found by the model, because v4 has no deserialization data. The ECML false
 alarms stay high (12.87%), and the ECML ranking fell.
 
@@ -584,6 +590,12 @@ log4shell 32.10% → 58.29% (clear). But with the v4 threshold method, validatio
 clearly (−0.91 points, 5 of 5 seeds), and detection falls on ModSec-WP (−7.44), ECML (−6.06) and
 CSIC (−2.21), because parts of long normal values raise the threshold. With the request method only
 the ATRDF ranking gain is clear. Not kept: the loss on validation decides.
+
+**Split only for values with `${`** (all other values as in v4): ATRDF log4shell 32.10% → 69.06%
+and ATRDF +3.51 points (both clear). But normal template values with `${` also get parts, and they
+raise the distinct threshold: validation detection −0.19 (5 of 5 seeds; the spread is 0.18). With
+the request method nothing on validation changes and ATRDF gains +4.11 (clear). Not kept, by a
+small margin; a v4.1 with this scoring needs a decision on the threshold method first.
 
 **The deserialization rule** (Section 4.8) gives no alarm on the normal validation requests and on
 the training fields. Detection / false alarms of `baseline-v4` (option C) alone and OR the rule:
@@ -669,8 +681,9 @@ a seed effect.
 
 Future work:
 
-1. **Parts scoring only where it helps:** split only values that hold `${`, tested on validation
-   first (the full B3 split finds ATRDF log4shell, but costs validation detection).
+1. **The threshold method for `${` parts:** split scoring of values with `${` finds 69% of the ATRDF
+   log4shell requests, but raises the distinct threshold; a threshold that is not moved by normal
+   template values, chosen on validation, could make it a v4.1.
 2. **An allow-list per site** for real serialized objects in normal traffic, learned from that
    site's normal requests, for the deserialization rule.
 3. **A non-linear model,** such as gradient boosting or a character CNN on the GPU, to learn

@@ -6,7 +6,8 @@ replay ([v3 and v4 section](#baseline-v3-and-v4-against-open-appsec)). Date: 4 D
 6 December 2026). The numbers come from
 `data/processed/model/openappsec-compare-v1/manifest.json` (v2),
 `data/processed/model/openappsec-compare-v3/manifest.json` (v3) and
-`data/processed/model/openappsec-compare-v4/manifest.json` (v4).
+`data/processed/model/openappsec-compare-v4/manifest.json` (v4) and
+`data/processed/model/openappsec-compare-v4-rules/manifest.json` (v4 with the rules).
 
 ## Summary
 
@@ -75,6 +76,32 @@ log4shell samples in training (see [baseline v4](model-results.md#baseline-v4)).
 - **v4, ECML:** at open-appsec's false alarms (0.3%), v4 finds 42.7% (v3 53.2%): the cmdi rows
   cost ranking on ECML, as in the seed runs. Still more than open-appsec (20.2%).
 
+### v4 with the rules
+
+The deserialization rule (`scripts/deser_rules.py`, see the
+[model results](model-results.md#deserialization-rule)) on the same sample, beside the path rule
+(`openappsec-compare-v4-rules`, option `--deser-rule`). Detection / false alarms in %. The last
+column is our detection at open-appsec's High+ false alarms: the model threshold is set on the
+normal sample so that model OR rules has at most as many false alarms as open-appsec.
+
+| Test set | open-appsec High+ | v3 C | v4 C | v4 C OR deser rule | v4 C OR deser OR path rule | At open-appsec's FA: v4 C → v4 C OR both rules |
+|---|---|---|---|---|---|---|
+| ModSec-WP | 86.7 / 4.4 | 91.8 / 0.40 | 92.7 / 0.28 | 92.7 / 0.28 | 92.7 / 0.28 | 95.8 → 95.8 |
+| ECML/PKDD 2007 | 20.2 / 0.3 | 92.9 / 11.9 | 92.2 / 13.2 | 92.2 / 13.2 | 92.3 / 15.6 | 42.7 → – (the path rule alone has more) |
+| SR-BH 2020, X-WAD labels | 63.2 / 1.1 | 74.2 / 3.7 | 44.3 / 0.13 | 44.3 / 0.13 | 44.8 / 0.24 | 51.0 → 51.3 |
+| ATRDF | 63.9 / 12.7 | 30.5 / 0 | 32.0 / 0 | 54.6 / 0 | 54.6 / 0 | 49.2 → 70.5 |
+| CSIC 2010 | 20.8 / 2.6 | 19.6 / 0.02 | 19.6 / 0.10 | 19.6 / 0.10 | 25.0 / 0.10 | 21.8 → 27.2 |
+| ModSecurity logs (attacks only) | 87.4 | 28.8 | 32.8 | 32.9 | 92.8 | – |
+
+- **ATRDF:** the deserialization rule alone finds 22.6% of the sampled attacks with no false alarm.
+  The cookie attacks of type "other" (1,015 in the sample): open-appsec 16.9%, v4 0.1%, v4 OR
+  deser rule 99.8%. log4shell (548) stays the gap: v4 36.1% (the rule does not find it),
+  open-appsec 96.7%. At open-appsec's false alarms (12.7%), v4 with the rules finds 70.5%, more
+  than open-appsec (63.9%).
+- **The other sets:** the deserialization rule gives no alarm, so nothing changes; the path rule
+  adds CSIC and the ModSecurity logs, as before.
+- Without `--deser-rule`, the script gives exactly the results of `openappsec-compare-v4`.
+
 To make the v3 and v4 results again (no WAF needed; the replay and the events stay in
 `openappsec-compare-v1`):
 
@@ -83,6 +110,8 @@ To make the v3 and v4 results again (no WAF needed; the replay and the events st
   --results-name openappsec-compare-v3
 .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 \
   --results-name openappsec-compare-v4
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 \
+  --deser-rule --results-name openappsec-compare-v4-rules
 ```
 
 ## Results
