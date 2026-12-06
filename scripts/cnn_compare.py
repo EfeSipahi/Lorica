@@ -11,6 +11,9 @@ larger than the seed spread of v4 on that set (highest minus lowest of all v4 se
 compare_ablations.py allows one seed against the sign; with 3 seeds this script allows none.
 Only validation may choose anything; the test sets only show the effect.
 
+--rule one-against (5 seeds) uses the rule of compare_ablations.py instead: at least all but one
+of the paired seeds have the sign of the mean, and the mean is larger than the spread of the base.
+
 --base may name several runs (for example the CNN runs cnn-v1 cnn-v1-seeds); their seeds are
 merged as for --runs, and the spread is the spread of these base seeds ("v4" in the output is then
 the base).
@@ -19,6 +22,8 @@ Run from the repository root:
     .venv/bin/python -I scripts/cnn_compare.py --runs cnn-v1 cnn-v1-seeds
     .venv/bin/python -I scripts/cnn_compare.py --runs cnn-v5 --base cnn-v1 cnn-v1-seeds \
         --name cnn-v5-vs-v1
+    .venv/bin/python -I scripts/cnn_compare.py --runs cnn-v5 cnn-v5-seeds --base seeds-v5 \
+        --rule one-against --name cnn-v5-vs-v5-linear
 """
 
 from __future__ import annotations
@@ -57,11 +62,14 @@ def merge(manifests):
     return out, sorted(seen)
 
 
-def effect(base: dict, run: dict) -> dict | None:
+def effect(base: dict, run: dict, rule: str = "all") -> dict | None:
+    """rule "all": every paired seed has the sign of the mean; "one-against": all but one
+    (compare_ablations.verdict). Both: |mean| > the spread of base."""
     p = ca.paired(base, run, fix=True)
     if p is None:
         return None
-    clear = p["same_sign"] == p["seeds"] and abs(p["mean"]) > p["base_spread"]
+    need = p["seeds"] if rule == "all" else p["seeds"] - 1
+    clear = p["same_sign"] >= need and p["same_sign"] > 0 and abs(p["mean"]) > p["base_spread"]
     seeds = sorted(set(base) & set(run))
     p.update({"verdict": "clear" if clear else "not measurable",
               "cnn_mean": statistics.fmean(run[s] for s in seeds),
@@ -78,6 +86,8 @@ def main():
     ap.add_argument("--base", nargs="+", default=["seeds-v4"])
     ap.add_argument("--name", default="cnn-v1-vs-v4")
     ap.add_argument("--method", choices=["distinct", "request"], default="distinct")
+    ap.add_argument("--rule", choices=["all", "one-against"], default="all",
+                    help="clear: all paired seeds agree (3 seeds), or all but one (5 seeds)")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     paths = [mf.MODEL_DIR / r / "manifest.json" for r in args.runs]
@@ -97,20 +107,21 @@ def main():
             if variant is None and metric == "detection_at_1pct_on_this_set":
                 continue
             p = effect(ca.seed_values(base, source, variant, "C", metric, args.method),
-                       ca.seed_values(run, source, variant, "C", metric, args.method))
+                       ca.seed_values(run, source, variant, "C", metric, args.method), args.rule)
             if p is not None:
                 effects[key][metric] = p
         if variant is not None:
             for metric in ("detection", "false_alarms"):
                 p = effect(ca.rule_values(base, source, variant, metric, args.method),
-                           ca.rule_values(run, source, variant, metric, args.method))
+                           ca.rule_values(run, source, variant, metric, args.method), args.rule)
                 if p is not None:
                     effects[key][f"or_path_rule_{metric}"] = p
             if args.method == "distinct":
                 b_types, r_types = ca.type_values(base, source, variant), ca.type_values(
                     run, source, variant)
                 effects[key]["per_attack_type"] = {
-                    t: effect(b_types[t], r_types[t]) for t in sorted(r_types) if t in b_types}
+                    t: effect(b_types[t], r_types[t], args.rule)
+                    for t in sorted(r_types) if t in b_types}
         row = [key]
         for metric in ("detection", "false_alarms"):
             p = effects[key].get(metric)
@@ -124,11 +135,12 @@ def main():
         counts={"seeds": len(seeds)},
         notes=[f"effect = run minus base ({' '.join(args.base)}; 'v4' in the keys), paired by "
                f"seed; option C; threshold method {args.method}.",
-               "clear = every paired seed has the sign of the mean and |mean| > the spread of "
-               "all v4 seeds on that set; otherwise not measurable.",
+               ("clear = every paired seed" if args.rule == "all" else
+                "clear = all but one of the paired seeds") + " has the sign of the mean and "
+               "|mean| > the spread of all base seeds on that set; otherwise not measurable.",
                "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only."],
         extra={"runs": args.runs, "base": args.base, "seeds": seeds, "method": args.method,
-               "effects": effects})
+               "rule": args.rule, "effects": effects})
     print("\n".join(lines))
 
 

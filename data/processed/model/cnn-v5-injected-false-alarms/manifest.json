@@ -1,0 +1,2429 @@
+{
+  "script": "scripts/cnn_false_alarms.py",
+  "script_sha256": "f1fda038ac8ebbf8db1a2cf9fef0623dc6493b96485ccf4e963bd78e84ad92c6",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/training-set-v5/test-requests.jsonl.gz",
+      "bytes": 68962890,
+      "sha256": "af166a49faa73e3172972fa0e4bbad224df94b3cc1676af39c1b635d09e7f899"
+    },
+    {
+      "path": "data/processed/model/cnn-v1/model-2026.pt",
+      "bytes": 1603893,
+      "sha256": "b712ebf1c079708d7f8ac4f6e7a6643f0685971692c9846649fbdcf5e8cb0d96"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds/model-2027.pt",
+      "bytes": 1603893,
+      "sha256": "799687d855e686d0e069252f9de8803ba4261f1c39dbceadaed2d3ca80994971"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds/model-2028.pt",
+      "bytes": 1603893,
+      "sha256": "2103e3fc2a9d0631a73d4c706ed947c85d17749bdaf68cf74fd1d1dbd4266616"
+    },
+    {
+      "path": "data/processed/model/cnn-v5/model-2026.pt",
+      "bytes": 1603893,
+      "sha256": "747a03e601ac03cfb116f237e793dc5cb2d731d00f34eb77305490a864348599"
+    },
+    {
+      "path": "data/processed/model/cnn-v5/model-2027.pt",
+      "bytes": 1603893,
+      "sha256": "33fde35a728d22ac4bdb2ed7bded4f9a3de72a1f60ac34cd621eedeb74782c41"
+    },
+    {
+      "path": "data/processed/model/cnn-v5/model-2028.pt",
+      "bytes": 1603893,
+      "sha256": "b471dddc8e52284b07f04743f92199657b27159acc994b4d1b16449f03e6ef17"
+    },
+    {
+      "path": "data/processed/model/cnn-v5-seeds/model-2029.pt",
+      "bytes": 1603893,
+      "sha256": "2eef0841bdfc626649e8a861a335d167ed25a7dd71a37968d024054928ace33d"
+    },
+    {
+      "path": "data/processed/model/cnn-v5-seeds/model-2030.pt",
+      "bytes": 1603893,
+      "sha256": "14bd6933ba5b8e28b6658821f5d6622bb18c44eb949c4e54276b78c8eacb3cff"
+    },
+    {
+      "path": "data/processed/model/seeds-v4/models.joblib",
+      "bytes": 19342586,
+      "sha256": "7e4cefe53f2aeea4f425bc25e27742b2d7216305bf71b907cb2f5ff8286737ad"
+    },
+    {
+      "path": "data/processed/model/seeds-v5/models.joblib",
+      "bytes": 19361505,
+      "sha256": "89e9f3787ba8311a414be594caf35503b353f04765327a75a5026a48e0c029f4"
+    },
+    {
+      "path": "scripts/model_features.py",
+      "bytes": 12369,
+      "sha256": "c0f901bcffe0843072c59cfca01b8de828e2ada798478f26aa3381c10c1c979d"
+    },
+    {
+      "path": "scripts/train_model.py",
+      "bytes": 27336,
+      "sha256": "162986153f1c6779e378a82c5ad2724b4c4a15bd48b96a4878cf9ba373851953"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "requests": 30000,
+    "normal": 15000,
+    "models": 6
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "False alarm: an untouched normal request with an option C score above the model's validation threshold (method distinct). For understanding only.",
+    "top_values: the normalized top field (first 80 characters) of the false alarms; sites: how many open-appsec sites have these requests.",
+    "shared_values: top values that are false alarms of more than one model."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-06T21:47:41+00:00",
+  "set": "training-set-v5",
+  "requests_file": "data/processed/model/training-set-v5/test-requests.jsonl.gz",
+  "results": {
+    "cnn-v1": {
+      "2026": {
+        "false_alarms": 70,
+        "rate": 0.0047,
+        "top_locations": {
+          "body-json": 31,
+          "referer-query": 23,
+          "query": 11,
+          "path": 4,
+          "body-form": 1
+        },
+        "sites": 28,
+        "top_sites": {
+          "browsing_2024_forever21_mu": 20,
+          "browsing_2024_crocs": 5,
+          "browsing_2024_etsy": 5,
+          "browsing_2024_lowe_s": 4,
+          "browsing_2024_mcdonalds_ni": 4
+        },
+        "top_values": [
+          {
+            "location": "body-json",
+            "value": "https://google.com",
+            "requests": 20,
+            "sites": 9
+          },
+          {
+            "location": "referer-query",
+            "value": "top",
+            "requests": 20,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "||fee|",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": ".dairqa:hover{background:#ecf4fd;}",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "route",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "|idg",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<link type=\"text/css\" rel=\"stylesheet\" href=\"//static.ecorebates.com/ui/widgets/",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "and(sku-products.tags_:doctor trusted,and(sku-products.tags_:vitamins_1),not(and",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "scroll: 0:100 -> 0:300",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/etc/clientlibs/assets/v3/css/fonts/franklin-gothic-urw-book-webfont-full/frankl",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<b><span style=\"color:#006ee3;\">as low as $121/mo</span></b>",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 0.1146075427532196
+      }
+    },
+    "cnn-v1-seeds": {
+      "2027": {
+        "false_alarms": 35,
+        "rate": 0.0023,
+        "top_locations": {
+          "body-json": 28,
+          "query": 6,
+          "referer-query": 1
+        },
+        "sites": 18,
+        "top_sites": {
+          "browsing_2024_crocs": 5,
+          "browsing_2024_etsy": 5,
+          "browsing_2024_lowe_s": 4,
+          "browsing_2024_trivago_hotels": 3,
+          "browsing_2024_opodo_ni": 3
+        },
+        "top_values": [
+          {
+            "location": "body-json",
+            "value": "https://google.com",
+            "requests": 20,
+            "sites": 9
+          },
+          {
+            "location": "body-json",
+            "value": " query userinfoquery { userinfo { name } } ",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<link type=\"text/css\" rel=\"stylesheet\" href=\"//static.ecorebates.com/ui/widgets/",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<b><span style=\"color:#006ee3;\">as low as $107/mo</span></b>",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "201711()-201201()-203057()-200612()",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "||le|",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "up to 25%",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "`bqmskdxv@|eh]rhqk",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "/etc/sni-asset/food/videos/1/19/195/1957/19574488",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "${source_url_enc}",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": " <a href=\"https://www.clickcease.com\" rel=\"nofollow\"><img src=\"https://monitor.c",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 4.5154500007629395
+      },
+      "2028": {
+        "false_alarms": 108,
+        "rate": 0.0072,
+        "top_locations": {
+          "query": 41,
+          "body-json": 35,
+          "cookie": 19,
+          "body-form": 10,
+          "path": 2,
+          "referer-query": 1
+        },
+        "sites": 24,
+        "top_sites": {
+          "browsing_2024_pureformulas_mu": 34,
+          "browsing_2024_qoo10": 19,
+          "browsing_2024_lowe_s": 10,
+          "browsing_adobe": 7,
+          "browsing_2024_crocs": 5
+        },
+        "top_values": [
+          {
+            "location": "body-json",
+            "value": "https://google.com",
+            "requests": 20,
+            "sites": 9
+          },
+          {
+            "location": "cookie",
+            "value": "111|--||--|t",
+            "requests": 19,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "(type eq \"header-banner\" and language co \"en\" ) and (fields.start_date le \"2024-",
+            "requests": 15,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<!doctype html>",
+            "requests": 7,
+            "sites": 2
+          },
+          {
+            "location": "body-form",
+            "value": "#73890000#####",
+            "requests": 7,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "(type eq \"deal\" and language co \"en\" and (fields.related_brands mt \"now\" or fiel",
+            "requests": 4,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "(type eq \"deal\" and language co \"en\" and (fields.related_brands mt \"country life",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "(type eq \"deal\" and language co \"en\" and (fields.related_brands mt \"premier rese",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "need a shaker? add to order for only £5.00 - <a href=\"/my.basket?buylist=1470471",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-form",
+            "value": "offer id",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 4.158012866973877
+      }
+    },
+    "cnn-v5": {
+      "2026": {
+        "false_alarms": 290,
+        "rate": 0.0193,
+        "top_locations": {
+          "cookie": 208,
+          "body-json": 31,
+          "query": 25,
+          "path": 12,
+          "body-form": 10,
+          "referer-query": 4
+        },
+        "sites": 33,
+        "top_sites": {
+          "browsing_2024_opodo_ni": 180,
+          "browsing_2024_uplay": 30,
+          "browsing_adobe": 8,
+          "browsing_2024_pureformulas_mu": 6,
+          "browsing_2024_mcdonalds_ni": 6
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "0@@@003@@@all",
+            "requests": 22,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "https://google.com",
+            "requests": 20,
+            "sites": 9
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqpsomjszzz]fc]e",
+            "requests": 13,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqpnrssnzzz]fc]e",
+            "requests": 12,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqolpqoszzz]fc]e",
+            "requests": 10,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqnjpkmjzzz]fc]e",
+            "requests": 9,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqnmksmszzz]fc]e",
+            "requests": 9,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqrkpmsmzzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqnoqsrkzzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqsmpmjjzzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqqsrmoozzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqrmqopmzzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.9373323917388916
+      },
+      "2027": {
+        "false_alarms": 95,
+        "rate": 0.0063,
+        "top_locations": {
+          "query": 48,
+          "body-json": 19,
+          "path": 10,
+          "body-form": 8,
+          "cookie": 7,
+          "referer-query": 3
+        },
+        "sites": 21,
+        "top_sites": {
+          "browsing_2024_pureformulas_mu": 37,
+          "browsing_2024_lowe_s": 9,
+          "browsing_adobe": 8,
+          "browsing_2024_net-a-porter_hl": 7,
+          "browsing_2024_kohls_ni": 4
+        },
+        "top_values": [
+          {
+            "location": "query",
+            "value": "(type eq \"header-banner\" and language co \"en\" ) and (fields.start_date le \"2024-",
+            "requests": 12,
+            "sites": 1
+          },
+          {
+            "location": "body-form",
+            "value": "#561499#####",
+            "requests": 7,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/api/nap/wcs/resources/store/nap_us/alerts/@self/wishlist",
+            "requests": 6,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "(type eq \"deal\" and language co \"en\" and (fields.related_brands mt \"premier rese",
+            "requests": 5,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "overall height (in)",
+            "requests": 5,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "the big one® jersey sheet set or pillowcases",
+            "requests": 4,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "(type eq \"deal\" and language co \"en\" and (fields.related_brands mt \"pure encapsu",
+            "requests": 4,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "(type eq \"deal\" and language co \"en\" and (fields.related_brands mt \"now\" or fiel",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": " query userinfoquery { userinfo { name } } ",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "1<uo7my9:gwi",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "||fee|",
+            "requests": 2,
+            "sites": 1
+          }
+        ],
+        "threshold": 4.554603099822998
+      },
+      "2028": {
+        "false_alarms": 47,
+        "rate": 0.0031,
+        "top_locations": {
+          "cookie": 19,
+          "query": 13,
+          "body-form": 8,
+          "body-json": 4,
+          "path": 3
+        },
+        "sites": 14,
+        "top_sites": {
+          "browsing_2024_qoo10": 19,
+          "browsing_adobe": 7,
+          "browsing_2024_mcdonalds_ni": 5,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_2024_foodnetwork": 3
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "111|--||--|t",
+            "requests": 19,
+            "sites": 1
+          },
+          {
+            "location": "body-form",
+            "value": "#73890000#####",
+            "requests": 7,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/etc/clientlibs/assets/v3/css/fonts/franklin-gothic-urw-book-webfont-full/frankl",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<a class='affirm-modal-trigger'><b><span style=\"color:#006ee3;\">as low as <span ",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "201711()-201201()-203057()-200612()",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "rfrr id",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "203873()-203747()-203745()-200567()",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "200610()-200609()-203082()-200607()-200068()",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-form",
+            "value": "'http://www.w3.org/2000/svg' viewbox='0 0 500 200'></s;5,'eltag,'img;6,1,0.00438",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/etc/designs/dcep/lh-logo-crane.svg",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 2.512852430343628
+      }
+    },
+    "cnn-v5-seeds": {
+      "2029": {
+        "false_alarms": 200,
+        "rate": 0.0133,
+        "top_locations": {
+          "cookie": 144,
+          "body-json": 31,
+          "body-form": 9,
+          "query": 7,
+          "path": 5,
+          "referer-query": 3,
+          "body-raw": 1
+        },
+        "sites": 23,
+        "top_sites": {
+          "browsing_2024_opodo_ni": 144,
+          "browsing_2024_lowe_s": 10,
+          "browsing_adobe": 8,
+          "browsing_2024_crocs": 5,
+          "browsing_2024_etsy": 5
+        },
+        "top_values": [
+          {
+            "location": "body-json",
+            "value": "https://google.com",
+            "requests": 20,
+            "sites": 9
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqpsomjszzz]fc]e",
+            "requests": 13,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqpnrssnzzz]fc]e",
+            "requests": 12,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqolpqoszzz]fc]e",
+            "requests": 10,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqnmksmszzz]fc]e",
+            "requests": 9,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqrkpmsmzzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqnoqsrkzzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqsmpmjjzzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqqsrmoozzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "b)*) czzzb~$- }/czzzkqlrnkqrmqopmzzz]fc]e",
+            "requests": 8,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<!doctype html>",
+            "requests": 7,
+            "sites": 2
+          },
+          {
+            "location": "body-form",
+            "value": "#73890000#####",
+            "requests": 7,
+            "sites": 1
+          }
+        ],
+        "threshold": 3.411837339401245
+      },
+      "2030": {
+        "false_alarms": 135,
+        "rate": 0.009,
+        "top_locations": {
+          "cookie": 47,
+          "body-json": 34,
+          "query": 33,
+          "body-form": 10,
+          "path": 6,
+          "referer-query": 4,
+          "body-raw": 1
+        },
+        "sites": 31,
+        "top_sites": {
+          "browsing_2024_uplay": 29,
+          "browsing_2024_qoo10": 21,
+          "browsing_2024_net-a-porter_hl": 15,
+          "browsing_2024_lowe_s": 10,
+          "browsing_adobe": 8
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "0@@@003@@@all",
+            "requests": 28,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "https://google.com",
+            "requests": 20,
+            "sites": 9
+          },
+          {
+            "location": "cookie",
+            "value": "111|--||--|t",
+            "requests": 19,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "g-xxxxxxxxxxxxxxx",
+            "requests": 15,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<!doctype html>",
+            "requests": 7,
+            "sites": 2
+          },
+          {
+            "location": "body-form",
+            "value": "#73890000#####",
+            "requests": 7,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "!(!(34474,'49632376869808639270227858961487525092'))",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "22|16|72.73%|null|null|null|null|null|null",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "xxl",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-form",
+            "value": "offer id",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 2.009136915206909
+      }
+    },
+    "seeds-v4": {
+      "2026": {
+        "false_alarms": 32,
+        "rate": 0.0021,
+        "top_locations": {
+          "query": 18,
+          "body-json": 6,
+          "path": 4,
+          "referer-query": 3,
+          "body-form": 1
+        },
+        "sites": 19,
+        "top_sites": {
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_home_center": 3,
+          "browsing_2024_patagonia_hl": 2,
+          "browsing_2024_lenovo": 2
+        },
+        "top_values": [
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "xs (11)",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "|idg",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<b><span style=\"color:#006ee3;\">as low as $121/mo</span></b>",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(32502 or 30145 or 21516 or 30148 or 30149)",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.2954766121469343
+      },
+      "2027": {
+        "false_alarms": 54,
+        "rate": 0.0036,
+        "top_locations": {
+          "cookie": 18,
+          "query": 17,
+          "body-json": 8,
+          "path": 7,
+          "referer-query": 3,
+          "body-form": 1
+        },
+        "sites": 22,
+        "top_sites": {
+          "browsing_2024_lenovo": 18,
+          "browsing_2024_dermstore": 3,
+          "browsing_2024_yandex": 3,
+          "browsing_home_center": 3,
+          "browsing_2024_etsy": 3
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "/pc/",
+            "requests": 16,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/c/",
+            "requests": 3,
+            "sites": 3
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "<k0<r<c_<g_<s0<a0<ur<t0<tp_<tp1_<tp2_<tp3_<tp4_<tp7_",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "xs (11)",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.274044662806527
+      },
+      "2028": {
+        "false_alarms": 58,
+        "rate": 0.0039,
+        "top_locations": {
+          "query": 18,
+          "cookie": 16,
+          "path": 13,
+          "body-json": 8,
+          "referer-query": 2,
+          "body-form": 1
+        },
+        "sites": 22,
+        "top_sites": {
+          "browsing_2024_lenovo": 18,
+          "browsing_2024_staples": 3,
+          "browsing_2024_dermstore": 3,
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "/pc/",
+            "requests": 16,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/ep",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/c/",
+            "requests": 3,
+            "sites": 3
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/id",
+            "requests": 3,
+            "sites": 3
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "xs (11)",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.5527575737510166
+      },
+      "2029": {
+        "false_alarms": 52,
+        "rate": 0.0035,
+        "top_locations": {
+          "query": 18,
+          "cookie": 16,
+          "body-json": 8,
+          "path": 7,
+          "referer-query": 2,
+          "body-form": 1
+        },
+        "sites": 20,
+        "top_sites": {
+          "browsing_2024_lenovo": 18,
+          "browsing_2024_dermstore": 3,
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_home_center": 3
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "/pc/",
+            "requests": 16,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/c/",
+            "requests": 3,
+            "sites": 3
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "xs (11)",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "|idg",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.5595422812190374
+      },
+      "2030": {
+        "false_alarms": 52,
+        "rate": 0.0035,
+        "top_locations": {
+          "query": 18,
+          "cookie": 16,
+          "path": 6,
+          "body-json": 6,
+          "body-form": 4,
+          "referer-query": 2
+        },
+        "sites": 20,
+        "top_sites": {
+          "browsing_2024_lenovo": 17,
+          "browsing_2024_dermstore": 3,
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_home_center": 3
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "/pc/",
+            "requests": 16,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/c/",
+            "requests": 3,
+            "sites": 3
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "body-form",
+            "value": "no app server id in cookie",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "xs (11)",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.2837031353376043
+      }
+    },
+    "seeds-v5": {
+      "2026": {
+        "false_alarms": 45,
+        "rate": 0.003,
+        "top_locations": {
+          "cookie": 16,
+          "query": 16,
+          "body-json": 6,
+          "path": 4,
+          "referer-query": 2,
+          "body-form": 1
+        },
+        "sites": 17,
+        "top_sites": {
+          "browsing_2024_lenovo": 18,
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_home_center": 3,
+          "browsing_2024_dermstore": 2
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "/pc/",
+            "requests": 16,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "|idg",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<b><span style=\"color:#006ee3;\">as low as $121/mo</span></b>",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(32502 or 30145 or 21516 or 30148 or 30149)",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.2875050429840433
+      },
+      "2027": {
+        "false_alarms": 51,
+        "rate": 0.0034,
+        "top_locations": {
+          "cookie": 18,
+          "query": 16,
+          "path": 7,
+          "body-json": 7,
+          "referer-query": 2,
+          "body-form": 1
+        },
+        "sites": 20,
+        "top_sites": {
+          "browsing_2024_lenovo": 18,
+          "browsing_2024_dermstore": 3,
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_home_center": 3
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "/pc/",
+            "requests": 16,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/c/",
+            "requests": 3,
+            "sites": 3
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "cookie",
+            "value": "<k0<r<c_<g_<s0<a0<ur<t0<tp_<tp1_<tp2_<tp3_<tp4_<tp7_",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "|idg",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 0.5327925269386693
+      },
+      "2028": {
+        "false_alarms": 45,
+        "rate": 0.003,
+        "top_locations": {
+          "query": 32,
+          "body-json": 7,
+          "path": 4,
+          "referer-query": 2
+        },
+        "sites": 18,
+        "top_sites": {
+          "browsing_2024_net-a-porter_hl": 15,
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_home_center": 3,
+          "browsing_2024_lenovo": 2
+        },
+        "top_values": [
+          {
+            "location": "query",
+            "value": "g-xxxxxxxxxxxxxxx",
+            "requests": 15,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "|idg",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<b><span style=\"color:#006ee3;\">as low as $121/mo</span></b>",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(32502 or 30145 or 21516 or 30148 or 30149)",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 2.1308761223897785
+      },
+      "2029": {
+        "false_alarms": 29,
+        "rate": 0.0019,
+        "top_locations": {
+          "query": 16,
+          "body-json": 7,
+          "path": 4,
+          "referer-query": 2
+        },
+        "sites": 17,
+        "top_sites": {
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_home_center": 3,
+          "browsing_2024_lenovo": 2,
+          "browsing_2024_dermstore": 2
+        },
+        "top_values": [
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "|idg",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<b><span style=\"color:#006ee3;\">as low as $121/mo</span></b>",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(32502 or 30145 or 21516 or 30148 or 30149)",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/etc/designs/dcep/lh-logo-crane.svg",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.4949771531848048
+      },
+      "2030": {
+        "false_alarms": 43,
+        "rate": 0.0029,
+        "top_locations": {
+          "cookie": 16,
+          "query": 16,
+          "body-json": 6,
+          "path": 3,
+          "referer-query": 2
+        },
+        "sites": 16,
+        "top_sites": {
+          "browsing_2024_lenovo": 18,
+          "browsing_2024_yandex": 3,
+          "browsing_2024_pureformulas_mu": 3,
+          "browsing_home_center": 3,
+          "browsing_2024_dermstore": 2
+        },
+        "top_values": [
+          {
+            "location": "cookie",
+            "value": "/pc/",
+            "requests": 16,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+            "requests": 3,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "referer-query",
+            "value": "system",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "''\"",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+            "requests": 2,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "etc/utc",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "path",
+            "value": "/admin",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "|idg",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "body-json",
+            "value": "<b><span style=\"color:#006ee3;\">as low as $121/mo</span></b>",
+            "requests": 1,
+            "sites": 1
+          },
+          {
+            "location": "query",
+            "value": "product_id_i:(32502 or 30145 or 21516 or 30148 or 30149)",
+            "requests": 1,
+            "sites": 1
+          }
+        ],
+        "threshold": 1.3881239203468572
+      }
+    }
+  },
+  "shared_values": [
+    {
+      "location": "query",
+      "value": "''\"",
+      "models": {
+        "cnn-v1/2026": 2,
+        "cnn-v1-seeds/2027": 2,
+        "cnn-v1-seeds/2028": 2,
+        "cnn-v5/2026": 2,
+        "cnn-v5/2027": 2,
+        "cnn-v5/2028": 2,
+        "cnn-v5-seeds/2029": 2,
+        "cnn-v5-seeds/2030": 2,
+        "seeds-v4/2026": 2,
+        "seeds-v4/2027": 2,
+        "seeds-v4/2028": 2,
+        "seeds-v4/2029": 2,
+        "seeds-v4/2030": 2,
+        "seeds-v5/2026": 2,
+        "seeds-v5/2027": 2,
+        "seeds-v5/2028": 2,
+        "seeds-v5/2029": 2,
+        "seeds-v5/2030": 2
+      }
+    },
+    {
+      "location": "query",
+      "value": "/etc/sni-asset/food/videos/1/19/195/1957/19574488",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2027": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "path",
+      "value": "/etc/designs/dcep/lh-logo-crane.svg",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "((type eq \"brand\" and language co \"en\") and (fields.brand_name eq \"carlson labs\"",
+      "models": {
+        "cnn-v1-seeds/2028": 3,
+        "cnn-v5/2026": 3,
+        "cnn-v5/2027": 3,
+        "cnn-v5/2028": 3,
+        "cnn-v5-seeds/2029": 3,
+        "cnn-v5-seeds/2030": 3,
+        "seeds-v4/2026": 3,
+        "seeds-v4/2027": 2,
+        "seeds-v4/2028": 3,
+        "seeds-v4/2029": 3,
+        "seeds-v4/2030": 3,
+        "seeds-v5/2026": 3,
+        "seeds-v5/2027": 3,
+        "seeds-v5/2028": 3,
+        "seeds-v5/2029": 3,
+        "seeds-v5/2030": 3
+      }
+    },
+    {
+      "location": "body-json",
+      "value": "if(_w.lb)lb();",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "body-json",
+      "value": " <a href=\"https://www.clickcease.com\" rel=\"nofollow\"><img src=\"https://monitor.c",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2027": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "body-json",
+      "value": "|idg",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "body-form",
+      "value": "'http://www.w3.org/2000/svg' viewbox='0 0 500 200'></s;5,'eltag,'img;6,1,0.00438",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1
+      }
+    },
+    {
+      "location": "path",
+      "value": "/etc/dexter.homepage/public/localecontent.model.json",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1
+      }
+    },
+    {
+      "location": "path",
+      "value": "/admin",
+      "models": {
+        "cnn-v5/2026": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "body-json",
+      "value": "<b><span style=\"color:#006ee3;\">as low as $121/mo</span></b>",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v5/2026": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "product_id_i:(28769 or 32497 or 32499 or 33204 or 33418 or 33790 or 28230 or 337",
+      "models": {
+        "cnn-v5/2027": 2,
+        "seeds-v4/2026": 2,
+        "seeds-v4/2027": 2,
+        "seeds-v4/2028": 2,
+        "seeds-v4/2029": 2,
+        "seeds-v4/2030": 2,
+        "seeds-v5/2026": 2,
+        "seeds-v5/2027": 2,
+        "seeds-v5/2028": 2,
+        "seeds-v5/2029": 2,
+        "seeds-v5/2030": 2
+      }
+    },
+    {
+      "location": "query",
+      "value": "etc/utc",
+      "models": {
+        "cnn-v1-seeds/2028": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "product_id_i:(32502 or 30145 or 21516 or 30148 or 30149)",
+      "models": {
+        "cnn-v5/2027": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "{\"title\":\"\\n\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\t\\t\\n\\n\\t",
+      "models": {
+        "seeds-v4/2026": 2,
+        "seeds-v4/2027": 2,
+        "seeds-v4/2028": 2,
+        "seeds-v4/2029": 2,
+        "seeds-v4/2030": 2,
+        "seeds-v5/2026": 2,
+        "seeds-v5/2027": 2,
+        "seeds-v5/2028": 2,
+        "seeds-v5/2029": 2,
+        "seeds-v5/2030": 2
+      }
+    },
+    {
+      "location": "referer-query",
+      "value": "system",
+      "models": {
+        "seeds-v4/2026": 2,
+        "seeds-v4/2027": 2,
+        "seeds-v4/2028": 2,
+        "seeds-v4/2029": 2,
+        "seeds-v4/2030": 2,
+        "seeds-v5/2026": 2,
+        "seeds-v5/2027": 2,
+        "seeds-v5/2028": 2,
+        "seeds-v5/2029": 2,
+        "seeds-v5/2030": 2
+      }
+    },
+    {
+      "location": "body-json",
+      "value": "<ul> <li>100 million songs in hd</li> <li>pick and play your favourite songs, ad",
+      "models": {
+        "seeds-v4/2026": 2,
+        "seeds-v4/2027": 2,
+        "seeds-v4/2028": 2,
+        "seeds-v4/2029": 2,
+        "seeds-v4/2030": 2,
+        "seeds-v5/2026": 2,
+        "seeds-v5/2027": 2,
+        "seeds-v5/2028": 2,
+        "seeds-v5/2029": 2,
+        "seeds-v5/2030": 2
+      }
+    },
+    {
+      "location": "query",
+      "value": "<title> lenovo cart | lenovo us </title><meta name=\"description\" content=\"add yo",
+      "models": {
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "${user_id}",
+      "models": {
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "system",
+      "models": {
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "path",
+      "value": "/system/log",
+      "models": {
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "%%rezid%%",
+      "models": {
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1,
+        "seeds-v5/2030": 1
+      }
+    },
+    {
+      "location": "body-json",
+      "value": "cookie unique id",
+      "models": {
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1,
+        "seeds-v5/2026": 1,
+        "seeds-v5/2027": 1,
+        "seeds-v5/2028": 1,
+        "seeds-v5/2029": 1
+      }
+    },
+    {
+      "location": "referer-query",
+      "value": "||le|",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2027": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1
+      }
+    },
+    {
+      "location": "cookie",
+      "value": "/pc/",
+      "models": {
+        "seeds-v4/2027": 16,
+        "seeds-v4/2028": 16,
+        "seeds-v4/2029": 16,
+        "seeds-v4/2030": 16,
+        "seeds-v5/2026": 16,
+        "seeds-v5/2027": 16,
+        "seeds-v5/2030": 16
+      }
+    },
+    {
+      "location": "body-json",
+      "value": "<link type=\"text/css\" rel=\"stylesheet\" href=\"//static.ecorebates.com/ui/widgets/",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2027": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1
+      }
+    },
+    {
+      "location": "path",
+      "value": "/etc/clientlibs/assets/v3/css/fonts/fn-icons-1.3/fonts/fn-icons.ttf",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "3xl (1)",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v5/2026": 1,
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1
+      }
+    },
+    {
+      "location": "body-json",
+      "value": "https://google.com",
+      "models": {
+        "cnn-v1/2026": 20,
+        "cnn-v1-seeds/2027": 20,
+        "cnn-v1-seeds/2028": 20,
+        "cnn-v5/2026": 20,
+        "cnn-v5-seeds/2029": 20,
+        "cnn-v5-seeds/2030": 20
+      }
+    },
+    {
+      "location": "path",
+      "value": "/etc/clientlibs/assets/v3/css/fonts/franklin-gothic-urw-book-webfont-full/frankl",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1
+      }
+    },
+    {
+      "location": "body-form",
+      "value": "#73890000#####",
+      "models": {
+        "cnn-v1-seeds/2028": 7,
+        "cnn-v5/2026": 7,
+        "cnn-v5/2028": 7,
+        "cnn-v5-seeds/2029": 7,
+        "cnn-v5-seeds/2030": 7
+      }
+    },
+    {
+      "location": "path",
+      "value": "/c/",
+      "models": {
+        "seeds-v4/2027": 3,
+        "seeds-v4/2028": 3,
+        "seeds-v4/2029": 3,
+        "seeds-v4/2030": 3,
+        "seeds-v5/2027": 3
+      }
+    },
+    {
+      "location": "query",
+      "value": "200610()-200609()-203082()-200607()-200068()",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "65536",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2027": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2030": 1
+      }
+    },
+    {
+      "location": "body-json",
+      "value": "<b><span style=\"color:#006ee3;\">as low as $107/mo</span></b>",
+      "models": {
+        "cnn-v1-seeds/2027": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "${source_url_enc}",
+      "models": {
+        "cnn-v1-seeds/2027": 1,
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1,
+        "cnn-v5-seeds/2029": 1
+      }
+    },
+    {
+      "location": "body-form",
+      "value": "offer id",
+      "models": {
+        "cnn-v1-seeds/2028": 1,
+        "cnn-v5/2026": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5-seeds/2029": 1,
+        "cnn-v5-seeds/2030": 1
+      }
+    },
+    {
+      "location": "query",
+      "value": "xs (11)",
+      "models": {
+        "seeds-v4/2026": 1,
+        "seeds-v4/2027": 1,
+        "seeds-v4/2028": 1,
+        "seeds-v4/2029": 1,
+        "seeds-v4/2030": 1
+      }
+    },
+    {
+      "location": "referer-query",
+      "value": "||fee|",
+      "models": {
+        "cnn-v1/2026": 2,
+        "cnn-v5/2026": 2,
+        "cnn-v5/2027": 2,
+        "cnn-v5-seeds/2029": 2
+      }
+    },
+    {
+      "location": "query",
+      "value": "201711()-201201()-203057()-200612()",
+      "models": {
+        "cnn-v1/2026": 1,
+        "cnn-v1-seeds/2027": 1,
+        "cnn-v5/2027": 1,
+        "cnn-v5/2028": 1
+      }
+    }
+  ],
+  "seconds": 65
+}

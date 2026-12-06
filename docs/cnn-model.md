@@ -429,6 +429,86 @@ v4 + cnn-v1 one seed gave an alarm on every CSIC request), ECML 96.36 / 18.09, M
   --set training-set-v5 --name v5-cnn-combo
 ```
 
+### Five seeds: cnn-v5 against v5 (linear)
+
+On 7 December 2026, seeds 2029 and 2030 were trained with the same settings on `training-set-v5`
+(`cnn-v5-seeds`; chosen epochs 3 and 3). So `cnn-v5` has 5 seeds, as `seeds-v5`. Paired by seed
+with `seeds-v5` (`cnn-v5-vs-v5-linear`), with the rule of `compare_ablations.py`: **clear** = at
+least 4 of 5 seeds have the sign of the mean, and the mean is larger than the spread of the 5
+`seeds-v5` seeds. Means of the 5 seeds in %, option C, distinct:
+
+| Set | Detection v5 → CNN | Effect | False alarms v5 → CNN | Effect | AUC v5 → CNN | Det. at 1% on the set v5 → CNN |
+|---|---|---|---|---|---|---|
+| Validation | 98.79 → 99.54 | **+0.75 (5/5)** | 0.92 → 0.36 | −0.57 (4/5) | 0.9986 → 0.9993 | – |
+| Injected test | 99.06 → 99.54 | **+0.48 (5/5)** | 0.28 → 1.02 | **+0.74 (5/5)** | 0.9991 → 0.9995 | – |
+| CSIC 2010 | 19.36 → 18.85 | −0.51 (4/5) | 0.04 → 0.09 | **+0.05 (4/5)** | 0.7116 → 0.7228 | 20.49 → 23.69 |
+| SR-BH 2020 | 48.57 → 66.82 | **+18.25 (5/5)** | 7.00 → 10.94 | **+3.94 (5/5)** | 0.8567 → 0.8497 | 11.13 → 13.91 |
+| SR-BH 2020, X-WAD labels | 43.51 → 60.29 | **+16.77 (5/5)** | 0.33 → 1.62 | **+1.29 (5/5)** | 0.9170 → 0.8979 | 54.34 → 61.40 |
+| ECML/PKDD 2007 | 92.27 → 93.99 | +1.72 (5/5) | 11.72 → 16.24 | **+4.52 (4/5)** | 0.9622 → 0.9683 | 61.77 → 74.31 |
+| ModSec-WP | 91.57 → 94.36 | +2.79 (4/5) | 0.40 → 3.98 | **+3.58 (5/5)** | 0.9884 → 0.9794 | 94.31 → 82.65 |
+| ATRDF 2023 | 39.50 → 57.22 | **+17.72 (5/5)** | 0.04 → 0.02 | −0.02 (3/5) | 0.8076 → 0.8160 | 41.33 → 58.96 |
+| ModSecurity logs (detection) | 31.47 → 51.46 | **+19.98 (4/5)** | – | – | – | – |
+
+- The CNN finds clearly more on validation, the injected test, SR-BH, ATRDF (sqli 58.8 → 96.5,
+  cmdi 46.9 → 100, log4shell 34.1 → 76.6) and the ModSecurity logs (but 28.7–68.4 by seed).
+- It has clearly more false alarms on the injected test (+0.74, all 5 seeds) and on four test sets
+  (ModSec-WP 3.3–5.5% in every seed, ECML 8.5–21.6%, SR-BH X-WAD). The CSIC and ATRDF false alarms
+  are now low (0.09 and 0.02; the B5 values fixed them), though CSIC is still clearly above v5.
+- The ranking is worse than v5 on ModSec-WP (detection at 1% on the set 94.31 → 82.65) and the AUC
+  is lower on SR-BH.
+
+### Injected-test false alarms: is the rise real?
+
+The injected test has 15,000 untouched normal requests of open-appsec sites that are not in the
+training or validation data (the split is by site). False alarms in % at the validation threshold
+(distinct), per seed (`cnn-v5-injected-false-alarms`, made by `scripts/cnn_false_alarms.py`; the
+numbers are the same as in the run manifests):
+
+| Seed | cnn-v1 | cnn-v5 | v5 (linear) | cnn-v5 without its top site | v5 without its top site |
+|---|---|---|---|---|---|
+| 2026 | 0.47 | 1.93 | 0.30 | 0.73 | 0.18 |
+| 2027 | 0.23 | 0.63 | 0.34 | 0.39 | 0.22 |
+| 2028 | 0.72 | 0.31 | 0.30 | 0.19 | 0.20 |
+| 2029 | – | 1.33 | 0.19 | 0.37 | 0.17 |
+| 2030 | – | 0.90 | 0.29 | 0.71 | 0.17 |
+| Mean | 0.47 | 1.02 | 0.28 | 0.48 | 0.19 |
+
+- **cnn-v1 → cnn-v5 (seeds 2026–2028): not a stable rise.** Two of three seeds are higher (+1.46
+  and +0.40), one is lower (−0.41); the mean (+0.48) is not larger than the `cnn-v1` spread
+  (0.49).
+- **Most of the rise is one site.** In seeds 2026 and 2029, one site gives 180 of 290 and 144 of
+  200 false alarms. Its top fields are cookie values with runs of punctuation, such as
+  `b)*) czzzb~$- }/czzzkqlrnkqpsomjszzz]fc]e` (one value per visit) and `0@@@003@@@all`. The other
+  seeds do not alarm on them. Other frequent CNN false alarms: `https://google.com` in a JSON body
+  (20 requests, 9 sites; also `cnn-v1` seed 2026), the cookie `111|--||--|t` (seeds 2028 and 2030)
+  and filter expressions in the query (`(type eq "header-banner" and language co "en") and …`;
+  v5 has these too).
+- **CNN against v5 (linear): real.** The CNN has more injected-test false alarms than v5 in all 5
+  seeds (+0.74, clear), and also without the top site of each model (0.48 against 0.19). v5 has
+  about the same few values in every seed (the cookie `/pc/` of one site in 3 seeds, filter
+  expressions); the CNN alarms on other values in each seed.
+- So the CNN is less sure about normal values of sites that it has not seen, as on the test sets
+  (step B5 removed the kinds that the test sets showed, not this). Validation cannot show it: its
+  sites are other sites, and the threshold is set on them. This analysis chooses nothing.
+
+### v5 linear + cnn-v5 with 5 seeds
+
+Not run: `combine_scores.py` with 3 seeds took 15 minutes (`v5-cnn-combo`); with 5 seeds it needs
+about 20 minutes or more (two more CNN and linear scorings of every set), and the CPU is shared
+with another job. The 3-seed result above stays.
+
+Commands (`cnn-v5-seeds`: 38 minutes with `MemoryMax=4G MemorySwapMax=1G`: largest process 2.7
+GB, cgroup 3.3 GB and 0.6 GB of swap, GPU 5.0 GB; the first epoch of seed 2029 took 274 seconds
+because of CPU load from another job, the others 145):
+
+```bash
+.venv/bin/python -I scripts/cnn_train.py --set training-set-v5 --seeds 2029 2030 --name cnn-v5-seeds
+.venv/bin/python -I scripts/cnn_compare.py --runs cnn-v5 cnn-v5-seeds --base seeds-v5 \
+  --rule one-against --name cnn-v5-vs-v5-linear
+.venv/bin/python -I scripts/cnn_false_alarms.py --runs cnn-v1 cnn-v1-seeds cnn-v5 cnn-v5-seeds \
+  --linear seeds-v4 seeds-v5 --name cnn-v5-injected-false-alarms     # 1 minute
+```
+
 ## Problems
 
 - The first full run stopped at the end: `common_format.write_manifest` reads every entry of the
