@@ -1,0 +1,849 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/evaluate.py",
+  "script_sha256": "aed5da003a97f90a97e8821722cc42590594fb708f20c6525f2d14eec1d77209",
+  "inputs": [
+    {
+      "path": "data/processed/models/baseline/model.pkl",
+      "bytes": 4195418,
+      "sha256": "ec9abb1db5c12e9922abbe91a479bf39a9247ce31dfef8a17adfc5c1adcd60a4"
+    },
+    {
+      "path": "data/processed/injected/val/requests.jsonl.gz",
+      "bytes": 22661835,
+      "sha256": "612c3c480526e6c13e48b8ce765165c6b1552ff655dcf9ade9538d9b03728db5"
+    },
+    {
+      "path": "data/processed/csic-2010/requests.jsonl.gz",
+      "bytes": 5260531,
+      "sha256": "4021490adcd22d275f4bd635eae63fb885b862cbb738f0d93c0bead23155924c"
+    },
+    {
+      "path": "data/processed/ecml-pkdd-2007/requests.jsonl.gz",
+      "bytes": 20233620,
+      "sha256": "d5247df544790e9548872444f172ba5837c034dc1d788001984b130a0b7d88e9"
+    },
+    {
+      "path": "data/processed/modsec-wp/requests.jsonl.gz",
+      "bytes": 814116,
+      "sha256": "0557483f707bb60d29e5546160275df0b56e25fb4fc2c582ad9dede19ecdb6fb"
+    },
+    {
+      "path": "data/processed/sr-bh-2020/requests.jsonl.gz",
+      "bytes": 6410316,
+      "sha256": "034264673a0d2c8f362f31d2d46a8061d7c56fb8964ea1ab87a9400506f1ca65"
+    },
+    {
+      "path": "data/processed/atrdf/requests.jsonl.gz",
+      "bytes": 141399896,
+      "sha256": "a8124390b35caffbe1eca5f92e7d868f9bc42fca47e051f0b180157efb04e83d"
+    },
+    {
+      "path": "data/processed/modsec-30day/requests.jsonl.gz",
+      "bytes": 1603329,
+      "sha256": "edaa206a30fec475e7f60b5c4260a0bfb564824ffa0bbd7e0d99a4325bf710d5"
+    },
+    {
+      "path": "data/processed/injected/test/requests.jsonl.gz",
+      "bytes": 19495053,
+      "sha256": "c1f1a2471719fe070b8c798d496f0ab724d3be4b06d9ad57af18da48c53d8df8"
+    }
+  ],
+  "output": "scores.jsonl.gz",
+  "counts": {
+    "read": 44109,
+    "written": 1636436
+  },
+  "skipped": {},
+  "labels": {
+    "0": 1063534,
+    "1": 572902
+  },
+  "attack_types": {},
+  "notes": [
+    "main metric: detection at 1% request-level false alarms, threshold set on each set's own normal requests",
+    "swap gap fails above 2%",
+    "model models/baseline, alpha 1e-06",
+    "values shorter than 3 characters left out of request scores"
+  ],
+  "created_at": "2026-12-06T20:53:33+00:00",
+  "validation": {
+    "threshold": 0.5741670301089927,
+    "requests": {
+      "normal": 35115,
+      "attack": 5998,
+      "swap": 2996
+    },
+    "detection": 0.9553,
+    "false_alarms": 0.0055,
+    "roc_auc": 0.9938,
+    "per_attack_type": {
+      "cmdi": {
+        "n": 594,
+        "rate": 0.9478
+      },
+      "crlf": {
+        "n": 8,
+        "rate": 1.0
+      },
+      "ldapi": {
+        "n": 4,
+        "rate": 1.0
+      },
+      "log4shell": {
+        "n": 44,
+        "rate": 0.9773
+      },
+      "open-redirect": {
+        "n": 76,
+        "rate": 0.1316
+      },
+      "other": {
+        "n": 18,
+        "rate": 0.3333
+      },
+      "path-traversal": {
+        "n": 1714,
+        "rate": 0.9644
+      },
+      "sqli": {
+        "n": 1714,
+        "rate": 0.9825
+      },
+      "ssi": {
+        "n": 40,
+        "rate": 0.975
+      },
+      "ssti": {
+        "n": 34,
+        "rate": 0.3529
+      },
+      "xss": {
+        "n": 1714,
+        "rate": 0.9872
+      },
+      "xxe": {
+        "n": 38,
+        "rate": 0.4211
+      }
+    },
+    "per_location": {
+      "body-form": {
+        "n": 1288,
+        "rate": 0.9519
+      },
+      "body-json": {
+        "n": 663,
+        "rate": 0.9472
+      },
+      "body-raw": {
+        "n": 38,
+        "rate": 0.4211
+      },
+      "cookie": {
+        "n": 495,
+        "rate": 0.9838
+      },
+      "header": {
+        "n": 308,
+        "rate": 0.9578
+      },
+      "path": {
+        "n": 627,
+        "rate": 0.949
+      },
+      "query": {
+        "n": 2579,
+        "rate": 0.9628
+      }
+    },
+    "swap": {
+      "false_alarms": 0.0063,
+      "gap": 0.0009,
+      "passed": true,
+      "per_location": {
+        "body-form": {
+          "n": 638,
+          "rate": 0.0063
+        },
+        "body-json": {
+          "n": 357,
+          "rate": 0.0028
+        },
+        "body-raw": {
+          "n": 21,
+          "rate": 0.0
+        },
+        "cookie": {
+          "n": 239,
+          "rate": 0.0042
+        },
+        "header": {
+          "n": 173,
+          "rate": 0.0116
+        },
+        "path": {
+          "n": 310,
+          "rate": 0.0065
+        },
+        "query": {
+          "n": 1258,
+          "rate": 0.0072
+        }
+      },
+      "per_pool": {
+        "hard": {
+          "n": 50,
+          "rate": 0.08
+        },
+        "length-matched": {
+          "n": 1313,
+          "rate": 0.003
+        },
+        "out-of-place": {
+          "n": 1633,
+          "rate": 0.0067
+        }
+      }
+    },
+    "length_check": {
+      "attack_value_above": {
+        "0-15": {
+          "n": 157,
+          "rate": 0.535
+        },
+        "16-63": {
+          "n": 3223,
+          "rate": 0.9541
+        },
+        "256+": {
+          "n": 167,
+          "rate": 0.9641
+        },
+        "64-255": {
+          "n": 2451,
+          "rate": 0.9829
+        }
+      },
+      "swap_value_above": {
+        "0-15": {
+          "n": 1031,
+          "rate": 0.0
+        },
+        "16-63": {
+          "n": 1160,
+          "rate": 0.0043
+        },
+        "256+": {
+          "n": 72,
+          "rate": 0.0
+        },
+        "64-255": {
+          "n": 733,
+          "rate": 0.0
+        }
+      }
+    },
+    "false_alarm_top_locations": {
+      "query": 99,
+      "body-raw": 1,
+      "cookie": 30,
+      "body-json": 59,
+      "path": 1,
+      "body-form": 2
+    }
+  },
+  "csic_2010": {
+    "requests": {
+      "normal": 72000,
+      "attack": 25065
+    },
+    "threshold": 0.570857780231063,
+    "detection": 0.1639,
+    "roc_auc": 0.6201,
+    "with_val_threshold": {
+      "threshold": 0.5741670301089927,
+      "false_alarms": 0.0001,
+      "detection": 0.1639
+    },
+    "false_alarm_top_locations": {
+      "query": 2,
+      "body-form": 2
+    },
+    "injection_like_only": {
+      "requests": {
+        "normal": 72000,
+        "attack": 6660
+      },
+      "threshold": 0.570857780231063,
+      "detection": 0.579,
+      "roc_auc": 0.8439,
+      "with_val_threshold": {
+        "threshold": 0.5741670301089927,
+        "false_alarms": 0.0001,
+        "detection": 0.579
+      }
+    },
+    "test_files_only": {
+      "requests": {
+        "normal": 36000,
+        "attack": 25065
+      },
+      "threshold": 0.570857780231063,
+      "detection": 0.1639,
+      "roc_auc": 0.6203,
+      "with_val_threshold": {
+        "threshold": 0.5741670301089927,
+        "false_alarms": 0.0,
+        "detection": 0.1639
+      },
+      "injection_like_only": {
+        "requests": {
+          "normal": 36000,
+          "attack": 6660
+        },
+        "threshold": 0.570857780231063,
+        "detection": 0.579,
+        "roc_auc": 0.8441,
+        "with_val_threshold": {
+          "threshold": 0.5741670301089927,
+          "false_alarms": 0.0,
+          "detection": 0.579
+        }
+      }
+    }
+  },
+  "ecml_pkdd_2007": {
+    "requests": {
+      "normal": 35006,
+      "attack": 15110
+    },
+    "threshold": 2.0183446576724693,
+    "detection": 0.7609,
+    "roc_auc": 0.9455,
+    "with_val_threshold": {
+      "threshold": 0.5741670301089927,
+      "false_alarms": 0.0303,
+      "detection": 0.8514
+    },
+    "per_attack_type": {
+      "cmdi": {
+        "n": 2302,
+        "rate": 0.576
+      },
+      "ldapi": {
+        "n": 2279,
+        "rate": 0.8069
+      },
+      "path-traversal": {
+        "n": 2295,
+        "rate": 0.7198
+      },
+      "sqli": {
+        "n": 2274,
+        "rate": 0.7669
+      },
+      "ssi": {
+        "n": 1856,
+        "rate": 0.6708
+      },
+      "xpathi": {
+        "n": 2279,
+        "rate": 0.8973
+      },
+      "xss": {
+        "n": 1825,
+        "rate": 0.9019
+      }
+    },
+    "in_context": {
+      "False": {
+        "n": 2298,
+        "rate": 0.7641
+      },
+      "True": {
+        "n": 12812,
+        "rate": 0.7603
+      }
+    },
+    "attack_span_scored": {
+      "False": {
+        "n": 710,
+        "rate": 0.0099
+      },
+      "True": {
+        "n": 14400,
+        "rate": 0.7979
+      }
+    },
+    "detected_with_scored_span": {
+      "top_value_is_attack": 11432,
+      "top_value_other": 58
+    },
+    "value_level": {
+      "values": 1955214,
+      "attack_values": 15217,
+      "roc_auc": 0.9675
+    }
+  },
+  "modsec_wp": {
+    "deduplicated": {
+      "requests": {
+        "normal": 1148,
+        "attack": 15444
+      },
+      "threshold": -0.6035110781063393,
+      "detection": 0.9617,
+      "roc_auc": 0.9869,
+      "with_val_threshold": {
+        "threshold": 0.5741670301089927,
+        "false_alarms": 0.0035,
+        "detection": 0.9485
+      },
+      "per_scenario": {
+        "fileinclusion-ldf": {
+          "n": 902,
+          "rate": 0.9479
+        },
+        "rce": {
+          "n": 579,
+          "rate": 0.4905
+        },
+        "sqli": {
+          "n": 12693,
+          "rate": 0.9824
+        },
+        "xss": {
+          "n": 1270,
+          "rate": 0.9803
+        }
+      },
+      "bruteforce": {
+        "n": 1887,
+        "rate": 0.0005
+      }
+    },
+    "all_transactions": {
+      "requests": {
+        "normal": 9105,
+        "attack": 16689
+      },
+      "threshold": -2.394434196697648,
+      "detection": 0.9427,
+      "roc_auc": 0.9756,
+      "with_val_threshold": {
+        "threshold": 0.5741670301089927,
+        "false_alarms": 0.0005,
+        "detection": 0.8998
+      },
+      "per_scenario": {
+        "fileinclusion-ldf": {
+          "n": 1006,
+          "rate": 0.9791
+        },
+        "rce": {
+          "n": 1277,
+          "rate": 0.5834
+        },
+        "sqli": {
+          "n": 12820,
+          "rate": 0.9764
+        },
+        "xss": {
+          "n": 1586,
+          "rate": 0.9363
+        }
+      },
+      "bruteforce": {
+        "n": 1892,
+        "rate": 0.936
+      }
+    },
+    "threshold": -0.6035110781063393,
+    "detection": 0.9617,
+    "roc_auc": 0.9869
+  },
+  "sr_bh_2020": {
+    "requests": {
+      "normal": 525195,
+      "attack": 382620
+    },
+    "threshold": 1.8962514569888755,
+    "detection": 0.1852,
+    "roc_auc": 0.8766,
+    "with_val_threshold": {
+      "threshold": 0.5741670301089927,
+      "false_alarms": 0.0242,
+      "detection": 0.352
+    },
+    "per_capec": {
+      "126 - Path Traversal": {
+        "n": 20992,
+        "rate": 0.8725
+      },
+      "153 - Input Data Manipulation": {
+        "n": 2272,
+        "rate": 0.0
+      },
+      "16 - Dictionary-based Password Attack": {
+        "n": 1847,
+        "rate": 0.189
+      },
+      "194 - Fake the Source of Data": {
+        "n": 56145,
+        "rate": 0.0
+      },
+      "242 - Code Injection": {
+        "n": 15827,
+        "rate": 0.8103
+      },
+      "248 - Command Injection": {
+        "n": 1,
+        "rate": 0.0
+      },
+      "272 - Protocol Manipulation": {
+        "n": 9153,
+        "rate": 0.0086
+      },
+      "274 - HTTP Verb Tampering": {
+        "n": 5437,
+        "rate": 0.0
+      },
+      "310 - Scanning for Vulnerable Software": {
+        "n": 2718,
+        "rate": 0.0114
+      },
+      "33 - HTTP Request Smuggling": {
+        "n": 1059,
+        "rate": 0.0038
+      },
+      "34 - HTTP Response Splitting": {
+        "n": 19738,
+        "rate": 0.0008
+      },
+      "66 - SQL Injection": {
+        "n": 250311,
+        "rate": 0.16
+      },
+      "88 - OS Command Injection": {
+        "n": 7482,
+        "rate": 0.4759
+      }
+    },
+    "xwad": {
+      "requests": {
+        "normal": 470180,
+        "attack": 437635
+      },
+      "threshold": 8.957317607654158,
+      "detection": 0.0192,
+      "roc_auc": 0.8674,
+      "with_val_threshold": {
+        "threshold": 0.5741670301089927,
+        "false_alarms": 0.0364,
+        "detection": 0.2977
+      }
+    }
+  },
+  "atrdf": {
+    "requests": {
+      "normal": 391747,
+      "attack": 67302
+    },
+    "threshold": -1.2549249956478432,
+    "detection": 0.3944,
+    "roc_auc": 0.8083,
+    "with_val_threshold": {
+      "threshold": 0.5741670301089927,
+      "false_alarms": 0.0,
+      "detection": 0.3532
+    },
+    "per_attack_tag": {
+      "Cookie Injection": {
+        "n": 13954,
+        "rate": 0.0
+      },
+      "Directory Traversal": {
+        "n": 7041,
+        "rate": 1.0
+      },
+      "LOG4J": {
+        "n": 6862,
+        "rate": 0.0095
+      },
+      "Log Forging": {
+        "n": 7142,
+        "rate": 0.0175
+      },
+      "RCE": {
+        "n": 6977,
+        "rate": 0.469
+      },
+      "SQL Injection": {
+        "n": 13974,
+        "rate": 0.7413
+      },
+      "XSS": {
+        "n": 11352,
+        "rate": 0.5004
+      }
+    }
+  },
+  "modsec_30day": {
+    "threshold": 0.5741670301089927,
+    "note": "attacks only; validation threshold",
+    "all": {
+      "n": 58184,
+      "detection": 0.0695
+    },
+    "file_probe_only": {
+      "n": 48212,
+      "detection": 0.001
+    },
+    "other_attacks": {
+      "n": 9972,
+      "detection": 0.4008
+    },
+    "per_attack_type": {
+      "cmdi": {
+        "n": 3174,
+        "rate": 0.2817
+      },
+      "other": {
+        "n": 1949,
+        "rate": 0.1642
+      },
+      "path-traversal": {
+        "n": 49800,
+        "rate": 0.0244
+      },
+      "sqli": {
+        "n": 4064,
+        "rate": 0.577
+      },
+      "xss": {
+        "n": 269,
+        "rate": 0.7881
+      }
+    },
+    "value_agreement": {
+      "ARGS:above": 9608,
+      "ARGS:below": 4360,
+      "REQUEST_BODY:above": 14,
+      "REQUEST_BODY:below": 8,
+      "REQUEST_FILENAME:above": 51,
+      "REQUEST_FILENAME:below": 48965,
+      "REQUEST_HEADERS:above": 44,
+      "REQUEST_HEADERS:below": 12,
+      "REQUEST_URI:above": 18,
+      "REQUEST_URI:below": 1638,
+      "REQUEST_URI_RAW:above": 20,
+      "REQUEST_URI_RAW:below": 842,
+      "XML:above": 77,
+      "XML:below": 218,
+      "unmapped:ARGS": 4080,
+      "unmapped:ARGS_NAMES": 659,
+      "unmapped:FILES": 140,
+      "unmapped:REQUEST_BODY": 224,
+      "unmapped:REQUEST_COOKIES": 703,
+      "unmapped:REQUEST_COOKIES_NAMES": 64,
+      "unmapped:REQUEST_HEADERS": 74,
+      "unmapped:none": 143
+    },
+    "detection": 0.4008
+  },
+  "injected_test": {
+    "threshold": 0.5741670301089927,
+    "requests": {
+      "normal": 27461,
+      "attack": 6040,
+      "swap": 3020
+    },
+    "detection": 0.9475,
+    "false_alarms": 0.0119,
+    "roc_auc": 0.9917,
+    "per_attack_type": {
+      "cmdi": {
+        "n": 640,
+        "rate": 0.9266
+      },
+      "crlf": {
+        "n": 4,
+        "rate": 0.75
+      },
+      "ldapi": {
+        "n": 2,
+        "rate": 1.0
+      },
+      "log4shell": {
+        "n": 34,
+        "rate": 1.0
+      },
+      "nosqli": {
+        "n": 8,
+        "rate": 0.75
+      },
+      "open-redirect": {
+        "n": 84,
+        "rate": 0.0952
+      },
+      "other": {
+        "n": 26,
+        "rate": 0.0
+      },
+      "path-traversal": {
+        "n": 1714,
+        "rate": 0.9627
+      },
+      "sqli": {
+        "n": 1714,
+        "rate": 0.9772
+      },
+      "ssi": {
+        "n": 24,
+        "rate": 0.9167
+      },
+      "ssti": {
+        "n": 38,
+        "rate": 0.4474
+      },
+      "xss": {
+        "n": 1714,
+        "rate": 0.9842
+      },
+      "xxe": {
+        "n": 38,
+        "rate": 0.6842
+      }
+    },
+    "per_location": {
+      "body-form": {
+        "n": 1317,
+        "rate": 0.9484
+      },
+      "body-json": {
+        "n": 646,
+        "rate": 0.9458
+      },
+      "body-raw": {
+        "n": 38,
+        "rate": 0.6842
+      },
+      "cookie": {
+        "n": 494,
+        "rate": 0.9696
+      },
+      "header": {
+        "n": 369,
+        "rate": 0.9512
+      },
+      "path": {
+        "n": 651,
+        "rate": 0.9293
+      },
+      "query": {
+        "n": 2525,
+        "rate": 0.9513
+      }
+    },
+    "swap": {
+      "false_alarms": 0.0126,
+      "gap": 0.0006,
+      "passed": true,
+      "per_location": {
+        "body-form": {
+          "n": 667,
+          "rate": 0.003
+        },
+        "body-json": {
+          "n": 293,
+          "rate": 0.0137
+        },
+        "body-raw": {
+          "n": 17,
+          "rate": 0.0
+        },
+        "cookie": {
+          "n": 249,
+          "rate": 0.0241
+        },
+        "header": {
+          "n": 179,
+          "rate": 0.0056
+        },
+        "path": {
+          "n": 325,
+          "rate": 0.0062
+        },
+        "query": {
+          "n": 1290,
+          "rate": 0.0178
+        }
+      },
+      "per_pool": {
+        "hard": {
+          "n": 90,
+          "rate": 0.2111
+        },
+        "length-matched": {
+          "n": 1346,
+          "rate": 0.0097
+        },
+        "out-of-place": {
+          "n": 1584,
+          "rate": 0.0038
+        }
+      }
+    },
+    "length_check": {
+      "attack_value_above": {
+        "0-15": {
+          "n": 206,
+          "rate": 0.5097
+        },
+        "16-63": {
+          "n": 3189,
+          "rate": 0.9432
+        },
+        "256+": {
+          "n": 153,
+          "rate": 0.9869
+        },
+        "64-255": {
+          "n": 2492,
+          "rate": 0.9856
+        }
+      },
+      "swap_value_above": {
+        "0-15": {
+          "n": 1042,
+          "rate": 0.0
+        },
+        "16-63": {
+          "n": 1077,
+          "rate": 0.0084
+        },
+        "256+": {
+          "n": 88,
+          "rate": 0.0114
+        },
+        "64-255": {
+          "n": 813,
+          "rate": 0.0086
+        }
+      }
+    },
+    "false_alarm_top_locations": {
+      "body-json": 274,
+      "query": 43,
+      "cookie": 10,
+      "body-form": 1
+    },
+    "own_threshold": {
+      "threshold": 0.6881730725894615,
+      "detection": 0.9464
+    }
+  },
+  "skipped_sets": [],
+  "min_length": 3,
+  "seconds": 437
+}

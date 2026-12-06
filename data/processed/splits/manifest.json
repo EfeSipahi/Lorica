@@ -1,6 +1,6 @@
 {
   "script": "/home/user/Repositores/Lorica/scripts/split.py",
-  "script_sha256": "7633d821687d0e4ebab3bee7d7b4ebaa11883d4c76464ff83010dc136b6ed6eb",
+  "script_sha256": "3e622160e5f7a191f761e090f07851463c5d6bcd66a3f548d5e7e452eb0bbd6b",
   "inputs": [
     {
       "path": "data/processed/openappsec-legit/requests.jsonl.gz",
@@ -9,65 +9,69 @@
     },
     {
       "path": "data/processed/attack-values/values.jsonl.gz",
-      "bytes": 1115954,
-      "sha256": "d15a6f6777a41bdd6ad29b0d51e69a09514397c1be03dda88212d57ae8e849e9"
+      "bytes": 1606175,
+      "sha256": "a53c309fcbfa7f933a0456ea2f7a0f81064dff2d165ce32f0f5ca8966000f766"
     },
     {
       "path": "data/processed/overlap/excluded.jsonl.gz",
-      "bytes": 4847,
-      "sha256": "c3521bf01a9284df5794628fd8242770d7c44ec33cea4a2bc7481d21fd865400"
+      "bytes": 13285,
+      "sha256": "10416673296f319937ba5b8321d7d57c7166cb58af4c46ee4039bea7a085a8cd"
     }
   ],
   "output": "assignments.jsonl.gz",
   "counts": {
-    "read": 293964,
-    "written": 83584
+    "read": 334343,
+    "written": 122958
   },
   "skipped": {
-    "exact_duplicate": 14354,
-    "legit_request_in_csic-2010": 1065,
-    "payload_in_test_set": 37
+    "exact_duplicate": 14306,
+    "legit_request_in_atrdf+csic-2010+modsec-30day+modsec-wp+sr-bh-2020": 1065,
+    "legit_request_in_modsec-wp": 25,
+    "legit_request_in_modsec-wp+sr-bh-2020": 306,
+    "legit_request_in_sr-bh-2020": 40,
+    "payload_in_test_set": 1365
   },
   "labels": {
     "0": 47,
-    "1": 67968,
-    "None": 15569
+    "1": 107019,
+    "None": 15892
   },
   "attack_types": {
-    "cmdi": 1308,
-    "crlf": 7,
-    "ldapi": 3,
-    "log4shell": 110,
-    "nosqli": 5,
-    "other": 25,
-    "path-traversal": 14446,
-    "sqli": 30508,
-    "ssi": 3,
-    "ssti": 3,
-    "xss": 21506,
-    "xxe": 44
+    "cmdi": 4022,
+    "crlf": 24,
+    "ldapi": 12,
+    "log4shell": 120,
+    "nosqli": 13,
+    "open-redirect": 303,
+    "other": 83,
+    "path-traversal": 46003,
+    "sqli": 32648,
+    "ssi": 94,
+    "ssti": 120,
+    "xss": 23434,
+    "xxe": 143
   },
   "notes": [
     "seeded hash split {'train': 0.7, 'val': 0.15, 'test': 0.15}, seed 2026; sites by group, payloads by lowercased value with digit runs replaced by 0",
     "dropped: overlap-check ids and exact duplicate normal requests after the first"
   ],
-  "created_at": "2026-11-23T22:07:06+00:00",
+  "created_at": "2026-12-06T19:12:48+00:00",
   "per_split": {
     "test": {
-      "normal_requests": 27508,
-      "payloads_label_1": 10243,
+      "normal_requests": 27461,
+      "payloads_label_1": 16171,
       "payloads_label_0": 9,
       "sites": 23
     },
     "train": {
-      "normal_requests": 147844,
-      "payloads_label_1": 47463,
+      "normal_requests": 147594,
+      "payloads_label_1": 74935,
       "payloads_label_0": 33,
       "sites": 102
     },
     "val": {
-      "normal_requests": 35141,
-      "payloads_label_1": 10262,
+      "normal_requests": 35115,
+      "payloads_label_1": 15913,
       "payloads_label_0": 5,
       "sites": 25
     }

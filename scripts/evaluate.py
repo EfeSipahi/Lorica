@@ -9,19 +9,37 @@ traffic.
   location; swap gap (false alarms on swap requests minus untouched normal requests, per
   location and swap pool; fails above 2 points); length check (how often injected values of
   each length bucket score above the threshold).
-- CSIC 2010: request level, all three files; normals from both normal files.
+- CSIC 2010: request level, all three files; normals from both normal files. Also on the
+  injection-like attacks only (a scored value holds quote, <>, ;, (), |, `, $, {}, \\, ../,
+  --, /*, # or a control character), and on the two test files only (for comparison with a
+  model trained on normalTrafficTraining).
 - ECML/PKDD 2007: request level per attack type and in/out of context, plus value level
   from the attack spans; attacks with no scored value at their span are counted.
+- ModSec-WP: request level after removing duplicate requests (main) and in full; per
+  scenario; brute-force logins reported on their own and left out of the main number.
+- SR-BH 2020: request level with the original labels (per CAPEC class) and with X-WAD labels.
+- ATRDF: request level per Attack_Tag (labeled train files only).
+- 30-day ModSecurity logs: attacks only (no normal traffic), so detection at the validation
+  threshold, split by file probing vs the rest and by attack type, plus per-value agreement
+  with the variables CRS flagged.
 - Injected test split: same report as validation. Run this once per model.
 
-Output: data/processed/evaluation/baseline/scores.jsonl.gz (set, sample_id, label, score)
+Sets whose converted file is missing are skipped and listed in the manifest.
+
+--min-length N leaves values shorter than N characters out of every score (they count as
+-inf): a request's score is then its highest value of at least N characters. With N > 1 the
+validation split is scored again with the same rule, so the validation threshold matches.
+
+Output: data/processed/<--name, default evaluation/baseline>/scores.jsonl.gz (set, sample_id, label, score)
 and manifest.json with every metric.
 
-Usage: python scripts/evaluate.py
+Usage: python scripts/evaluate.py [--model models/baseline] [--sets csic-2010 ...]
+                                  [--min-length 3]
 """
 
 import argparse
 import collections
+import json
 import math
 import os
 import pickle
@@ -30,13 +48,26 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import Output, read_jsonl  # noqa: E402
-from features import (RequestScorer, detection, false_alarms, request_score,  # noqa: E402
+from features import (RequestScorer, detection, false_alarms, normalize, request_score,  # noqa: E402
                       threshold_at)
 
 NAME = 'evaluation/baseline'
 FPR = 0.01
 SWAP_GAP_LIMIT = 0.02
 LENGTH_BUCKETS = ((0, 16), (16, 64), (64, 256), (256, 10 ** 9))
+
+
+class MinLengthScorer:
+    """Wraps a RequestScorer: values shorter than min_length score -inf for every model."""
+
+    def __init__(self, scorer, min_length):
+        self.scorer, self.min_length = scorer, min_length
+
+    def score_requests(self, requests):
+        for request, values, scores in self.scorer.score_requests(requests):
+            yield request, values, [
+                s if len(v['value']) >= self.min_length else (float('-inf'),) * len(s)
+                for v, s in zip(values, scores)]
 
 
 def r4(x):
@@ -136,21 +167,6 @@ def request_report(normal, attacks, val_threshold):
                                 detection=r4(detection(attacks, val_threshold))))
 
 
-def csic(scorer, path, val_threshold, out):
-    rows = []
-    for request, values, scores in scorer.score_requests(read_jsonl(path)):
-        top = max(range(len(values)), key=lambda i: scores[i][0]) if values else None
-        rows.append((request['label'], request_score(scores),
-                     values[top]['location'] if values else None))
-        out.write(dict(set='csic-2010', sample_id=request['sample_id'], label=request['label'],
-                       score=rows[-1][1]))
-    normal = [s for l, s, _ in rows if l == 0]
-    report = request_report(normal, [s for l, s, _ in rows if l == 1], val_threshold)
-    report['false_alarm_top_locations'] = dict(collections.Counter(
-        loc for l, s, loc in rows if l == 0 and s > report['threshold']))
-    return report
-
-
 def ecml(scorer, path, val_threshold, out):
     rows, value_labels, value_scores = [], [], []
     located = collections.Counter()
@@ -185,38 +201,208 @@ def ecml(scorer, path, val_threshold, out):
     return report
 
 
+SPECIAL = set('\'"<>;()|`${}\\')
+MARKERS = ('../', '..\\', '--', '/*', '#')
+INJECTION_LOCATIONS = ('query', 'query-bare', 'body-form', 'body-json', 'body-multipart',
+                       'body-raw', 'path')
+
+
+def injection_like(values):
+    """True if a scored value carries characters typical of injection attacks."""
+    for v in values:
+        if v['location'] not in INJECTION_LOCATIONS:
+            continue
+        text = normalize(v['value'])[0]
+        if any(c in SPECIAL for c in text) or any(m in text for m in MARKERS) \
+                or any(ord(c) < 32 for c in text):
+            return True
+    return False
+
+
+def per_key(attacks, keys, threshold):
+    """Detection per key, where each attack row may carry several keys."""
+    groups = collections.defaultdict(list)
+    for r in attacks:
+        for k in r[keys] or ['none']:
+            groups[k].append(r['score'])
+    return {str(k): dict(n=len(v), rate=r4(detection(v, threshold)))
+            for k, v in sorted(groups.items())}
+
+
+def scored_rows(scorer, path, out, set_name, extra):
+    """Score every request of a set; extra(request, values, scores) adds fields per row."""
+    rows = []
+    for request, values, scores in scorer.score_requests(read_jsonl(path)):
+        row = dict(label=request['label'], score=request_score(scores))
+        row.update(extra(request, values, scores))
+        rows.append(row)
+        out.write(dict(set=set_name, sample_id=request['sample_id'], label=request['label'],
+                       score=row['score']))
+    return rows
+
+
+def csic(scorer, path, val_threshold, out):
+    rows = scored_rows(scorer, path, out, 'csic-2010', lambda q, v, s: dict(
+        file=(q.get('meta') or {}).get('file'),
+        injection=q['label'] == 1 and injection_like(v),
+        top=v[max(range(len(v)), key=lambda i: s[i][0])]['location'] if v else None))
+    normal = [r['score'] for r in rows if r['label'] == 0]
+    attacks = [r['score'] for r in rows if r['label'] == 1]
+    report = request_report(normal, attacks, val_threshold)
+    report['false_alarm_top_locations'] = dict(collections.Counter(
+        r['top'] for r in rows if r['label'] == 0 and r['score'] > report['threshold']))
+    report['injection_like_only'] = request_report(
+        normal, [r['score'] for r in rows if r['injection']], val_threshold)
+    test_normal = [r['score'] for r in rows if r['file'] == 'normalTrafficTest.txt']
+    report['test_files_only'] = request_report(test_normal, attacks, val_threshold)
+    report['test_files_only']['injection_like_only'] = request_report(
+        test_normal, [r['score'] for r in rows if r['injection']], val_threshold)
+    return report
+
+
+def modsec_wp(scorer, path, val_threshold, out):
+    rows = scored_rows(scorer, path, out, 'modsec-wp', lambda q, v, s: dict(
+        scenarios=q['meta'].get('scenarios') or [], bruteforce=q['meta'].get('bruteforce'),
+        dup_key=q['meta'].get('dup_key')))
+    seen, unique = set(), []
+    for r in rows:
+        key = (r['label'], r['dup_key'])
+        if key not in seen:
+            seen.add(key)
+            unique.append(r)
+    report = {}
+    for name, group in (('deduplicated', unique), ('all_transactions', rows)):
+        normal = [r['score'] for r in group if r['label'] == 0]
+        attacks = [r for r in group if r['label'] == 1 and not r['bruteforce']]
+        rep = request_report(normal, [r['score'] for r in attacks], val_threshold)
+        rep['per_scenario'] = per_key(attacks, 'scenarios', rep['threshold'])
+        rep['bruteforce'] = dict(n=sum(1 for r in group if r['bruteforce']), rate=r4(detection(
+            [r['score'] for r in group if r['bruteforce']], rep['threshold'])))
+        report[name] = rep
+    report['threshold'] = report['deduplicated']['threshold']
+    report['detection'] = report['deduplicated']['detection']
+    report['roc_auc'] = report['deduplicated']['roc_auc']
+    return report
+
+
+def srbh(scorer, path, val_threshold, out):
+    rows = scored_rows(scorer, path, out, 'sr-bh-2020', lambda q, v, s: dict(
+        capec=q['meta'].get('capec') or [], xwad=q['meta'].get('xwad_label')))
+    normal = [r['score'] for r in rows if r['label'] == 0]
+    attacks = [r for r in rows if r['label'] == 1]
+    report = request_report(normal, [r['score'] for r in attacks], val_threshold)
+    report['per_capec'] = per_key(attacks, 'capec', report['threshold'])
+    report['xwad'] = request_report([r['score'] for r in rows if r['xwad'] == 0],
+                                    [r['score'] for r in rows if r['xwad'] == 1], val_threshold)
+    return report
+
+
+def atrdf(scorer, path, val_threshold, out):
+    rows = scored_rows(scorer, path, out, 'atrdf', lambda q, v, s: dict(
+        tags=[q['label_name']] if q['label'] == 1 else []))
+    normal = [r['score'] for r in rows if r['label'] == 0]
+    attacks = [r for r in rows if r['label'] == 1]
+    report = request_report(normal, [r['score'] for r in attacks], val_threshold)
+    report['per_attack_tag'] = per_key(attacks, 'tags', report['threshold'])
+    return report
+
+
+def crs_value_index(values, variable):
+    """Indexes of the values a CRS variable (e.g. ARGS:id, REQUEST_HEADERS:Referer) names."""
+    kind, _, name = variable.partition(':')
+    if kind in ('ARGS', 'ARGS_GET', 'ARGS_POST'):
+        return [i for i, v in enumerate(values) if v['name'] == name and v['location'] in
+                ('query', 'body-form', 'body-json', 'body-multipart')]
+    if kind == 'REQUEST_HEADERS':
+        return [i for i, v in enumerate(values) if v['location'] == 'header'
+                and (v['name'] or '').lower() == name.lower()]
+    if kind in ('REQUEST_FILENAME', 'REQUEST_BASENAME', 'REQUEST_URI', 'REQUEST_URI_RAW'):
+        return [i for i, v in enumerate(values) if v['location'] == 'path']
+    if kind in ('REQUEST_BODY', 'XML'):
+        return [i for i, v in enumerate(values) if v['location'] == 'body-raw']
+    return []
+
+
+def modsec_30day(scorer, path, val_threshold, out):
+    agreement = collections.Counter()
+
+    def extra(request, values, scores):
+        for _, attack_type, variable in request['meta'].get('crs_matches') or []:
+            kind = (variable or 'none').split(':')[0]
+            hits = crs_value_index(values, variable) if variable else []
+            if not hits:
+                agreement[f'unmapped:{kind}'] += 1
+                continue
+            above = any(scores[i][0] > val_threshold for i in hits)
+            agreement[f'{kind}:{"above" if above else "below"}'] += 1
+        return dict(types=request.get('attack_types') or [],
+                    probe=request['meta'].get('file_probe_only'))
+
+    rows = scored_rows(scorer, path, out, 'modsec-30day', extra)
+    report = dict(threshold=val_threshold, note='attacks only; validation threshold')
+    for name, group in (('all', rows), ('file_probe_only', [r for r in rows if r['probe']]),
+                        ('other_attacks', [r for r in rows if not r['probe']])):
+        report[name] = dict(n=len(group), detection=r4(detection([r['score'] for r in group],
+                                                                 val_threshold)))
+    report['per_attack_type'] = per_key(rows, 'types', val_threshold)
+    report['value_agreement'] = dict(sorted(agreement.items()))
+    report['detection'] = report['other_attacks']['detection']
+    return report
+
+
+SETS = {
+    'csic-2010': csic, 'ecml-pkdd-2007': ecml, 'modsec-wp': modsec_wp,
+    'sr-bh-2020': srbh, 'atrdf': atrdf, 'modsec-30day': modsec_30day,
+}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--root', default='data/processed')
     parser.add_argument('--model', default='models/baseline')
+    parser.add_argument('--name', default=NAME, help='output folder under the root')
+    parser.add_argument('--sets', nargs='+', choices=list(SETS), default=list(SETS))
     parser.add_argument('--skip-test', action='store_true', help='leave out the test split')
+    parser.add_argument('--min-length', type=int, default=1,
+                        help='leave values shorter than this out of request scores')
     args = parser.parse_args(argv)
     start = time.time()
     model_dir = os.path.join(args.root, args.model)
     with open(os.path.join(model_dir, 'model.pkl'), 'rb') as f:
         saved = pickle.load(f)
     scorer = RequestScorer([saved['model']])
-    val_path = os.path.join(model_dir, 'val_scores.jsonl.gz')
-    csic_path = os.path.join(args.root, 'csic-2010', 'requests.jsonl.gz')
-    ecml_path = os.path.join(args.root, 'ecml-pkdd-2007', 'requests.jsonl.gz')
+    if args.min_length > 1:
+        scorer = MinLengthScorer(scorer, args.min_length)
+        val_path = os.path.join(args.root, 'injected', 'val', 'requests.jsonl.gz')
+    else:
+        val_path = os.path.join(model_dir, 'val_scores.jsonl.gz')
     test_path = os.path.join(args.root, 'injected', 'test', 'requests.jsonl.gz')
-    inputs = [os.path.join(model_dir, 'model.pkl'), val_path, csic_path, ecml_path]
+    paths = {s: os.path.join(args.root, s, 'requests.jsonl.gz') for s in args.sets}
+    missing = sorted(s for s, p in paths.items() if not os.path.exists(p))
+    paths = {s: p for s, p in paths.items() if s not in missing}
+    inputs = [os.path.join(model_dir, 'model.pkl'), val_path] + list(paths.values())
     if not args.skip_test:
         inputs.append(test_path)
     notes = [f'main metric: detection at {FPR:.0%} request-level false alarms, threshold set '
              'on each set\'s own normal requests',
-             f'swap gap fails above {SWAP_GAP_LIMIT:.0%}', f'model alpha {saved["alpha"]}']
-    with Output(NAME, 'scores.jsonl.gz', __file__, inputs, args.root, notes) as out:
-        val_rows = list(read_jsonl(val_path))
+             f'swap gap fails above {SWAP_GAP_LIMIT:.0%}', f'model {args.model}, alpha '
+             f'{saved["alpha"]}', f'values shorter than {args.min_length} characters left out '
+             'of request scores' if args.min_length > 1 else 'all values scored']
+    if missing:
+        notes.append('skipped, not converted: ' + ', '.join(missing))
+    with Output(args.name, 'scores.jsonl.gz', __file__, inputs, args.root, notes) as out:
+        if args.min_length > 1:
+            val_rows = injected_rows(scorer, val_path)
+        else:
+            val_rows = list(read_jsonl(val_path))
         out.read(len(val_rows))
         validation = injected_report(val_rows)
         val_threshold = validation['threshold']
         print('validation done', flush=True)
         report = dict(validation=validation)
-        report['csic_2010'] = csic(scorer, csic_path, val_threshold, out)
-        print(f'csic done, {time.time() - start:.0f} s', flush=True)
-        report['ecml_pkdd_2007'] = ecml(scorer, ecml_path, val_threshold, out)
-        print(f'ecml done, {time.time() - start:.0f} s', flush=True)
+        for name, path in paths.items():
+            report[name.replace('-', '_')] = SETS[name](scorer, path, val_threshold, out)
+            print(f'{name} done, {time.time() - start:.0f} s', flush=True)
         if not args.skip_test:
             test_rows = injected_rows(scorer, test_path)
             for r in test_rows:
@@ -224,13 +410,15 @@ def main(argv=None):
                                score=r['score']))
             report['injected_test'] = injected_report(test_rows, val_threshold)
             print(f'test done, {time.time() - start:.0f} s', flush=True)
+        report['skipped_sets'] = missing
+        report['min_length'] = args.min_length
         report['seconds'] = round(time.time() - start)
         out.extra = report
     summary = {k: dict(detection=v.get('detection'), roc_auc=v.get('roc_auc'))
                for k, v in report.items() if isinstance(v, dict)}
     summary['swap_gap'] = validation['swap']['gap']
-    import json
     print(json.dumps(summary, indent=1))
+    return report
 
 
 if __name__ == '__main__':

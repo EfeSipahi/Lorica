@@ -37,12 +37,12 @@ SPLITS = [name for name, _ in SHARES]
 
 # Where payloads go: target share and the attack types allowed there (design doc section 5).
 LOCATIONS = {
-    'query': (0.45, ATTACK_TYPES - {'xxe'}),
+    'query': (0.39, ATTACK_TYPES - {'xxe'}),
     'body-form': (0.20, ATTACK_TYPES - {'xxe'}),
     'body-json': (0.10, ATTACK_TYPES - {'xxe', 'ssi'}),
     'path': (0.10, {'path-traversal', 'xss', 'sqli', 'cmdi', 'crlf', 'other'}),
-    'cookie': (0.05, {'sqli', 'xss', 'cmdi', 'path-traversal', 'log4shell'}),
-    'header': (0.05, {'cmdi', 'log4shell', 'sqli', 'xss', 'crlf'}),
+    'cookie': (0.08, {'sqli', 'xss', 'cmdi', 'path-traversal', 'log4shell', 'crlf'}),
+    'header': (0.08, {'cmdi', 'log4shell', 'sqli', 'xss', 'crlf'}),
     'body-raw': (0.05, {'xxe'}),
 }
 INJECT_HEADERS = ('User-Agent', 'Referer', 'X-Api-Version')

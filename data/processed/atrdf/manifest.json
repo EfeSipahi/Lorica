@@ -1,0 +1,82 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/convert_atrdf.py",
+  "script_sha256": "1524ba084b853f80c89037683e783eb055881354d98bc526214542cf3fa8b5f2",
+  "inputs": [
+    {
+      "path": "data/raw/atrdf/dataset_1_train.7z",
+      "bytes": 879525,
+      "sha256": "29af96d8f701370aa12b3ca770ed23bb0963d76fe2506aa642a8f50350aa32f9"
+    },
+    {
+      "path": "data/raw/atrdf/dataset_2_train.7z",
+      "bytes": 24320434,
+      "sha256": "c55265fdf2fe87752691d067da8df33a3cc8d044aec52fe4ef57f046f1a48b6b"
+    },
+    {
+      "path": "data/raw/atrdf/dataset_3_train.7z",
+      "bytes": 44297033,
+      "sha256": "c3ea5f23644135a6ab1661ddcb4d426f4e815469807855126da5a910a6479d13"
+    },
+    {
+      "path": "data/raw/atrdf/dataset_4_train.7z",
+      "bytes": 54762203,
+      "sha256": "414ac6d36fb67b1a60fa9584aa319a0c396f72391e632ec4d1cef32b6a03946a"
+    }
+  ],
+  "output": "requests.jsonl.gz",
+  "counts": {
+    "read": 459049,
+    "written": 459049
+  },
+  "skipped": {},
+  "labels": {
+    "0": 391747,
+    "1": 67302
+  },
+  "attack_types": {
+    "cmdi": 6977,
+    "crlf": 7142,
+    "log4shell": 6862,
+    "other": 13954,
+    "path-traversal": 7041,
+    "sqli": 13974,
+    "xss": 11352
+  },
+  "notes": [
+    "train archives only (val labels are hidden); label = request.Attack_Tag, absent = benign",
+    "absolute URLs reduced to path and query; response dropped"
+  ],
+  "created_at": "2026-12-01T08:18:02+00:00",
+  "per_dataset_tag": {
+    "1:Cookie Injection": 566,
+    "1:Directory Traversal": 270,
+    "1:LOG4J": 277,
+    "1:Log Forging": 297,
+    "1:RCE": 268,
+    "1:SQL Injection": 586,
+    "1:benign": 2018,
+    "2:Cookie Injection": 2396,
+    "2:Directory Traversal": 1270,
+    "2:LOG4J": 1284,
+    "2:Log Forging": 1181,
+    "2:RCE": 1172,
+    "2:SQL Injection": 2283,
+    "2:benign": 117914,
+    "3:Cookie Injection": 3250,
+    "3:Directory Traversal": 1562,
+    "3:LOG4J": 1568,
+    "3:Log Forging": 1627,
+    "3:RCE": 1593,
+    "3:SQL Injection": 3181,
+    "3:XSS": 3335,
+    "3:benign": 128384,
+    "4:Cookie Injection": 7742,
+    "4:Directory Traversal": 3939,
+    "4:LOG4J": 3733,
+    "4:Log Forging": 4037,
+    "4:RCE": 3944,
+    "4:SQL Injection": 7924,
+    "4:XSS": 8017,
+    "4:benign": 143431
+  }
+}

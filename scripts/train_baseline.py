@@ -5,16 +5,20 @@ Training values come from data/processed/injected/train:
 - the injected value of each swap request (label 0, all kept);
 - every other value is label 0 and sampled per location (at most --per-location each), so
   cookies do not swamp the rest.
+- with --extra-normal SET[:FILE], the distinct values of that converted set's normal
+  requests (only those from FILE when given, matched on meta.file) are added as label 0.
+  Used for the CSIC check: csic-2010:normalTrafficTraining.txt.
 
 Features are from features.py; the model is logistic regression trained with SGD. One model
 is trained per alpha; each is scored on the validation split at request level (score =
 highest value score), and the alpha with the best detection at 1% false alarms on untouched
 normal requests wins.
 
-Output: data/processed/models/baseline/val_scores.jsonl.gz (one row per validation request,
+Output: data/processed/<--name, default models/baseline>/val_scores.jsonl.gz (one row per validation request,
 chosen model), manifest.json, and model.pkl.
 
 Usage: python scripts/train_baseline.py [--alphas 1e-6 1e-5 1e-4] [--per-location 30000]
+       [--extra-normal csic-2010:normalTrafficTraining.txt --name models/csic-normal]
 """
 
 import argparse
@@ -61,6 +65,23 @@ def training_values(path, per_location, seed):
     return kept, dict(stats), per_loc
 
 
+def extra_normal_values(root, spec):
+    """Distinct (location, value) keys of a converted set's normal requests."""
+    name, _, file = spec.partition(':')
+    path = os.path.join(root, name, 'requests.jsonl.gz')
+    keys, requests = set(), 0
+    for request in read_jsonl(path):
+        if request['label'] != 0:
+            continue
+        if file and (request.get('meta') or {}).get('file') != file:
+            continue
+        requests += 1
+        keys.update((v['location'], v['value']) for v in extract(request))
+    if not requests:
+        raise ValueError(f'no normal requests for --extra-normal {spec}')
+    return path, sorted(keys), requests
+
+
 def top_location(values, scores, model):
     """Location of the highest-scoring value, or None for a request with no values."""
     if not values:
@@ -80,6 +101,8 @@ def main(argv=None):
     parser.add_argument('--per-location', type=int, default=30000)
     parser.add_argument('--epochs', type=int, default=20)
     parser.add_argument('--seed', type=int, default=2026)
+    parser.add_argument('--extra-normal', help='SET[:FILE] whose normal values join training')
+    parser.add_argument('--name', default=NAME, help='output folder under the root')
     args = parser.parse_args(argv)
     from sklearn.linear_model import SGDClassifier
     from sklearn.metrics import roc_auc_score
@@ -89,6 +112,12 @@ def main(argv=None):
     val_path = os.path.join(args.root, 'injected', 'val', 'requests.jsonl.gz')
     start = time.time()
     data, stats, per_loc = training_values(train_path, args.per_location, args.seed)
+    inputs = [train_path, val_path]
+    if args.extra_normal:
+        extra_path, extra_keys, extra_requests = extra_normal_values(args.root, args.extra_normal)
+        data.extend((key, 0) for key in extra_keys)
+        inputs.append(extra_path)
+        stats.update(extra_normal_requests=extra_requests, extra_normal_values=len(extra_keys))
     random.Random(args.seed).shuffle(data)
     featurizer = Featurizer()
     X = featurizer.transform([key for key, _ in data])
@@ -142,8 +171,10 @@ def main(argv=None):
              'untouched normal requests',
              'val_scores rows hold the chosen model\'s request score (score) and injected '
              'value score (injected_score)']
-    with Output(NAME, 'val_scores.jsonl.gz', __file__, [train_path, val_path], args.root,
-                notes) as out:
+    if args.extra_normal:
+        notes.append(f'extra normal values from {args.extra_normal}: '
+                     f'{stats["extra_normal_values"]} distinct values')
+    with Output(args.name, 'val_scores.jsonl.gz', __file__, inputs, args.root, notes) as out:
         out.read(len(rows))
         for r in rows:
             out.write(dict({k: v for k, v in r.items() if k not in ('scores', 'injected',
@@ -155,7 +186,7 @@ def main(argv=None):
                          training=dict(stats, per_location=per_loc, rows=len(y),
                                        attack_rows=int(y.sum())),
                          seconds=round(time.time() - start))
-    with open(os.path.join(args.root, NAME, 'model.pkl'), 'wb') as f:
+    with open(os.path.join(args.root, args.name, 'model.pkl'), 'wb') as f:
         pickle.dump(dict(model=models[best], alpha=args.alphas[best],
                          threshold_val=results[best]['threshold'],
                          features='features.Featurizer (char 1-5 grams, 2**20, + extra)'), f)

@@ -1,4 +1,4 @@
-"""Run every data step (phases 2 and 3) in order and print a short summary from the manifests.
+"""Run every data step (phases 2, 3 and the phase 5 test sets) in order and print a short summary from the manifests.
 
 Usage (from the project root): python scripts/prepare_data.py [--only NAME ...]
 """
@@ -18,8 +18,13 @@ STEPS = [
     ('modsec-learn', 'convert_modsec_learn'),
     ('httpparams', 'convert_httpparams'),
     ('gotestwaf', 'convert_gotestwaf'),
+    ('payload-lists', 'convert_payload_lists'),
     ('csic-2010', 'convert_csic'),
     ('ecml-pkdd-2007', 'convert_ecml'),
+    ('modsec-wp', 'convert_modsec_wp'),
+    ('sr-bh-2020', 'convert_srbh'),
+    ('atrdf', 'convert_atrdf'),
+    ('modsec-30day', 'convert_modsec_logs'),
     ('attack-values', 'merge_attack_values'),
     ('overlap', 'overlap_check'),
     ('splits', 'split'),
@@ -35,7 +40,8 @@ def summary(root, name):
             'duplicates_removed', 'kept_per_first_source', 'value_length',
             'excluded_by_reason', 'shape', 'per_split', 'attack_locations', 'swap_locations',
             'swap_pools', 'slot_added', 'not_found_examples', 'auc_mechanics',
-            'auc_with_length', 'auc_with_length_per_location', 'passed')
+            'auc_with_length', 'auc_with_length_per_location', 'passed', 'xwad_flips',
+            'mixed_normal_and_attack', 'attack_variables', 'test_requests', 'skipped_sets')
     return {k: m[k] for k in keys if k in m and (m[k] or m[k] is False)}
 
 

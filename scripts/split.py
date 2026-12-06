@@ -1,7 +1,7 @@
 """Assign sites and attack payloads to train, validation and test, and list dropped requests.
 
 - Sites (the request group) are split by a seeded hash, so a site sits in one split only.
-- Payloads are split by payload group: the value lowercased with every digit run replaced
+- Payloads are split by payload group (meta.group when a converter sets one, else): the value lowercased with every digit run replaced
   by 0, so near-copies such as 1' OR 1=1 and 2' OR 2=2 land in the same split.
 - Normal requests listed by the overlap check are dropped, and so is every exact duplicate
   after its first copy (same method, target, headers and body).
@@ -104,7 +104,7 @@ def main(argv=None):
             if record['value_id'] in excluded:
                 out.skip('payload_in_test_set')
                 continue
-            group = payload_group(record['value'])
+            group = (record.get('meta') or {}).get('group') or payload_group(record['value'])
             split = split_of('payload:' + group, args.seed)
             per_split[split]['payloads_label_%s' % record['label']] += 1
             out.write(dict(kind='payload', id=record['value_id'], split=split,

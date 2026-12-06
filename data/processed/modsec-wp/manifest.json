@@ -1,0 +1,37 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/convert_modsec_wp.py",
+  "script_sha256": "ad8e17df708440d069df555ca28c913bce7121f5c47e0641e0e67d62518bdcae",
+  "inputs": [
+    {
+      "path": "data/raw/modsec-wp/combined_final_dataset_augmented.xlsx",
+      "bytes": 27822255,
+      "sha256": "f959c79e185502b03206f6fdeb29306a65571394c2f009dda503d43ba306d16d"
+    }
+  ],
+  "output": "requests.jsonl.gz",
+  "counts": {
+    "read": 108883,
+    "written": 27686
+  },
+  "skipped": {},
+  "labels": {
+    "0": 9105,
+    "1": 18581
+  },
+  "attack_types": {
+    "cmdi": 1277,
+    "other": 1892,
+    "path-traversal": 1006,
+    "sqli": 12820,
+    "xss": 1586
+  },
+  "notes": [
+    "one request per transaction_id; attack if any row label is not normal",
+    "only request line, Host, User-Agent and body exist in the data",
+    "meta.bruteforce marks brute-force logins; meta.dup_key marks duplicates"
+  ],
+  "created_at": "2026-12-01T08:15:17+00:00",
+  "rows": 108883,
+  "transactions": 27686,
+  "mixed_normal_and_attack": 20
+}

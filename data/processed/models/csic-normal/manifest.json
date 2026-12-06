@@ -1,0 +1,96 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/train_baseline.py",
+  "script_sha256": "3ae1265ecbf7e8fab11a780fed1d85d49089e62c358f5d6d2ebc67e902236cac",
+  "inputs": [
+    {
+      "path": "data/processed/injected/train/requests.jsonl.gz",
+      "bytes": 94610339,
+      "sha256": "8b389d27f96fd4f4c58769228218be8d2e38e606f7376c77736275e2d00c5b7c"
+    },
+    {
+      "path": "data/processed/injected/val/requests.jsonl.gz",
+      "bytes": 22214707,
+      "sha256": "81760dee736f92aac7ccde27f43cbb8da8112209308dfe751f4300cfbfbcf950"
+    },
+    {
+      "path": "data/processed/csic-2010/requests.jsonl.gz",
+      "bytes": 5260531,
+      "sha256": "4021490adcd22d275f4bd635eae63fb885b862cbb738f0d93c0bead23155924c"
+    }
+  ],
+  "output": "val_scores.jsonl.gz",
+  "counts": {
+    "read": 43515,
+    "written": 43515
+  },
+  "skipped": {},
+  "labels": {
+    "0": 37915,
+    "1": 5600
+  },
+  "attack_types": {
+    "cmdi": 388,
+    "crlf": 2,
+    "ldapi": 4,
+    "log4shell": 42,
+    "other": 4,
+    "path-traversal": 1714,
+    "sqli": 1714,
+    "ssi": 2,
+    "xss": 1714,
+    "xxe": 16
+  },
+  "notes": [
+    "training values: all injected attack and swap values, other values sampled up to 30000 per location; seed 2026",
+    "alpha chosen on validation by detection at 1% request-level false alarms on untouched normal requests",
+    "val_scores rows hold the chosen model's request score (score) and injected value score (injected_score)",
+    "extra normal values from csic-2010:normalTrafficTraining.txt: 74717 distinct values"
+  ],
+  "created_at": "2026-12-01T08:31:53+00:00",
+  "chosen_alpha": 1e-06,
+  "alphas": [
+    {
+      "alpha": 1e-06,
+      "detection_at_1pct": 0.9938,
+      "roc_auc": 0.9994,
+      "threshold": -0.19518495875230624,
+      "iterations": 7
+    },
+    {
+      "alpha": 1e-05,
+      "detection_at_1pct": 0.9745,
+      "roc_auc": 0.9977,
+      "threshold": -0.1770803026314417,
+      "iterations": 7
+    },
+    {
+      "alpha": 0.0001,
+      "detection_at_1pct": 0.8716,
+      "roc_auc": 0.9888,
+      "threshold": 0.21072287539857842,
+      "iterations": 7
+    }
+  ],
+  "training": {
+    "other_values_seen": 7923043,
+    "swap_values": 12556,
+    "attack_values": 25130,
+    "other_values_kept": 199701,
+    "extra_normal_requests": 36000,
+    "extra_normal_values": 74717,
+    "per_location": {
+      "body-form": 30000,
+      "body-json": 30000,
+      "body-multipart": 6287,
+      "body-raw": 4536,
+      "cookie": 30000,
+      "header": 30000,
+      "path": 30000,
+      "query": 30000,
+      "query-bare": 8878
+    },
+    "rows": 312104,
+    "attack_rows": 25130
+  },
+  "seconds": 94
+}

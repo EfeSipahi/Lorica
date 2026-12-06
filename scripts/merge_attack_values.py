@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import Output, read_jsonl  # noqa: E402
 
-SOURCES = ['openappsec-malicious', 'modsec-learn', 'httpparams', 'gotestwaf']
+SOURCES = ['openappsec-malicious', 'modsec-learn', 'httpparams', 'gotestwaf', 'payload-lists']
 NAME = 'attack-values'
 
 

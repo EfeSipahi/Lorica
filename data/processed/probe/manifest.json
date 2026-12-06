@@ -4,18 +4,18 @@
   "inputs": [
     {
       "path": "data/processed/injected/train/requests.jsonl.gz",
-      "bytes": 95176556,
-      "sha256": "b5ab47a5e273b9458c23aed35d46c00108c409de374977a1df4f0e8a3891e2d6"
+      "bytes": 98374901,
+      "sha256": "6504c639a3e3ada75d9c67e5ea4b08a9cdf46ed2e0aec578739dcc0cccf0a25e"
     },
     {
       "path": "data/processed/injected/val/requests.jsonl.gz",
-      "bytes": 22196542,
-      "sha256": "53d5d4234ffaa8d0c5398b4d8863e009b3d0fee08ca0d096876d63241394aaf3"
+      "bytes": 22661835,
+      "sha256": "612c3c480526e6c13e48b8ce765165c6b1552ff655dcf9ade9538d9b03728db5"
     }
   ],
   "output": "features.jsonl.gz",
   "counts": {
-    "read": 46087,
+    "read": 51023,
     "written": 18
   },
   "skipped": {},
@@ -26,19 +26,19 @@
   "notes": [
     "attack vs swap requests; train on train, ROC AUC on val; gate: mechanics AUC under 0.6"
   ],
-  "created_at": "2026-11-23T22:16:36+00:00",
-  "auc_mechanics": 0.5013,
-  "auc_with_length": 0.8755,
+  "created_at": "2026-12-06T20:12:47+00:00",
+  "auc_mechanics": 0.5095,
+  "auc_with_length": 0.8638,
   "auc_with_length_per_location": {
-    "query": 0.9,
-    "body-form": 0.8606,
-    "body-json": 0.7935,
-    "path": 0.9181,
-    "cookie": 0.7014,
-    "header": 0.7579,
-    "body-raw": 0.851
+    "query": 0.8986,
+    "body-form": 0.8475,
+    "body-json": 0.796,
+    "path": 0.9107,
+    "cookie": 0.7187,
+    "header": 0.7525,
+    "body-raw": 0.7074
   },
   "passed": true,
-  "train_size": 37684,
-  "val_size": 8403
+  "train_size": 42029,
+  "val_size": 8994
 }

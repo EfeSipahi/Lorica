@@ -1,6 +1,6 @@
 {
   "script": "/home/user/Repositores/Lorica/scripts/inject.py",
-  "script_sha256": "d0830b6decf80e7503075ac1f7648a3d4bfaaa8812fe4d55d29f400f4fc274d1",
+  "script_sha256": "d90ba96aa524294b9cf446d0f211b7ad4af292f4fa214ffeb004ef73a1bae29d",
   "inputs": [
     {
       "path": "data/processed/openappsec-legit/requests.jsonl.gz",
@@ -9,75 +9,79 @@
     },
     {
       "path": "data/processed/attack-values/values.jsonl.gz",
-      "bytes": 1115954,
-      "sha256": "d15a6f6777a41bdd6ad29b0d51e69a09514397c1be03dda88212d57ae8e849e9"
+      "bytes": 1606175,
+      "sha256": "a53c309fcbfa7f933a0456ea2f7a0f81064dff2d165ce32f0f5ca8966000f766"
     },
     {
       "path": "data/processed/splits/assignments.jsonl.gz",
-      "bytes": 1006841,
-      "sha256": "00cfc5fb3e4db8ab5d23dc9b8989be9aabe06b98c75be7caffd71055b32f5c92"
+      "bytes": 1614413,
+      "sha256": "560fbb639633b6e10e779b1f2c728f5a2d76c4f468572ccac4e04a66f538c119"
     }
   ],
   "output": "requests.jsonl.gz",
   "counts": {
-    "read": 35141,
-    "written": 43544
+    "read": 35115,
+    "written": 44109
   },
-  "skipped": {},
+  "skipped": {
+    "swap_no_slot": 3
+  },
   "labels": {
-    "0": 37942,
-    "1": 5602
+    "0": 38111,
+    "1": 5998
   },
   "attack_types": {
-    "cmdi": 390,
-    "crlf": 2,
+    "cmdi": 594,
+    "crlf": 8,
     "ldapi": 4,
-    "log4shell": 42,
-    "other": 4,
+    "log4shell": 44,
+    "open-redirect": 76,
+    "other": 18,
     "path-traversal": 1714,
     "sqli": 1714,
-    "ssi": 2,
+    "ssi": 40,
+    "ssti": 34,
     "xss": 1714,
-    "xxe": 16
+    "xxe": 38
   },
   "notes": [
-    "seed 2026; location mix {query: 0.45, body-form: 0.2, body-json: 0.1, path: 0.1, cookie: 0.05, header: 0.05, body-raw: 0.05}",
+    "seed 2026; location mix {query: 0.39, body-form: 0.2, body-json: 0.1, path: 0.1, cookie: 0.08, header: 0.08, body-raw: 0.05}",
     "types capped at 8000 payloads in train (scaled by share in val/test); types with fewer than 500 payloads in a split are used twice",
     "swap requests: 0.5 per attack request; pools {'out-of-place': 0.45, 'length-matched': 0.45, 'hard': 0.1}; hard values used at most 10 times",
     "meta.injection.value_index points at the replaced value in extract_values.extract(request)"
   ],
-  "created_at": "2026-11-23T22:16:28+00:00",
+  "created_at": "2026-12-06T20:12:39+00:00",
   "attack_locations": {
-    "header": 205,
-    "query": 2668,
-    "path": 575,
-    "body-form": 1246,
-    "cookie": 290,
-    "body-json": 602,
-    "body-raw": 16
+    "query": 2579,
+    "path": 627,
+    "body-json": 663,
+    "body-form": 1288,
+    "cookie": 495,
+    "header": 308,
+    "body-raw": 38
   },
   "swap_locations": {
-    "query": 1268,
-    "path": 307,
-    "header": 112,
-    "body-form": 667,
-    "body-json": 293,
-    "cookie": 141,
-    "body-raw": 13
+    "cookie": 239,
+    "path": 310,
+    "query": 1258,
+    "header": 173,
+    "body-form": 638,
+    "body-json": 357,
+    "body-raw": 21
   },
   "swap_pools": {
-    "length-matched": 1250,
-    "out-of-place": 1501,
-    "hard": 50
+    "hard": 50,
+    "length-matched": 1313,
+    "out-of-place": 1633
   },
   "slot_added": {
     "attack": {
-      "False": 4266,
-      "True": 1336
+      "False": 4664,
+      "True": 1334
     },
     "swap": {
-      "True": 631,
-      "False": 2170
+      "False": 2340,
+      "True": 656
     }
   },
   "not_found_examples": []

@@ -200,6 +200,7 @@ class MergeAndOverlapTests(unittest.TestCase):
             write('modsec-learn', 'values.jsonl.gz', [
                 value_record('m:1', 'modsec-learn', 'f', "' or 1=1", 1, 'sqli')])
             write('httpparams', 'values.jsonl.gz', [])
+            write('payload-lists', 'values.jsonl.gz', [])
             write('gotestwaf', 'values.jsonl.gz', [
                 value_record('g:1', 'gotestwaf', 'f', 'select x', 0, None),
                 value_record('g:2', 'gotestwaf', 'f', '<b>', 1, 'xss')])
