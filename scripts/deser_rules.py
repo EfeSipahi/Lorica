@@ -28,11 +28,14 @@ it is counted as "not parsed".
 Evaluation (main): validation first (normal requests: the false alarms of the rule), then the
 injected test and the six test sets: rule alone, model alone, model OR rule, and model OR rule OR
 path rule, at the validation threshold of the model (option C). The test sets never set anything.
+--method request uses the threshold of the method "request" of the same model (1% of the normal
+validation requests) in place of the main threshold of the model.
 
 Output: data/processed/model/<name>/manifest.json (default deser-rule-v1)
 
 Run from the repository root (after evaluate_model.py --model baseline-v4):
     .venv/bin/python -I scripts/deser_rules.py [--model baseline-v4] [--force]
+    .venv/bin/python -I scripts/deser_rules.py --method request --name deser-rule-v1-request
 """
 
 from __future__ import annotations
@@ -348,10 +351,14 @@ def main():
     ap.add_argument("--name", default="deser-rule-v1", help="output folder")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--force", action="store_true", help="replace an existing output folder")
+    ap.add_argument("--method", choices=["distinct", "request"], default=None,
+                    help="threshold method (default: the main threshold of the model)")
     args = ap.parse_args()
     model_dir = mf.MODEL_DIR / args.model
     bundle = joblib.load(model_dir / "model.joblib")  # only files made by train_model.py here
-    threshold = bundle["thresholds"]["C"]
+    method = args.method or bundle.get("threshold_method", "distinct")
+    threshold = (bundle["thresholds"]["C"] if args.method is None
+                 else bundle["thresholds_by_method"][args.method]["C"])
     settings = em.bundle_settings(bundle)
     set_dir = mf.MODEL_DIR / bundle["training_set"]
     out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
@@ -396,12 +403,14 @@ def main():
         notes=["Rule: a field value holds a serialized object (pickle with a global lookup and "
                "a call or build opcode, Java object stream, PHP object, .NET BinaryFormatter "
                "header or JSON $type, node-serialize function). Static parsing only.",
-               f"Model: {args.model}, option C, validation threshold ({threshold:.4f}). "
+               f"Model: {args.model}, option C, validation threshold ({threshold:.4f}, "
+               f"method {method}). "
                "model_or_rule_or_path adds the sensitive-path rule.",
                "observations: requests with a field of the format, by outcome (alarm, no-object, "
                "not-parsed). alarms: the first alarm field of each request.",
                "Test sets never set a threshold or a choice of the rule."],
-        extra={"rule_version": RULE_VERSION, "model": args.model, "threshold_C": threshold,
+        extra={"rule_version": RULE_VERSION, "model": args.model, "threshold_method": method,
+               "threshold_C": threshold,
                "results": results, "seconds": round(time.time() - t0)})
     print(f"wrote {cf.rel(out_dir / 'manifest.json')} in {time.time() - t0:.0f}s")
 

@@ -26,7 +26,9 @@ means that the fix removed false alarms. --base gives another base run (for exam
 with the B1 fixes), and the spread is then the spread of that base. --method request compares
 with the thresholds of the method "request" (1% of the normal validation requests). Fix runs
 also get the effect on each attack type of the test sets (option C, method distinct only: the
-seed runs keep the types only for the main method).
+seed runs keep the types only for the main method). --run-method gives the runs another threshold
+method than the base (for example base distinct, runs request); the run may then be the base
+folder itself, so that the effect is the change of the threshold method alone.
 
 Run from the repository root, after the runs:
     .venv/bin/python -I scripts/compare_ablations.py
@@ -34,6 +36,8 @@ Run from the repository root, after the runs:
         --runs b1-http-urls b1-header-values b1-both
     .venv/bin/python -I scripts/compare_ablations.py --name b2-b3-vs-b1 --base b1-both \
         --runs b2-location-thresholds b3-long-parts-window b3-long-parts-split
+    .venv/bin/python -I scripts/compare_ablations.py --name v4-request-vs-distinct --base seeds-v4 \
+        --runs seeds-v4 b3-split-jndi-v4 --run-method request
 """
 
 from __future__ import annotations
@@ -152,13 +156,18 @@ def main():
     ap.add_argument("--base", default=BASE, help="base run of the fix runs (default seeds-v3)")
     ap.add_argument("--method", choices=["distinct", "request"], default=METHOD,
                     help="threshold method of the fix comparison (default distinct)")
+    ap.add_argument("--run-method", choices=["distinct", "request"], default=None,
+                    help="threshold method of the runs (default: --method)")
     args = ap.parse_args()
     fix = bool(args.runs)
     if fix and args.name == "ablations-v3":
         sys.exit("give --name for a comparison of fix runs")
     if not fix and (args.base != BASE or args.method != METHOD):
         sys.exit("--base and --method are for fix runs (--runs)")
+    if not fix and args.run_method:
+        sys.exit("--run-method is for fix runs (--runs)")
     base_name, method = args.base, args.method
+    run_method = args.run_method or method
     run_list = [(f, f, f"added to {base_name}") for f in args.runs] if fix else RUNS
 
     base_path = mf.MODEL_DIR / base_name / "manifest.json"
@@ -183,15 +192,15 @@ def main():
             for o in OPTIONS:
                 for metric in (FIX_METRICS if fix else METRICS):
                     b = seed_values(base["results"], source, variant, o, metric, method)
-                    r = seed_values(run["results"], source, variant, o, metric, method)
+                    r = seed_values(run["results"], source, variant, o, metric, run_method)
                     p = paired(b, r, fix)
                     if p is not None:
                         effects[short][key][f"{o} {metric}"] = p
             if source == "modsec-logs":
                 effects[short][key]["C model_or_rule detection"] = paired(
                     rule_values(base["results"], source, variant, "detection", method),
-                    rule_values(run["results"], source, variant, "detection", method), fix)
-            if fix and method == METHOD:
+                    rule_values(run["results"], source, variant, "detection", run_method), fix)
+            if fix and method == METHOD and run_method == METHOD:
                 bt = type_values(base["results"], source, variant)
                 rt = type_values(run["results"], source, variant)
                 for typ in sorted(set(bt) & set(rt)):
@@ -202,8 +211,8 @@ def main():
     if fix:
         for short in effects:
             for o in OPTIONS:
-                print(f"\n== {short} minus {base_name}, option {o}, method {method}, points "
-                      f"(AUC as AUC)")
+                print(f"\n== {short} minus {base_name}, option {o}, method {method} "
+                      f"(runs: {run_method}), points (AUC as AUC)")
                 for key, _, _ in SETS:
                     row = []
                     for metric in FIX_METRICS:
@@ -214,7 +223,7 @@ def main():
                                        f", {p['max'] * scale:+.2f}] {p['same_sign']}/{p['seeds']} "
                                        f"{p['verdict']}")
                     print(f"  {key:16} " + " | ".join(row))
-            if method == METHOD:
+            if method == METHOD and run_method == METHOD:
                 print(f"\n== {short} minus {base_name}: detection per attack type, option C, "
                       "points")
                 for key, _, _ in SETS:
@@ -228,13 +237,15 @@ def main():
             out_dir, script=Path(__file__), inputs=inputs,
             counts={"runs": len(run_list), "seeds": len(base["seeds"])},
             notes=[f"effect = the fix run minus the base ({base_name}), paired by seed; "
-                   f"threshold method {method}; detection and false alarms as rates, AUC as AUC",
+                   f"threshold method {method} (runs: {run_method}); detection and false alarms "
+                   "as rates, AUC as AUC",
                    "verdict: clear = at least 4 of 5 seeds have the sign of the mean and the mean "
                    "is larger than the seed spread of the base on that set; else not measurable",
                    "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only",
                    "C type <t>: detection of attack type t on a test set, option C, method "
                    "distinct (only when the comparison uses the method distinct)"],
-            extra={"base": base_name, "seeds": base["seeds"], "method": method, "direction":
+            extra={"base": base_name, "seeds": base["seeds"], "method": method,
+                   "run_method": run_method, "direction":
                    "run minus base", "runs": runs, "effects": effects})
         print(f"\nwrote {cf.rel(out_dir / 'manifest.json')}")
         return

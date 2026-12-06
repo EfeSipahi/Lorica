@@ -44,6 +44,20 @@ class RuleValuesTest(unittest.TestCase):
         self.assertEqual(ca.rule_values(results, "logs", "body", "false_alarms"), {})
 
 
+class RunMethodTest(unittest.TestCase):
+    def test_method_effect_inside_one_run(self):
+        results = {"validation": [
+            {"seed": 1, "distinct": {"C": {"false_alarms": 0.010}},
+             "request": {"C": {"false_alarms": 0.007}}},
+            {"seed": 2, "distinct": {"C": {"false_alarms": 0.012}},
+             "request": {"C": {"false_alarms": 0.008}}}]}
+        b = ca.seed_values(results, "validation", None, "C", "false_alarms", "distinct")
+        r = ca.seed_values(results, "validation", None, "C", "false_alarms", "request")
+        p = ca.paired(b, r, fix=True)
+        self.assertAlmostEqual(p["mean"], -0.0035)
+        self.assertEqual(p["same_sign"], 2)
+
+
 class VerdictTest(unittest.TestCase):
     def test_clear_needs_sign_and_size(self):
         self.assertEqual(ca.verdict([0.05, 0.04, 0.06, 0.05, -0.01], 0.02), "clear")

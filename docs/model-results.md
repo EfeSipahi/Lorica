@@ -10,8 +10,11 @@ from `data/processed/model/b1-*/manifest.json`, and [steps B2 and B3](#steps-b2-
 from `data/processed/model/b2-*/` and `b3-*/`, and [step B4](#step-b4-attack-data-for-deserialization-cmdi-and-log4shell)
 from `data/processed/model/b4-*/manifest.json`. [Baseline v4](#baseline-v4) (6 December 2026)
 comes from `data/processed/model/baseline-v4/`, `seeds-v4/` and the `v4-*` folders,
-[B3 on v4](#step-b3-on-v4-long-values-in-parts) from `b3-*-v4/` and `b3-jndi-*`, and the
-[deserialization rule](#deserialization-rule) from `deser-rule-v1/`.
+[B3 on v4](#step-b3-on-v4-long-values-in-parts) from `b3-*-v4/` and `b3-jndi-*`, the
+[deserialization rule](#deserialization-rule) from `deser-rule-v1/`, the
+[threshold method](#threshold-method-and-v41) from `v4-request-vs-distinct/` and
+`deser-rule-v1-request/`, and the [ECML false alarms](#ecml-false-alarms) from
+`ecml-false-alarms-v4/`.
 
 ## How to read the tables
 
@@ -1292,7 +1295,7 @@ minutes; paired with `seeds-v4` in `b3-jndi-vs-v4` and `b3-jndi-vs-v4-request`).
 clearly, although only just above the seed spread (−0.19 against 0.18). With the method request it
 would be a clear ATRDF gain with no measurable cost on validation. A "v4.1" with it would be v4
 with `parts-split-jndi` scoring (no new training set); it needs a decision on the threshold method
-first.
+first. **Decision:** no v4.1 (see [threshold method and v4.1](#threshold-method-and-v41)).
 
 ## Deserialization rule
 
@@ -1352,6 +1355,136 @@ Detection / false alarms in %:
 **Verdict: report the rule beside the model**, like the path rule. On validation it costs nothing,
 and on ATRDF it closes the largest gap (+20.68 points). Its known cost is a site that sends real
 serialized objects in normal traffic (the injected-test cookie, 1.27% of the requests).
+
+## Threshold method and v4.1
+
+On 6 December 2026. Should v4 use the method request (1% of the normal validation requests) in
+place of the method distinct, and should it score values with `${` in parts (split-jndi)? Three
+settings on the same 5 v4 seed models (no new training): (a) v4 with the method distinct (the v4
+setting), (b) v4 with the method request, (c) v4 with the method request and split-jndi scoring.
+The effects are paired by seed: (b) minus (a) and (c) minus (a), with the clear rule and the seed
+spread of (a) (`compare_ablations.py --run-method request`, output
+`data/processed/model/v4-request-vs-distinct/manifest.json`; the means are in the table of
+[split-jndi](#split-only-for-values-with--b3-split-jndi-v4)). The rule set before the run: v4.1 =
+(c) if (c) is not worse than (a) on validation and on the injected test.
+
+Effects in points, option C (mean, seeds with the sign of the mean):
+
+| Set | (b) − (a) detection | (b) − (a) false alarms | (c) − (a) detection | (c) − (a) false alarms |
+|---|---|---|---|---|
+| Validation | −0.09 (2/5) | −0.43 (2/5) | −0.09 (2/5) | −0.39 (2/5) |
+| Injected test | −0.07 (2/5) | +0.10 (2/5) | −0.07 (2/5) | **+0.25 (4/5, clear)** |
+| ModSec-WP | −0.12 (2/5) | −0.08 (2/5) | −0.12 (2/5) | −0.08 (2/5) |
+| ECML/PKDD 2007 | −0.79 (2/5) | +1.10 (3/5) | −0.79 (2/5) | +1.10 (3/5) |
+| SR-BH 2020, X-WAD labels | +0.12 (3/5) | +0.09 (2/5) | +0.20 (3/5) | +0.09 (2/5) |
+| ATRDF | +0.08 (3/5) | −0.02 (2/5) | **+4.19 (5/5, clear)** | −0.02 (2/5) |
+| CSIC 2010 | +0.07 (3/5) | +0.28 (2/5) | +0.07 (3/5) | +0.28 (2/5) |
+| ModSecurity logs | +0.59 (3/5) | – | +0.60 (3/5) | – |
+| ModSecurity logs, model OR path rule | −0.72 (2/5) | – | −0.71 (2/5) | – |
+
+All effects without "clear" are not measurable. The seed spread of (a) on the injected-test false
+alarms is 0.18 points; (c) adds 0.25 (−0.12 to +0.85 over the seeds).
+
+- **The method alone (b)** changes nothing measurably, on no set. But its threshold moves much more
+  between seeds: 0.524 to 2.419 (range 1.895), against 1.274 to 1.560 (range 0.286) for the method
+  distinct. So the false alarms of one seed can be far from the mean: on ECML, (b) minus (a) goes
+  from −5.72 to +10.26 points.
+- **Split-jndi with the method request (c)** keeps the ATRDF gain (+4.19, clear), but it adds
+  false alarms on the injected test (+0.25, clear): normal values with `${` get parts that score
+  above the threshold.
+- **Deserialization rule** (seed 2026 only; `deser-rule-v1-request` against `deser-rule-v1`, with
+  `deser_rules.py --method request`). The rule alarms do not depend on the threshold, so only the
+  model part changes. Seed 2026 has the lowest request threshold (0.524 against 1.295), so here
+  (b) moves much: validation 98.61 / 0.46 → 99.01 / 0.92; injected test, v4 OR rule, false alarms
+  1.48 → 2.13; ATRDF, v4 OR rule, 59.69 / 0.01 → 61.74 / 1.07; ECML 92.63 / 13.24 → 95.58 /
+  23.50. (c) with the rule was not computed (`deser_rules.py` does not score parts).
+- **Path rule:** with the path rule, ModSecurity-log detection changes by −0.72 (b) and −0.71
+  (c), not measurable.
+
+**Verdict: v4 stays (method distinct, no split-jndi). There is no v4.1.** (c) is clearly worse
+than (a) on the injected test (false alarms +0.25 points, 4 of 5 seeds). (b) gives no measurable
+gain on any set, and its threshold is less stable between seeds. The ATRDF gain of split-jndi
+is on a test set, and a test set does not choose a setting.
+
+## ECML false alarms
+
+On 6 December 2026. `baseline-v4` (seed 2026), option C, at its validation threshold (1.2955), marks
+4,635 of the 35,006 normal ECML/PKDD 2007 requests (13.24%). `scripts/ecml_false_alarms.py`
+describes these false alarms (22 seconds; output
+`data/processed/model/ecml-false-alarms-v4/manifest.json`). It scores every field of each false
+alarm again; the top field gives the score of the scores file (difference 0). **ECML is used here
+only to understand the problem. It chooses no threshold and no setting.**
+
+**The fields.** The top field (the field with the highest score) is in the query in 1,776 false
+alarms (38.3%), a header in 1,283 (27.7%), a cookie in 869 (18.7%), the form body in 690 (14.9%),
+the referer in 9 and the path in 8. Only three field names are frequent: `Pragma` 934 (20.2%),
+`Cache-Control` 208 (4.5%) and `User-Agent` 135 (2.9%). The query and cookie names are random
+words (for example `ulhhaeLRtlyiboe`); no other name is the top field of more than 19 false alarms.
+In 4,296 false alarms (92.7%) only one field is above the threshold, in 325 two fields, in 14
+three or more.
+
+**The value forms.** In the form, a run of letters is `a`, a run of digits `9`, and a run of both
+`x`. The most frequent form is `a='a'` (821, for example `Pragma: tooTC='rO'` or `Cache-Control: epf='n'`): a directive with a
+value in single quotes. With the forms `a='x'`, `x='a'`, `9='a'` and `a='9'` (all in the top 20)
+there are 1,128 such values. Then come one word (`a`, 304, for example `etct`), `a.a` (131, for
+example `yboot.ini`), and short values with a backslash (`a\a` 87, `a\` 84, `\a` 58). The
+`User-Agent` false alarms are old Mozilla strings (form `a/9.9 (x; a; a 9.9; a-a; a:9.9.9) a/9`,
+68). Of the 4,635 top values, 1,545 have a single quote, 1,296 an equals sign, 976 a space, 763 a
+backslash, 440 an angle bracket and 303 a parenthesis.
+
+**Random or real-looking values.** A word list from real traffic: the words of 4 or more letters
+that are in at least 2 distinct normal field values of validation (36,285 words). Of the top
+values, 1,875 have a word that is not in the list ("random", for example `etct`), 324 have only
+known words ("real-looking", for example the Mozilla strings), and 2,436 have no word of 4 or
+more letters (for example `'ee` or `epf='n'`). So at most 324 (7.0%) are real-looking values; most
+false alarms come from random synthetic values. 1,343 top values (29.0%) hold one of eight attack
+words (`etc`, `boot.ini`, `passwd`, `echo`, `where`, `select`, `exec`, `netcat`; the list comes
+from the top n-grams below), most often `boot.ini` (504). These words are common in normal ECML
+traffic: 9,526 of the 35,006 normal requests (27.2%) have one in some field. This is an
+approximation: a rare real word also counts as random.
+
+**Path rule.** The path rule marks 908 normal ECML requests, all with the pattern `db-dump`: random
+file names with the extension `.mdb` (for example `/yitoyaOocxuoajktbSo/.../pottw.mdb`). 123 of
+them are also model false alarms; 785 are not. These 785 (2.24 points) make the 15.48% of
+"v4 OR path rule".
+
+**The n-grams.** The score of the linear model is the sum of coefficient × feature value. For the
+top value of each false alarm, the parts are on average: n-grams +6.39, location column +0.74,
+decoding-pass columns −0.88, length +0.50 and intercept −3.99 (mean score 2.77; the parts add up
+to the score). The n-grams with the largest sum over the false alarms:
+
+| n-gram | Coefficient | False alarms with it | Sum over the false alarms |
+|---|---|---|---|
+| `'` | 13.58 | 1,545 | 7,300 |
+| `\` | 19.01 | 763 | 3,637 |
+| `)` | 15.34 | 672 | 2,057 |
+| space | 6.15 | 1,415 | 2,029 |
+| `<` | 14.06 | 440 | 1,435 |
+| `=` | 5.53 | 1,296 | 1,368 |
+| `%` | 11.80 | 341 | 931 |
+| `etc` | 13.62 | 238 | 628 |
+| `;` | 7.37 | 354 | 518 |
+| `t.ini` | 8.98 | 504 | 501 |
+
+Single characters have the largest sums. A short value has few n-grams, so after the L2 norm
+each n-gram has a large value, and one `'` (in `h='w'`) or `\` (in `e\el`) gives a large part of
+the score. In the `Pragma` and `Cache-Control` false alarms, `'` gives 4,929 and 1,086 of the sum
+and `=` 1,004 and 221. In the `User-Agent` false alarms, the space, `;` and `)` give the most.
+
+**Possible fixes** (each one must be tested on validation, with the seed runs; ECML only shows the
+size of the problem):
+
+1. **Short values:** a lower weight for 1-grams, or n-grams of 2–5 characters only, or a higher
+   `min_chars`. Risk: short attacks (`'`, `<script`) lose score.
+2. **Header directives:** normal training values for `Pragma` and `Cache-Control` extension
+   directives (`name=value`, also with quotes), like the B1 header values.
+3. **Old browser strings:** normal `User-Agent` values of old browsers (Mozilla/1–6 with `X11`,
+   `rv:`), like the B1 header values.
+4. **Attack words inside words:** normal values with words that hold attack words (`etcetera`,
+   `fetch`, `whereabouts`), so that `etc` or `where` alone is not enough. A non-linear model (the
+   character CNN) may see the context better.
+5. **Path rule:** `.mdb` as `db-dump` only when the file name is a known dump name; test on
+   validation and on the injected test.
 
 ## v3 findings
 

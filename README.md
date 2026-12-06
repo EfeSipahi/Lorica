@@ -11,7 +11,9 @@ with injected attack values and scored on the six test sets. A sensitive-path ru
 beside the model, and a deserialization rule since 6 December 2026. v4 is v3 with the fixes of the
 improvement plan that were kept: `http://` URLs and standard header values as normal training
 values (step B1), and inert cmdi and log4shell samples as attack values (step B4). Each version is also trained with 5 seeds, so versions are
-compared by the mean and the range over the seeds.
+compared by the mean and the range over the seeds. v4 keeps the threshold method "distinct": the
+method "request", also with `${` values scored in parts, gave no v4.1 (more injected-test false
+alarms). An error analysis of the 13% ECML false alarms lists fixes to test on validation.
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
@@ -121,6 +123,9 @@ scores of `evaluate_model.py` (about 2 minutes):
 .venv/bin/python -I scripts/deser_rules.py --model baseline-v4
 .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 --deser-rule \
   --results-name openappsec-compare-v4-rules
+.venv/bin/python -I scripts/compare_ablations.py --name v4-request-vs-distinct --base seeds-v4 \
+  --runs seeds-v4 b3-split-jndi-v4 --run-method request
+.venv/bin/python -I scripts/ecml_false_alarms.py --model baseline-v4
 ```
 
 Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.

@@ -595,7 +595,7 @@ the ATRDF ranking gain is clear. Not kept: the loss on validation decides.
 and ATRDF +3.51 points (both clear). But normal template values with `${` also get parts, and they
 raise the distinct threshold: validation detection −0.19 (5 of 5 seeds; the spread is 0.18). With
 the request method nothing on validation changes and ATRDF gains +4.11 (clear). Not kept, by a
-small margin; a v4.1 with this scoring needs a decision on the threshold method first.
+small margin; Section 7.8 decides the threshold method.
 
 **The deserialization rule** (Section 4.8) gives no alarm on the normal validation requests and on
 the training fields. Detection / false alarms of `baseline-v4` (option C) alone and OR the rule:
@@ -610,6 +610,24 @@ the training fields. Detection / false alarms of `baseline-v4` (option C) alone 
 The rule finds 13,921 of the 13,954 ATRDF cookie attacks (pickles with a global lookup and a call),
 which the model found in 0.09%. Its cost is one injected-test site that sends a real Java object
 in a normal cookie: 190 of 15,000 requests (1.27%). Such a site needs its own allow-list.
+
+### 7.8 The threshold method and the ECML false alarms
+
+**Threshold method.** On the 5 v4 seed models, paired by seed against v4 (method distinct): the
+method request alone has no measurable effect on any set, and its threshold moves much more between
+seeds (0.524 to 2.419, against 1.274 to 1.560). The method request with split scoring of `${`
+values keeps the ATRDF gain (+4.19, clear) but adds injected-test false alarms (+0.25 points, 4 of
+5 seeds, clear). The rule set before the run needed no loss on validation and on the injected
+test, so v4 stays and there is no v4.1.
+
+**ECML false alarms** (analysis only; ECML sets nothing). `baseline-v4` marks 4,635 of 35,006
+normal ECML requests (13.24%). In 92.7% of them only one field is above the threshold. The top
+field is in the query (38.3%), a header (27.7%; `Pragma` alone 20.2%), a cookie (18.7%) or the
+form body (14.9%). Most top values are short random strings: at most 7.0% look like real values.
+1,128 have the form `name='value'`, and 29.0% hold an attack word inside a random word (`yboot.ini`,
+`etct`). The largest score parts come from single characters: `'`, `\`, `)` and `<`. The fixes
+(a lower weight for 1-grams, normal header directives, normal words that hold attack words) must
+be tested on validation.
 
 ## 8. Discussion
 
@@ -638,7 +656,9 @@ every such value.
 - **CSIC 2010** (19.6% with v4, AUC about 0.61). Most CSIC "attacks" are bad values with no attack
   text. Only a model that knows the normal values of each parameter can find them.
 - **Synthetic ECML values.** ECML normal values and headers are random strings with quotes and
-  brackets, and real normal data cannot teach the model that they are normal.
+  brackets, and real normal data cannot teach the model that they are normal. Short random values
+  with one `'` or `\` and random words that hold attack words cause most v4 false alarms there
+  (Section 7.8).
 
 ### 8.3 Variance between seeds
 
@@ -682,15 +702,17 @@ a seed effect.
 Future work:
 
 1. **The threshold method for `${` parts:** split scoring of values with `${` finds 69% of the ATRDF
-   log4shell requests, but raises the distinct threshold; a threshold that is not moved by normal
-   template values, chosen on validation, could make it a v4.1.
-2. **An allow-list per site** for real serialized objects in normal traffic, learned from that
+   log4shell requests, but raises the distinct threshold, and with the request method it adds
+   injected-test false alarms (Section 7.8). A score for `${` parts that normal template values do
+   not lift, tested on validation, could still make a v4.1.
+2. **The ECML false-alarm fixes** of Section 7.8, each tested on validation.
+3. **An allow-list per site** for real serialized objects in normal traffic, learned from that
    site's normal requests, for the deserialization rule.
-3. **A non-linear model,** such as gradient boosting or a character CNN on the GPU, to learn
+4. **A non-linear model,** such as gradient boosting or a character CNN on the GPU, to learn
    combinations of n-grams.
-4. **Better data:** more varied normal header values in validation, normal profiles per parameter
+5. **Better data:** more varied normal header values in validation, normal profiles per parameter
    (CSIC), parameter names as inputs (NoSQL `$ne`), and real traffic from Biblio-US17.
-5. **Combine with a rule WAF:** open-appsec and Lorica find different attacks; an alarm when either
+6. **Combine with a rule WAF:** open-appsec and Lorica find different attacks; an alarm when either
    flags could be tested, with its false alarms measured on validation.
 
 ## 10. References

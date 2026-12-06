@@ -442,6 +442,38 @@ rule and model OR rule OR path rule, with the scores of `evaluate_model.py`:
 Output: `data/processed/model/deser-rule-v1/manifest.json`. The results are in
 [model results](model-results.md#deserialization-rule).
 
+### Threshold method (v4.1 decision)
+
+The two threshold methods and split-jndi scoring on the same v4 seed models, paired by seed with
+the base `seeds-v4` (method distinct). `--run-method request` reads the runs with the thresholds
+of the method request; a run may be the base folder itself, so that the effect is the method
+alone. The rule, set before the run: v4.1 = v4 with the method request and `parts-split-jndi`
+scoring if this is not worse on validation and on the injected test. The deserialization rule
+with the request threshold of `baseline-v4`:
+
+```bash
+.venv/bin/python -I scripts/compare_ablations.py --name v4-request-vs-distinct --base seeds-v4 \
+  --runs seeds-v4 b3-split-jndi-v4 --run-method request
+.venv/bin/python -I scripts/deser_rules.py --method request --name deser-rule-v1-request --workers 2
+```
+
+Result: not met (injected-test false alarms +0.25 points, clear), so v4 stays and there is no
+v4.1 preset. Details: [model results](model-results.md#threshold-method-and-v41).
+
+### ECML error analysis
+
+`scripts/ecml_false_alarms.py` describes the false alarms of `baseline-v4` on ECML/PKDD 2007
+(option C, validation threshold): top fields, value forms, random or real-looking values, the
+overlap with the path rule and the n-gram parts of the linear score. It sets nothing; each fix
+that it suggests must be tested on validation (22 seconds):
+
+```bash
+.venv/bin/python -I scripts/ecml_false_alarms.py --model baseline-v4 --workers 2
+```
+
+Output: `data/processed/model/ecml-false-alarms-v4/manifest.json`. The results are in
+[model results](model-results.md#ecml-false-alarms).
+
 ## Steps
 
 | # | Step | Script | Output | Done when |

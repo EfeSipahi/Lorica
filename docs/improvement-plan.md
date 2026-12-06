@@ -8,7 +8,11 @@ Status: step 1 (the test method), step A and steps B1–B4 are done. Each fix wa
 5 seeds. Baseline v4 has the fixes that were kept: both B1 fixes and the cmdi and log4shell data
 of B4 (see [baseline v4](#baseline-v4-done-6-december-2026)). Not kept: B2, B3 (also not on v4,
 and not only for `${` values) and the deserialization data of B4. A deserialization rule on the
-decoded structure is reported beside the model. Open: a non-linear model.
+decoded structure is reported beside the model. The threshold method stays "distinct": the
+method "request" with split scoring for `${` values adds injected-test false alarms, so there is no
+v4.1 (see [threshold method](#threshold-method-and-ecml-false-alarms-done-6-december-2026)). An
+error analysis of the ECML false alarms gives the next false-alarm fixes. Open: these fixes and a
+non-linear model.
 
 A **false alarm** is a normal request that the model marks as an attack. **Detection** is the
 share of attacks that the model finds.
@@ -289,6 +293,24 @@ Details: [baseline v4](model-results.md#baseline-v4).
   site (1.27% false alarms there). Details:
   [deserialization rule](model-results.md#deserialization-rule).
 
+### Threshold method and ECML false alarms: done (6 December 2026)
+
+- **Threshold method: v4 stays, no v4.1.** On the 5 v4 seed models, (b) the method request and
+  (c) the method request with split-jndi scoring, each minus (a) v4 with the method distinct,
+  paired by seed (`v4-request-vs-distinct`). (b): no measurable effect on any set, and its
+  threshold moves much more between seeds (range 1.895 against 0.286). (c): ATRDF +4.19 (clear),
+  but injected-test false alarms +0.25 (4/5, larger than the spread 0.18: clear). The rule set
+  before the run needed (c) not worse on validation and on the injected test, so v4 keeps the
+  method distinct. Details: [threshold method](model-results.md#threshold-method-and-v41).
+- **ECML false alarms (analysis only, `ecml-false-alarms-v4`).** 4,635 of 35,006 normal requests
+  (13.24%). In 92.7% only one field is above the threshold. Top fields: query 38.3%, headers
+  27.7% (`Pragma` 20.2%, `Cache-Control` 4.5%, `User-Agent` 2.9%), cookies 18.7%, form body 14.9%.
+  1,128 top values have the form `name='value'` (single quotes); 29.0% hold an attack word inside
+  a random word (`boot.ini`, `etc`, `echo`). At most 324 (7.0%) are real-looking values. The
+  single characters `'`, `\`, `)`, `<` have the largest score parts. The path rule adds 785 other
+  normal requests (all `.mdb` files, pattern `db-dump`). The fixes below come from this analysis;
+  each must be tested on validation. Details: [ECML false alarms](model-results.md#ecml-false-alarms).
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
@@ -297,6 +319,10 @@ Details: [baseline v4](model-results.md#baseline-v4).
 | `Cookie2: $Version="2"`: the `$`, `"` and `=` look like an injection | ECML: about 2.8 points of its 11.8% (`baseline-v3`, whole test set), in 3 of 5 seeds | Train with normal values of all standard headers, including the old cookie syntax (`$Version`, `$Path`). **Done (B1):** the `Cookie2` false alarms are gone with header values alone, but the ECML rate does not fall measurably |
 | The cookie `ckm-ctx-sf=%2F`: the feature "decoded 1 time" makes it suspect | Validation: 31 requests | Remove the decoding-pass feature. It did not help detection ("decoded 2 times" got a negative weight). Step A: without it, no measurable change |
 | One threshold for all locations | All sets | A threshold for each location (query, cookie, header, …), all set on validation. **Tried (B2): much worse.** The header threshold falls far below the others, and ECML and CSIC false alarms rise to 74–80% |
+| Short random values with one `'`, `\`, `)` or `<` score high: single characters have large coefficients, and a short value has few n-grams | ECML (v4): the largest score parts of the 4,635 false alarms | Test on validation: a lower weight for 1-grams, n-grams of 2–5 characters, or a higher `min_chars` |
+| `Pragma` and `Cache-Control` directives `name='value'`; old Mozilla `User-Agent` strings | ECML (v4): 934, 208 and 135 false alarms | Normal training values for these forms, like B1. Test on validation |
+| Attack words inside random words (`yboot.ini`, `etct`) | ECML (v4): 1,343 false alarms | Normal values with words that hold attack words; a non-linear model. Test on validation |
+| The path rule `db-dump` marks `.mdb` files | ECML (v4): 785 more normal requests | Narrow the pattern. Test on validation and the injected test |
 
 ## Better detection
 
@@ -320,5 +346,7 @@ Details: [baseline v4](model-results.md#baseline-v4).
    structure (reported beside the model). Done.
 6. Parts only for values with `${` (not kept: a small clear loss on validation with the
    distinct threshold), and the open-appsec sample with the rules. Done.
-7. Next: a decision on the threshold method (distinct or request) for the `${` parts; a
-   non-linear model; an allow-list per site for real serialized objects in normal traffic.
+7. The threshold method: v4 keeps the method distinct; no v4.1 (request + `${` parts adds
+   injected-test false alarms). The ECML false-alarm analysis. Done.
+8. Next: the ECML false-alarm fixes (tested on validation); a non-linear model; an allow-list
+   per site for real serialized objects in normal traffic.
