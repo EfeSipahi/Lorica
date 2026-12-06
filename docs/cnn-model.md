@@ -16,6 +16,11 @@ it scores as an attack (ModSec-WP false alarms 3.8%, 3.4% and 50.7% for the thre
 same test set (User-Agent values, the SR-BH blog paths). So the CNN does not replace v4 now. The
 details and the next steps are below.
 
+v4 and the CNN together ([v4 + CNN](#v4--cnn)): by the rule set before the run, the mean of the
+two field logits is the best combination (validation 99.53 / 0.36, injected test 99.57 / 0.47).
+But validation cannot see the false alarms on other sites: with one seed it gives an alarm on
+every CSIC request. v4 stays the main model.
+
 ## Design
 
 Code: `scripts/cnn_data.py` (input encoding, training cache), `scripts/cnn_model.py` (model and
@@ -88,6 +93,7 @@ MemorySwapMax=1G` was used here). The GPU packages are in `requirements-gpu.txt`
 .venv/bin/python -I scripts/cnn_rules.py --run cnn-v1
 .venv/bin/python -I scripts/cnn_rules.py --run cnn-v1-seeds
 .venv/bin/python -I scripts/cnn_compare.py --runs cnn-v1 cnn-v1-seeds --name cnn-v1-vs-v4
+.venv/bin/python -I scripts/combine_scores.py                      # v4 + CNN, below
 ```
 
 Outputs (git keeps only the `manifest.json` files):
@@ -100,6 +106,7 @@ Outputs (git keeps only the `manifest.json` files):
 | `data/processed/model/cnn-v1-scores/`, `cnn-v1-seeds-scores/` | request scores of the test sets (for the deserialization rule), not in git |
 | `data/processed/model/cnn-v1-deser-rule/`, `cnn-v1-seeds-deser-rule/` | deserialization rule beside the CNN |
 | `data/processed/model/cnn-v1-vs-v4/` | the paired comparison with `seeds-v4` |
+| `data/processed/model/v4-cnn-combo/` | v4 and the CNN together (section v4 + CNN) |
 
 Load a `.pt` file only with `torch.load(path, weights_only=True)` (`cnn_model.load_scorer` does
 this), and only files of this repository.
@@ -268,6 +275,102 @@ highest score:
 6. The validation set cannot show this problem, because its normal requests come from the same
    open-appsec traffic as the training data. A held-out group of open-appsec sites for validation
    would show it better.
+
+## v4 + CNN
+
+No training: `scripts/combine_scores.py` (tests: `tests/test_combine_scores.py`) scores the same
+fields with the v4 seed models (`seeds-v4/models.joblib`) and the CNN seeds, for seeds 2026–2028,
+and combines the two scores. Output: `data/processed/model/v4-cnn-combo/manifest.json`. Run (15
+minutes, 2.7 GB of RAM, limit `MemoryMax=6G MemorySwapMax=1G`):
+
+```bash
+.venv/bin/python -I scripts/combine_scores.py
+```
+
+The combinations (option C):
+
+| Name | Field score | Request score | Threshold (distinct, validation) |
+|---|---|---|---|
+| (a) mean prob. | mean of the two probabilities | max over the fields | its own |
+| (b) mean logit | mean of the two logits | max over the fields | its own |
+| (c) AND | – | alarm only when v4 and the CNN are both above their own threshold | each model its own |
+| (d) mean request | – | mean of the two request probabilities | its own (key: the pair of top fields) |
+
+For (c) the score is min(v4 − t_v4, CNN − t_CNN), so AUC and "detection at 1% on the set" are on
+this score. v4 alone in this run gives exactly the `seeds-v4` results (0 different values).
+
+### Results (mean of seeds 2026–2028)
+
+Detection / false alarms in %, option C, threshold method distinct. **Bold**: clear effect against
+v4 (all 3 seeds have the sign of the mean, and the mean is larger than the spread of the v4 seeds).
+
+| Set | v4 | CNN | (a) mean prob. | (b) mean logit | (c) AND | (d) mean request |
+|---|---|---|---|---|---|---|
+| Validation | 98.69 / 1.05 | **99.45** / 0.33 | **99.52** / 0.46 | **99.53** / 0.36 | 98.59 / 0.11 | **99.59** / 0.64 |
+| Injected test | 98.98 / 0.32 | **99.37** / 0.47 | **99.64** / 0.42 | **99.57** / 0.47 | **98.74** / **0.07** | **99.68** / **0.60** |
+| CSIC 2010 | 19.51 / 0.05 | **18.94** / **0.45** | 46.04 / **33.44** | 45.87 / **33.58** | **17.20** / **0.01** | **47.34** / **33.82** |
+| SR-BH 2020 | 50.41 / 7.07 | **64.83** / **11.48** | **64.12** / **10.61** | **64.41** / **10.92** | 49.44 / 6.83 | **70.99** / **15.47** |
+| SR-BH 2020, X-WAD labels | 44.93 / 0.37 | **59.22** / **1.78** | **57.88** / **1.67** | **58.47** / **1.61** | 43.98 / 0.34 | **66.86** / **3.20** |
+| ECML/PKDD 2007 | 92.77 / 12.87 | 92.71 / 14.99 | **97.02** / **23.17** | **96.11** / **17.66** | **88.11** / **6.06** | **98.21** / **32.56** |
+| ModSec-WP | 92.82 / 0.51 | **95.43** / **19.27** | **95.86** / **3.58** | **95.84** / **3.53** | **92.12** / 0.19 | **96.46** / **7.44** |
+| ATRDF 2023 | 38.92 / 0.46 | **56.41** / 1.87 | **51.03** / 0.96 | **52.78** / 0.94 | 38.89 / 0.00 | **55.07** / 3.27 |
+| ModSecurity logs (detection) | 38.39 | 41.10 | **64.61** | 50.92 | 26.15 | **67.87** |
+
+AUC / detection at 1% false alarms on the set (ranking only):
+
+| Set | v4 | CNN | (a) | (b) | (c) | (d) |
+|---|---|---|---|---|---|---|
+| CSIC 2010 | 0.6113 / 20.43 | 0.4344 / 20.31 | **0.3550** / **21.80** | **0.3632** / 21.74 | 0.5761 / 20.26 | 0.4619 / 21.26 |
+| SR-BH 2020, X-WAD labels | 0.9123 / 50.89 | 0.9200 / **59.28** | 0.9192 / 56.60 | 0.9364 / **59.04** | 0.9366 / **56.88** | 0.9285 / **60.05** |
+| ECML/PKDD 2007 | 0.9611 / 61.58 | 0.9639 / **70.03** | **0.9712** / **69.15** | **0.9743** / **73.75** | 0.9654 / **67.73** | **0.9706** / **68.41** |
+| ModSec-WP | 0.9842 / 93.81 | **0.9660** / **77.15** | **0.9784** / 94.13 | **0.9726** / **84.45** | **0.9751** / 93.95 | **0.9790** / 94.28 |
+| ATRDF 2023 | 0.8106 / 40.01 | 0.8168 / **56.14** | 0.8323 / **55.59** | 0.8102 / **55.75** | 0.8150 / **54.83** | 0.8328 / **55.04** |
+
+With the deserialization rule and the path rule (model OR deser OR path), detection / false alarms:
+ATRDF v4 59.60 / 0.46, (a) 71.49 / 0.96, (b) 73.24 / 0.94, (c) 59.56 / 0.00, (d) 74.92 / 3.27;
+ModSecurity logs v4 91.76, (a) 93.24, (b) 92.56, (c) 90.93, (d) 93.37. On the other sets the rules
+change little (the full table is in the manifest, `means`).
+
+### What the combinations show
+
+- **The CSIC false alarms (33%) are one seed.** With seed 2027, (a), (b) and (d) give an alarm on
+  every CSIC request (normal and attack): the CSIC User-Agent `Mozilla/5.0 (compatible;
+  Konqueror/3.5; Linux) KHTML/3.5.8 (like Gecko)` gets CNN logit 4.33, just below the CNN
+  threshold (4.52), and v4 logit −0.88. The mean (1.72) is above the threshold of (b) (1.26). The
+  other two seeds give 0.05–1.0% on CSIC. So a mean adds the CNN's doubt about a value that
+  neither model alone would report.
+- **Why the mean thresholds are low:** on validation, both models give low scores to almost all
+  normal values, so the 1% point of the mean is lower than the two thresholds alone (seed 2026, as
+  probabilities: v4 0.785, CNN 0.529, mean 0.461). A value of another site with middle scores from
+  both models is then an alarm.
+- The means (a), (b) and (d) keep most of the CNN detections (ATRDF, SR-BH, ModSec logs) and lower
+  the CNN false alarms of ModSec-WP (19.3 → 3.5), but they add ECML false alarms (12.9 → 17.7 for
+  (b), 23.2 for (a), 32.6 for (d)) and the CSIC problem.
+- (c) AND is the only combination with fewer false alarms than v4 on every test set (CSIC 0.01,
+  ECML 6.06, ModSec-WP 0.19, ATRDF 0.00), but it also finds less: injected test −0.24 (clear),
+  ECML 88.1 (v4 92.8), ModSecurity logs 26.2 (v4 38.4).
+
+### Decision
+
+The rule (set before the run): a combination is kept only when it is not clearly worse than v4 on
+validation and on the injected test (detection and false alarms); among the kept ones, the best
+validation detection wins, then the lowest injected-test false alarms.
+
+- Kept: (b) mean logit and (a) mean prob. Rejected: (c) AND (injected-test detection −0.24, clear)
+  and (d) mean request (injected-test false alarms +0.28, clear).
+- Chosen by the rule: **(b) mean logit** (validation 99.53 / 0.36 against (a) 99.52 / 0.46). (a)
+  and (b) tie on validation (0.01 points); (b) is also the simplest (the sum of the two logits).
+- **Limit:** validation cannot see the false alarms of the CNN on other sites, because they come
+  from normal values that are not in the open-appsec traffic (old or rare User-Agents, accented
+  names). Validation and the injected test use the same open-appsec normal traffic as the
+  training. The test sets show this limit: with (b), CSIC false alarms are 33.6% (one seed: all
+  requests) and ECML false alarms rise clearly (12.9 → 17.7).
+- Recommendation: by the rule (b) is the best combination, but it is not safe to use as the main
+  model while the validation set has only open-appsec traffic. v4 stays the main model. Before
+  the CNN or a combination can replace v4, the validation needs normal requests of sites that the
+  training does not have (next step 6 above), and the CNN needs more varied normal values (next
+  step 1). If false alarms are the main concern, (c) AND is the safe choice for a second opinion
+  on the alarms of v4.
 
 ## Problems
 

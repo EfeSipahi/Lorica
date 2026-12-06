@@ -12,7 +12,9 @@ decoded structure is reported beside the model. The threshold method stays "dist
 method "request" with split scoring for `${` values adds injected-test false alarms, so there is no
 v4.1 (see [threshold method](#threshold-method-and-ecml-false-alarms-done-6-december-2026)). An
 error analysis of the ECML false alarms gives the next false-alarm fixes. Open: these fixes and a
-non-linear model.
+non-linear model. The character CNN and v4 + CNN (6 December 2026) do not replace v4: the mean of the two
+logits wins on validation, but gives many false alarms on other sites (CSIC, ECML), which
+validation cannot see ([v4 + CNN](model-results.md#v4--cnn)).
 
 A **false alarm** is a normal request that the model marks as an attack. **Detection** is the
 share of attacks that the model finds.

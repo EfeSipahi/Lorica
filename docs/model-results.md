@@ -1510,6 +1510,31 @@ WordPress User-Agents, accented CSIC names), so the false alarms on the test set
 much between seeds. Next: more varied normal training values, v4 combined with the CNN, and
 5 seeds with a fixed number of epochs. Details: [character CNN](cnn-model.md).
 
+## v4 + CNN
+
+No training: `scripts/combine_scores.py` scores the same fields with the v4 and CNN seed models
+(seeds 2026–2028) and combines them (`v4-cnn-combo`). Detection / false alarms in %, option C,
+method distinct, mean of the 3 seeds:
+
+| Set | v4 | (a) mean prob. | (b) mean logit | (c) AND | (d) mean request |
+|---|---|---|---|---|---|
+| Validation | 98.69 / 1.05 | 99.52 / 0.46 | 99.53 / 0.36 | 98.59 / 0.11 | 99.59 / 0.64 |
+| Injected test | 98.98 / 0.32 | 99.64 / 0.42 | 99.57 / 0.47 | 98.74 / 0.07 | 99.68 / 0.60 |
+| ModSec-WP | 92.82 / 0.51 | 95.86 / 3.58 | 95.84 / 3.53 | 92.12 / 0.19 | 96.46 / 7.44 |
+| ECML | 92.77 / 12.87 | 97.02 / 23.17 | 96.11 / 17.66 | 88.11 / 6.06 | 98.21 / 32.56 |
+| SR-BH X-WAD | 44.93 / 0.37 | 57.88 / 1.67 | 58.47 / 1.61 | 43.98 / 0.34 | 66.86 / 3.20 |
+| ATRDF | 38.92 / 0.46 | 51.03 / 0.96 | 52.78 / 0.94 | 38.89 / 0.00 | 55.07 / 3.27 |
+| CSIC | 19.51 / 0.05 | 46.04 / 33.44 | 45.87 / 33.58 | 17.20 / 0.01 | 47.34 / 33.82 |
+
+(a) and (b): the field score is the mean of the two probabilities or logits; (c): an alarm only
+when both models are above their own threshold; (d): the mean of the two request probabilities.
+**Verdict:** by the rule set before the run (not clearly worse than v4 on validation and the
+injected test, then the best validation detection), (b) mean logit is chosen; (c) and (d) are
+clearly worse on the injected test. But validation cannot see the false alarms on other sites:
+with seed 2027, (a), (b) and (d) alarm on every CSIC request (the CSIC User-Agent is just below
+the CNN threshold), and ECML false alarms rise clearly. v4 stays the main model. (c) AND has fewer
+false alarms than v4 on every test set, but finds less. Details: [v4 + CNN](cnn-model.md#v4--cnn).
+
 ## v3 findings
 
 1. **`http://` is the problem, not URLs.** 383 of 400 sampled SR-BH false alarms (X-WAD
