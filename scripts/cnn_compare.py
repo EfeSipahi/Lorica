@@ -11,8 +11,14 @@ larger than the seed spread of v4 on that set (highest minus lowest of all v4 se
 compare_ablations.py allows one seed against the sign; with 3 seeds this script allows none.
 Only validation may choose anything; the test sets only show the effect.
 
+--base may name several runs (for example the CNN runs cnn-v1 cnn-v1-seeds); their seeds are
+merged as for --runs, and the spread is the spread of these base seeds ("v4" in the output is then
+the base).
+
 Run from the repository root:
     .venv/bin/python -I scripts/cnn_compare.py --runs cnn-v1 cnn-v1-seeds
+    .venv/bin/python -I scripts/cnn_compare.py --runs cnn-v5 --base cnn-v1 cnn-v1-seeds \
+        --name cnn-v5-vs-v1
 """
 
 from __future__ import annotations
@@ -69,15 +75,18 @@ def effect(base: dict, run: dict) -> dict | None:
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--runs", nargs="+", default=["cnn-v1"])
-    ap.add_argument("--base", default="seeds-v4")
+    ap.add_argument("--base", nargs="+", default=["seeds-v4"])
     ap.add_argument("--name", default="cnn-v1-vs-v4")
     ap.add_argument("--method", choices=["distinct", "request"], default="distinct")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     paths = [mf.MODEL_DIR / r / "manifest.json" for r in args.runs]
-    base_path = mf.MODEL_DIR / args.base / "manifest.json"
+    base_paths = [mf.MODEL_DIR / b / "manifest.json" for b in args.base]
     run, seeds = merge([json.loads(p.read_text(encoding="utf-8")) for p in paths])
-    base = json.loads(base_path.read_text(encoding="utf-8"))["results"]
+    if len(base_paths) == 1:
+        base = json.loads(base_paths[0].read_text(encoding="utf-8"))["results"]
+    else:
+        base, _ = merge([json.loads(p.read_text(encoding="utf-8")) for p in base_paths])
     out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
     effects, lines = {}, []
     for key, source, variant in SETS:
@@ -111,10 +120,10 @@ def main():
                            f"{p['verdict']})")
         lines.append(" | ".join(row))
     cf.write_manifest(
-        out_dir, script=Path(__file__), inputs=paths + [base_path, Path(ca.__file__)],
+        out_dir, script=Path(__file__), inputs=paths + base_paths + [Path(ca.__file__)],
         counts={"seeds": len(seeds)},
-        notes=["effect = CNN minus v4, paired by seed; option C; threshold method "
-               f"{args.method}.",
+        notes=[f"effect = run minus base ({' '.join(args.base)}; 'v4' in the keys), paired by "
+               f"seed; option C; threshold method {args.method}.",
                "clear = every paired seed has the sign of the mean and |mean| > the spread of "
                "all v4 seeds on that set; otherwise not measurable.",
                "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only."],

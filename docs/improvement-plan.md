@@ -11,8 +11,10 @@ and not only for `${` values) and the deserialization data of B4. A deserializat
 decoded structure is reported beside the model. The threshold method stays "distinct": the
 method "request" with split scoring for `${` values adds injected-test false alarms, so there is no
 v4.1 (see [threshold method](#threshold-method-and-ecml-false-alarms-done-6-december-2026)). An
-error analysis of the ECML false alarms gives the next false-alarm fixes. Open: these fixes and a
-non-linear model. The character CNN and v4 + CNN (6 December 2026) do not replace v4: the mean of the two
+error analysis of the ECML false alarms gives the next false-alarm fixes. Step B5 (more varied
+normal values) is kept by its rule: v5 replaces v4 as the main linear setting (see
+[step B5](#step-b5-more-varied-normal-values-done-6-december-2026)). Open: the other ECML fixes, a
+final single `baseline-v5` model, and the CNN with more seeds. The character CNN and v4 + CNN (6 December 2026) do not replace v4: the mean of the two
 logits wins on validation, but gives many false alarms on other sites (CSIC, ECML), which
 validation cannot see ([v4 + CNN](model-results.md#v4--cnn)).
 
@@ -336,6 +338,41 @@ WordPress User-Agents, accented CSIC names), so the false alarms on the test set
 much between seeds. Next: more varied normal training values, v4 combined with the CNN, and
 5 seeds with a fixed number of epochs. Details: [character CNN](cnn-model.md).
 
+### Step B5: more varied normal values: done (6 December 2026)
+
+Both models gave false alarms on normal values that the open-appsec training traffic does not
+have. `scripts/normal_values.py` makes such values from public knowledge (it reads no file):
+User-Agents of many formats and versions (no scanner agents), `Pragma` and `Cache-Control`
+directives and other standard header values, accented text (raw and percent-encoded), and short
+values with an apostrophe or a backslash. Values with the same text or skeleton as a test-set field
+or an attack value are removed. `training-set-v5` = v4 + 52,862 normal rows (the same validation
+and test requests). **Caveat:** the kinds were chosen from the test-set error analysis, so the
+test-set gains are optimistic.
+
+Rule (set before the runs): kept when not clearly worse than the base on validation and on the
+injected test.
+
+| Set (option C, %) | v4 → v5 (5 seeds) | cnn-v1 → cnn-v5 (3 seeds) |
+|---|---|---|
+| Validation | 98.70 / 1.05 → 98.79 / 0.92 | 99.45 / 0.33 → 99.54 / 0.31 |
+| Injected test | 98.99 / 0.33 → 99.06 / 0.28 | 99.37 / 0.47 → 99.50 / 0.96 |
+| ECML | 92.84 / 12.87 → 92.27 / **11.72** | 92.71 / 14.99 → 94.79 / 16.43 |
+| ModSec-WP | 92.69 / 0.47 → 91.57 / 0.40 | 95.43 / 19.27 → 93.48 / 4.22 |
+| ATRDF | 39.03 / 0.29 → 39.50 / 0.04 | 56.41 / 1.87 → 58.00 / 0.03 |
+| CSIC | 19.56 / 0.05 → 19.36 / 0.04 (AUC **0.61 → 0.71**) | 18.94 / 0.45 → 18.72 / 0.06 (AUC 0.44 → 0.72) |
+
+- **Linear: kept.** No clear effect on validation or the injected test; clear: ECML false alarms
+  −1.14 and CSIC AUC +0.10. On the B5 check set (unseen B5 values in normal requests) the false
+  alarms fall from 8.45% to 0.99% (apostrophe and backslash values: 46.6% → 1.8%).
+- **CNN: kept by the rule**, nothing clear with 3 seeds. Its false alarms on other sites are now
+  low in every seed (ModSec-WP 3.3–5.5% instead of 3.4–50.7%), but the injected-test false alarms
+  rose in 2 of 3 seeds. Details: [step B5](model-results.md#step-b5-more-varied-normal-values).
+
+- **v5 linear + cnn-v5** (`v5-cnn-combo`, no training): the mean of the two probabilities is the
+  best combination by its rule (validation 99.54 / 0.58, injected test 99.69 / 0.46), and with the
+  v5 data it no longer fails on CSIC (0.08% false alarms). It still adds ECML false alarms (11.70 →
+  18.09, clear), so the linear model stays the main model.
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
@@ -373,5 +410,8 @@ much between seeds. Next: more varied normal training values, v4 combined with t
    distinct threshold), and the open-appsec sample with the rules. Done.
 7. The threshold method: v4 keeps the method distinct; no v4.1 (request + `${` parts adds
    injected-test false alarms). The ECML false-alarm analysis. Done.
-8. Next: the ECML false-alarm fixes (tested on validation); a non-linear model; an allow-list
-   per site for real serialized objects in normal traffic.
+8. Step B5: more varied normal values (User-Agents, header directives, accented text,
+   apostrophes and backslashes). Kept: v5 is the main linear setting. Done.
+9. Next: a final `baseline-v5` model (evaluation, rules, open-appsec sample); the other ECML
+   false-alarm fixes (tested on validation); the CNN with 5 seeds and a check of its
+   injected-test false alarms; an allow-list per site for real serialized objects.

@@ -263,7 +263,7 @@ highest score:
 
 1. Normal data from more kinds of traffic (more User-Agent strings, also old ones and tool
    strings; non-ASCII text such as accented names), then train the CNN again. This is the main
-   cause of the new false alarms.
+   cause of the new false alarms. **Done (step B5):** see [CNN on training-set-v5](#cnn-on-training-set-v5).
 2. Score both models: v4 and the CNN together (for example an alarm only when both agree, or the
    mean of the two ranks). The CNN finds what v4 misses, and v4 has fewer false alarms.
 3. Decide how to count scanner User-Agents such as sqlmap: ModSec-WP labels some requests with
@@ -371,6 +371,63 @@ validation detection wins, then the lowest injected-test false alarms.
   training does not have (next step 6 above), and the CNN needs more varied normal values (next
   step 1). If false alarms are the main concern, (c) AND is the safe choice for a second opinion
   on the alarms of v4.
+
+## CNN on training-set-v5
+
+On 6 December 2026, step B5 ([model results](model-results.md#step-b5-more-varied-normal-values)):
+`training-set-v5` is `training-set-v4` plus 52,862 normal rows of the kinds that gave the CNN false
+alarms (next step 1 above): User-Agents of many formats and versions (old browsers, WordPress,
+crawlers, HTTP libraries; no scanner agents), `Pragma` and `Cache-Control` directives and other
+standard header values, text with accented letters (raw and percent-encoded), and short values
+with an apostrophe or a backslash. The kinds were chosen from the test-set error analysis, so the
+test-set gains are optimistic; no test value was copied (overlap removal by text and skeleton).
+
+The `cnn-v1` settings, seeds 2026–2028 (`cnn-v5`), paired with `cnn-v1` and `cnn-v1-seeds`
+(`cnn-v5-vs-v1`; clear = all 3 seeds have the sign of the mean and the mean is larger than the
+spread of the `cnn-v1` seeds). Chosen epochs 5, 3 and 3. Means in %, option C, distinct:
+
+| Set | Detection cnn-v1 → cnn-v5 | False alarms cnn-v1 → cnn-v5 |
+|---|---|---|
+| Validation | 99.45 → 99.54 | 0.33 → 0.31 |
+| Injected test | 99.37 → 99.50 | 0.47 → 0.96 (2 of 3 seeds higher) |
+| CSIC 2010 | 18.94 → 18.72 | 0.45 → 0.06 (AUC 0.44 → 0.72) |
+| SR-BH 2020, X-WAD labels | 59.22 → 60.93 | 1.78 → 2.12 |
+| ECML/PKDD 2007 | 92.71 → 94.79 | 14.99 → 16.43 |
+| ModSec-WP | 95.43 → 93.48 | 19.27 → 4.22 |
+| ATRDF 2023 | 56.41 → 58.00 | 1.87 → 0.03 |
+| ModSecurity logs (detection) | 41.10 → 44.02 | – |
+
+- With 3 seeds and the large spread of `cnn-v1`, only ATRDF sqli (97.5 → 99.1) is clear.
+- The false alarms on other sites are now low in every seed: ModSec-WP 3.3–5.5% (`cnn-v1`
+  3.4–50.7), ATRDF 0.00–0.07% (0.01–2.80), CSIC 0.01–0.12% (0.18–0.83); the CSIC AUC is
+  0.70–0.74 (0.19–0.66). So the main cause found in `cnn-v1` (one unseen normal value per set and
+  seed) is much smaller.
+- Not fixed: ECML (14.99 → 16.43) and the injected test (0.47 → 0.96; seed 2026: 1.93).
+- Decision by the B5 rule (not clearly worse on validation and on the injected test): kept. The
+  CNN still does not replace v5 (linear): the injected-test false alarms must be checked with more
+  seeds first.
+
+Commands (52 minutes; limit `MemoryMax=6G`; largest process 2.9 GB, GPU 5.0 GB). The CNN cache
+`data/processed/model/cnn-cache-v1-training-set-v5/` is 269 MB (not in git):
+
+```bash
+.venv/bin/python -I scripts/cnn_train.py --set training-set-v5 --seeds 2026 2027 2028 --name cnn-v5
+.venv/bin/python -I scripts/cnn_compare.py --runs cnn-v5 --base cnn-v1 cnn-v1-seeds --name cnn-v5-vs-v1
+```
+
+### v5 linear + cnn-v5
+
+`combine_scores.py` now takes `--linear`, `--cnn-runs` and `--set`. With the v5 runs (15 minutes;
+`v5-cnn-combo`; "v4" in its output is the v5 linear model) the rule keeps (a) mean prob. and (c)
+AND and chooses (a): validation 99.54 / 0.58, injected test 99.69 / 0.46, CSIC 19.01 / 0.08 (with
+v4 + cnn-v1 one seed gave an alarm on every CSIC request), ECML 96.36 / 18.09, ModSec-WP 95.57 /
+4.28, ATRDF 50.93 / 0.18. The table is in
+[model results](model-results.md#v5-linear-and-cnn-v5-together).
+
+```bash
+.venv/bin/python -I scripts/combine_scores.py --linear seeds-v5 --cnn-runs cnn-v5 \
+  --set training-set-v5 --name v5-cnn-combo
+```
 
 ## Problems
 

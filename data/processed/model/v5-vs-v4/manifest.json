@@ -1,0 +1,870 @@
+{
+  "script": "scripts/compare_ablations.py",
+  "script_sha256": "a986b4a0f2b62aaa18136df523c996f4d08d43d3f09e6761ef065daa5c7c167f",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/seeds-v4/manifest.json",
+      "bytes": 118105,
+      "sha256": "c36e9124f24bd1996a143b83b9e922a1eac075b187b960a516e139e30fe1af5b"
+    },
+    {
+      "path": "data/processed/model/seeds-v5/manifest.json",
+      "bytes": 118058,
+      "sha256": "c7e8e7bec61abec571b8de696ea39292fcb5af7522b372bab5aed8e8de146b84"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "runs": 1,
+    "seeds": 5
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "effect = the fix run minus the base (seeds-v4), paired by seed; threshold method distinct (runs: distinct); detection and false alarms as rates, AUC as AUC",
+    "verdict: clear = at least 4 of 5 seeds have the sign of the mean and the mean is larger than the seed spread of the base on that set; else not measurable",
+    "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only",
+    "C type <t>: detection of attack type t on a test set, option C, method distinct (only when the comparison uses the method distinct)"
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-06T14:40:43+00:00",
+  "base": "seeds-v4",
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "method": "distinct",
+  "run_method": "distinct",
+  "direction": "run minus base",
+  "runs": {
+    "seeds-v5": {
+      "folder": "seeds-v5",
+      "change_added": "added to seeds-v4",
+      "changed_from_preset": [],
+      "training": {
+        "rows": 1787680,
+        "normal": 1598714,
+        "attack": 188966,
+        "excluded_by_origin": {}
+      },
+      "seconds": {
+        "load_cache": 32,
+        "train_seeds": {
+          "2026": 66,
+          "2027": 57,
+          "2028": 55,
+          "2029": 55,
+          "2030": 54
+        },
+        "validation": 39,
+        "injected-test": 27,
+        "csic-2010": 18,
+        "srbh-2020": 117,
+        "ecml-pkdd-2007": 47,
+        "modsec-wp": 4,
+        "atrdf": 287,
+        "modsec-logs": 6,
+        "total": 864
+      }
+    }
+  },
+  "effects": {
+    "seeds-v5": {
+      "validation": {
+        "C detection": {
+          "seeds": 5,
+          "mean": 0.0008400000000000185,
+          "min": -0.0010999999999999899,
+          "max": 0.0032999999999999696,
+          "same_sign": 3,
+          "base_spread": 0.0018000000000000238,
+          "verdict": "not measurable"
+        },
+        "C false_alarms": {
+          "seeds": 5,
+          "mean": -0.0012199999999999995,
+          "min": -0.014799999999999997,
+          "max": 0.0112,
+          "same_sign": 3,
+          "base_spread": 0.0169,
+          "verdict": "not measurable"
+        },
+        "C roc_auc": {
+          "seeds": 5,
+          "mean": 2.0000000000042208e-05,
+          "min": -0.00019999999999997797,
+          "max": 0.000200000000000089,
+          "same_sign": 2,
+          "base_spread": 0.000300000000000078,
+          "verdict": "not measurable"
+        },
+        "B detection": {
+          "seeds": 5,
+          "mean": 0.0017400000000000304,
+          "min": 0.0006000000000000449,
+          "max": 0.0028000000000000247,
+          "same_sign": 5,
+          "base_spread": 0.0013999999999999568,
+          "verdict": "clear"
+        },
+        "B false_alarms": {
+          "seeds": 5,
+          "mean": 0.00538,
+          "min": -0.002700000000000001,
+          "max": 0.0164,
+          "same_sign": 3,
+          "base_spread": 0.0164,
+          "verdict": "not measurable"
+        },
+        "B roc_auc": {
+          "seeds": 5,
+          "mean": 0.00012000000000000899,
+          "min": -9.999999999998899e-05,
+          "max": 0.000300000000000078,
+          "same_sign": 3,
+          "base_spread": 0.000300000000000078,
+          "verdict": "not measurable"
+        }
+      },
+      "injected-test": {
+        "C detection": {
+          "seeds": 5,
+          "mean": 0.0007199999999999874,
+          "min": -0.0010000000000000009,
+          "max": 0.0028000000000000247,
+          "same_sign": 4,
+          "base_spread": 0.0017000000000000348,
+          "verdict": "not measurable"
+        },
+        "C false_alarms": {
+          "seeds": 5,
+          "mean": -0.00048000000000000007,
+          "min": -0.0016,
+          "max": 0.0009000000000000002,
+          "same_sign": 4,
+          "base_spread": 0.0018,
+          "verdict": "not measurable"
+        },
+        "C roc_auc": {
+          "seeds": 5,
+          "mean": -7.999999999999118e-05,
+          "min": -0.00029999999999996696,
+          "max": 0.0,
+          "same_sign": 2,
+          "base_spread": 0.00019999999999997797,
+          "verdict": "not measurable"
+        },
+        "B detection": {
+          "seeds": 5,
+          "mean": 0.002180000000000004,
+          "min": 0.0014000000000000679,
+          "max": 0.0037999999999999146,
+          "same_sign": 5,
+          "base_spread": 0.0017999999999999128,
+          "verdict": "clear"
+        },
+        "B false_alarms": {
+          "seeds": 5,
+          "mean": 0.0013599999999999999,
+          "min": 0.0004999999999999996,
+          "max": 0.0021999999999999997,
+          "same_sign": 5,
+          "base_spread": 0.0014000000000000002,
+          "verdict": "not measurable"
+        },
+        "B roc_auc": {
+          "seeds": 5,
+          "mean": 3.999999999999559e-05,
+          "min": -9.999999999998899e-05,
+          "max": 9.999999999998899e-05,
+          "same_sign": 3,
+          "base_spread": 9.999999999998899e-05,
+          "verdict": "not measurable"
+        }
+      },
+      "modsec-wp": {
+        "C detection": {
+          "seeds": 5,
+          "mean": -0.01127999999999998,
+          "min": -0.08179999999999998,
+          "max": 0.010000000000000009,
+          "same_sign": 1,
+          "base_spread": 0.006299999999999972,
+          "verdict": "not measurable"
+        },
+        "C false_alarms": {
+          "seeds": 5,
+          "mean": -0.0006999999999999999,
+          "min": -0.0039,
+          "max": 0.0027,
+          "same_sign": 3,
+          "base_spread": 0.0048,
+          "verdict": "not measurable"
+        },
+        "C roc_auc": {
+          "seeds": 5,
+          "mean": 0.004739999999999989,
+          "min": -0.000500000000000056,
+          "max": 0.008199999999999985,
+          "same_sign": 4,
+          "base_spread": 0.0049000000000000155,
+          "verdict": "not measurable"
+        },
+        "C detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": 0.0029200000000000116,
+          "min": -0.00770000000000004,
+          "max": 0.016100000000000003,
+          "same_sign": 3,
+          "base_spread": 0.015800000000000036,
+          "verdict": "not measurable"
+        },
+        "B detection": {
+          "seeds": 5,
+          "mean": 0.0064999999999999945,
+          "min": 0.0040999999999999925,
+          "max": 0.009499999999999953,
+          "same_sign": 5,
+          "base_spread": 0.00649999999999995,
+          "verdict": "clear"
+        },
+        "B false_alarms": {
+          "seeds": 5,
+          "mean": 0.00038,
+          "min": -0.005399999999999999,
+          "max": 0.0056,
+          "same_sign": 4,
+          "base_spread": 0.007899999999999999,
+          "verdict": "not measurable"
+        },
+        "B roc_auc": {
+          "seeds": 5,
+          "mean": 0.004739999999999989,
+          "min": -0.000500000000000056,
+          "max": 0.008199999999999985,
+          "same_sign": 4,
+          "base_spread": 0.0049000000000000155,
+          "verdict": "not measurable"
+        },
+        "B detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": 0.0029200000000000116,
+          "min": -0.00770000000000004,
+          "max": 0.016100000000000003,
+          "same_sign": 3,
+          "base_spread": 0.015800000000000036,
+          "verdict": "not measurable"
+        },
+        "C type cmdi": {
+          "seeds": 5,
+          "mean": 0.03530000000000002,
+          "min": 0.0047000000000000375,
+          "max": 0.06690000000000007,
+          "same_sign": 5,
+          "base_spread": 0.0532999999999999,
+          "verdict": "not measurable"
+        },
+        "C type other": {
+          "seeds": 5,
+          "mean": -0.15929999999999997,
+          "min": -0.8631,
+          "max": 0.06400000000000006,
+          "same_sign": 1,
+          "base_spread": 0.06400000000000006,
+          "verdict": "not measurable"
+        },
+        "C type path-traversal": {
+          "seeds": 5,
+          "mean": -0.005379999999999963,
+          "min": -0.015899999999999914,
+          "max": 0.008900000000000019,
+          "same_sign": 4,
+          "base_spread": 0.01090000000000002,
+          "verdict": "not measurable"
+        },
+        "C type sqli": {
+          "seeds": 5,
+          "mean": 0.0018199999999999772,
+          "min": 0.0004999999999999449,
+          "max": 0.0033999999999999586,
+          "same_sign": 5,
+          "base_spread": 0.0013000000000000789,
+          "verdict": "clear"
+        },
+        "C type xss": {
+          "seeds": 5,
+          "mean": 0.018679999999999985,
+          "min": 0.0025000000000000577,
+          "max": 0.030899999999999928,
+          "same_sign": 5,
+          "base_spread": 0.028999999999999915,
+          "verdict": "not measurable"
+        }
+      },
+      "ecml-pkdd-2007": {
+        "C detection": {
+          "seeds": 5,
+          "mean": -0.005659999999999976,
+          "min": -0.015499999999999958,
+          "max": 0.0030000000000000027,
+          "same_sign": 3,
+          "base_spread": 0.0050000000000000044,
+          "verdict": "not measurable"
+        },
+        "C false_alarms": {
+          "seeds": 5,
+          "mean": -0.011440000000000002,
+          "min": -0.022299999999999986,
+          "max": 0.004900000000000002,
+          "same_sign": 4,
+          "base_spread": 0.0077999999999999875,
+          "verdict": "clear"
+        },
+        "C roc_auc": {
+          "seeds": 5,
+          "mean": 0.0017800000000000038,
+          "min": -0.0009000000000000119,
+          "max": 0.006700000000000039,
+          "same_sign": 3,
+          "base_spread": 0.005599999999999938,
+          "verdict": "not measurable"
+        },
+        "C detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": -0.0014600000000000168,
+          "min": -0.021100000000000008,
+          "max": 0.019100000000000006,
+          "same_sign": 3,
+          "base_spread": 0.018000000000000016,
+          "verdict": "not measurable"
+        },
+        "B detection": {
+          "seeds": 5,
+          "mean": 0.005100000000000016,
+          "min": -0.00019999999999997797,
+          "max": 0.008700000000000041,
+          "same_sign": 4,
+          "base_spread": 0.006299999999999972,
+          "verdict": "not measurable"
+        },
+        "B false_alarms": {
+          "seeds": 5,
+          "mean": 0.00698,
+          "min": 0.00180000000000001,
+          "max": 0.013499999999999984,
+          "same_sign": 5,
+          "base_spread": 0.018000000000000016,
+          "verdict": "not measurable"
+        },
+        "B roc_auc": {
+          "seeds": 5,
+          "mean": 0.0007000000000000117,
+          "min": -0.0019000000000000128,
+          "max": 0.0042999999999999705,
+          "same_sign": 3,
+          "base_spread": 0.0050000000000000044,
+          "verdict": "not measurable"
+        },
+        "B detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": -0.001179999999999981,
+          "min": -0.01849999999999996,
+          "max": 0.016800000000000037,
+          "same_sign": 3,
+          "base_spread": 0.018299999999999983,
+          "verdict": "not measurable"
+        },
+        "C type cmdi": {
+          "seeds": 5,
+          "mean": 0.0009600000000000275,
+          "min": -0.01869999999999994,
+          "max": 0.012199999999999989,
+          "same_sign": 3,
+          "base_spread": 0.03259999999999996,
+          "verdict": "not measurable"
+        },
+        "C type ldapi": {
+          "seeds": 5,
+          "mean": -0.03416000000000001,
+          "min": -0.07200000000000006,
+          "max": -0.0031000000000001027,
+          "same_sign": 5,
+          "base_spread": 0.024599999999999955,
+          "verdict": "clear"
+        },
+        "C type path-traversal": {
+          "seeds": 5,
+          "mean": 0.0019400000000000307,
+          "min": -0.0007999999999999119,
+          "max": 0.005700000000000038,
+          "same_sign": 3,
+          "base_spread": 0.007399999999999962,
+          "verdict": "not measurable"
+        },
+        "C type sqli": {
+          "seeds": 5,
+          "mean": -0.0070399999999999794,
+          "min": -0.02069999999999994,
+          "max": 0.011900000000000022,
+          "same_sign": 4,
+          "base_spread": 0.01539999999999997,
+          "verdict": "not measurable"
+        },
+        "C type ssi": {
+          "seeds": 5,
+          "mean": -0.0012800000000000144,
+          "min": -0.0048000000000000265,
+          "max": 0.005899999999999905,
+          "same_sign": 3,
+          "base_spread": 0.0036999999999999256,
+          "verdict": "not measurable"
+        },
+        "C type xpathi": {
+          "seeds": 5,
+          "mean": -0.00015999999999998237,
+          "min": -0.00039999999999995595,
+          "max": 0.0,
+          "same_sign": 2,
+          "base_spread": 0.0,
+          "verdict": "not measurable"
+        },
+        "C type xss": {
+          "seeds": 5,
+          "mean": 0.0024000000000000245,
+          "min": -0.0043999999999999595,
+          "max": 0.014200000000000101,
+          "same_sign": 2,
+          "base_spread": 0.019100000000000006,
+          "verdict": "not measurable"
+        }
+      },
+      "srbh-2020 x-wad": {
+        "C detection": {
+          "seeds": 5,
+          "mean": -0.0008000000000000007,
+          "min": -0.0711,
+          "max": 0.05329999999999996,
+          "same_sign": 2,
+          "base_spread": 0.0927,
+          "verdict": "not measurable"
+        },
+        "C false_alarms": {
+          "seeds": 5,
+          "mean": -0.00022000000000000006,
+          "min": -0.0016000000000000003,
+          "max": 0.001,
+          "same_sign": 3,
+          "base_spread": 0.0019000000000000002,
+          "verdict": "not measurable"
+        },
+        "C roc_auc": {
+          "seeds": 5,
+          "mean": 0.008659999999999956,
+          "min": -0.0606000000000001,
+          "max": 0.04249999999999998,
+          "same_sign": 4,
+          "base_spread": 0.028900000000000037,
+          "verdict": "not measurable"
+        },
+        "C detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": 0.04457999999999999,
+          "min": 0.0020000000000000018,
+          "max": 0.06969999999999998,
+          "same_sign": 5,
+          "base_spread": 0.05810000000000004,
+          "verdict": "not measurable"
+        },
+        "B detection": {
+          "seeds": 5,
+          "mean": 0.02432000000000001,
+          "min": -0.03470000000000001,
+          "max": 0.05620000000000003,
+          "same_sign": 4,
+          "base_spread": 0.07989999999999997,
+          "verdict": "not measurable"
+        },
+        "B false_alarms": {
+          "seeds": 5,
+          "mean": 0.0008200000000000001,
+          "min": -0.0011999999999999997,
+          "max": 0.0031,
+          "same_sign": 4,
+          "base_spread": 0.0021,
+          "verdict": "not measurable"
+        },
+        "B roc_auc": {
+          "seeds": 5,
+          "mean": 0.04057999999999999,
+          "min": 0.026699999999999946,
+          "max": 0.05480000000000007,
+          "same_sign": 5,
+          "base_spread": 0.02870000000000006,
+          "verdict": "clear"
+        },
+        "B detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": 0.044579999999999995,
+          "min": 0.0020999999999999908,
+          "max": 0.0696,
+          "same_sign": 5,
+          "base_spread": 0.05799999999999994,
+          "verdict": "not measurable"
+        },
+        "C type cmdi": {
+          "seeds": 5,
+          "mean": -0.09076000000000002,
+          "min": -0.15450000000000008,
+          "max": 0.027100000000000013,
+          "same_sign": 4,
+          "base_spread": 0.09909999999999997,
+          "verdict": "not measurable"
+        },
+        "C type crlf": {
+          "seeds": 5,
+          "mean": 0.007879999999999995,
+          "min": -0.017600000000000005,
+          "max": 0.020899999999999988,
+          "same_sign": 4,
+          "base_spread": 0.043,
+          "verdict": "not measurable"
+        },
+        "C type other": {
+          "seeds": 5,
+          "mean": 0.01088,
+          "min": 0.005999999999999998,
+          "max": 0.014700000000000005,
+          "same_sign": 5,
+          "base_spread": 0.018500000000000003,
+          "verdict": "not measurable"
+        },
+        "C type path-traversal": {
+          "seeds": 5,
+          "mean": 0.0008999999999999674,
+          "min": 0.00039999999999995595,
+          "max": 0.0014999999999999458,
+          "same_sign": 5,
+          "base_spread": 0.0013999999999999568,
+          "verdict": "not measurable"
+        },
+        "C type sqli": {
+          "seeds": 5,
+          "mean": -0.0016000000000000014,
+          "min": -0.11470000000000002,
+          "max": 0.08550000000000002,
+          "same_sign": 2,
+          "base_spread": 0.14100000000000001,
+          "verdict": "not measurable"
+        },
+        "C type x-wad": {
+          "seeds": 5,
+          "mean": 0.007799999999999996,
+          "min": -0.035599999999999965,
+          "max": 0.031399999999999983,
+          "same_sign": 4,
+          "base_spread": 0.06659999999999999,
+          "verdict": "not measurable"
+        }
+      },
+      "atrdf": {
+        "C detection": {
+          "seeds": 5,
+          "mean": 0.0046799999999999845,
+          "min": -0.0005000000000000004,
+          "max": 0.014399999999999968,
+          "same_sign": 4,
+          "base_spread": 0.007000000000000006,
+          "verdict": "not measurable"
+        },
+        "C false_alarms": {
+          "seeds": 5,
+          "mean": -0.0024599999999999995,
+          "min": -0.013399999999999999,
+          "max": 0.0009,
+          "same_sign": 2,
+          "base_spread": 0.0135,
+          "verdict": "not measurable"
+        },
+        "C roc_auc": {
+          "seeds": 5,
+          "mean": 0.004820000000000002,
+          "min": -0.01649999999999996,
+          "max": 0.05180000000000007,
+          "same_sign": 2,
+          "base_spread": 0.05999999999999994,
+          "verdict": "not measurable"
+        },
+        "C detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": 0.009240000000000003,
+          "min": -0.008099999999999996,
+          "max": 0.028500000000000025,
+          "same_sign": 4,
+          "base_spread": 0.026500000000000024,
+          "verdict": "not measurable"
+        },
+        "B detection": {
+          "seeds": 5,
+          "mean": 0.010319999999999985,
+          "min": 0.007399999999999962,
+          "max": 0.01319999999999999,
+          "same_sign": 5,
+          "base_spread": 0.005299999999999971,
+          "verdict": "clear"
+        },
+        "B false_alarms": {
+          "seeds": 5,
+          "mean": 0.0038399999999999997,
+          "min": -0.015300000000000001,
+          "max": 0.0134,
+          "same_sign": 4,
+          "base_spread": 0.0184,
+          "verdict": "not measurable"
+        },
+        "B roc_auc": {
+          "seeds": 5,
+          "mean": 0.014039999999999987,
+          "min": -0.02300000000000002,
+          "max": 0.03049999999999997,
+          "same_sign": 4,
+          "base_spread": 0.0635,
+          "verdict": "not measurable"
+        },
+        "B detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": 0.0061800000000000075,
+          "min": -0.006699999999999984,
+          "max": 0.023400000000000032,
+          "same_sign": 4,
+          "base_spread": 0.020199999999999996,
+          "verdict": "not measurable"
+        },
+        "C type cmdi": {
+          "seeds": 5,
+          "mean": 1.9999999999997796e-05,
+          "min": 0.0,
+          "max": 9.999999999998899e-05,
+          "same_sign": 1,
+          "base_spread": 9.999999999998899e-05,
+          "verdict": "not measurable"
+        },
+        "C type crlf": {
+          "seeds": 5,
+          "mean": -0.00011999999999999988,
+          "min": -0.0002999999999999999,
+          "max": 0.0002000000000000001,
+          "same_sign": 3,
+          "base_spread": 0.00039999999999999975,
+          "verdict": "not measurable"
+        },
+        "C type log4shell": {
+          "seeds": 5,
+          "mean": 0.01963999999999998,
+          "min": -0.007300000000000029,
+          "max": 0.06059999999999999,
+          "same_sign": 4,
+          "base_spread": 0.032299999999999995,
+          "verdict": "not measurable"
+        },
+        "C type other": {
+          "seeds": 5,
+          "mean": -4.000000000000004e-05,
+          "min": -0.0002000000000000001,
+          "max": 9.999999999999994e-05,
+          "same_sign": 2,
+          "base_spread": 0.00030000000000000003,
+          "verdict": "not measurable"
+        },
+        "C type path-traversal": {
+          "seeds": 5,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "same_sign": 0,
+          "base_spread": 0.0,
+          "verdict": "not measurable"
+        },
+        "C type sqli": {
+          "seeds": 5,
+          "mean": 0.012840000000000028,
+          "min": -0.0045999999999999375,
+          "max": 0.039000000000000035,
+          "same_sign": 3,
+          "base_spread": 0.019300000000000095,
+          "verdict": "not measurable"
+        },
+        "C type xss": {
+          "seeds": 5,
+          "mean": 1.9999999999997796e-05,
+          "min": 0.0,
+          "max": 9.999999999998899e-05,
+          "same_sign": 1,
+          "base_spread": 9.999999999998899e-05,
+          "verdict": "not measurable"
+        }
+      },
+      "csic-2010": {
+        "C detection": {
+          "seeds": 5,
+          "mean": -0.002079999999999993,
+          "min": -0.007800000000000001,
+          "max": 0.001700000000000007,
+          "same_sign": 3,
+          "base_spread": 0.0023999999999999855,
+          "verdict": "not measurable"
+        },
+        "C false_alarms": {
+          "seeds": 5,
+          "mean": -0.00011999999999999996,
+          "min": -0.0003,
+          "max": 9.999999999999999e-05,
+          "same_sign": 4,
+          "base_spread": 0.00019999999999999993,
+          "verdict": "not measurable"
+        },
+        "C roc_auc": {
+          "seeds": 5,
+          "mean": 0.10113999999999997,
+          "min": 0.06989999999999996,
+          "max": 0.1328999999999999,
+          "same_sign": 5,
+          "base_spread": 0.008599999999999941,
+          "verdict": "clear"
+        },
+        "C detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": 0.0013200000000000045,
+          "min": -0.011899999999999994,
+          "max": 0.012400000000000022,
+          "same_sign": 3,
+          "base_spread": 0.008099999999999996,
+          "verdict": "not measurable"
+        },
+        "B detection": {
+          "seeds": 5,
+          "mean": 0.00011999999999999233,
+          "min": -0.013600000000000001,
+          "max": 0.010199999999999987,
+          "same_sign": 3,
+          "base_spread": 0.015999999999999986,
+          "verdict": "not measurable"
+        },
+        "B false_alarms": {
+          "seeds": 5,
+          "mean": 3.999999999999967e-05,
+          "min": -0.013800000000000002,
+          "max": 0.0138,
+          "same_sign": 3,
+          "base_spread": 0.014,
+          "verdict": "not measurable"
+        },
+        "B roc_auc": {
+          "seeds": 5,
+          "mean": 0.15885999999999997,
+          "min": 0.14559999999999995,
+          "max": 0.1775,
+          "same_sign": 5,
+          "base_spread": 0.008599999999999941,
+          "verdict": "clear"
+        },
+        "B detection_at_1pct_on_this_set": {
+          "seeds": 5,
+          "mean": 0.0013200000000000045,
+          "min": -0.011899999999999994,
+          "max": 0.012400000000000022,
+          "same_sign": 3,
+          "base_spread": 0.008099999999999996,
+          "verdict": "not measurable"
+        },
+        "C type (none)": {
+          "seeds": 5,
+          "mean": -0.002079999999999993,
+          "min": -0.007800000000000001,
+          "max": 0.001700000000000007,
+          "same_sign": 3,
+          "base_spread": 0.0023999999999999855,
+          "verdict": "not measurable"
+        }
+      },
+      "modsec-logs": {
+        "C detection": {
+          "seeds": 5,
+          "mean": -0.046079999999999996,
+          "min": -0.178,
+          "max": 0.03190000000000004,
+          "same_sign": 4,
+          "base_spread": 0.1864,
+          "verdict": "not measurable"
+        },
+        "B detection": {
+          "seeds": 5,
+          "mean": -0.01793999999999999,
+          "min": -0.17599999999999993,
+          "max": 0.1058,
+          "same_sign": 3,
+          "base_spread": 0.21749999999999997,
+          "verdict": "not measurable"
+        },
+        "C model_or_rule detection": {
+          "seeds": 5,
+          "mean": -0.0030200000000000005,
+          "min": -0.008000000000000007,
+          "max": 0.007399999999999962,
+          "same_sign": 4,
+          "base_spread": 0.008099999999999996,
+          "verdict": "not measurable"
+        },
+        "C type cmdi": {
+          "seeds": 5,
+          "mean": 0.0029200000000000116,
+          "min": -0.010000000000000009,
+          "max": 0.015599999999999947,
+          "same_sign": 3,
+          "base_spread": 0.01880000000000004,
+          "verdict": "not measurable"
+        },
+        "C type other": {
+          "seeds": 5,
+          "mean": -0.05451999999999999,
+          "min": -0.2118,
+          "max": 0.03600000000000003,
+          "same_sign": 4,
+          "base_spread": 0.2227,
+          "verdict": "not measurable"
+        },
+        "C type path-traversal": {
+          "seeds": 5,
+          "mean": 0.003499999999999992,
+          "min": -0.0041999999999999815,
+          "max": 0.01869999999999994,
+          "same_sign": 2,
+          "base_spread": 0.0041999999999999815,
+          "verdict": "not measurable"
+        },
+        "C type sqli": {
+          "seeds": 5,
+          "mean": 0.004079999999999995,
+          "min": -0.021399999999999975,
+          "max": 0.02959999999999996,
+          "same_sign": 3,
+          "base_spread": 0.04920000000000002,
+          "verdict": "not measurable"
+        },
+        "C type xss": {
+          "seeds": 5,
+          "mean": -0.008140000000000014,
+          "min": -0.044300000000000006,
+          "max": 0.025800000000000045,
+          "same_sign": 3,
+          "base_spread": 0.03320000000000001,
+          "verdict": "not measurable"
+        }
+      }
+    }
+  }
+}

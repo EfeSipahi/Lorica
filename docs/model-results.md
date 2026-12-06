@@ -13,8 +13,10 @@ comes from `data/processed/model/baseline-v4/`, `seeds-v4/` and the `v4-*` folde
 [B3 on v4](#step-b3-on-v4-long-values-in-parts) from `b3-*-v4/` and `b3-jndi-*`, the
 [deserialization rule](#deserialization-rule) from `deser-rule-v1/`, the
 [threshold method](#threshold-method-and-v41) from `v4-request-vs-distinct/` and
-`deser-rule-v1-request/`, and the [ECML false alarms](#ecml-false-alarms) from
-`ecml-false-alarms-v4/`.
+`deser-rule-v1-request/`, the [ECML false alarms](#ecml-false-alarms) from
+`ecml-false-alarms-v4/`, and [step B5](#step-b5-more-varied-normal-values) from
+`data/processed/common/b5-normal-values-v1/`, `training-set-v5/`, `seeds-v5/`, `v5-vs-v4*/`,
+`b5-check-set/`, `cnn-v5/`, `cnn-v5-vs-v1/` and `v5-cnn-combo/`.
 
 ## How to read the tables
 
@@ -1534,6 +1536,177 @@ clearly worse on the injected test. But validation cannot see the false alarms o
 with seed 2027, (a), (b) and (d) alarm on every CSIC request (the CSIC User-Agent is just below
 the CNN threshold), and ECML false alarms rise clearly. v4 stays the main model. (c) AND has fewer
 false alarms than v4 on every test set, but finds less. Details: [v4 + CNN](cnn-model.md#v4--cnn).
+
+## Step B5: more varied normal values
+
+On 6 December 2026. The error analysis of v4 ([ECML false alarms](#ecml-false-alarms)) and of the
+character CNN ([CNN model](cnn-model.md)) showed that both models give false alarms on normal
+values that they never saw in training: old and rare User-Agents (Firefox/31, Konqueror/3.5,
+`WordPress/6.6.1; http://<ip>`), `Pragma` and `Cache-Control` values, short values with `'` or `\`,
+and text with accented letters (CSIC). Step B5 adds such normal values to the training data
+(details and commands: [model plan](model-plan.md#fix-runs-with-normal-data-step-b5)).
+
+**Caveat.** The four kinds of values were chosen from the error analysis of test-set false alarms
+(ECML, CSIC, ModSec-WP, ATRDF). So the gains on the test sets are optimistic. The values
+themselves come from public knowledge of the formats (`scripts/normal_values.py` reads no file),
+and the overlap removal makes sure that no test value is copied: a value is removed when a field
+of a test set has the same text or the same skeleton.
+
+### The new values
+
+`data/processed/common/b5-normal-values-v1/manifest.json`; reserved hosts and documentation
+addresses only; no scanner or attack-tool agent.
+
+| Kind | Made | Removed: same text as a test field | Removed: same skeleton | Removed: attack value | Kept | Train split (training rows) |
+|---|---|---|---|---|---|---|
+| `ua` User-Agents | 24,000 | 74 | 3,331 | 0 | 20,595 | 16,257 (16,256) |
+| `headers` Pragma, Cache-Control and other headers | 12,000 | 35 | 43 | 0 | 11,922 | 9,542 (9,531) |
+| `text` accented text, raw and percent-encoded | 24,000 | 17 | 18 | 0 | 23,965 | 19,088 (19,088) |
+| `quote` apostrophe or backslash | 10,000 | 1 | 0 | 1 | 9,998 | 7,987 (7,987) |
+
+Most removed User-Agents have the skeleton (digits as 0) of a User-Agent in the ModSecurity logs,
+SR-BH or ATRDF: common browser strings differ there only in their version numbers. One `quote`
+value (`5'4`) has the skeleton of an attack value. 12 values were already training fields.
+
+`training-set-v5` = `training-set-v4` + 52,862 normal rows (origins `b5-ua`, `b5-headers`,
+`b5-text`, `b5-quote`; 1,601,684 normal and 188,966 attack rows). Checks: without the B5 rows,
+the training rows are exactly the rows of `training-set-v4` in the same order (1,737,788 rows),
+and the validation and injected-test requests are the same. The val split of the B5 values is a
+check set of 6,716 normal validation-site requests, each with one B5 value (reporting only). Time:
+values 2.5 minutes, build 9.5 minutes (4.8 GB), feature cache 3.3 minutes (3.98 GB on disk), 5
+seeds with scoring 14.4 minutes.
+
+### Linear model: v5 against v4 (5 seeds, option C)
+
+`seeds-v5` (preset `v5`: the v4 setting on `training-set-v5`) against `seeds-v4`, paired by seed
+(`v5-vs-v4`, and `v5-vs-v4-request` for the method request). Each cell: the mean of the 5 seeds
+(lowest–highest), in %. **Bold**: clear effect.
+
+| Set | Detection v4 | Detection v5 | False alarms v4 | False alarms v5 | AUC v4 | AUC v5 |
+|---|---|---|---|---|---|---|
+| Validation | 98.70 (98.61–98.79) | 98.79 (98.64–99.01) | 1.05 (0.46–2.15) | 0.92 (0.38–1.67) | 0.9986 | 0.9986 |
+| Injected test | 98.99 (98.88–99.05) | 99.06 (98.93–99.29) | 0.33 (0.21–0.39) | 0.28 (0.19–0.34) | 0.9992 | 0.9991 |
+| CSIC 2010 | 19.56 (19.48–19.72) | 19.36 (18.79–19.68) | 0.05 (0.04–0.06) | 0.04 (0.03–0.05) | 0.6105 | **0.7116** |
+| SR-BH 2020 | 48.94 (45.06–55.19) | 48.57 (43.71–53.60) | 6.83 (6.09–7.83) | 7.00 (6.35–7.70) | 0.8453 | 0.8567 |
+| SR-BH 2020, X-WAD labels | 43.59 (39.97–49.24) | 43.51 (39.24–47.95) | 0.35 (0.28–0.47) | 0.33 (0.25–0.43) | 0.9084 | 0.9170 |
+| ECML/PKDD 2007 | 92.84 (92.59–93.09) | 92.27 (91.24–93.39) | 12.87 (12.46–13.24) | **11.72 (10.90–12.95)** | 0.9604 | 0.9622 |
+| ModSec-WP | 92.69 (92.33–92.96) | 91.57 (84.49–93.51) | 0.47 (0.27–0.75) | 0.40 (0.28–0.54) | 0.9836 | 0.9884 |
+| ATRDF 2023 | 39.03 (38.60–39.30) | 39.50 (38.96–40.04) | 0.29 (0.01–1.36) | 0.04 (0.01–0.10) | 0.8028 | 0.8076 |
+| ModSecurity logs (body logged) | 36.08 (30.80–49.44) | 31.47 (28.74–35.57) | – | – | – | – |
+
+Effects (v5 minus v4, points, option C, method distinct):
+
+- **Validation and injected test:** detection +0.08 and +0.07, false alarms −0.12 and −0.05; none
+  is clear. With the method request also none (validation +0.10 / −0.08, injected test +0.09 /
+  −0.11).
+- **Clear:** ECML false alarms −1.14 (4 of 5 seeds; spread 0.78), CSIC AUC +0.10 (5/5; 0.61 →
+  0.71), ECML ldapi detection −3.42, ModSec-WP sqli +0.18. Option B: validation detection +0.17,
+  injected test +0.22, ModSec-WP +0.65 and ATRDF +1.03 (all clear).
+- **ModSec-WP detection −1.13 (not measurable):** one seed. Seed 2029 finds only 12.6% of the
+  type "other" (v4 seeds: 92.7–99.1%): 1,770 XML-RPC login attempts (`wp.getUsersBlogs` with a
+  user name and a password, no attack text) that v4 finds through the XML body. The other four v5
+  seeds find 93.2–93.5% of ModSec-WP (v4: 92.3–93.0).
+- **ModSecurity logs** −4.61 (4 of 5 seeds, not measurable; the spread of v4 is 18.64).
+
+### B5 check set (normal requests with unseen B5 values)
+
+`b5-check-set`: the share of the 6,716 check requests above the validation threshold of each
+seed (option C, distinct), so a false-alarm rate. The values are from the val split, so the model
+did not train on them, but they come from the same generator: this shows that the forms were
+learned, not that real traffic of other sites is fixed.
+
+| Kind | v4 | v5 | Effect |
+|---|---|---|---|
+| `ua` (2,102 requests) | 2.28 (0.67–3.52) | 0.64 (0.24–1.19) | −1.64 (4/5) |
+| `headers` (1,159) | 1.17 (0.78–1.73) | 0.86 (0.43–1.55) | −0.31 (3/5) |
+| `text` (2,431) | 1.16 (0.58–2.14) | 1.04 (0.45–1.73) | −0.13 (3/5) |
+| `quote` (1,024) | 46.64 (46.39–47.07) | 1.76 (1.07–2.25) | **−44.88** (5/5) |
+| All (6,716) | 8.45 (7.71–8.74) | 0.99 (0.48–1.61) | **−7.45** (5/5) |
+
+v4 marks almost half of the short normal values with an apostrophe or a backslash (`O'Brien`,
+`CORP\alice`) as attacks; v5 marks 1.8%.
+
+### Character CNN: `cnn-v5` against `cnn-v1` (3 seeds, option C)
+
+The CNN of [CNN model](cnn-model.md) with the `cnn-v1` settings, trained on `training-set-v5`
+(seeds 2026–2028, `cnn-v5`), paired by seed with `cnn-v1` and `cnn-v1-seeds` (`cnn-v5-vs-v1`).
+Clear = all 3 seeds have the sign of the mean and the mean is larger than the spread of the 3
+`cnn-v1` seeds. The chosen epochs were 5, 3 and 3 (`cnn-v1`: 5, 3 and 1). Time: 52 minutes (cache
+2.4, training 13.6 + 12.4 + 12.4, scoring 11); largest process 2.9 GB, GPU 5.0 GB.
+
+| Set | Detection cnn-v1 | Detection cnn-v5 | False alarms cnn-v1 | False alarms cnn-v5 | AUC cnn-v1 | AUC cnn-v5 |
+|---|---|---|---|---|---|---|
+| Validation | 99.45 (99.23–99.67) | 99.54 (99.33–99.67) | 0.33 (0.23–0.47) | 0.31 (0.20–0.39) | 0.9993 | 0.9994 |
+| Injected test | 99.37 (99.13–99.75) | 99.50 (99.13–99.76) | 0.47 (0.23–0.72) | 0.96 (0.31–1.93) | 0.9994 | 0.9994 |
+| CSIC 2010 | 18.94 (18.20–19.33) | 18.72 (18.41–19.27) | 0.45 (0.18–0.83) | 0.06 (0.01–0.12) | 0.4350 | 0.7186 |
+| SR-BH 2020 | 64.83 (61.53–67.56) | 67.55 (64.09–69.46) | 11.48 (11.18–11.81) | 11.41 (9.13–13.58) | 0.8606 | 0.8420 |
+| SR-BH 2020, X-WAD labels | 59.22 (57.14–61.14) | 60.93 (57.02–63.04) | 1.78 (0.88–2.56) | 2.12 (0.78–4.52) | 0.9200 | 0.8822 |
+| ECML/PKDD 2007 | 92.71 (88.56–96.52) | 94.79 (93.07–95.98) | 14.99 (10.47–20.86) | 16.43 (8.53–21.63) | 0.9639 | 0.9729 |
+| ModSec-WP | 95.43 (94.69–96.53) | 93.48 (90.02–95.65) | 19.27 (3.36–50.66) | 4.22 (3.31–5.47) | 0.9660 | 0.9773 |
+| ATRDF 2023 | 56.41 (55.70–56.79) | 58.00 (55.45–60.05) | 1.87 (0.01–2.80) | 0.03 (0.00–0.07) | 0.8168 | 0.8162 |
+| ModSecurity logs (body logged) | 41.10 (23.08–71.65) | 44.02 (28.69–65.90) | – | – | – | – |
+
+- **No effect is clear** with 3 seeds, except ATRDF sqli detection (97.5 → 99.1). The spread of
+  the `cnn-v1` seeds is large (ModSec-WP false alarms 47.3 points, CSIC AUC 0.47), so the rule
+  can show little.
+- **The CNN false alarms on other sites are lower and much more stable:** ModSec-WP 3.3–5.5%
+  (`cnn-v1`: 3.4–50.7; seed 2028: 50.66 → 3.31, where `cnn-v1` marked the WordPress User-Agent),
+  ATRDF 0.00–0.07% (0.01–2.80; in `cnn-v1` the old Firefox User-Agent), CSIC 0.01–0.12%
+  (0.18–0.83; in `cnn-v1` the accented names), and the CSIC AUC is 0.70–0.74 (0.19–0.66). All
+  three seeds move in this direction on ATRDF and CSIC.
+- **Not fixed:** ECML false alarms 14.99 → 16.43 (two seeds lower, but seed 2027 10.47 → 21.63),
+  and SR-BH X-WAD false alarms 1.78 → 2.12 (seed 2026 1.90 → 4.52, the other two lower).
+- **Injected test:** false alarms 0.47 → 0.96, higher in 2 of 3 seeds (seed 2026: 0.47 → 1.93). Not
+  clear by the rule, but it is the one number that the decision rule watches and that went up.
+  ModSec-WP detection 95.43 → 93.48 (seed 2026: 96.53 → 90.02).
+
+### v5 linear and cnn-v5 together
+
+`combine_scores.py --linear seeds-v5 --cnn-runs cnn-v5 --set training-set-v5` (no training, 15
+minutes, 2.5 GB; output `v5-cnn-combo`): the same four combinations and the same rule as
+[v4 + CNN](cnn-model.md#v4--cnn), seeds 2026–2028. The linear model alone in this run gives exactly
+the `seeds-v5` results (0 different values). Detection / false alarms in %, option C, distinct;
+**bold**: clear effect against v5 linear (all 3 seeds with the sign of the mean, larger than the
+spread of the 5 `seeds-v5` seeds); only the clear effects of (a), (b) and (c) are marked.
+
+| Set | v5 linear | cnn-v5 | (a) mean prob. | (b) mean logit | (c) AND | (d) mean request |
+|---|---|---|---|---|---|---|
+| Validation | 98.85 / 1.28 | 99.54 / 0.31 | **99.54** / 0.58 | **99.61** / 0.36 | 98.76 / 0.09 | 99.59 / 0.78 |
+| Injected test | 99.12 / 0.31 | 99.50 / 0.96 | **99.69** / 0.46 | **99.70** / **0.67** | 98.91 / **0.09** | 99.72 / 1.08 |
+| CSIC 2010 | 19.55 / 0.05 | 18.72 / 0.06 | 19.01 / **0.08** | 18.78 / 0.06 | **17.37** / **0.01** | 19.17 / 0.09 |
+| SR-BH 2020, X-WAD labels | 44.52 / 0.35 | 60.93 / 2.12 | **56.26** / **1.97** | **59.85** / **2.06** | 43.51 / 0.32 | 59.02 / 2.05 |
+| ECML/PKDD 2007 | 92.65 / 11.70 | 94.79 / 16.43 | **96.36** / **18.09** | **96.40** / **16.54** | **90.16** / **5.87** | 97.63 / 24.56 |
+| ModSec-WP | 93.34 / 0.47 | 93.48 / 4.22 | 95.57 / **4.28** | 95.49 / **4.16** | 90.61 / 0.35 | 96.08 / 7.89 |
+| ATRDF 2023 | 39.50 / 0.06 | 58.00 / 0.03 | **50.93** / 0.18 | **56.23** / 0.06 | 39.45 / 0.00 | 52.66 / 0.34 |
+| ModSecurity logs (detection) | 32.45 | 44.02 | **60.54** | **52.16** | 27.91 | 64.59 |
+
+- By the rule of `combine_scores.py` (not clearly worse than the linear model on validation and on
+  the injected test; then the best validation detection): kept (a) mean prob. and (c) AND;
+  rejected (b) mean logit and (d) mean request (injected-test false alarms, clear). Chosen: (a).
+- With the v5 data the mean no longer fails on CSIC: (a) has 0.08% CSIC false alarms (v4 + cnn-v1:
+  33.4%). But (a) still adds false alarms on ECML (+6.38, clear), ModSec-WP (+3.81) and SR-BH
+  X-WAD (+1.61), and finds more on ATRDF (+11.42), SR-BH X-WAD (+11.73) and the ModSecurity logs
+  (+28.09).
+- (c) AND has the fewest false alarms (ECML 5.87%, injected test 0.09%) and finds a little less.
+- So no combination replaces the linear model yet: validation does not see the test-set false
+  alarms, and the CNN needs more seeds.
+
+### B5 decision
+
+The rule, set before the runs: B5 is kept when it is not clearly worse than the base on validation
+and on the injected test (detection and false alarms, the clear rule).
+
+- **Linear model: kept.** v5 against v4 has no clear effect on validation or the injected test,
+  with either threshold method. v5 replaces v4 as the main linear setting. Clear gains on the test
+  sets: ECML false alarms −1.14, CSIC AUC +0.10; and the B5 check set 8.45% → 0.99%. A single
+  final model `baseline-v5` (with `evaluate_model.py`, the rules and the open-appsec sample) is not
+  made yet.
+- **CNN: kept by the rule** (no clear effect on validation or the injected test with 3 seeds). Its
+  false alarms on ModSec-WP, ATRDF and CSIC are now low in all seeds. But the injected-test false
+  alarms went up in 2 of 3 seeds (mean 0.47 → 0.96), so the CNN still needs more seeds before it
+  can replace or join the linear model.
+- **Caveat:** the four kinds of values were chosen from the error analysis of test-set false alarms,
+  so the test-set gains are optimistic, although no test value was copied.
 
 ## v3 findings
 

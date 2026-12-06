@@ -1,0 +1,238 @@
+{
+  "script": "scripts/normal_values.py",
+  "script_sha256": "0b9294d4b85b652d0880a2004499ffa19972677138b1595a3b86d1804a19796a",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/overlap-v1/attack-values.jsonl",
+      "bytes": 52109549,
+      "sha256": "8c3ffd46668e48f0a0e9fb7f0185361ff71c10cddf3570d77baa2c9465471904"
+    },
+    {
+      "path": "data/processed/common/b4-attack-values-v1/values.jsonl",
+      "bytes": 2857856,
+      "sha256": "39912061cb42f278224f8b89dfe696af4b03a532d6d2edf395fe6104f02b634a"
+    },
+    {
+      "path": "data/processed/common/csic-2010-fields-v1/fields.jsonl.gz",
+      "bytes": 20189637,
+      "sha256": "a65f4b1e764d57e04f387d097dae73e428c63396b8dfbd1c6083112d476bf792"
+    },
+    {
+      "path": "data/processed/common/csic-2010-v1/requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-fields-v1/fields.jsonl.gz",
+      "bytes": 85360660,
+      "sha256": "2ef63fd3da9b7ca00f9c6ab5bc34ed1045765566c3f86454d1ad7bfaee8f2d57"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-v1/requests.jsonl.gz",
+      "bytes": 25749651,
+      "sha256": "f516792e4eceb1c0d26b12aad226babbc923a03fd749f35aa815a18ba486e1d9"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-fields-v1/fields.jsonl.gz",
+      "bytes": 54327051,
+      "sha256": "3eb0eb588e8f5cb56a7c120dff4c2ad56fcc88978e4c617fd4b58371dfb5dcf2"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-v1/requests.jsonl.gz",
+      "bytes": 22789290,
+      "sha256": "8dbbf9d286347921291552d627e8819b532df3b1ca70d6c33b2775ab6a95e042"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-fields-v1/fields.jsonl.gz",
+      "bytes": 1797554,
+      "sha256": "66928fe38ee520da543d674982b4b6b09ed28dc45d2a5bc9b5e67a576352522f"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-v1/requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49"
+    },
+    {
+      "path": "data/processed/common/atrdf-fields-v1/fields.jsonl.gz",
+      "bytes": 234199606,
+      "sha256": "7347af5bfc50f0ae291aa2350e41e11b59aa2fed77395c731dedcdaffb97b0cc"
+    },
+    {
+      "path": "data/processed/common/atrdf-v1/requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-fields-v1/fields.jsonl.gz",
+      "bytes": 6458482,
+      "sha256": "df00ba91bef767d8c3bf90e9327540eb9b4675fa2f85d49cb605c2fb84d6a479"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-v1/requests.jsonl.gz",
+      "bytes": 2245406,
+      "sha256": "92eecb30d7e37336ba91ec8ea4b2f008924e9b10b301816d73e69efab2320639"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "removed-values.jsonl",
+      "bytes": 1834834,
+      "sha256": "40b61e7cc174ecb23af5867915ccf39dffef00dc17d6e319b8ed3452b73ec9e6"
+    },
+    {
+      "path": "values.jsonl",
+      "bytes": 19540491,
+      "sha256": "c3ae8692fed4d8e3ad0e6657ba57711acda29729c88ad842d6c8977f27f0430b"
+    }
+  ],
+  "counts": {
+    "headers_form:cache-control": 3521,
+    "headers_form:client-hints": 1656,
+    "headers_form:forwarded": 1362,
+    "headers_form:pragma": 3863,
+    "headers_form:standard": 1520,
+    "headers_generated": 12000,
+    "headers_kept": 11922,
+    "headers_kept_test": 1221,
+    "headers_kept_train": 9542,
+    "headers_kept_val": 1159,
+    "headers_removed_test_overlap_exact": 35,
+    "headers_removed_test_overlap_skeleton": 43,
+    "quote_form:apostrophe-name": 2414,
+    "quote_form:apostrophe-size": 5,
+    "quote_form:apostrophe-word": 523,
+    "quote_form:backslash-account": 1034,
+    "quote_form:backslash-escape": 1048,
+    "quote_form:backslash-path": 3500,
+    "quote_form:backslash-text": 1,
+    "quote_form:backslash-unc": 1473,
+    "quote_generated": 10000,
+    "quote_kept": 9998,
+    "quote_kept_test": 987,
+    "quote_kept_train": 7987,
+    "quote_kept_val": 1024,
+    "quote_removed_attack_value_skeleton": 1,
+    "quote_removed_test_overlap_exact": 1,
+    "text_form:address:percent-latin1": 842,
+    "text_form:address:percent-utf8": 2286,
+    "text_form:address:utf8": 2146,
+    "text_form:city:percent-latin1": 53,
+    "text_form:city:percent-utf8": 76,
+    "text_form:city:utf8": 64,
+    "text_form:name:percent-latin1": 2133,
+    "text_form:name:percent-utf8": 5533,
+    "text_form:name:utf8": 5274,
+    "text_form:phrase:percent-latin1": 1379,
+    "text_form:phrase:percent-utf8": 2085,
+    "text_form:phrase:utf8": 2094,
+    "text_generated": 24000,
+    "text_kept": 23965,
+    "text_kept_test": 2446,
+    "text_kept_train": 19088,
+    "text_kept_val": 2431,
+    "text_removed_test_overlap_exact": 17,
+    "text_removed_test_overlap_skeleton": 18,
+    "ua_form:android-chrome": 1217,
+    "ua_form:android-firefox": 90,
+    "ua_form:android-old": 898,
+    "ua_form:android-samsung": 1064,
+    "ua_form:android-webview": 1416,
+    "ua_form:chrome": 180,
+    "ua_form:chromium-other": 168,
+    "ua_form:cms": 687,
+    "ua_form:crawler": 2589,
+    "ua_form:dart": 30,
+    "ua_form:dotnet": 30,
+    "ua_form:edge": 167,
+    "ua_form:feed": 76,
+    "ua_form:firefox": 823,
+    "ua_form:firefox-old": 181,
+    "ua_form:ie": 1626,
+    "ua_form:ios-app": 548,
+    "ua_form:ios-chrome": 188,
+    "ua_form:ios-firefox": 279,
+    "ua_form:ios-safari": 90,
+    "ua_form:ios-webview": 293,
+    "ua_form:java": 90,
+    "ua_form:kaios": 30,
+    "ua_form:konqueror": 1087,
+    "ua_form:monitor": 69,
+    "ua_form:node": 35,
+    "ua_form:nokia": 120,
+    "ua_form:okhttp": 183,
+    "ua_form:old": 403,
+    "ua_form:opera": 297,
+    "ua_form:opera-mini": 90,
+    "ua_form:opera-presto": 2319,
+    "ua_form:os": 242,
+    "ua_form:perl": 30,
+    "ua_form:php": 32,
+    "ua_form:preview": 331,
+    "ua_form:ruby": 30,
+    "ua_form:safari-old": 1024,
+    "ua_form:text": 90,
+    "ua_form:tool": 90,
+    "ua_form:wget": 75,
+    "ua_form:windows-phone": 30,
+    "ua_form:wordpress": 1258,
+    "ua_generated": 24000,
+    "ua_kept": 20595,
+    "ua_kept_test": 2236,
+    "ua_kept_train": 16257,
+    "ua_kept_val": 2102,
+    "ua_removed_test_overlap_exact": 74,
+    "ua_removed_test_overlap_skeleton": 3331
+  },
+  "labels": {
+    "0": 66480
+  },
+  "attack_types": {},
+  "decoding": "none: the generator writes the values as they are (the text kind has percent-encoded forms on purpose)",
+  "notes": [
+    "Normal values made by scripts/normal_values.py (step B5) from public knowledge of the formats; generate() reads no file. Reserved hosts and documentation addresses only. No scanner or attack-tool agent (FORBIDDEN_AGENTS).",
+    "The kinds (old and rare User-Agents, Pragma and Cache-Control directives, accented text, short values with an apostrophe or a backslash) were chosen from the error analysis of test-set false alarms, so test-set gains are optimistic.",
+    "Removed: a value with the same text or skeleton as a label-1 value of overlap-v1 or a B4 value; a value with the same text or skeleton as a field of a test set (any label; check_overlap.scan_test_sets).",
+    "meta.split: the keyed 80/10/10 skeleton split of build_training_set.py; training uses the train split, the val split goes into the B5 check set."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-06T14:11:49+00:00",
+  "args": {
+    "ua": 24000,
+    "headers": 12000,
+    "text": 24000,
+    "quote": 10000,
+    "seed": 2026,
+    "force": false
+  },
+  "generator_version": 1,
+  "skeleton_cap": {
+    "ua": 30,
+    "headers": 5,
+    "text": 3,
+    "quote": 3
+  },
+  "test_overlap_kind_to_test_source": {
+    "ua -> modsec-logs (label None)": 3129,
+    "ua -> srbh-2020 (label 0)": 1087,
+    "ua -> atrdf (label 0)": 451,
+    "ua -> atrdf (label None)": 421,
+    "ua -> srbh-2020 (label None)": 330,
+    "ua -> modsec-wp (label None)": 237,
+    "ua -> modsec-wp (label 0)": 180,
+    "headers -> modsec-logs (label None)": 49,
+    "headers -> ecml-pkdd-2007 (label 0)": 44,
+    "headers -> ecml-pkdd-2007 (label None)": 37,
+    "text -> csic-2010 (label 0)": 31,
+    "ua -> csic-2010 (label 0)": 30,
+    "ua -> csic-2010 (label None)": 30,
+    "text -> csic-2010 (label None)": 19,
+    "headers -> atrdf (label 0)": 15,
+    "headers -> srbh-2020 (label None)": 15,
+    "headers -> atrdf (label None)": 14,
+    "headers -> srbh-2020 (label 0)": 8,
+    "headers -> modsec-wp (label 0)": 6,
+    "headers -> modsec-wp (label None)": 5,
+    "quote -> atrdf (label 0)": 1
+  }
+}

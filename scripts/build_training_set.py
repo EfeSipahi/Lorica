@@ -46,14 +46,34 @@ the rows are those of the build without B4, and the validation and test requests
 The val split of the B4 values goes into a small check set (b4-check-requests.jsonl.gz, one
 injected value in a validation-site request each), for reporting only.
 
+Step B5 (off by default) adds normal (label 0) fields from the B5 values file
+(data/processed/common/b5-normal-values-v1/values.jsonl, made by scripts/normal_values.py):
+    b5-ua            User-Agent strings of many formats and versions (--b5-ua): location header
+    b5-headers       Pragma and Cache-Control directives and other standard header values
+                     (--b5-headers): location header
+    b5-text          text with accented letters, raw and percent-encoded (--b5-text): query,
+                     body-form, cookie
+    b5-quote         short values with an apostrophe or a backslash (--b5-quote): query,
+                     body-form, cookie, body-json
+Only values of the train split are used (at most the given number per origin), once each. A value
+that is already a training field (at the same location) is not added. Each origin has its own
+random generator, and the new rows are put in with one more generator AFTER all other rows (B4
+included) are in their final order. So without the B5 origins the rows are those of the build
+without B5, and the validation and test requests do not change. The val split of the B5 values
+goes into a small check set (b5-check-requests.jsonl.gz: one val-split value in a normal
+validation-site request each), for reporting only.
+
 Versions (--version, default v3): v4 sets the defaults of the B1 and B4 options below (B1 fixes
-and the B4 cmdi and log4shell values, no deserialization) and the name training-set-v4. Options
-given on the command line still win.
+and the B4 cmdi and log4shell values, no deserialization) and the name training-set-v4; v5 is v4
+with all B5 values (train split) and the name training-set-v5. Options given on the command line
+still win.
 
 Run from the repository root:
     .venv/bin/python -I scripts/build_training_set.py [--force]
     training-set-v4: --version v4 (= --name training-set-v4 --http-urls 50000
         --header-values 50000 --b4-cmdi 5000 --b4-log4shell 2000)
+    training-set-v5: --version v5 (= v4 with --name training-set-v5 --b5-ua 30000
+        --b5-headers 30000 --b5-text 30000 --b5-quote 30000)
     training-set-v2: --name training-set-v2 --url-values 0 --swap-rate 0 --no-base64
     training-set-v3-b1: --name training-set-v3-b1 --http-urls 50000 --header-values 50000
     training-set-v3-b4: --name training-set-v3-b4 --http-urls 50000 --header-values 50000
@@ -83,10 +103,13 @@ VERSIONS = {
     "v4": {"name": "training-set-v4", "http_urls": 50000, "header_values": 50000,
            "b4_cmdi": 5000, "b4_log4shell": 2000},
 }
+VERSIONS["v5"] = dict(VERSIONS["v4"], name="training-set-v5", b5_ua=30000, b5_headers=30000,
+                      b5_text=30000, b5_quote=30000)
 
 LEGIT_FIELDS = cf.COMMON_DIR / "openappsec-legit-fields-v1" / "fields.jsonl.gz"
 VALUES = cf.COMMON_DIR / "overlap-v1" / "attack-values.jsonl"
 B4_VALUES = cf.COMMON_DIR / "b4-attack-values-v1" / "values.jsonl"
+B5_VALUES = cf.COMMON_DIR / "b5-normal-values-v1" / "values.jsonl"
 
 SPLIT_KEY = b"lorica-split-v1"
 SPLITS = (("train", 80), ("val", 10), ("test", 10))
@@ -118,6 +141,12 @@ HTTP_URL_ROUNDS = 4  # at most this many variants per training URL
 B4_ORIGINS = (("deserialization", "b4-deser", "b4_deser"), ("cmdi", "b4-cmdi", "b4_cmdi"),
               ("log4shell", "b4-log4shell", "b4_log4shell"))
 B4_LOCATIONS = {"deserialization": {"cookie": 40, "body-raw": 25, "body-form": 20, "header": 15}}
+# Step B5: (type in meta.b5_type, origin, switch) and the locations of each type.
+B5_ORIGINS = (("ua", "b5-ua", "b5_ua"), ("headers", "b5-headers", "b5_headers"),
+              ("text", "b5-text", "b5_text"), ("quote", "b5-quote", "b5_quote"))
+B5_LOCATIONS = {"ua": {"header": 1}, "headers": {"header": 1},
+                "text": {"query": 50, "body-form": 30, "cookie": 20},
+                "quote": {"query": 45, "body-form": 30, "cookie": 15, "body-json": 10}}
 
 
 def split_of(key: str) -> str:
@@ -180,6 +209,39 @@ def make_b4_check_set(carriers, b4_values, types, rng, counts):
                         "site": site, "attack_type": t, "value_id": v["value_id"],
                         "injected": info, "fields": new})
         counts[f"b4_check_requests:{t}"] = len(b4_values[t]["val"])
+    return out
+
+
+def load_b5_values(path, counts):
+    """B5 values with label 0 per type and split: {type: {split: [value records]}}."""
+    out = {t: {name: [] for name, _ in SPLITS} for t, _, _ in B5_ORIGINS}
+    for v in cf.read_jsonl(path):
+        t = v["meta"]["b5_type"]
+        if v["label"] != 0 or t not in out:
+            counts[f"b5_values_skipped:{t}"] += 1
+            continue
+        out[t][v["meta"]["split"]].append(v)
+    for t in out:
+        for name, vals in out[t].items():
+            counts[f"b5_values_{name}:{t}"] = len(vals)
+    return out
+
+
+def make_b5_check_set(carriers, b5_values, types, rng, counts):
+    """One normal validation-site request per val-split B5 value, with the value in one field
+    (for reporting only: a score above the validation threshold is a false alarm)."""
+    out = []
+    for t in types:
+        for v in b5_values[t]["val"]:
+            sid, site, fields = rng.choice(carriers)
+            new, info = place(fields, weighted(rng, B5_LOCATIONS[t]), v["value"], rng,
+                              header_name=v["meta"].get("header") or "User-Agent",
+                              new_name=rng.choice(NEW_NAMES))
+            counts[f"b5_check_location:{t}:{info['location']}"] += 1
+            out.append({"request_id": f"{sid}+{v['value_id']}", "kind": "normal", "label": 0,
+                        "site": site, "attack_type": None, "b5_type": t,
+                        "value_id": v["value_id"], "injected": info, "fields": new})
+        counts[f"b5_check_requests:{t}"] = len(b5_values[t]["val"])
     return out
 
 
@@ -459,12 +521,18 @@ def main():
                     help="step B4: train-split cmdi values added as attack fields")
     ap.add_argument("--b4-log4shell", type=int, default=0,
                     help="step B4: train-split log4shell values added as attack fields")
+    for _, origin, key in B5_ORIGINS:
+        ap.add_argument(f"--{origin}", dest=key, type=int, default=0,
+                        help=f"step B5: train-split {origin[3:]} values added as normal fields")
     ap.add_argument("--version", choices=sorted(VERSIONS), default="v3",
-                    help="defaults of a version (v4: B1 fixes, B4 cmdi and log4shell)")
+                    help="defaults of a version (v4: B1 fixes, B4 cmdi and log4shell; v5: v4 "
+                         "and B5)")
     ap.set_defaults(**VERSIONS[ap.parse_known_args()[0].version])
     args = ap.parse_args()
     b4_on = [(t, origin, getattr(args, key)) for t, origin, key in B4_ORIGINS if getattr(args, key)]
-    for p in (LEGIT_FIELDS, VALUES) + ((B4_VALUES,) if b4_on else ()):
+    b5_on = [(t, origin, getattr(args, key)) for t, origin, key in B5_ORIGINS if getattr(args, key)]
+    for p in (LEGIT_FIELDS, VALUES) + ((B4_VALUES,) if b4_on else ()) + \
+            ((B5_VALUES,) if b5_on else ()):
         if not p.exists():
             sys.exit(f"missing {cf.rel(p)}")
     out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
@@ -665,19 +733,51 @@ def main():
         new = [(b4, b4_occ, j) for j in range(len(b4))]
         irng.shuffle(new)
         rows = insert_rows(rows, new, irng)
+    # Step B5: new normal fields, one generator per origin, put in after all rows above are in
+    # their final order (with one more generator).
+    b5, b5_values, b5_locations = [], None, collections.Counter()
+    if b5_on:
+        b5_values = load_b5_values(B5_VALUES, counts)
+        attack_keys = {hashlib.blake2b(f"{t[0]}\0{t[1]}".encode("utf-8", "surrogatepass"),
+                                       digest_size=8).digest() for t in b4}
+
+        def add_b5(loc, value, origin, value_id):
+            key = hashlib.blake2b(f"{loc}\0{value}".encode("utf-8", "surrogatepass"),
+                                  digest_size=8).digest()
+            if key in index or key in attack_keys or len(value.strip()) < 3:
+                counts[f"{origin}_already_present"] += 1
+                return
+            index[key] = None
+            b5.append((loc, value, 0, None, origin, value_id))
+            counts[f"{origin}_fields"] += 1
+            b5_locations[f"{origin}:{loc}"] += 1
+
+        for b5_type, origin, limit in b5_on:
+            grng = random.Random(f"{args.seed}-training-set-b5-{origin}")
+            chosen = b5_values[b5_type]["train"][:limit]
+            counts[f"{origin}_values"] = len(chosen)
+            for v in chosen:
+                add_b5(weighted(grng, B5_LOCATIONS[b5_type]), v["value"], origin, v["value_id"])
+        irng = random.Random(f"{args.seed}-training-set-b5")
+        b5_occ = [1] * len(b5)
+        new = [(b5, b5_occ, j) for j in range(len(b5))]
+        irng.shuffle(new)
+        rows = insert_rows(rows, new, irng)
     del index
     labels = (collections.Counter(t[2] for t in train) + collections.Counter(t[2] for t in extra)
-              + collections.Counter(t[2] for t in b1) + collections.Counter(t[2] for t in b4))
+              + collections.Counter(t[2] for t in b1) + collections.Counter(t[2] for t in b4)
+              + collections.Counter(t[2] for t in b5))
     types = (collections.Counter(t[3] for t in train if t[2] == 1)
              + collections.Counter(t[3] for t in b4))
     origins = (collections.Counter(t[4] for t in train) + collections.Counter(t[4] for t in extra)
-               + collections.Counter(t[4] for t in b1) + collections.Counter(t[4] for t in b4))
+               + collections.Counter(t[4] for t in b1) + collections.Counter(t[4] for t in b4)
+               + collections.Counter(t[4] for t in b5))
     with cf.JsonlWriter(out_dir / "train-fields.jsonl.gz", lambda r: None) as w:
         for table, occ, i in rows:
             loc, value, label, attack_type, origin, value_id = table[i]
             w.write({"location": loc, "value": value, "label": label, "attack_type": attack_type,
                      "origin": origin, "value_id": value_id, "count": occ[i]})
-    del train, occurrences, extra, extra_occ, b1, b1_occ, b4, rows
+    del train, occurrences, extra, extra_occ, b1, b1_occ, b4, b5, rows
     print(f"train: {dict(labels)}")
 
     for split in ("val", "test"):
@@ -694,6 +794,13 @@ def main():
             for r in reqs:
                 w.write(r)
         print(f"b4 check set: {len(reqs):,} requests")
+    if b5_on:  # step B5 check set: its own generator, after validation and test are final
+        reqs = make_b5_check_set(carriers["val"].items, b5_values, [t for t, _, _ in b5_on],
+                                 random.Random(f"{args.seed}-training-set-b5-check"), counts)
+        with cf.JsonlWriter(out_dir / "b5-check-requests.jsonl.gz", lambda r: None) as w:
+            for r in reqs:
+                w.write(r)
+        print(f"b5 check set: {len(reqs):,} requests")
     notes, extra_manifest = [], {}
     if b4_on:
         notes = ["Step B4 attack fields (origins b4-deser, b4-cmdi, b4-log4shell; off by "
@@ -707,9 +814,20 @@ def main():
                                                  LOCATION_WEIGHTS.get(t, GENERIC)
                                                  for t, _, _ in b4_on}}
 
+    if b5_on:
+        notes.append("Step B5 normal fields (origins b5-ua, b5-headers, b5-text, b5-quote; off by "
+                     "default) come from the train split of the B5 values file, once each, use "
+                     "one random generator per origin and are put in with one more generator "
+                     "after all other rows are in their final order; without them the rows are "
+                     "those of the build without B5. b5-check-requests.jsonl.gz: one val-split "
+                     "B5 value per normal validation-site request, for reporting only.")
+        extra_manifest.update({"b5_locations": dict(b5_locations.most_common()),
+                               "b5_location_tables": {t: B5_LOCATIONS[t] for t, _, _ in b5_on}})
+
     cf.write_manifest(
         out_dir, script=Path(__file__),
-        inputs=[LEGIT_FIELDS, VALUES] + ([B4_VALUES] if b4_on else []), counts=dict(counts),
+        inputs=[LEGIT_FIELDS, VALUES] + ([B4_VALUES] if b4_on else [])
+        + ([B5_VALUES] if b5_on else []), counts=dict(counts),
         labels=dict(labels), attack_types=dict(types),
         decoding="values as in the inputs (one decoding pass); features decode more later",
         notes=["Sites and attack-value skeletons are split 80/10/10 by a keyed BLAKE2b hash.",

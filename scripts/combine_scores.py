@@ -26,8 +26,14 @@ only when it is not clearly worse than v4 on validation and on the injected test
 false alarms); among the kept ones, the best validation detection wins, then the lowest
 injected-test false alarms.
 
+Other runs (step B5): --linear gives the seed run of the linear model (its models.joblib and
+manifest.json; "v4" in the output is then this linear model), --cnn-runs the CNN runs and --set
+the training set of the validation and injected-test requests.
+
 Run from the repository root, with a memory limit (README):
     .venv/bin/python -I scripts/combine_scores.py [--seeds 2026 2027 2028] [--sources all]
+    .venv/bin/python -I scripts/combine_scores.py --linear seeds-v5 --cnn-runs cnn-v5 \
+        --set training-set-v5 --name v5-cnn-combo
 """
 
 from __future__ import annotations
@@ -261,10 +267,10 @@ def score_source(source, v4_models, cnn_models, pt, pool, thresholds, batch_fiel
 
 # ---------------------------------------------------------------------------
 
-def load_cnn(seeds, device):
+def load_cnn(seeds, device, runs=CNN_RUNS):
     import cnn_model as cm
     out, inputs = {}, []
-    for run in CNN_RUNS:
+    for run in runs:
         folder = mf.MODEL_DIR / run
         man = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
         for s in man["seeds"]:
@@ -324,9 +330,10 @@ def compare(results, base5):
     return effects, means
 
 
-def seeds_v4_values():
-    """{(source, variant, metric): {seed: value}} of seeds-v4 (5 seeds), option C, distinct."""
-    res = json.loads((mf.MODEL_DIR / "seeds-v4" / "manifest.json").read_text(
+def seeds_v4_values(linear="seeds-v4"):
+    """{(source, variant, metric): {seed: value}} of a linear seed run (seeds-v4: 5 seeds),
+    option C, distinct."""
+    res = json.loads((mf.MODEL_DIR / linear / "manifest.json").read_text(
         encoding="utf-8"))["results"]
     out = {}
     for _, source, variant in SETS:
@@ -348,6 +355,9 @@ def main():
     ap.add_argument("--sources", nargs="+", default=["all"])
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--linear", default="seeds-v4", help="seed run of the linear model")
+    ap.add_argument("--cnn-runs", nargs="+", default=list(CNN_RUNS), help="CNN runs")
+    ap.add_argument("--set", default=V4["set"], help="training set (validation, injected test)")
     args = ap.parse_args()
     import cnn_data as cd
     import torch
@@ -357,14 +367,14 @@ def main():
     seeds = list(dict.fromkeys(args.seeds))
     sources = (em.TEST_SOURCES if args.sources == ["all"] else
                [] if args.sources == ["none"] else args.sources)
-    set_dir = mf.MODEL_DIR / V4["set"]
+    set_dir = mf.MODEL_DIR / args.set
     out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
     t0, times = time.time(), {}
-    v4_path = mf.MODEL_DIR / "seeds-v4" / "models.joblib"
+    v4_path = mf.MODEL_DIR / args.linear / "models.joblib"
     bundle = joblib.load(v4_path)  # made by seed_runs.py in this repository
     by_seed = {m["seed"]: m for m in bundle["models"]}
     v4_models = [by_seed[s]["model"] for s in seeds]
-    cnn_models, cnn_inputs = load_cnn(seeds, device)
+    cnn_models, cnn_inputs = load_cnn(seeds, device, args.cnn_runs)
 
     results = {c: {} for c in COMBOS}
     checks = {}
@@ -424,7 +434,7 @@ def main():
             print(f"{source}: {times[source]} s", flush=True)
     times["total"] = round(time.time() - t0)
 
-    base5 = seeds_v4_values()
+    base5 = seeds_v4_values(args.linear)
     effects, means = compare(results, base5)
     decision = decide({c: effects[c] for c in CANDIDATES}, means)
     # Check: v4 alone in this run gives the results of seeds-v4.
@@ -434,9 +444,9 @@ def main():
         diffs += [[source, variant, m, s, v[s], mine[s]] for s in mine if s in v and mine[s] != v[s]]
     checks["v4_equals_seeds_v4"] = {"different": diffs[:20], "count": len(diffs)}
 
-    inputs = [v4_path] + cnn_inputs + [mf.MODEL_DIR / r / "manifest.json" for r in CNN_RUNS]
+    inputs = [v4_path] + cnn_inputs + [mf.MODEL_DIR / r / "manifest.json" for r in args.cnn_runs]
     inputs += [set_dir / "val-requests.jsonl.gz", set_dir / "test-requests.jsonl.gz",
-               mf.MODEL_DIR / "seeds-v4" / "manifest.json"]
+               mf.MODEL_DIR / args.linear / "manifest.json"]
     for source in sources:
         inputs += [cf.COMMON_DIR / f"{source}-v1" / "requests.jsonl.gz",
                    cf.COMMON_DIR / f"{source}-fields-v1" / "fields.jsonl.gz"]
@@ -453,7 +463,8 @@ def main():
                "detection, then lowest injected-test false alarms.",
                "Validation cannot see false alarms that come from normal values of other sites.",
                "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only."],
-        extra={"seeds": seeds, "combinations": list(COMBOS), "candidates": list(CANDIDATES),
+        extra={"linear": args.linear, "cnn_runs": args.cnn_runs, "set": args.set,
+               "seeds": seeds, "combinations": list(COMBOS), "candidates": list(CANDIDATES),
                "thresholds": {str(s): th for s, th in zip(seeds, thresholds)},
                "decision": decision, "checks": checks, "means": means, "effects": effects,
                "seconds": times,

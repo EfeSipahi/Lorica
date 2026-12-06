@@ -371,6 +371,71 @@ $C --name b4-vs-b1-request --method request --runs b4-deser b4-cmdi b4-log4shell
 
 The results are in [step B4](model-results.md#step-b4-attack-data-for-deserialization-cmdi-and-log4shell).
 
+### Fix runs with normal data (step B5)
+
+Step B5 adds new normal (label 0) rows of four kinds. The error analysis of v4 (ECML) and of the
+character CNN ([CNN model](cnn-model.md)) showed false alarms on normal values that the
+open-appsec training traffic does not have. `scripts/normal_values.py` makes the values from
+public knowledge of the formats (it reads no file) and writes them to
+`data/processed/common/b5-normal-values-v1/` (git keeps the manifest):
+
+- `ua`: User-Agent strings of many formats and versions: desktop and mobile browsers from old to
+  new (Firefox, Chrome, Internet Explorer / Trident, Edge, Safari, Opera, Konqueror, text
+  browsers, Android and iOS web views), crawlers and link-preview agents, and CMS and HTTP-library
+  clients (`WordPress/<v>; <url>`, curl, Wget, python-requests, Java, Go-http-client, okhttp, …).
+  Never a scanner or attack-tool agent (sqlmap, Nikto, Nmap, Acunetix, …; a test checks this).
+- `headers`: `Pragma` and `Cache-Control` directives of RFC 9111 (also extension directives with
+  a token or a quoted string), and standard request headers that the B1 values do not have:
+  `Forwarded` (RFC 7239), `Keep-Alive`, `Priority`, `Sec-Fetch-*`, client hints (`Sec-CH-UA` with
+  its GREASE brands such as `"Not)A;Brand"`), CORS preflight, WebSocket and Trace Context headers.
+  No B1 value is made again.
+- `text`: names, words, search phrases, addresses and cities with accented letters (Spanish,
+  Turkish, German, French, Portuguese, Italian, Polish, Czech, Nordic), as raw UTF-8, as
+  percent-encoded UTF-8 and as percent-encoded Latin-1.
+- `quote`: short values with an apostrophe or a backslash: names (`O'Brien`, `d'Arc`), words
+  (`don't`, `l'école`), sizes, Windows paths and accounts (`C:\Users\…`, `CORP\alice`) and escaped
+  text (`\n`, `\"`).
+
+Hosts are only the reserved example domains and the documentation addresses, also in crawler and
+WordPress strings. A value is removed when it has the same text or skeleton as an attack value
+(overlap-v1 label 1, or a B4 value), or as a field of one of the six test sets (any label). The
+values are split 80/10/10 by the keyed skeleton hash; training uses the train split, and the val
+split goes into a check set of normal validation-site requests (`b5-check-requests.jsonl.gz`,
+reporting only). Important: the four kinds were chosen from the error analysis of test-set false
+alarms (ECML, CSIC, ModSec-WP, ATRDF). The values come from public knowledge and the overlap
+removal makes sure that no test value is copied, but the test-set gains are optimistic.
+
+`build_training_set.py` takes them with `--b5-ua`, `--b5-headers`, `--b5-text` and `--b5-quote`
+(the largest number of train-split values; default 0, so v4 does not change). The new rows use
+their own random generators and are put in after all other rows, so the other rows and the
+validation and test requests stay those of v4. `--version v5` is v4 with all four. The seed-run
+preset `v5` is the v4 setting on `training-set-v5`. Decision rule, set before the run: B5 is kept
+if it is not clearly worse than v4 on validation and on the injected test (detection and false
+alarms, the clear rule).
+
+```bash
+.venv/bin/python -I scripts/normal_values.py                      # 2.5 minutes
+.venv/bin/python -I scripts/build_training_set.py --version v5
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v5
+.venv/bin/python -I scripts/seed_runs.py --preset v5
+C=".venv/bin/python -I scripts/compare_ablations.py --base seeds-v4"
+$C --name v5-vs-v4 --runs seeds-v5
+$C --name v5-vs-v4-request --method request --runs seeds-v5
+.venv/bin/python -I scripts/check_set_scores.py --set training-set-v5 --name b5-check-set \
+  --check-file b5-check-requests.jsonl.gz --runs seeds-v4 seeds-v5
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v5
+.venv/bin/python -I scripts/cnn_train.py --set training-set-v5 --seeds 2026 2027 2028 --name cnn-v5
+.venv/bin/python -I scripts/cnn_compare.py --runs cnn-v5 --base cnn-v1 cnn-v1-seeds \
+  --name cnn-v5-vs-v1
+.venv/bin/python -I scripts/combine_scores.py --linear seeds-v5 --cnn-runs cnn-v5 \
+  --set training-set-v5 --name v5-cnn-combo
+```
+
+The results are in [model results](model-results.md#step-b5-more-varied-normal-values) and
+[CNN model](cnn-model.md#cnn-on-training-set-v5). Decision: B5 is kept (no clear change on
+validation and on the injected test), so v5 is the main linear setting. No single `baseline-v5`
+model is trained yet (`seed_runs.py --preset v5` has no baseline check).
+
 ### Scoring runs (steps B2 and B3)
 
 A change of the scoring needs no training. `scripts/scoring_runs.py` loads the 5 seed models of

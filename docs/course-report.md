@@ -629,6 +629,23 @@ form body (14.9%). Most top values are short random strings: at most 7.0% look l
 (a lower weight for 1-grams, normal header directives, normal words that hold attack words) must
 be tested on validation.
 
+### 7.9 Step B5: more varied normal values
+
+Both v4 and the character CNN gave false alarms on normal values that the open-appsec training
+traffic does not have. Step B5 adds 52,862 normal training rows made from public knowledge: old and
+rare User-Agents (no scanner agents), `Pragma` and `Cache-Control` directives, accented text (raw
+and percent-encoded) and short values with an apostrophe or a backslash. Values that a test set or
+an attack list has (same text or skeleton) are removed. The value kinds came from the test-set
+error analysis, so the test-set gains are optimistic.
+
+By the rule set before the runs (not clearly worse on validation and on the injected test), B5 is
+kept, and v5 replaces v4 as the main linear setting. With 5 seeds, v5 changes nothing clearly on
+validation (98.79% / 0.92% against 98.70% / 1.05%) or on the injected test, and lowers the ECML
+false alarms (12.87% → 11.72%, clear) and raises the CSIC AUC (0.61 → 0.71, clear). On normal
+requests with unseen B5 values, v4 marks 46.6% of the apostrophe and backslash values, v5 1.8%. The
+CNN trained on v5 (3 seeds) has low false alarms on other sites in every seed (ModSec-WP 3.3–5.5%
+instead of 3.4–50.7%), but its injected-test false alarms rose in 2 of 3 seeds (0.47% → 0.96%).
+
 ## 8. Discussion
 
 ### 8.1 False alarms against detection
@@ -711,8 +728,9 @@ Future work:
 4. **A non-linear model.** A first character CNN on the GPU (cnn-v1, `docs/cnn-model.md`)
    finds clearly more on ATRDF (38.9% → 56.4%) and SR-BH X-WAD (44.9% → 59.2%), but each
    seed marks some frequent unseen normal values as attacks, so its test-set false alarms
-   rise (ModSec-WP 0.5% → 19.3%). More varied normal training data, and v4 combined with
-   the CNN, come next.
+   rise (ModSec-WP 0.5% → 19.3%). With the B5 normal values (Section 7.9) these false
+   alarms are low in every seed; the CNN needs more seeds and a check of its injected-test
+   false alarms before it can replace or join the linear model.
 5. **Better data:** more varied normal header values in validation, normal profiles per parameter
    (CSIC), parameter names as inputs (NoSQL `$ne`), and real traffic from Biblio-US17.
 6. **Combine with a rule WAF:** open-appsec and Lorica find different attacks; an alarm when either

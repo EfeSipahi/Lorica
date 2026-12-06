@@ -14,6 +14,10 @@ values (step B1), and inert cmdi and log4shell samples as attack values (step B4
 compared by the mean and the range over the seeds. v4 keeps the threshold method "distinct": the
 method "request", also with `${` values scored in parts, gave no v4.1 (more injected-test false
 alarms). An error analysis of the 13% ECML false alarms lists fixes to test on validation.
+Step B5 adds more varied normal values (old and rare User-Agents, `Pragma` and `Cache-Control`
+directives, accented text, short values with `'` or `\`); it is kept by its rule, so v5 (v4 + B5)
+is now the main linear setting (5 seeds; a single final `baseline-v5` model is not made yet). The
+value kinds came from test-set error analysis, so the test-set gains are optimistic.
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
@@ -127,6 +131,18 @@ scores of `evaluate_model.py` (about 2 minutes):
 .venv/bin/python -I scripts/compare_ablations.py --name v4-request-vs-distinct --base seeds-v4 \
   --runs seeds-v4 b3-split-jndi-v4 --run-method request
 .venv/bin/python -I scripts/ecml_false_alarms.py --model baseline-v4
+```
+
+Step B5 (normal values, `training-set-v5`, seed runs and the CNN on v5; the commands with their
+order are in [fix runs with normal data](docs/model-plan.md#fix-runs-with-normal-data-step-b5)):
+
+```bash
+.venv/bin/python -I scripts/normal_values.py
+.venv/bin/python -I scripts/build_training_set.py --version v5
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v5
+.venv/bin/python -I scripts/seed_runs.py --preset v5
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v5
+.venv/bin/python -I scripts/cnn_train.py --set training-set-v5 --seeds 2026 2027 2028 --name cnn-v5
 ```
 
 Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.
