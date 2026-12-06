@@ -708,8 +708,11 @@ Future work:
 2. **The ECML false-alarm fixes** of Section 7.8, each tested on validation.
 3. **An allow-list per site** for real serialized objects in normal traffic, learned from that
    site's normal requests, for the deserialization rule.
-4. **A non-linear model,** such as gradient boosting or a character CNN on the GPU, to learn
-   combinations of n-grams.
+4. **A non-linear model.** A first character CNN on the GPU (cnn-v1, `docs/cnn-model.md`)
+   finds clearly more on ATRDF (38.9% → 56.4%) and SR-BH X-WAD (44.9% → 59.2%), but each
+   seed marks some frequent unseen normal values as attacks, so its test-set false alarms
+   rise (ModSec-WP 0.5% → 19.3%). More varied normal training data, and v4 combined with
+   the CNN, come next.
 5. **Better data:** more varied normal header values in validation, normal profiles per parameter
    (CSIC), parameter names as inputs (NoSQL `$ne`), and real traffic from Biblio-US17.
 6. **Combine with a rule WAF:** open-appsec and Lorica find different attacks; an alarm when either

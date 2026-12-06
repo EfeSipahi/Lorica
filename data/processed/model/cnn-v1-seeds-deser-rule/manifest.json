@@ -1,0 +1,986 @@
+{
+  "script": "scripts/cnn_rules.py",
+  "script_sha256": "80550bd02ef5b1b94d3aac7ac365577ff8b6a9bfb6154dd084a15d489a066758",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/cnn-v1-seeds/manifest.json",
+      "bytes": 86390,
+      "sha256": "e48bea998ffc4dda4106d307851ed529d080203727e1caedf9b61db740d1f1dd"
+    },
+    {
+      "path": "scripts/deser_rules.py",
+      "bytes": 18906,
+      "sha256": "f5972f293fabf9ab12d2376b81432b63690785fc6251da7712d7d74ab60f3644"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2027/eval/scores-csic-2010.jsonl.gz",
+      "bytes": 382603,
+      "sha256": "322450597da1be7392a61b71dd9a622e6d5495784c814c6b7c734fba68e263c9"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2027/eval/scores-srbh-2020.jsonl.gz",
+      "bytes": 11727714,
+      "sha256": "1bff04a278695c0030ed6b34dd18354124fd207aa617a4b02abee71a8daa28cd"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2027/eval/scores-ecml-pkdd-2007.jsonl.gz",
+      "bytes": 730403,
+      "sha256": "7a7f85a913f33f93c64d9fa794ceab8a7f906e24e85bc064aa1259c9589c5a38"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2027/eval/scores-modsec-wp.jsonl.gz",
+      "bytes": 347554,
+      "sha256": "23be1263b56017e0c5265008c0a0674d7183109986f29c719f367bd09d25e4bf"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2027/eval/scores-atrdf.jsonl.gz",
+      "bytes": 3879127,
+      "sha256": "7f004a9218645aacf6acb433d6134e0ef9ca4c6bc41cf351f2a58416608de224"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2027/eval/scores-modsec-logs.jsonl.gz",
+      "bytes": 620683,
+      "sha256": "c534d38e8a3914e1c3cbf12219baaf483fa8174e2d55cad2ecb2859969e18e96"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2028/eval/scores-csic-2010.jsonl.gz",
+      "bytes": 550351,
+      "sha256": "c7cd940826ab42b37d5cca386cfe9bedbfb5e257228cf199b21c061853a85599"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2028/eval/scores-srbh-2020.jsonl.gz",
+      "bytes": 11165703,
+      "sha256": "d710f9fc838d6e4fcec8d64141aebe67fa7234c604b079ddda20887321da8151"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2028/eval/scores-ecml-pkdd-2007.jsonl.gz",
+      "bytes": 623206,
+      "sha256": "127cfe2d2029015b83a35a95c3c7c5960fb388862ea088f7cec12e80c07bfe5c"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2028/eval/scores-modsec-wp.jsonl.gz",
+      "bytes": 353028,
+      "sha256": "6d008f7e8067c5ff2a5271155dc50eba3438772b76e3b62a8b541c08ffeca2a9"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2028/eval/scores-atrdf.jsonl.gz",
+      "bytes": 5167861,
+      "sha256": "9ecddd8624a8d4fe27a7bfbe27120a4d7694fa99974376b7f0be27986d39ac7a"
+    },
+    {
+      "path": "data/processed/model/cnn-v1-seeds-scores/seed-2028/eval/scores-modsec-logs.jsonl.gz",
+      "bytes": 620423,
+      "sha256": "63004afc8e00474beb840cab64f0e0528414a145d95abf9dbf82843626870003"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "seeds": 2
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "deser_rules.evaluate_source() with the CNN scores: rule alone, model alone, model OR rule, model OR rule OR path rule; option C, validation threshold (method distinct) of each seed.",
+    "Test sets never set a threshold."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-06T12:45:06+00:00",
+  "run": "cnn-v1-seeds",
+  "rule_version": 1,
+  "method": "distinct",
+  "thresholds_C": {
+    "2027": 4.5154500007629395,
+    "2028": 4.158012866973877
+  },
+  "results": {
+    "2027": {
+      "csic-2010": {
+        "original": {
+          "requests": {
+            "normal": 72000,
+            "attack": 25065
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.182,
+            "false_alarms": 0.0018
+          },
+          "model_or_rule": {
+            "detection": 0.182,
+            "false_alarms": 0.0018
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.2315,
+            "false_alarms": 0.0018
+          },
+          "per_attack_type": {
+            "(none)": {
+              "n": 25065,
+              "model": 0.182,
+              "rule": 0.0,
+              "model_or_rule": 0.182
+            }
+          },
+          "alarms": {},
+          "observations": {
+            "label 0: pickle not-parsed": 5
+          }
+        },
+        "seconds": 12
+      },
+      "srbh-2020": {
+        "original": {
+          "requests": {
+            "normal": 525193,
+            "attack": 382620
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.6541,
+            "false_alarms": 0.1181
+          },
+          "model_or_rule": {
+            "detection": 0.6541,
+            "false_alarms": 0.1181
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.6606,
+            "false_alarms": 0.1187
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 22013,
+              "model": 0.948,
+              "rule": 0.0,
+              "model_or_rule": 0.948
+            },
+            "crlf": {
+              "n": 19738,
+              "model": 0.1681,
+              "rule": 0.0,
+              "model_or_rule": 0.1681
+            },
+            "other": {
+              "n": 76653,
+              "model": 0.0834,
+              "rule": 0.0,
+              "model_or_rule": 0.0834
+            },
+            "path-traversal": {
+              "n": 20992,
+              "model": 0.9364,
+              "rule": 0.0,
+              "model_or_rule": 0.9364
+            },
+            "sqli": {
+              "n": 250311,
+              "model": 0.8231,
+              "rule": 0.0,
+              "model_or_rule": 0.8231
+            }
+          },
+          "alarms": {},
+          "observations": {
+            "label 0: pickle not-parsed": 1
+          }
+        },
+        "x-wad": {
+          "requests": {
+            "normal": 399190,
+            "attack": 508623
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.5938,
+            "false_alarms": 0.0256
+          },
+          "model_or_rule": {
+            "detection": 0.5938,
+            "false_alarms": 0.0256
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.5988,
+            "false_alarms": 0.0264
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 22013,
+              "model": 0.948,
+              "rule": 0.0,
+              "model_or_rule": 0.948
+            },
+            "crlf": {
+              "n": 19738,
+              "model": 0.1681,
+              "rule": 0.0,
+              "model_or_rule": 0.1681
+            },
+            "other": {
+              "n": 76653,
+              "model": 0.0834,
+              "rule": 0.0,
+              "model_or_rule": 0.0834
+            },
+            "path-traversal": {
+              "n": 20992,
+              "model": 0.9364,
+              "rule": 0.0,
+              "model_or_rule": 0.9364
+            },
+            "sqli": {
+              "n": 250311,
+              "model": 0.8231,
+              "rule": 0.0,
+              "model_or_rule": 0.8231
+            },
+            "x-wad": {
+              "n": 126003,
+              "model": 0.4109,
+              "rule": 0.0,
+              "model_or_rule": 0.4109
+            }
+          },
+          "alarms": {},
+          "observations": {
+            "label 0: pickle not-parsed": 1
+          }
+        },
+        "seconds": 70
+      },
+      "ecml-pkdd-2007": {
+        "original": {
+          "requests": {
+            "normal": 35006,
+            "attack": 15110
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.8856,
+            "false_alarms": 0.1047
+          },
+          "model_or_rule": {
+            "detection": 0.8856,
+            "false_alarms": 0.1047
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.8884,
+            "false_alarms": 0.1279
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 2302,
+              "model": 0.8936,
+              "rule": 0.0,
+              "model_or_rule": 0.8936
+            },
+            "ldapi": {
+              "n": 2279,
+              "model": 0.7648,
+              "rule": 0.0,
+              "model_or_rule": 0.7648
+            },
+            "path-traversal": {
+              "n": 2295,
+              "model": 0.8749,
+              "rule": 0.0,
+              "model_or_rule": 0.8749
+            },
+            "sqli": {
+              "n": 2274,
+              "model": 0.9573,
+              "rule": 0.0,
+              "model_or_rule": 0.9573
+            },
+            "ssi": {
+              "n": 1856,
+              "model": 0.9871,
+              "rule": 0.0,
+              "model_or_rule": 0.9871
+            },
+            "xpathi": {
+              "n": 2279,
+              "model": 0.7679,
+              "rule": 0.0,
+              "model_or_rule": 0.7679
+            },
+            "xss": {
+              "n": 1825,
+              "model": 0.9945,
+              "rule": 0.0,
+              "model_or_rule": 0.9945
+            }
+          },
+          "alarms": {},
+          "observations": {
+            "label 1: pickle not-parsed": 1
+          }
+        },
+        "seconds": 20
+      },
+      "modsec-wp": {
+        "original": {
+          "requests": {
+            "normal": 9125,
+            "attack": 18561
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.9469,
+            "false_alarms": 0.0336
+          },
+          "model_or_rule": {
+            "detection": 0.9469,
+            "false_alarms": 0.0336
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.9469,
+            "false_alarms": 0.0338
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 1257,
+              "model": 0.6293,
+              "rule": 0.0,
+              "model_or_rule": 0.6293
+            },
+            "other": {
+              "n": 1892,
+              "model": 0.9345,
+              "rule": 0.0,
+              "model_or_rule": 0.9345
+            },
+            "path-traversal": {
+              "n": 1006,
+              "model": 0.9811,
+              "rule": 0.0,
+              "model_or_rule": 0.9811
+            },
+            "sqli": {
+              "n": 12820,
+              "model": 0.9881,
+              "rule": 0.0,
+              "model_or_rule": 0.9881
+            },
+            "xss": {
+              "n": 1586,
+              "model": 0.8588,
+              "rule": 0.0,
+              "model_or_rule": 0.8588
+            }
+          },
+          "alarms": {},
+          "observations": {}
+        },
+        "seconds": 2
+      },
+      "atrdf": {
+        "original": {
+          "requests": {
+            "normal": 391747,
+            "attack": 67302
+          },
+          "rule": {
+            "detection": 0.2068,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.5679,
+            "false_alarms": 0.0279
+          },
+          "model_or_rule": {
+            "detection": 0.7686,
+            "false_alarms": 0.0279
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.7686,
+            "false_alarms": 0.0279
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 6977,
+              "model": 1.0,
+              "rule": 0.0,
+              "model_or_rule": 1.0
+            },
+            "crlf": {
+              "n": 7142,
+              "model": 0.0319,
+              "rule": 0.0,
+              "model_or_rule": 0.0319
+            },
+            "log4shell": {
+              "n": 6862,
+              "model": 0.5774,
+              "rule": 0.0,
+              "model_or_rule": 0.5774
+            },
+            "other": {
+              "n": 13954,
+              "model": 0.031,
+              "rule": 0.9976,
+              "model_or_rule": 0.9991
+            },
+            "path-traversal": {
+              "n": 7041,
+              "model": 1.0,
+              "rule": 0.0,
+              "model_or_rule": 1.0
+            },
+            "sqli": {
+              "n": 13974,
+              "model": 0.9811,
+              "rule": 0.0,
+              "model_or_rule": 0.9811
+            },
+            "xss": {
+              "n": 11352,
+              "model": 0.5172,
+              "rule": 0.0,
+              "model_or_rule": 0.5172
+            }
+          },
+          "alarms": {
+            "label 1: pickle / protocol-4 global+call / base64 / cookie": 13921
+          },
+          "observations": {
+            "label 0: pickle not-parsed": 61,
+            "label 1: pickle alarm": 13921,
+            "label 1: pickle not-parsed": 8
+          }
+        },
+        "seconds": 72
+      },
+      "modsec-logs": {
+        "body logged": {
+          "requests": {
+            "normal": 0,
+            "attack": 59344
+          },
+          "rule": {
+            "detection": 0.0003,
+            "false_alarms": null
+          },
+          "model": {
+            "detection": 0.2308,
+            "false_alarms": null
+          },
+          "model_or_rule": {
+            "detection": 0.231,
+            "false_alarms": null
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.913,
+            "false_alarms": null
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 5018,
+              "model": 0.6401,
+              "rule": 0.0032,
+              "model_or_rule": 0.6417
+            },
+            "other": {
+              "n": 50613,
+              "model": 0.147,
+              "rule": 0.0,
+              "model_or_rule": 0.147
+            },
+            "path-traversal": {
+              "n": 1654,
+              "model": 0.76,
+              "rule": 0.0024,
+              "model_or_rule": 0.76
+            },
+            "sqli": {
+              "n": 2804,
+              "model": 0.9208,
+              "rule": 0.0,
+              "model_or_rule": 0.9208
+            },
+            "xss": {
+              "n": 271,
+              "model": 0.7454,
+              "rule": 0.0148,
+              "model_or_rule": 0.7528
+            }
+          },
+          "alarms": {
+            "label 1: php / object / raw / body-form": 8,
+            "label 1: java / object classdesc / raw / body-form": 3,
+            "label 1: dotnet / binaryformatter header / base64 / body-form": 2,
+            "label 1: java / object classdesc / raw / body-raw": 2,
+            "label 1: java / object classdesc / hex / body-json": 2,
+            "label 1: php / object / raw / header": 1
+          },
+          "observations": {
+            "label 1: dotnet alarm": 2,
+            "label 1: java alarm": 7,
+            "label 1: php alarm": 9
+          }
+        },
+        "seconds": 4
+      }
+    },
+    "2028": {
+      "csic-2010": {
+        "original": {
+          "requests": {
+            "normal": 72000,
+            "attack": 25065
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.193,
+            "false_alarms": 0.0083
+          },
+          "model_or_rule": {
+            "detection": 0.193,
+            "false_alarms": 0.0083
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.2425,
+            "false_alarms": 0.0083
+          },
+          "per_attack_type": {
+            "(none)": {
+              "n": 25065,
+              "model": 0.193,
+              "rule": 0.0,
+              "model_or_rule": 0.193
+            }
+          },
+          "alarms": {},
+          "observations": {
+            "label 0: pickle not-parsed": 5
+          }
+        },
+        "seconds": 12
+      },
+      "srbh-2020": {
+        "original": {
+          "requests": {
+            "normal": 525193,
+            "attack": 382620
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.6153,
+            "false_alarms": 0.1118
+          },
+          "model_or_rule": {
+            "detection": 0.6153,
+            "false_alarms": 0.1118
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.6219,
+            "false_alarms": 0.1125
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 22013,
+              "model": 0.9252,
+              "rule": 0.0,
+              "model_or_rule": 0.9252
+            },
+            "crlf": {
+              "n": 19738,
+              "model": 0.1348,
+              "rule": 0.0,
+              "model_or_rule": 0.1348
+            },
+            "other": {
+              "n": 76653,
+              "model": 0.0819,
+              "rule": 0.0,
+              "model_or_rule": 0.0819
+            },
+            "path-traversal": {
+              "n": 20992,
+              "model": 0.9344,
+              "rule": 0.0,
+              "model_or_rule": 0.9344
+            },
+            "sqli": {
+              "n": 250311,
+              "model": 0.7685,
+              "rule": 0.0,
+              "model_or_rule": 0.7685
+            }
+          },
+          "alarms": {},
+          "observations": {
+            "label 0: pickle not-parsed": 1
+          }
+        },
+        "x-wad": {
+          "requests": {
+            "normal": 399190,
+            "attack": 508623
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.5714,
+            "false_alarms": 0.0088
+          },
+          "model_or_rule": {
+            "detection": 0.5714,
+            "false_alarms": 0.0088
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.5765,
+            "false_alarms": 0.0096
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 22013,
+              "model": 0.9252,
+              "rule": 0.0,
+              "model_or_rule": 0.9252
+            },
+            "crlf": {
+              "n": 19738,
+              "model": 0.1348,
+              "rule": 0.0,
+              "model_or_rule": 0.1348
+            },
+            "other": {
+              "n": 76653,
+              "model": 0.0819,
+              "rule": 0.0,
+              "model_or_rule": 0.0819
+            },
+            "path-traversal": {
+              "n": 20992,
+              "model": 0.9344,
+              "rule": 0.0,
+              "model_or_rule": 0.9344
+            },
+            "sqli": {
+              "n": 250311,
+              "model": 0.7685,
+              "rule": 0.0,
+              "model_or_rule": 0.7685
+            },
+            "x-wad": {
+              "n": 126003,
+              "model": 0.4382,
+              "rule": 0.0,
+              "model_or_rule": 0.4382
+            }
+          },
+          "alarms": {},
+          "observations": {
+            "label 0: pickle not-parsed": 1
+          }
+        },
+        "seconds": 69
+      },
+      "ecml-pkdd-2007": {
+        "original": {
+          "requests": {
+            "normal": 35006,
+            "attack": 15110
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.9306,
+            "false_alarms": 0.1365
+          },
+          "model_or_rule": {
+            "detection": 0.9306,
+            "false_alarms": 0.1365
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.9322,
+            "false_alarms": 0.159
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 2302,
+              "model": 0.8818,
+              "rule": 0.0,
+              "model_or_rule": 0.8818
+            },
+            "ldapi": {
+              "n": 2279,
+              "model": 0.8333,
+              "rule": 0.0,
+              "model_or_rule": 0.8333
+            },
+            "path-traversal": {
+              "n": 2295,
+              "model": 0.9407,
+              "rule": 0.0,
+              "model_or_rule": 0.9407
+            },
+            "sqli": {
+              "n": 2274,
+              "model": 0.9587,
+              "rule": 0.0,
+              "model_or_rule": 0.9587
+            },
+            "ssi": {
+              "n": 1856,
+              "model": 1.0,
+              "rule": 0.0,
+              "model_or_rule": 1.0
+            },
+            "xpathi": {
+              "n": 2279,
+              "model": 0.9285,
+              "rule": 0.0,
+              "model_or_rule": 0.9285
+            },
+            "xss": {
+              "n": 1825,
+              "model": 0.9978,
+              "rule": 0.0,
+              "model_or_rule": 0.9978
+            }
+          },
+          "alarms": {},
+          "observations": {
+            "label 1: pickle not-parsed": 1
+          }
+        },
+        "seconds": 19
+      },
+      "modsec-wp": {
+        "original": {
+          "requests": {
+            "normal": 9125,
+            "attack": 18561
+          },
+          "rule": {
+            "detection": 0.0,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.9507,
+            "false_alarms": 0.5066
+          },
+          "model_or_rule": {
+            "detection": 0.9507,
+            "false_alarms": 0.5066
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.9507,
+            "false_alarms": 0.5067
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 1257,
+              "model": 0.6905,
+              "rule": 0.0,
+              "model_or_rule": 0.6905
+            },
+            "other": {
+              "n": 1892,
+              "model": 0.9355,
+              "rule": 0.0,
+              "model_or_rule": 0.9355
+            },
+            "path-traversal": {
+              "n": 1006,
+              "model": 0.9781,
+              "rule": 0.0,
+              "model_or_rule": 0.9781
+            },
+            "sqli": {
+              "n": 12820,
+              "model": 0.9867,
+              "rule": 0.0,
+              "model_or_rule": 0.9867
+            },
+            "xss": {
+              "n": 1586,
+              "model": 0.8663,
+              "rule": 0.0,
+              "model_or_rule": 0.8663
+            }
+          },
+          "alarms": {},
+          "observations": {}
+        },
+        "seconds": 2
+      },
+      "atrdf": {
+        "original": {
+          "requests": {
+            "normal": 391747,
+            "attack": 67302
+          },
+          "rule": {
+            "detection": 0.2068,
+            "false_alarms": 0.0
+          },
+          "model": {
+            "detection": 0.5675,
+            "false_alarms": 0.0001
+          },
+          "model_or_rule": {
+            "detection": 0.7742,
+            "false_alarms": 0.0001
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.7742,
+            "false_alarms": 0.0001
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 6977,
+              "model": 1.0,
+              "rule": 0.0,
+              "model_or_rule": 1.0
+            },
+            "crlf": {
+              "n": 7142,
+              "model": 0.0038,
+              "rule": 0.0,
+              "model_or_rule": 0.0038
+            },
+            "log4shell": {
+              "n": 6862,
+              "model": 0.6973,
+              "rule": 0.0,
+              "model_or_rule": 0.6973
+            },
+            "other": {
+              "n": 13954,
+              "model": 0.0024,
+              "rule": 0.9976,
+              "model_or_rule": 0.9994
+            },
+            "path-traversal": {
+              "n": 7041,
+              "model": 1.0,
+              "rule": 0.0,
+              "model_or_rule": 1.0
+            },
+            "sqli": {
+              "n": 13974,
+              "model": 0.9754,
+              "rule": 0.0,
+              "model_or_rule": 0.9754
+            },
+            "xss": {
+              "n": 11352,
+              "model": 0.502,
+              "rule": 0.0,
+              "model_or_rule": 0.502
+            }
+          },
+          "alarms": {
+            "label 1: pickle / protocol-4 global+call / base64 / cookie": 13921
+          },
+          "observations": {
+            "label 0: pickle not-parsed": 61,
+            "label 1: pickle alarm": 13921,
+            "label 1: pickle not-parsed": 8
+          }
+        },
+        "seconds": 71
+      },
+      "modsec-logs": {
+        "body logged": {
+          "requests": {
+            "normal": 0,
+            "attack": 59344
+          },
+          "rule": {
+            "detection": 0.0003,
+            "false_alarms": null
+          },
+          "model": {
+            "detection": 0.2856,
+            "false_alarms": null
+          },
+          "model_or_rule": {
+            "detection": 0.2857,
+            "false_alarms": null
+          },
+          "model_or_rule_or_path": {
+            "detection": 0.9093,
+            "false_alarms": null
+          },
+          "per_attack_type": {
+            "cmdi": {
+              "n": 5018,
+              "model": 0.6196,
+              "rule": 0.0032,
+              "model_or_rule": 0.621
+            },
+            "other": {
+              "n": 50613,
+              "model": 0.2135,
+              "rule": 0.0,
+              "model_or_rule": 0.2135
+            },
+            "path-traversal": {
+              "n": 1654,
+              "model": 0.7618,
+              "rule": 0.0024,
+              "model_or_rule": 0.7618
+            },
+            "sqli": {
+              "n": 2804,
+              "model": 0.9034,
+              "rule": 0.0,
+              "model_or_rule": 0.9034
+            },
+            "xss": {
+              "n": 271,
+              "model": 0.7712,
+              "rule": 0.0148,
+              "model_or_rule": 0.7786
+            }
+          },
+          "alarms": {
+            "label 1: php / object / raw / body-form": 8,
+            "label 1: java / object classdesc / raw / body-form": 3,
+            "label 1: dotnet / binaryformatter header / base64 / body-form": 2,
+            "label 1: java / object classdesc / raw / body-raw": 2,
+            "label 1: java / object classdesc / hex / body-json": 2,
+            "label 1: php / object / raw / header": 1
+          },
+          "observations": {
+            "label 1: dotnet alarm": 2,
+            "label 1: java alarm": 7,
+            "label 1: php alarm": 9
+          }
+        },
+        "seconds": 4
+      }
+    }
+  },
+  "seconds": 199
+}

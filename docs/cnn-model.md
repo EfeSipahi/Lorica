@@ -1,0 +1,282 @@
+# Character CNN (cnn-v1) against baseline v4
+
+On 6 December 2026. Question: does a non-linear model on the bytes of a field value do better
+than baseline v4 (a linear model on hashed character 1–5 grams), with the same data and the same
+evaluation?
+
+## Short answer
+
+**Mixed.** In the mean of 3 seeds (2026–2028, paired with `seeds-v4`), the CNN finds more
+attacks on validation (+0.76 points, clear), the injected test (+0.39, clear), ModSec-WP (+2.6,
+clear), SR-BH (+14.3 with X-WAD labels, clear) and ATRDF (+17.5, clear), with large gains on
+sqli, cmdi and log4shell. But at the validation threshold it gives more false alarms on every test
+set with normal requests, and it is not stable: each seed has its own frequent normal value that
+it scores as an attack (ModSec-WP false alarms 3.8%, 3.4% and 50.7% for the three seeds; v4: 0.3–
+0.8%). Some new detections also come from values that are in normal and in attack requests of the
+same test set (User-Agent values, the SR-BH blog paths). So the CNN does not replace v4 now. The
+details and the next steps are below.
+
+## Design
+
+Code: `scripts/cnn_data.py` (input encoding, training cache), `scripts/cnn_model.py` (model and
+scorer), `scripts/cnn_train.py` (training and scoring), `scripts/cnn_rules.py` (deserialization
+rule), `scripts/cnn_compare.py` (paired comparison). Tests: `tests/test_cnn_model.py`.
+
+### Input
+
+- One field = (location, value), as in v4. The value goes through `model_features.normalize_passes()`
+  (the v4 normalization: lower case, up to two more decoding passes, `+` to a space, white space as
+  one space, the v4 cut of 1,536 + 512 characters).
+- The text is encoded as UTF-8 bytes and cut again to 2,048 bytes (the first 1,536 and the last
+  512; for ASCII text this is the v4 cut). 26,806 training rows (1.5%) have the full 2,048 bytes.
+  Byte b is token b + 1; 0 is padding.
+- Other inputs (the extra columns of feature version 2): the location (11 values), the number of
+  extra decoding passes (0, 1 or 2, one-hot) and log(1 + raw length) / 8.
+- Rows with fewer than 3 characters after strip are not trained and not scored (v4: `min_chars`
+  3). The readable text in base64 values is scored as one more value of the field (v4: base64).
+
+### Model
+
+| Part | Setting |
+|---|---|
+| Byte embedding | 257 × 48 (0 = padding, fixed at zero) |
+| Convolutions | widths 3, 5 and 7, 256 filters each, ReLU, "same" padding |
+| Pooling | global max over the real bytes of the value (padding masked) |
+| Other inputs | location embedding (16), passes one-hot (3), length (1) |
+| Head | dense 256, ReLU, dropout 0.2, then one logit |
+| Parameters | 399,841 |
+
+The field score is the logit, and the request score is the highest field score, as in v4. The
+masked max pool makes the score of a value independent of the other values in its batch (a test
+checks this).
+
+### Training
+
+- Data: `training-set-v4` (not rebuilt): 1,734,818 training fields (1,545,852 normal, 188,966
+  attack), the same rows as `baseline-v4`.
+- Sample weights as v4 (`seed_runs.training_rows`): normal weight sqrt(copies), type cap 25% of the
+  attack weight, then each class gets half of the total weight.
+- Loss: binary cross-entropy with these weights. AdamW, learning rate 2e-3, weight decay 0.01,
+  500 warm-up steps, then cosine decay to 5%; gradient clip 1.0; float32.
+- Batches of values of about the same length: at most 512 rows and at most 131,072 padded bytes
+  (long values: fewer rows). The seed sets the batch order, the initial weights and the dropout.
+- Epochs: at most 5. After each epoch, validation is scored, and the epoch is chosen with the rule
+  of the v4 grid (`train_model.choice_key`): at most 2% false alarms on untouched and swap
+  validation requests at the threshold of the method distinct, then the best option C detection
+  and AUC at 1% false alarms (method request). Training stops after 2 epochs that are not better.
+  Only validation chooses; no test set is used.
+
+### Scoring
+
+The scoring is the scoring of the v4 seed runs: `cnn_train.py` calls `seed_runs.validation`,
+`seed_runs.injected_test`, `seed_runs.source_scores` and `seed_runs.source_results` with the CNN
+as the model (`train_model.FieldTable` scores each distinct (location, value) one time). So the
+thresholds (methods distinct and request, 1% on untouched validation requests), options B and C,
+the path rule, "model OR rule", AUC and "detection at 1% on the set" have the same definitions as
+in `seeds-v4`. The main option is C, the main threshold method is distinct (as v4).
+`cnn_rules.py` adds the deserialization rule with `deser_rules.evaluate_source()`.
+
+## Commands
+
+From the repository root, each step with the memory limit of the README (`MemoryMax=4G
+MemorySwapMax=1G` was used here). The GPU packages are in `requirements-gpu.txt` (README, Setup).
+
+```bash
+.venv/bin/python -I scripts/cnn_data.py --set training-set-v4      # cache, 2 minutes
+.venv/bin/python -I scripts/cnn_train.py --seeds 2026 --name cnn-v1
+.venv/bin/python -I scripts/cnn_train.py --seeds 2027 2028 --name cnn-v1-seeds
+.venv/bin/python -I scripts/cnn_rules.py --run cnn-v1
+.venv/bin/python -I scripts/cnn_rules.py --run cnn-v1-seeds
+.venv/bin/python -I scripts/cnn_compare.py --runs cnn-v1 cnn-v1-seeds --name cnn-v1-vs-v4
+```
+
+Outputs (git keeps only the `manifest.json` files):
+
+| Folder | Content |
+|---|---|
+| `data/processed/model/cnn-cache-v1-training-set-v4/` | encoded training values (205 MB), not in git |
+| `data/processed/model/cnn-v1/` | `model-2026.pt` (state_dict), `training-2026.json`, manifest |
+| `data/processed/model/cnn-v1-seeds/` | seeds 2027 and 2028 |
+| `data/processed/model/cnn-v1-scores/`, `cnn-v1-seeds-scores/` | request scores of the test sets (for the deserialization rule), not in git |
+| `data/processed/model/cnn-v1-deser-rule/`, `cnn-v1-seeds-deser-rule/` | deserialization rule beside the CNN |
+| `data/processed/model/cnn-v1-vs-v4/` | the paired comparison with `seeds-v4` |
+
+Load a `.pt` file only with `torch.load(path, weights_only=True)` (`cnn_model.load_scorer` does
+this), and only files of this repository.
+
+## Time and memory
+
+GPU: NVIDIA GTX 1660 Ti (6 GB), PyTorch 2.15.0 (CUDA 13.2), WSL2.
+
+| Step | Time |
+|---|---|
+| Training cache (one time) | 2 minutes (3 processes) |
+| One epoch (1.73 million fields) | 143 seconds (first epoch 173 seconds), about 12,000 fields per second |
+| Validation after each epoch (127,793 distinct fields) | 4 seconds (16 the first time) |
+| Seed 2026: 5 epochs | 13 minutes |
+| Scoring: validation, injected test and the six test sets | 8 minutes (ATRDF 3.1, SR-BH 2.2) |
+| `cnn-v1` in total | 21 minutes |
+| `cnn-v1-seeds`: seed 2027 (5 epochs) 13 minutes, seed 2028 (3 epochs) 7 minutes, scoring of both 9 minutes | 30 minutes |
+| Deserialization rule (`cnn_rules.py`, 2 processes) | 3 minutes per seed |
+
+Memory (with the limit): the largest process used 3.1 GB of RAM (cgroup peak 2.7 GB, no swap); the
+GPU used at most 5.0 GB. Float16 mixed precision was 2–3 times slower than float32 on this GPU
+(no tensor cores), so the runs use float32.
+
+## Results
+
+All numbers: option C, threshold method distinct, in %. v4 seed 2026 is `baseline-v4`.
+
+### Seed 2026 (`cnn-v1` against `baseline-v4`)
+
+The CNN chose epoch 5 (validation detection at 1% false alarms, method request: 99.43, 99.56,
+99.36, 99.64, 99.67 after epochs 1–5; epoch 3 had 2.5% false alarms at the distinct threshold).
+Distinct threshold 0.115 (request threshold −0.225).
+
+| Set | Detection v4 | Detection CNN | False alarms v4 | False alarms CNN | AUC v4 | AUC CNN | Det. at 1% on the set v4 | Det. at 1% on the set CNN |
+|---|---|---|---|---|---|---|---|---|
+| Validation | 98.61 | 99.67 | 0.46 | 0.47 | 0.9987 | 0.9994 | – | – |
+| Injected test | 98.88 | 99.75 | 0.21 | 0.47 | 0.9992 | 0.9996 | – | – |
+| CSIC 2010 | 19.54 | 19.33 | 0.06 | 0.35 | 0.6064 | 0.6612 | 20.22 | 22.63 |
+| SR-BH 2020 | 48.49 | 67.56 | 6.50 | 11.44 | 0.8403 | 0.8568 | 11.62 | 12.67 |
+| SR-BH 2020, X-WAD labels | 42.94 | 61.14 | 0.32 | 1.90 | 0.8994 | 0.9116 | 49.28 | 59.93 |
+| ECML/PKDD 2007 | 92.63 | 96.52 | 13.24 | 20.86 | 0.9589 | 0.9751 | 60.68 | 80.62 |
+| ModSec-WP | 92.96 | 96.53 | 0.27 | 3.78 | 0.9841 | 0.9780 | 94.64 | 92.07 |
+| ATRDF 2023 | 39.01 | 55.70 | 0.01 | 2.80 | 0.7850 | 0.8149 | 40.98 | 53.33 |
+| ModSecurity logs (body logged, attacks only) | 33.36 | 71.65 | – | – | – | – | – | – |
+
+With the method request (1% of the normal validation requests), the CNN gets 99.67 / 0.51 on
+validation (v4: 99.01 / 0.92), and on the test sets about the same as with distinct (for example
+ATRDF 58.50 / 2.80, ModSec-WP 96.55 / 3.78). Option B with the distinct threshold is not usable for
+the CNN: its validation false alarms are 2.63% (threshold −1.42), because a few frequent values
+count only once.
+
+### Three seeds (2026–2028), paired with `seeds-v4`
+
+`cnn-v1` (seed 2026) and `cnn-v1-seeds` (2027, 2028) against the same seeds of `seeds-v4`
+(`cnn-v1-vs-v4`). Each cell: the mean of the 3 seeds. Effect = CNN − v4 per seed; **clear** = all
+3 seeds have the sign of the mean, and the mean is larger than the spread of the 5 v4 seeds
+(stricter than the 4-of-5 rule of `compare_ablations.py`). The chosen epochs were 5, 3 and 1.
+
+| Set | Detection v4 | Detection CNN | Effect | False alarms v4 | False alarms CNN | Effect | AUC v4 | AUC CNN | Det. at 1% on the set v4 | CNN |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Validation | 98.69 | 99.45 | **+0.76** | 1.05 | 0.33 | −0.73 (2/3) | 0.9986 | 0.9993 | – | – |
+| Injected test | 98.98 | 99.37 | **+0.39** | 0.32 | 0.47 | +0.15 (2/3) | 0.9992 | 0.9994 | – | – |
+| CSIC 2010 | 19.51 | 18.94 | **−0.57** | 0.05 | 0.45 | **+0.40** | 0.6113 | 0.4350 | 20.43 | 20.31 |
+| SR-BH 2020 | 50.41 | 64.83 | **+14.42** | 7.07 | 11.48 | **+4.41** | 0.8487 | 0.8606 | 11.50 | 12.14 |
+| SR-BH 2020, X-WAD labels | 44.93 | 59.22 | **+14.29** | 0.37 | 1.78 | **+1.41** | 0.9123 | 0.9200 | 50.89 | **59.28** |
+| ECML/PKDD 2007 | 92.77 | 92.71 | −0.06 (1/3) | 12.87 | 14.99 | +2.12 (2/3) | 0.9611 | 0.9639 | 61.58 | **70.03** |
+| ModSec-WP | 92.82 | 95.43 | **+2.61** | 0.51 | 19.27 | **+18.75** | 0.9842 | **0.9660** | 93.81 | **77.15** |
+| ATRDF 2023 | 38.92 | 56.41 | **+17.49** | 0.46 | 1.87 | +1.41 (2/3) | 0.8106 | 0.8168 | 40.01 | **56.14** |
+| ModSecurity logs (body logged, attacks only) | 38.39 | 41.10 | +2.70 (1/3) | – | – | – | – | – | – | – |
+
+Per seed, the CNN results on the test sets differ much more than the v4 results. Detection:
+ModSecurity logs 71.65, 23.08 and 28.56 (v4 seeds 2026–2028: 33.36, 32.38 and 49.44); ECML 96.52, 88.56 and
+93.06. False alarms: ModSec-WP 3.78, 3.36 and 50.66; ATRDF 2.80, 2.79 and 0.01; ECML 20.86, 10.47
+and 13.65. Validation is stable (detection 99.23–99.67, false alarms 0.23–0.47).
+
+Clear per attack type (option C, mean of 3 seeds, v4 → CNN): ATRDF sqli 57.2 → 97.5, cmdi 46.9 →
+91.7, log4shell 31.6 → 67.4; SR-BH X-WAD sqli 61.3 → 81.6; ECML cmdi 78.3 → 90.1, ssi 92.4 →
+99.6, sqli 93.2 → 96.4; ModSec-WP cmdi 59.2 → 69.4, sqli 95.8 → 98.8. Clear losses: ECML ldapi
+96.9 → 83.0 and xpathi 100.0 → 89.8.
+
+### Rules beside the model (seed 2026)
+
+Over the three seeds, CNN OR deserialization rule on ATRDF: 75.73, 76.86 and 77.42 (false alarms
+2.80, 2.79 and 0.01); v4 (`baseline-v4`): 59.69 / 0.01.
+
+
+| Set | v4 OR path rule | CNN OR path rule | v4 OR deser rule | CNN OR deser rule |
+|---|---|---|---|---|
+| ATRDF | 39.01 / 0.01 | 55.70 / 2.80 | 59.69 / 0.01 | 75.73 / 2.80 |
+| ModSecurity logs (detection) | 91.79 | 93.59 | 33.38 | 71.66 |
+| CSIC 2010 | 24.49 / 0.06 | 24.28 / 0.35 | 19.54 / 0.06 | 19.33 / 0.35 |
+| ECML/PKDD 2007 | 92.84 / 15.48 | 96.62 / 22.88 | 92.63 / 13.24 | 96.52 / 20.86 |
+
+The deserialization rule gives no alarm on the validation requests. Its ATRDF detections (20.7%)
+add to the CNN as they add to v4.
+
+### Per attack type (seed 2026, test sets)
+
+Detection v4 → CNN: ATRDF sqli 57.3 → 96.9, log4shell 32.3 → 74.7, cmdi 46.9 → 75.1, xss 50.1 →
+51.5; SR-BH sqli 58.6 → 85.6, cmdi 85.4 → 94.4, crlf 11.7 → 19.8; ModSec-WP cmdi 61.3 → 76.1, sqli
+95.8 → 99.0; ECML cmdi 78.7 → 92.9, ssi 92.5 → 100, path traversal 91.5 → 97.7, ldapi 95.9 → 89.3
+(the only large loss). The three-seed means are in the section above.
+
+### Where the new false alarms and detections come from
+
+A sample of the false alarms of seed 2026 (up to 400 requests per set), by the field with the
+highest score:
+
+- **ModSec-WP:** 276 of the 345 false alarms (80%) are one User-Agent,
+  `sqlmap/1.8.3#stable (https://sqlmap.org)`. The set has this value in 276 normal and 514 attack
+  requests. Without it, the CNN false alarms on this set would be about 0.8%. Of the attacks that
+  only the CNN finds, about one fifth have this User-Agent as the top field.
+- **ATRDF:** all 400 sampled false alarms (of 10,964) are one old browser User-Agent,
+  `Mozilla/5.0 (Windows NT 6.1; WOW64; rv:31.0) Gecko/20130401 Firefox/31…`. The set has it in
+  10,937 normal and 2,007 attack requests; it is the top field of about 8% of the attacks that only
+  the CNN finds. The other new detections are real payloads: SQL injection in the query, template
+  injection in the path (`{{get_flashed_messages.__globals__…`) and log4shell.
+- **CSIC 2010:** the false alarms are Spanish names with accents (`sarrià de ter`, `máximo`): the
+  open-appsec normal traffic has few such bytes.
+- **SR-BH 2020:** 384 of 400 sampled attacks that only the CNN finds have a path as the top field,
+  mostly blog post paths with Latin words (`/blog/index.php/2020/03/23/fuga-aut-recusandae-…`) and
+  some paths with SQL injection. The blog paths are also in normal requests, so a part of the
+  SR-BH gain is the same kind of effect as the v3 cookie value (see the model results, step B1).
+- **ModSecurity logs:** the new detections are sensitive paths (`/.git/config`, `/.env`). The path
+  rule already finds these, so with the rule the gain is small (91.79 → 93.59). Seeds 2027 and
+  2028 find only 23.1 and 28.6 (v4 seeds 2026–2028: 32.4–49.4): the CNN learned these paths only in seed 2026.
+- **Seed 2028, ModSec-WP (50.7% false alarms):** 369 of 400 sampled false alarms are the
+  User-Agent of WordPress itself (`WordPress/6.6.1; http://192.168.171.131`), a value with a web
+  address and a private IP address. This seed chose epoch 1. Seed 2026 does not alarm on it.
+- **Seed 2027, CSIC 2010:** few false alarms (0.18%), again accented names, but AUC 0.19: most
+  normal requests score higher than most attacks. The AUC of CSIC (0.66, 0.19, 0.45) changes much
+  between seeds; v4 seeds: 0.61.
+
+## Decision
+
+**Mixed; the CNN does not replace v4 now.**
+
+- For the CNN (mean of 3 seeds): higher validation and injected-test detection (clear) at the
+  same validation false-alarm rate, much higher detection on SR-BH and ATRDF (clear), AUC higher on
+  SR-BH, ECML and ATRDF, and large gains on attack types that v4 finds badly (ATRDF sqli, log4shell
+  and cmdi).
+- Against the CNN: at the validation threshold, more false alarms on every test set with normal
+  requests (mean of 3 seeds: ModSec-WP 0.51 → 19.27, SR-BH X-WAD 0.37 → 1.78, ATRDF 0.46 → 1.87,
+  ECML 12.87 → 14.99, CSIC 0.05 → 0.45). Most of these false alarms come from one value per set
+  and seed, which the open-appsec normal traffic does not have (old browser strings, the WordPress
+  User-Agent, accented names). Which value it is changes with the seed, so the test-set results of
+  one CNN cannot be predicted from validation: on validation, all seeds look better than v4.
+- The ranking on the test sets is better for ATRDF, ECML and SR-BH X-WAD (detection at 1% false
+  alarms on the set: clear), but worse for ModSec-WP (93.81 → 77.15, clear) and not stable for CSIC.
+- Validation and the injected test cannot show this problem: their normal requests come from the
+  same open-appsec traffic as the training data.
+
+## Next steps
+
+1. Normal data from more kinds of traffic (more User-Agent strings, also old ones and tool
+   strings; non-ASCII text such as accented names), then train the CNN again. This is the main
+   cause of the new false alarms.
+2. Score both models: v4 and the CNN together (for example an alarm only when both agree, or the
+   mean of the two ranks). The CNN finds what v4 misses, and v4 has fewer false alarms.
+3. Decide how to count scanner User-Agents such as sqlmap: ModSec-WP labels some requests with
+   this value as normal.
+4. Check SR-BH only with the blog paths in mind (as the v3 cookie value).
+5. If the CNN is kept: 5 seeds (as `seeds-v4`), a fixed number of epochs or a patience of more
+   than 2 (seed 2028 stopped after epoch 3 and kept epoch 1), and a smaller learning rate (the
+   false alarms at the distinct threshold go up and down between epochs).
+6. The validation set cannot show this problem, because its normal requests come from the same
+   open-appsec traffic as the training data. A held-out group of open-appsec sites for validation
+   would show it better.
+
+## Problems
+
+- The first full run stopped at the end: `common_format.write_manifest` reads every entry of the
+  output folder, and the folder had a subfolder with the score files. The score files now go to
+  `<name>-scores/`, and the run was made again (21 minutes). The two runs of seed 2026 are not the
+  same: the GPU kernels (`cudnn.benchmark`, the embedding gradient) are not deterministic, so a
+  seed does not give exactly the same model again (epoch 1: 98.27 against 99.29 validation
+  detection at the distinct threshold).
+- `training.cut_rows_at_max_bytes` in the CNN manifests is 0, because the cache has already cut the
+  values to 2,048 bytes; the cache (`cache.cut_rows`) gives the right count, 26,806.
+- Mixed precision (float16) was slower than float32 on the GTX 1660 Ti, so it is off.

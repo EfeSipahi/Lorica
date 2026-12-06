@@ -311,6 +311,29 @@ Details: [baseline v4](model-results.md#baseline-v4).
   normal requests (all `.mdb` files, pattern `db-dump`). The fixes below come from this analysis;
   each must be tested on validation. Details: [ECML false alarms](model-results.md#ecml-false-alarms).
 
+### Character CNN (cnn-v1): done (6 December 2026)
+
+A byte-level character CNN (`scripts/cnn_*.py`, PyTorch on the GPU) with the same training rows,
+weights, normalization, threshold method (distinct) and scoring as v4. Seeds 2026–2028, paired
+with the same seeds of `seeds-v4` (`cnn-v1-vs-v4`). Detection / false alarms in %, option C:
+
+| Set | v4 | CNN |
+|---|---|---|
+| Validation | 98.69 / 1.05 | 99.45 / 0.33 |
+| Injected test | 98.98 / 0.32 | 99.37 / 0.47 |
+| ModSec-WP | 92.82 / 0.51 | 95.43 / 19.27 |
+| ECML | 92.77 / 12.87 | 92.71 / 14.99 |
+| SR-BH X-WAD | 44.93 / 0.37 | 59.22 / 1.78 |
+| ATRDF | 38.92 / 0.46 | 56.41 / 1.87 |
+| CSIC | 19.51 / 0.05 | 18.94 / 0.45 |
+
+**Verdict: mixed, the CNN does not replace v4.** It is better on validation and finds clearly
+more on ATRDF (sqli 57 → 97, cmdi 47 → 92, log4shell 32 → 67) and SR-BH X-WAD, but each seed
+marks one frequent normal value that it did not see in training as an attack (old Firefox and
+WordPress User-Agents, accented CSIC names), so the false alarms on the test sets rise and change
+much between seeds. Next: more varied normal training values, v4 combined with the CNN, and
+5 seeds with a fixed number of epochs. Details: [character CNN](cnn-model.md).
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |

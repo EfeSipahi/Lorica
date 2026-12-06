@@ -27,6 +27,7 @@ alarms). An error analysis of the 13% ECML false alarms lists fixes to test on v
   v4.
 - [Course report](docs/course-report.md): the draft project report (BIL4107). Fill in the
   placeholders on the title page and the repository URL in Appendix A.
+- [Character CNN](docs/cnn-model.md): the first non-linear model (GPU), compared with v4.
 
 To make the processed data again (from the project root, after the download):
 
@@ -159,6 +160,18 @@ The project uses Python 3.14.3 and scikit-learn 1.9.1 on Linux. `requirements.tx
 versions. The saved models in `archive/models/` load only with scikit-learn 1.9.1.
 
 The ATRDF converter also needs the `7z` program (Fedora: `sudo dnf install 7zip`).
+
+GPU model: the character CNN ([docs/cnn-model.md](docs/cnn-model.md), `scripts/cnn_*.py`) needs
+PyTorch with CUDA and an NVIDIA GPU. `requirements-gpu.txt` gives the extra packages (PyTorch
+2.15.0, CUDA 13.2 build; the driver must support CUDA 13.2 or later). Install them on top of
+`requirements.txt`:
+
+```bash
+python -m pip install -r requirements-gpu.txt --extra-index-url https://download.pytorch.org/whl/cu132
+```
+
+On WSL2, the driver of Windows gives the GPU (`/usr/lib/wsl/lib/nvidia-smi`). The tests of the
+CNN are skipped without PyTorch, and its GPU test without CUDA.
 
 ## Data
 
