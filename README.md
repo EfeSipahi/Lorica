@@ -8,9 +8,9 @@ body values, path, some headers) and gives it a label: normal or attack.
 Data preparation is complete (9 of 9 steps). All datasets are in one common format, and each
 request is split into fields. The model (baseline v4) is trained on open-appsec normal traffic
 with injected attack values and scored on the six test sets. A sensitive-path rule is reported
-beside the model. v4 is v3 with the fixes of the improvement plan that were kept: `http://` URLs
-and standard header values as normal training values (step B1), and inert cmdi and log4shell
-samples as attack values (step B4). Each version is also trained with 5 seeds, so versions are
+beside the model, and a deserialization rule since 6 December 2026. v4 is v3 with the fixes of the
+improvement plan that were kept: `http://` URLs and standard header values as normal training
+values (step B1), and inert cmdi and log4shell samples as attack values (step B4). Each version is also trained with 5 seeds, so versions are
 compared by the mean and the range over the seeds.
 
 - [Common format](docs/common-format.md): the request, value and field records.
@@ -110,7 +110,15 @@ samples, then the build takes them with `--b4-deser`, `--b4-cmdi` and `--b4-log4
 `scripts/check_set_scores.py` scores the small B4 check set
 ([fix runs with attack data](docs/model-plan.md#fix-runs-with-attack-data-step-b4)). A change of the scoring (steps B2 and B3)
 needs no training: `scripts/scoring_runs.py` scores the saved seed models again, in
-[scoring runs](docs/model-plan.md#scoring-runs-steps-b2-and-b3).
+[scoring runs](docs/model-plan.md#scoring-runs-steps-b2-and-b3). The deserialization rule
+(`scripts/deser_rules.py`) is reported beside the model, like the sensitive-path rule; it needs the
+scores of `evaluate_model.py` (about 2 minutes):
+
+```bash
+.venv/bin/python -I scripts/scoring_runs.py --models seeds-v4 --variants parts-window parts-split \
+  --suffix=-v4
+.venv/bin/python -I scripts/deser_rules.py --model baseline-v4
+```
 
 Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.
 

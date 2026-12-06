@@ -23,6 +23,8 @@ helps. Over the seeds, the final model (baseline v4) finds 99.0% of the injected
 false alarms and 92.7% of the ModSec-WP attacks, but only 19.6% on CSIC 2010 and 39.0% on ATRDF. The
 paired tests also found a dataset shortcut: about half of the v3 detection on SR-BH 2020 came from a
 normal WordPress cookie. Without it, v4 finds 43.6% there, with 0.35% false alarms instead of 3.90%.
+A static deserialization rule beside the model raises the ATRDF detection of the final model from
+39.0% to 59.7%, with no false alarm on validation or on ATRDF.
 
 ## 1. Introduction
 
@@ -261,6 +263,16 @@ File probes such as `/.env` have no payload, so a value model cannot find them. 
 of sensitive paths, written from general knowledge (scanner probes, and old and backup files from
 the OWASP Web Security Testing Guide) before the v3 test results. It matches none of the training
 and validation requests. The rule is reported apart from the model, and as "model OR rule".
+
+### 4.8 The deserialization rule
+
+A second rule, added after v4, flags a field value that holds a serialized object. It reads the
+structure of the format, not class names: a Python pickle with a global lookup and a call or build
+opcode, a Java object stream (`aced0005`, base64 `rO0AB`) with a class descriptor, a PHP object
+`O:<n>:"<class>"` with a consistent length, a .NET BinaryFormatter header or JSON `$type`, and the
+node-serialize function marker. It tries the decodings of the model (percent, HTML, base64) and hex.
+The parsing is static: pickle opcodes are listed with `pickletools.genops`, and no deserializer runs.
+Truncated data gives no alarm. Like the path rule, it is reported as "model OR rule".
 
 ## 5. Evaluation method
 
@@ -561,10 +573,31 @@ The same 55,000 sampled requests and open-appsec events (Section 6.7); one model
 
 ### 7.6 What v4 does not fix
 
-In ATRDF log4shell, the long URL around the expression still hides it (32.10% found). The B3 split
-scoring on the v4 seed models needs no training, but it was not done: it takes about 11–12 minutes,
-more than this optional step had. The ATRDF cookie attacks are not found, because v4 has no
-deserialization data. The ECML false alarms stay high (12.87%), and the ECML ranking fell.
+In ATRDF log4shell, the long URL around the expression still hides it (32.10% found). The ATRDF
+cookie attacks are not found by the model, because v4 has no deserialization data. The ECML false
+alarms stay high (12.87%), and the ECML ranking fell.
+
+### 7.7 After v4: B3 on v4 and the deserialization rule
+
+**B3 split scoring on the v4 seed models** (no training) finds the log4shell expression now: ATRDF
+log4shell 32.10% → 58.29% (clear). But with the v4 threshold method, validation detection falls
+clearly (−0.91 points, 5 of 5 seeds), and detection falls on ModSec-WP (−7.44), ECML (−6.06) and
+CSIC (−2.21), because parts of long normal values raise the threshold. With the request method only
+the ATRDF ranking gain is clear. Not kept: the loss on validation decides.
+
+**The deserialization rule** (Section 4.8) gives no alarm on the normal validation requests and on
+the training fields. Detection / false alarms of `baseline-v4` (option C) alone and OR the rule:
+
+| Set | v4 | v4 OR rule |
+|---|---|---|
+| ATRDF | 39.01% / 0.01% | 59.69% / 0.01% |
+| Injected test | 98.88% / 0.21% | 98.88% / 1.48% |
+| ModSecurity logs | 33.36% | 33.38% |
+| ModSec-WP, ECML, SR-BH, CSIC | – | no alarm, no change |
+
+The rule finds 13,921 of the 13,954 ATRDF cookie attacks (pickles with a global lookup and a call),
+which the model found in 0.09%. Its cost is one injected-test site that sends a real Java object
+in a normal cookie: 190 of 15,000 requests (1.27%). Such a site needs its own allow-list.
 
 ## 8. Discussion
 
@@ -585,7 +618,8 @@ every such value.
 ### 8.2 Where the model is weak
 
 - **ATRDF** (39.0% with v4). Many of its attacks are outside what a value model sees: pickle objects
-  in base64 cookies, log4shell inside long URLs, and log forging with a new line and normal words.
+  in base64 cookies (the deserialization rule finds them: 59.7% with v4 OR rule), log4shell inside
+  long URLs, and log forging with a new line and normal words.
 - **log4shell with long URLs.** The n-gram row is scaled to length 1, so the many normal-looking
   n-grams of a URL outweigh the few `${jndi:` n-grams. After B4 the expression alone scores high,
   but v4 still finds only 32.10% of the ATRDF log4shell requests.
@@ -635,8 +669,10 @@ a seed effect.
 
 Future work:
 
-1. **Score the v4 seed models in parts (B3 split)** for ATRDF log4shell. This needs no training.
-2. **A deserialization check** on the decoded structure, instead of more n-gram samples.
+1. **Parts scoring only where it helps:** split only values that hold `${`, tested on validation
+   first (the full B3 split finds ATRDF log4shell, but costs validation detection).
+2. **An allow-list per site** for real serialized objects in normal traffic, learned from that
+   site's normal requests, for the deserialization rule.
 3. **A non-linear model,** such as gradient boosting or a character CNN on the GPU, to learn
    combinations of n-grams.
 4. **Better data:** more varied normal header values in validation, normal profiles per parameter

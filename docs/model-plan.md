@@ -397,11 +397,41 @@ $C --name b2-b3-vs-b1-request --base b1-both --method request --runs b2-location
 $C --name b2-vs-v3 --runs b2-location-thresholds-v3
 ```
 
+B3 on the v4 seed models (17 minutes; the results are in
+[model results](model-results.md#step-b3-on-v4-long-values-in-parts)):
+
+```bash
+.venv/bin/python -I scripts/scoring_runs.py --models seeds-v4 --variants parts-window parts-split \
+  --suffix=-v4
+C=".venv/bin/python -I scripts/compare_ablations.py --base seeds-v4"
+$C --name b3-vs-v4 --runs b3-long-parts-window-v4 b3-long-parts-split-v4
+$C --name b3-vs-v4-request --method request --runs b3-long-parts-window-v4 b3-long-parts-split-v4
+```
+
 With `--base`, `compare_ablations.py` compares the fix runs with another base run, and the
 verdict uses the seed spread of that base. With `--method request`, it uses the thresholds of the
 method "request" (1% of the normal validation requests): this compares the variants at the same
 false-alarm rate on validation. Fix runs also get the effect on each attack type (option C,
 method distinct).
+
+### Deserialization rule
+
+`scripts/deser_rules.py` is a second rule beside the model, like the sensitive-path rule: a
+request is an alarm when a field value holds a serialized object (Python pickle with a global
+lookup and a call or build opcode, Java object stream, PHP object, .NET BinaryFormatter header or
+JSON `$type`, node-serialize function). It reads the structure of the format, not class names, and
+it parses only statically: `pickletools.genops` lists the opcodes and runs nothing. It tries the
+same decodings as the model (percent and HTML, base64) and hex. The rule has no threshold. Its
+false alarms on the normal validation requests decide whether it is usable (an allow-list would be
+chosen there, never on a test set). The results are reported as rule alone, model alone, model OR
+rule and model OR rule OR path rule, with the scores of `evaluate_model.py`:
+
+```bash
+.venv/bin/python -I scripts/deser_rules.py --model baseline-v4   # about 2 minutes
+```
+
+Output: `data/processed/model/deser-rule-v1/manifest.json`. The results are in
+[model results](model-results.md#deserialization-rule).
 
 ## Steps
 

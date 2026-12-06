@@ -9,7 +9,9 @@ Results of steps M1–M3 of the [model plan](model-plan.md): v1 and v2 on 3 Dece
 from `data/processed/model/b1-*/manifest.json`, and [steps B2 and B3](#steps-b2-and-b3-a-threshold-for-each-location-long-values-in-parts)
 from `data/processed/model/b2-*/` and `b3-*/`, and [step B4](#step-b4-attack-data-for-deserialization-cmdi-and-log4shell)
 from `data/processed/model/b4-*/manifest.json`. [Baseline v4](#baseline-v4) (6 December 2026)
-comes from `data/processed/model/baseline-v4/`, `seeds-v4/` and the `v4-*` folders.
+comes from `data/processed/model/baseline-v4/`, `seeds-v4/` and the `v4-*` folders,
+[B3 on v4](#step-b3-on-v4-long-values-in-parts) from `b3-*-v4/`, and the
+[deserialization rule](#deserialization-rule) from `deser-rule-v1/`.
 
 ## How to read the tables
 
@@ -1215,6 +1217,107 @@ On the sample, v4 option C finds: ModSec-WP 92.7% / 0.28% (open-appsec High+ 86.
 ECML 92.2% / 13.2% (20.2% / 0.3%), SR-BH X-WAD 44.3% / 0.13% (63.2% / 1.1%), ATRDF 32.0% / 0%
 (63.9% / 12.7%), CSIC 19.6% / 0.10% (20.8% / 2.6%), ModSecurity logs 32.8%, or 92.8% with the
 rule (87.4%).
+
+## Step B3 on v4: long values in parts
+
+On 6 December 2026. Step B3 had no effect on `b1-both`, because the model did not know the ATRDF
+log4shell expression. v4 knows it (step B4), so `scripts/scoring_runs.py` scored the 5 seed models
+of `seeds-v4` again with both B3 variants (`b3-long-parts-window-v4`, `b3-long-parts-split-v4`;
+17 minutes, no training). The comparison is paired with `seeds-v4` (`b3-vs-v4`,
+`b3-vs-v4-request`). The scoring check against the seed run passed.
+
+The mean of the 5 seeds, option C, detection / false alarms in %:
+
+| Set | v4 distinct | window distinct | split distinct | v4 request | split request |
+|---|---|---|---|---|---|
+| Validation | 98.70 / 1.05 | 97.72 / 0.67 | 97.80 / 0.37 | 98.61 / 0.62 | 98.64 / 0.76 |
+| Injected test | 98.99 / 0.33 | 98.03 / 0.21 | 98.08 / 0.37 | 98.92 / 0.43 | 98.92 / 0.64 |
+| ModSec-WP | 92.69 / 0.47 | 85.13 / 0.21 | 85.25 / 0.26 | 92.58 / 0.40 | 92.64 / 0.48 |
+| ECML | 92.84 / 12.87 | 86.24 / 6.26 | 86.78 / 6.39 | 92.04 / 13.97 | 91.83 / 11.21 |
+| SR-BH X-WAD | 43.59 / 0.35 | 39.60 / 0.22 | 40.47 / 0.22 | 43.72 / 0.44 | 45.92 / 0.36 |
+| ATRDF | 39.03 / 0.29 | 37.23 / 0.06 | 40.56 / 0.06 | 39.12 / 0.26 | 42.53 / 0.09 |
+| CSIC | 19.56 / 0.05 | 17.09 / 0.02 | 17.35 / 0.02 | 19.64 / 0.33 | 19.13 / 0.04 |
+| ModSecurity logs (detection) | 36.08 | 21.81 | 23.65 | 36.67 | 31.54 |
+
+ATRDF log4shell (method distinct): 32.10% (v4), 26.43% (window), 58.29% (split).
+
+Clear effects of split (paired by seed, against `seeds-v4`):
+
+- **Method distinct (the v4 method):** ATRDF log4shell +26.19 (5/5), ATRDF detection +1.53, ATRDF
+  detection at 1% false alarms on the set +4.43, ECML false alarms −6.48. But the threshold rises,
+  because parts of long normal values score higher: validation detection −0.91 (5/5, spread
+  0.18), injected-test detection −0.90, ModSec-WP −7.44, ECML −6.06, CSIC −2.21, ATRDF sqli −6.01,
+  and the ModSecurity logs with the path rule −3.82.
+- **Method request (the same false-alarm rate on validation):** only the ATRDF ranking gain is
+  clear (+4.43 at 1% on the set). ATRDF detection +3.42 (5/5) is inside the seed spread (3.78);
+  validation +0.03 and all other sets are not measurable.
+- **Window:** worse than split everywhere, also on ATRDF log4shell (−5.67, clear).
+
+**Verdict: not kept.** With the v4 threshold method, split costs validation detection clearly
+(−0.91), the only fair set, and costs detection on four test sets. With the request method, the
+only clear gain is the ranking of one test set. The log4shell gain is real (the expression in a
+long URL is found when the URL is cut at `${`, `;` and `&`), but scoring every long value in parts
+raises the normal scores everywhere. A narrower form, for example parts only for values that hold
+`${`, would need its own test on validation.
+
+## Deserialization rule
+
+On 6 December 2026. Step B4 showed that the value model learns class names (`builtins.eval`), not
+the format of serialized objects. `scripts/deser_rules.py` is a rule beside the model, like the
+sensitive-path rule: a field value is an alarm when it holds a serialized object. It reads the
+structure of the format and ignores the names:
+
+| Format | Alarm when |
+|---|---|
+| Python pickle | Protocol 2–5 header, or protocol 0/1 text that starts with a GLOBAL or INST line. The opcodes (read with `pickletools.genops`, which runs nothing) have a global lookup (GLOBAL, STACK_GLOBAL, INST) and a call or build (REDUCE, INST, OBJ, NEWOBJ, NEWOBJ_EX, BUILD) |
+| Java | Stream magic `aced0005` (base64 `rO0AB`), then TC_OBJECT and a class descriptor with a class name |
+| PHP | `O:<n>:"<class>":<k>:{` with a class name of n bytes |
+| .NET | BinaryFormatter header record (base64 `AAEAAAD/////`), or JSON `"$type"` with a type name that has a dot |
+| Node | `_$$ND_FUNC$$_` |
+
+The rule tries the value, percent and HTML decoding (two passes), the bytes behind percent codes,
+the 3 longest base64 tokens (as the model) and hex tokens. Data with a header that cannot be read to
+its end gives no alarm ("not parsed"). Plain data pickles (lists, dicts, numbers, text) give no
+alarm. The rule has no threshold and no setting from a test set. The numbers come from
+`data/processed/model/deser-rule-v1/manifest.json` (2 minutes), with `baseline-v4`, option C, at
+its validation threshold.
+
+**Validation:** no alarm on the 15,000 normal and 7,500 swap requests (one pickle header that was
+not parsed). The rule also gives no alarm on the 1,737,788 training fields. So no allow-list was
+needed, and none could be chosen on training or validation data.
+
+**Injected test:** 190 of the 15,000 normal requests (1.27%) are alarms, all from one cookie
+(`FeatureContext`) of one site (`browsing_2024_opodo_ni`): a real Java object (a class descriptor
+after the stream magic). The same cookie gives 102 swap alarms. This is the cookie that step B4
+also turned into false alarms. The rule is right that it is a serialized Java object; such a cookie
+needs an allow-list for its site, which only that site's own normal traffic can give.
+
+Detection / false alarms in %:
+
+| Set | Rule alone | v4 | v4 OR rule | v4 OR rule OR path rule |
+|---|---|---|---|---|
+| Validation | 0 / 0 | 98.61 / 0.46 | 98.61 / 0.46 | 98.63 / 0.46 |
+| Injected test | 1.35 / 1.27 | 98.88 / 0.21 | 98.88 / 1.48 | 98.88 / 1.48 |
+| ModSec-WP | 0 / 0 | 92.96 / 0.27 | 92.96 / 0.27 | 92.96 / 0.28 |
+| ECML/PKDD 2007 | 0 / 0 | 92.63 / 13.24 | 92.63 / 13.24 | 92.84 / 15.48 |
+| SR-BH 2020, X-WAD labels | 0 / 0 | 42.94 / 0.32 | 42.94 / 0.32 | 43.46 / 0.40 |
+| ATRDF | 20.68 / 0 | 39.01 / 0.01 | **59.69 / 0.01** | 59.69 / 0.01 |
+| CSIC 2010 | 0 / 0 | 19.54 / 0.06 | 19.54 / 0.06 | 24.49 / 0.06 |
+| ModSecurity logs (attacks only) | 0.03 | 33.36 | 33.38 | 91.80 |
+
+- **ATRDF:** the rule finds 13,921 of the 13,954 cookie attacks of type "other" (99.76%), all
+  pickles (protocol 4, base64) with a global lookup and a call. v4 alone finds 0.09% of them, v4 OR
+  rule 99.84%. 8 attack pickles were not parsed. No ATRDF normal request is an alarm (61 have a
+  pickle header that was not parsed).
+- **ModSecurity logs:** 18 attack requests with PHP, Java and .NET objects in the body.
+- **The other sets:** no alarm, so no change.
+- The rule is static and safe: it never runs a deserializer and never makes an object. Its tests
+  use only harmless standard objects (a date, an ordered dict), plain data, the inert B4 samples,
+  random bytes and normal values.
+
+**Verdict: report the rule beside the model**, like the path rule. On validation it costs nothing,
+and on ATRDF it closes the largest gap (+20.68 points). Its known cost is a site that sends real
+serialized objects in normal traffic (the injected-test cookie, 1.27% of the requests).
 
 ## v3 findings
 

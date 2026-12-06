@@ -6,8 +6,9 @@ lists the known causes of missed attacks and false alarms, and a fix for each ca
 
 Status: step 1 (the test method), step A and steps B1–B4 are done. Each fix was tested alone with
 5 seeds. Baseline v4 has the fixes that were kept: both B1 fixes and the cmdi and log4shell data
-of B4 (see [baseline v4](#baseline-v4-done-6-december-2026)). Not kept: B2, B3 and the
-deserialization data of B4. Open: a non-linear model.
+of B4 (see [baseline v4](#baseline-v4-done-6-december-2026)). Not kept: B2, B3 (also not on v4)
+and the deserialization data of B4. A deserialization rule on the decoded structure is reported
+beside the model. Open: a non-linear model.
 
 A **false alarm** is a normal request that the model marks as an attack. **Detection** is the
 share of attacks that the model finds.
@@ -261,9 +262,23 @@ Details: [baseline v4](model-results.md#baseline-v4).
   ModSec-WP AUC −0.0058, ATRDF false alarms +0.25 and CSIC false alarms +0.04.
 - **Against v3:** SR-BH X-WAD detection −28.5 and false alarms −3.55 (clear; the B1 cookie
   effect), ATRDF detection +3.8 (clear), validation +0.34 (not measurable).
-- **Not done:** the B3 split scoring on the v4 seed models. It scores all ATRDF requests with 5
-  models (about 11–12 minutes, from the B3 run), more than the 10 minutes allowed for this
-  optional step.
+
+### B3 on v4 and the deserialization rule: done (6 December 2026)
+
+- **B3 on v4 (scoring only, 17 minutes): not kept.** Split scoring finds the ATRDF log4shell
+  expression now (32.10% → 58.29%, +26.19, clear), but with the v4 threshold method it lowers
+  validation detection clearly (−0.91, 5/5) and costs detection on ModSec-WP (−7.44), ECML
+  (−6.06) and CSIC (−2.21). With the method request, only the ATRDF ranking gain is clear (+4.43
+  at 1% on the set). The clear loss on validation, the only fair set, decides: B3 stays out. A narrower form (parts only for values with `${`) would need its own validation test.
+  Details: [B3 on v4](model-results.md#step-b3-on-v4-long-values-in-parts).
+- **Deserialization rule (`scripts/deser_rules.py`): reported beside the model.** It flags a
+  serialized object by its structure (pickle with a global lookup and a call, Java object stream,
+  PHP object, .NET BinaryFormatter or `$type`, node-serialize), with static parsing only. No
+  alarm on validation and on the training fields, so no allow-list. ATRDF: 39.01% → 59.69% with
+  v4 OR rule (the cookie attacks 0.09% → 99.84%), no new false alarm. No alarm on four other
+  sets; 18 more attacks in the ModSecurity logs. Cost: the real Java cookie of one injected-test
+  site (1.27% false alarms there). Details:
+  [deserialization rule](model-results.md#deserialization-rule).
 
 ## Fewer false alarms
 
@@ -278,8 +293,8 @@ Details: [baseline v4](model-results.md#baseline-v4).
 
 | Problem (v3) | Where | Fix |
 |---|---|---|
-| log4shell inside a long URL: the many normal pieces of the URL outweigh the few attack pieces (the payload alone scores 4.55, inside the URL −3.42) | ATRDF log4shell: 1.7% (`b1-both`: 0.7%) | Score long values in parts (windows of about 100 characters, or split at `${`, `;` and `&`), and keep the highest part score. **Tried (B3): no effect.** The ATRDF expression itself has a long web address and scores low alone. **B4:** log4shell payloads with web addresses in training: ATRDF log4shell 0.7% → 36.8%, the expression alone is found in 80–85%. Next: B3 split scoring on these models |
-| No deserialization attacks in training, so the decoded base64 text gets a low score (−2.45) | ATRDF cookie attacks | Add deserialization payloads from public lists: Java `rO0AB…`, PHP `O:8:"…"`, Python pickle. **Tried (B4):** ATRDF cookie attacks 0% → 99.8%, but only through the name `builtins.eval`; other pickle names 0–17.5%; a real Java cookie becomes a false alarm. Not recommended in this form |
+| log4shell inside a long URL: the many normal pieces of the URL outweigh the few attack pieces (the payload alone scores 4.55, inside the URL −3.42) | ATRDF log4shell: 1.7% (`b1-both`: 0.7%) | Score long values in parts (windows of about 100 characters, or split at `${`, `;` and `&`), and keep the highest part score. **Tried (B3): no effect.** The ATRDF expression itself has a long web address and scores low alone. **B4:** log4shell payloads with web addresses in training: ATRDF log4shell 0.7% → 36.8%, the expression alone is found in 80–85%. **B3 on v4:** split scoring finds 58.29% (+26.19, clear), but costs validation detection (−0.91, clear). Not kept |
+| No deserialization attacks in training, so the decoded base64 text gets a low score (−2.45) | ATRDF cookie attacks | Add deserialization payloads from public lists: Java `rO0AB…`, PHP `O:8:"…"`, Python pickle. **Tried (B4):** ATRDF cookie attacks 0% → 99.8%, but only through the name `builtins.eval`; other pickle names 0–17.5%; a real Java cookie becomes a false alarm. Not recommended in this form. **Done instead:** a rule on the decoded structure (`scripts/deser_rules.py`): ATRDF cookie attacks 99.76% with no false alarm on validation or ATRDF |
 | cmdi is still weak | ModSec-WP cmdi: 53% | More kinds of cmdi in training (`;`, `\|`, `$( )` and backticks in different forms). **Done (B4):** SR-BH cmdi +6.4 (clear), ModSec-WP cmdi +4.6 (not measurable), check set 49% → 97% |
 | A linear model scores each piece alone | All sets | Later: a non-linear model (gradient boosting, or a character CNN on the GPU) |
 
@@ -292,5 +307,7 @@ Details: [baseline v4](model-results.md#baseline-v4).
 3. Attack data (step B4): deserialization, cmdi, and log4shell with web addresses. Done;
    cmdi and log4shell kept, deserialization dropped.
 4. Baseline v4: v3 with the kept fixes (B1, B4 cmdi and log4shell). Done.
-5. Next: B3 split scoring on the v4 models for ATRDF log4shell (scoring only); a better
-   deserialization check (a rule on the decoded structure); later a non-linear model.
+5. B3 split scoring on the v4 models (not kept) and a deserialization rule on the decoded
+   structure (reported beside the model). Done.
+6. Next: a non-linear model; an allow-list per site for real serialized objects in normal
+   traffic; parts scoring only for values with `${` (with its own validation test).
