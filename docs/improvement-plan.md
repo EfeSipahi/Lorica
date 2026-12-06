@@ -384,6 +384,17 @@ at open-appsec's false alarms, v5 OR both rules finds 82.4% of ATRDF (v4 70.5%, 
 Its validation false alarms are 1.51% (one cookie value gives 1.0 point; the seed range of v5 is
 0.38–1.67%). Details: [baseline v5](model-results.md#baseline-v5).
 
+### Bigger validation set: in progress (7 December 2026)
+
+Step 1a: per-site false alarms of v5 and `cnn-v5` (5 seeds each). A site-balanced threshold does
+not fix the CNN injected-test false alarms (1.02 → 1.08; v5 0.28). Step 1b: `training-set-v5-val30`
+(sites 59/29/12: 203 validation sites instead of 80; the injected test is the same file) and
+`seeds-v5-val30`: against `seeds-v5`, no clear effect on the injected test (false alarms 0.28 →
+0.43, 4 of 5 seeds; detection 99.06 → 99.16), ATRDF false alarms clearly higher (0.04 → 0.81).
+The CNN run on the new split was stopped after 2 of 5 seeds (low memory), so the comparisons
+with the CNN and the decision are open. Linear v5 (+ rules) stays the main model. Details:
+[bigger validation set](model-results.md#bigger-validation-set).
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
@@ -428,3 +439,5 @@ Its validation false alarms are 1.51% (one cookie value gives 1.0 point; the see
 10. Next: the other ECML false-alarm fixes (tested on validation); the CNN with 5 seeds and a
     check of its injected-test false alarms; an allow-list per site for real serialized
     objects.
+11. A bigger validation set (`training-set-v5-val30`) and the CNN with its thresholds. Step 1a,
+    the split and the linear seed runs done; the CNN seeds and the decision are open.

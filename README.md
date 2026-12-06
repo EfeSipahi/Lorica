@@ -19,6 +19,10 @@ directives, accented text, short values with `'` or `\`); it is kept by its rule
 is now the main linear model: `baseline-v5` (seed 2026 of the 5 v5 seeds), evaluated on the six
 test sets, with the deserialization and path rules and on the open-appsec sample. The value kinds
 came from test-set error analysis, so the test-set gains are optimistic.
+A bigger validation set (`training-set-v5-val30`: 203 instead of 80 validation sites, the same
+injected test) is in progress: a site-balanced threshold does not fix the CNN false alarms on
+unseen sites, and the CNN runs on the new split are not finished
+([bigger validation set](docs/model-results.md#bigger-validation-set)).
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
@@ -144,6 +148,21 @@ order are in [fix runs with normal data](docs/model-plan.md#fix-runs-with-normal
 .venv/bin/python -I scripts/seed_runs.py --preset v5
 .venv/bin/python -I scripts/feature_cache.py delete --set training-set-v5
 .venv/bin/python -I scripts/cnn_train.py --set training-set-v5 --seeds 2026 2027 2028 --name cnn-v5
+```
+
+Bigger validation set (the full list and the order are in
+[bigger validation set](docs/model-plan.md#bigger-validation-set)):
+
+```bash
+.venv/bin/python -I scripts/site_false_alarms.py --set training-set-v5 --linear seeds-v5 \
+  --runs cnn-v5 cnn-v5-seeds --name site-false-alarms-v5
+.venv/bin/python -I scripts/build_training_set.py --version v5-val30
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v5-val30 --workers 2
+.venv/bin/python -I scripts/seed_runs.py --preset v5 --set training-set-v5-val30 \
+  --name seeds-v5-val30 --workers 1
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v5-val30
+.venv/bin/python -I scripts/cnn_train.py --set training-set-v5-val30 \
+  --seeds 2026 2027 2028 2029 2030 --name cnn-v5-val30
 ```
 
 The final model v5 ([baseline-v5](docs/model-plan.md#baseline-v5); training needs 1 worker under

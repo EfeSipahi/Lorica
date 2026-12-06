@@ -30,10 +30,19 @@ Other runs (step B5): --linear gives the seed run of the linear model (its model
 manifest.json; "v4" in the output is then this linear model), --cnn-runs the CNN runs and --set
 the training set of the validation and injected-test requests.
 
+Bigger validation set: --rule one-against uses the 5-seed rule of compare_ablations.py (clear =
+at least all but one seed have the sign of the mean). --guard injected checks only the injected
+test (detection and false alarms) in the decision rule, and --candidates gives the candidates
+(for example cnn mean_prob and).
+
 Run from the repository root, with a memory limit (README):
     .venv/bin/python -I scripts/combine_scores.py [--seeds 2026 2027 2028] [--sources all]
     .venv/bin/python -I scripts/combine_scores.py --linear seeds-v5 --cnn-runs cnn-v5 \
         --set training-set-v5 --name v5-cnn-combo
+    .venv/bin/python -I scripts/combine_scores.py --linear seeds-v5-val30 \
+        --cnn-runs cnn-v5-val30 --set training-set-v5-val30 --seeds 2026 2027 2028 2029 2030 \
+        --rule one-against --guard injected --candidates cnn mean_prob and \
+        --name v5-cnn-combo-val30
 """
 
 from __future__ import annotations
@@ -67,6 +76,7 @@ CNN_RUNS = ("cnn-v1", "cnn-v1-seeds")
 # (set, metric, +1 when higher is better): the guard of the decision rule
 GUARD = (("validation", "detection", 1), ("validation", "false_alarms", -1),
          ("injected-test", "detection", 1), ("injected-test", "false_alarms", -1))
+GUARDS = {"validation-and-injected": GUARD, "injected": GUARD[2:]}
 V4 = sr.PRESETS["v4"]
 
 
@@ -96,9 +106,9 @@ def pair_keys(k1, k2):
                        dtype=np.int64, count=len(k1))
 
 
-def effect(base: dict, run: dict, spread: float) -> dict | None:
-    """run - base per seed (seeds in both). Clear: all seeds have the sign of the mean and
-    |mean| > spread."""
+def effect(base: dict, run: dict, spread: float, rule: str = "all") -> dict | None:
+    """run - base per seed (seeds in both). Clear: all seeds (rule "one-against": all but one)
+    have the sign of the mean and |mean| > spread."""
     seeds = sorted(set(base) & set(run))
     if not seeds:
         return None
@@ -106,7 +116,8 @@ def effect(base: dict, run: dict, spread: float) -> dict | None:
     mean = statistics.fmean(diffs)
     sign = (mean > 0) - (mean < 0)
     same = sum(1 for d in diffs if sign and (d > 0) - (d < 0) == sign)
-    clear = bool(sign) and same == len(diffs) and abs(mean) > spread
+    need = len(diffs) if rule == "all" else len(diffs) - 1
+    clear = bool(sign) and same >= need and abs(mean) > spread
     return {"seeds": len(seeds), "mean": mean, "min": min(diffs), "max": max(diffs),
             "same_sign": same, "base_spread": spread,
             "verdict": "clear" if clear else "not measurable",
@@ -114,13 +125,13 @@ def effect(base: dict, run: dict, spread: float) -> dict | None:
             "run_mean": statistics.fmean(run[s] for s in seeds)}
 
 
-def decide(effects: dict, means: dict) -> dict:
+def decide(effects: dict, means: dict, guard=GUARD) -> dict:
     """effects[combo][set][metric] (effect dicts); means[combo][set][metric] (mean values).
-    Kept: no clear effect against v4 in the wrong direction on GUARD. Chosen: the kept one with
-    the highest validation detection, then the lowest injected-test false alarms."""
+    Kept: no clear effect against v4 in the wrong direction on the guard. Chosen: the kept one
+    with the highest validation detection, then the lowest injected-test false alarms."""
     kept, rejected = [], {}
     for c in effects:
-        bad = [f"{s} {m}" for s, m, good in GUARD
+        bad = [f"{s} {m}" for s, m, good in guard
                if (e := effects[c].get(s, {}).get(m)) and e["verdict"] == "clear"
                and e["mean"] * good < 0]
         if bad:
@@ -303,7 +314,7 @@ SETS = [("validation", "validation", None), ("injected-test", "injected-test", N
 METRICS = ("detection", "false_alarms", "roc_auc", "detection_at_1pct_on_this_set")
 
 
-def compare(results, base5):
+def compare(results, base5, rule="all"):
     """Effects of every combination against v4 (this run), and the means."""
     effects, means = {}, {}
     for c in COMBOS:
@@ -326,7 +337,7 @@ def compare(results, base5):
                 spread = max(b5.values()) - min(b5.values()) if b5 else (
                     max(base.values()) - min(base.values()))
                 if c != "v4":
-                    effects[c][key][name] = effect(base, run, spread)
+                    effects[c][key][name] = effect(base, run, spread, rule)
     return effects, means
 
 
@@ -358,6 +369,12 @@ def main():
     ap.add_argument("--linear", default="seeds-v4", help="seed run of the linear model")
     ap.add_argument("--cnn-runs", nargs="+", default=list(CNN_RUNS), help="CNN runs")
     ap.add_argument("--set", default=V4["set"], help="training set (validation, injected test)")
+    ap.add_argument("--rule", choices=["all", "one-against"], default="all",
+                    help="clear: all seeds agree (3 seeds), or all but one (5 seeds)")
+    ap.add_argument("--guard", choices=sorted(GUARDS), default="validation-and-injected",
+                    help="the sets and metrics of the decision rule")
+    ap.add_argument("--candidates", nargs="+", choices=[c for c in COMBOS if c != "v4"],
+                    default=list(CANDIDATES))
     args = ap.parse_args()
     import cnn_data as cd
     import torch
@@ -435,8 +452,8 @@ def main():
     times["total"] = round(time.time() - t0)
 
     base5 = seeds_v4_values(args.linear)
-    effects, means = compare(results, base5)
-    decision = decide({c: effects[c] for c in CANDIDATES}, means)
+    effects, means = compare(results, base5, args.rule)
+    decision = decide({c: effects[c] for c in args.candidates}, means, GUARDS[args.guard])
     # Check: v4 alone in this run gives the results of seeds-v4.
     diffs = []
     for (source, variant, m), v in base5.items():
@@ -456,15 +473,19 @@ def main():
         notes=["Option C, threshold method distinct (1% of the untouched validation requests); "
                "'and' uses the distinct thresholds of v4 and the CNN (score min(v4 - t_v4, "
                "cnn - t_cnn), threshold 0).",
-               "effect = combination minus v4, paired by seed; clear = all seeds have the sign of "
-               "the mean and |mean| > the spread of the v4 seeds (5 seeds of seeds-v4 when there).",
-               "Decision rule (set before the run): kept = not clearly worse than v4 on validation "
-               "and injected-test detection and false alarms; chosen = highest validation "
+               "effect = combination minus v4, paired by seed; clear = "
+               + ("all seeds have" if args.rule == "all" else "all but one seed have")
+               + " the sign of the mean and |mean| > the spread of the v4 seeds (5 seeds of "
+               "seeds-v4 when there).",
+               "Decision rule (set before the run): kept = not clearly worse than v4 on "
+               + ("validation and " if args.guard != "injected" else "")
+               + "injected-test detection and false alarms; chosen = highest validation "
                "detection, then lowest injected-test false alarms.",
                "Validation cannot see false alarms that come from normal values of other sites.",
                "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only."],
         extra={"linear": args.linear, "cnn_runs": args.cnn_runs, "set": args.set,
-               "seeds": seeds, "combinations": list(COMBOS), "candidates": list(CANDIDATES),
+               "seeds": seeds, "combinations": list(COMBOS), "candidates": args.candidates,
+               "rule": args.rule, "guard": args.guard,
                "thresholds": {str(s): th for s, th in zip(seeds, thresholds)},
                "decision": decision, "checks": checks, "means": means, "effects": effects,
                "seconds": times,

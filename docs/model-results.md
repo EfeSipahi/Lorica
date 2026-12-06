@@ -1786,6 +1786,111 @@ requests and open-appsec events (`openappsec-compare-v5-rules`). The table is in
 alarms, v5 OR both rules finds 82.4% of the ATRDF sample (v4: 70.5%; open-appsec 63.9%), 95.0% of
 ModSec-WP (v4 95.8%; open-appsec 86.7%) and 55.8% of SR-BH X-WAD (v4 51.3%; open-appsec 63.2%).
 
+## Bigger validation set
+
+On 7 December 2026. Question: does a bigger validation set of unseen sites give the CNN
+thresholds that hold on the injected test? With 5 seeds, `cnn-v5` finds clearly more attacks than
+v5 (linear), but it has clearly more false alarms on the injected test (0.28 → 1.02) and on four
+test sets, while its validation false alarms are 0.36%. Validation has only 80 sites (10%).
+Commands and rules: [model plan](model-plan.md#bigger-validation-set).
+
+**Status: not finished.** Step 1a, the new split and the linear seed runs are done. The CNN run on
+the new split (`cnn-v5-val30`) was stopped after 2 of 5 seeds: it ran at the same time as a check
+build of `training-set-v5`, the machine was low on memory, and both jobs were stopped. So
+comparisons (ii) and (iii) and the decision are not made yet; linear v5 (+ rules) stays the main
+model.
+
+### Step 1a: false alarms per site (current split, no training)
+
+`site_false_alarms.py` scores the validation and injected-test requests of `training-set-v5` with
+the 5 `seeds-v5` models and the 5 `cnn-v5` models (`cnn-v5`, `cnn-v5-seeds`;
+`site-false-alarms-v5`, 98 seconds, 2.6 GB). Validation has 80 sites and the injected test 81
+(15,000 untouched normal requests each). Means of the 5 seeds (lowest–highest), option C:
+
+| Model, threshold | Validation false alarms | Sites with a false alarm | Top site | Injected-test false alarms | Sites with a false alarm | Top site | Top 3 sites |
+|---|---|---|---|---|---|---|---|
+| v5 (linear), distinct | 0.92 (0.38–1.67) | 17.2 (13–21) | 54% | 0.28 (0.19–0.34) | 17.6 (16–20) | 32% | 47% |
+| cnn-v5, distinct | 0.36 (0.20–0.56) | 15.4 (12–19) | 30% | 1.02 (0.31–1.93) | 24.4 (14–33) | 47% (21–72) | 65% |
+| v5 (linear), site-distinct | 0.53 | 15.4 | 45% | 0.31 | 19.0 | 30% | 47% |
+| cnn-v5, site-distinct | 0.48 | 17.8 | 28% | 1.08 (0.36–1.97) | 25.8 | 46% | 64% |
+| cnn-v5, site-request | 0.87 | 30.2 | 22% | 1.53 (0.77–2.23) | 36.6 | 34% | 55% |
+
+- The CNN false alarms on the injected test are not one site: 14–33 of the 81 sites have one
+  (v5: 16–20). One site gives about half of them (21–72% by seed), so the mean is unstable.
+- On validation, the CNN false alarms are spread over 12–19 sites, and no site has a large share.
+  So validation does not miss one strange site; the CNN alarms on other values of other sites.
+- **Site-balanced thresholds do not fix it.** "site-distinct": each site has the weight 1, shared
+  by its distinct top values; "site-request": shared by its requests. Both are chosen on
+  validation only. For the CNN the site-distinct threshold is lower in 4 of 5 seeds (2026: 1.94
+  → 1.48; one seed: the same), so the injected-test false alarms go up (1.02 → 1.08 and 1.53).
+  Against v5 (distinct) they are still clearly higher (+0.80 and +1.25, 5 of 5 seeds). For v5
+  the site-balanced thresholds lower the validation false alarms (0.92 → 0.53, not clear) and
+  change the injected test by +0.03 (not measurable).
+
+### The new split (`training-set-v5-val30`)
+
+`build_training_set.py --version v5-val30` moves 25% of the train-split sites to validation (a
+second keyed hash of the site file). Everything else is the v5 build. Checks: the test-split
+sites, the attack-value split and the B4/B5 value splits are the same; `test-requests.jsonl.gz`
+has the sha256 of `training-set-v5` (`af166a49…`, checked against its manifest and recorded in the
+new manifest); the attack rows are the same number (188,966); the B5 rows are in training.
+
+| Split | v5 sites | v5 requests | New sites | New requests |
+|---|---|---|---|---|
+| Train | 531 (77%) | 794,077 | 408 (59%) | 624,113 |
+| Validation | 80 (12%) | 110,065 | 203 (29%) | 280,029 |
+| Injected test | 81 (12%) | 136,100 | 81 (12%) | 136,100 |
+
+- Training rows: 1,318,867 normal and 188,966 attack (v5: 1,601,684 and 188,966).
+- Validation sample: 38,000 normal, 19,000 attack and 19,000 swap requests (v5: 15,000, 7,500,
+  7,500). The rule of v5 (a uniform sample of the requests of all validation sites) at about the
+  same share of each site (13.6%). All 203 sites are in the normal sample (17–1,074 normal
+  requests per site, median 169).
+- The B4 and B5 check sets (705 and 6,716 requests) now use the new validation sites.
+- Time and memory: build 10 minutes (6.4 GB with the file cache); feature cache 3.6 minutes (3.23
+  GB on disk; deleted after the run); 5 linear seeds with scoring 21 minutes with 1 worker (limit
+  4.5 GB: 4.3 GB and 0.3 GB of swap), at the same time as the CNN run.
+
+### (i) Linear: new split against `seeds-v5`
+
+`seeds-v5-val30` (preset `v5` on `training-set-v5-val30`, seeds 2026–2030) against `seeds-v5`,
+paired by seed (`val30-linear-vs-v5`; the clear rule of `compare_ablations.py`). This is the
+effect of 25% less training data and a bigger validation set together. The validation numbers
+are on different validation sets. Means (lowest–highest) in %, option C, distinct:
+
+| Set | Detection v5 | Detection new split | False alarms v5 | False alarms new split |
+|---|---|---|---|---|
+| Validation (other sets) | 98.79 (98.64–99.01) | 98.90 (98.49–99.08) | 0.92 (0.38–1.67) | 1.27 (0.33–2.17) |
+| Injected test | 99.06 (98.93–99.29) | 99.16 (98.73–99.37) | 0.28 (0.19–0.34) | 0.43 (0.27–0.51) |
+| CSIC 2010 | 19.36 | 19.62 | 0.04 | 0.05 |
+| SR-BH 2020, X-WAD labels | 43.51 | 47.98 | 0.33 | 0.45 |
+| ECML/PKDD 2007 | 92.27 | 92.40 | 11.72 | 13.19 (10.02–15.79) |
+| ModSec-WP | 91.57 | 93.16 | 0.40 | 0.62 |
+| ATRDF 2023 | 39.50 | 39.83 | 0.04 (0.01–0.10) | **0.81 (0.08–1.84)** |
+| ModSecurity logs (detection) | 31.47 | 33.93 | – | – |
+
+- No clear effect on the injected test: detection +0.10 (4/5), false alarms +0.14 (4/5; the
+  spread of `seeds-v5` is 0.15). So the false alarms go up a little in 4 of 5 seeds.
+- Clear: ATRDF false alarms +0.77 (5/5) and validation AUC +0.0004 (5/5; another validation
+  set). All other test-set effects are not measurable (most have 4 of 5 seeds higher in
+  detection and in false alarms).
+
+### Not done yet: (ii), (iii) and the decision
+
+`cnn-v5-val30` (the `cnn-v5` settings, seeds 2026–2030) was stopped in seed 2028. The chosen
+epochs of the two finished seeds were 4 and 5. The partial folder `cnn-v5-val30/` has their
+models; a new run needs `--force`. The CNN cache `cnn-cache-v1-training-set-v5-val30/` (221 MB) is
+kept. The rest of step 2 needs the 5 CNN seeds:
+
+- (ii) CNN against the linear model on the new split (`cnn_compare.py --rule one-against`);
+- (iii) v5 + CNN (mean prob. and AND) against the linear model (`combine_scores.py --rule
+  one-against --guard injected --candidates cnn mean_prob and`), with the deserialization and
+  path rules;
+- the decision by the rule set before the runs ([model plan](model-plan.md#bigger-validation-set)).
+
+Step 1a already shows that a site-balanced threshold alone does not fix the CNN injected-test false
+alarms.
+
 ## v3 findings
 
 1. **`http://` is the problem, not URLs.** 383 of 400 sampled SR-BH false alarms (X-WAD

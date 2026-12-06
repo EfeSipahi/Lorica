@@ -13,7 +13,7 @@ The work is on the `EFE` branch.
 | Attack training data | Attack values from `overlap-v1/attack-values.jsonl` (label 1), put into a field location | The payload lists have no request around them |
 | Injection | Field-level: replace the value of one field of a real request, or add one new field. The other fields stay as they are | The model sees only the decoded value and the location, so the request does not have to be written again as raw HTTP |
 | Location of an attack | From a table per attack type (below) | A payload must go to a place where that attack is possible |
-| Split | Sites: 80% train, 10% validation, 10% injected test, by a hash of the site file. Attack values: the same 80/10/10, by a hash of a payload "skeleton" (lower case, digits as `0`, white space as one space), so near-copies stay together | No site and no payload is on both sides |
+| Split | Sites: 80% train, 10% validation, 10% injected test, by a hash of the site file. Attack values: the same 80/10/10, by a hash of a payload "skeleton" (lower case, digits as `0`, white space as one space), so near-copies stay together. `training-set-v5-val30` moves a quarter of the train sites to validation (60/30/10; [bigger validation set](#bigger-validation-set)) | No site and no payload is on both sides |
 | Swap control | Validation also has "swap" requests: one field gets a normal value from another site, by the same steps as an attack | If swap requests get more alarms than untouched requests, the model learned the injection, not the attack |
 | Headers | The model is scored with three header options. v1 was trained with option B, v2 and v3 with option C. From v3, option C is the main result | Option A: only `User-Agent`, `Referer` and `Cookie`. Option B: all headers except fixed browser headers. Option C: all headers. Option C was added after v1: ATRDF puts log4shell payloads into `Sec-Fetch-Dest`, `Accept-Encoding` and other fixed headers |
 | Metric | Detection rate at a 1% false-alarm rate per request. The threshold comes from validation, never from a test set. ROC AUC beside it. From v3, the threshold counts each distinct value once (see [v3](#baseline-v3)) | False alarms count per request, and a request has about 55 fields |
@@ -560,6 +560,62 @@ that it suggests must be tested on validation (22 seconds):
 
 Output: `data/processed/model/ecml-false-alarms-v4/manifest.json`. The results are in
 [model results](model-results.md#ecml-false-alarms).
+
+### Bigger validation set
+
+Validation has only 10% of the sites (80), so it rarely has the unusual sites that give the CNN
+its injected-test false alarms. Two steps:
+
+- **Step 1a (no training):** `scripts/site_false_alarms.py` gives the false alarms per site on
+  validation and on the injected test, and two site-balanced thresholds, chosen on validation
+  only: "site-distinct" (each site has the weight 1, shared by its distinct top values) and
+  "site-request" (shared by its requests).
+- **Step 1b:** `training-set-v5-val30` (`build_training_set.py --version v5-val30`) moves 25% of
+  the train-split sites to validation by a second keyed hash of the site file (key
+  `lorica-val30-v1`). Sites: about 60% train, 30% validation, 10% injected test. The test-split
+  sites, the attack-value split and the B4/B5 value splits do not change, and the B5 rows stay
+  in training. `test-requests.jsonl.gz` is copied byte for byte from `training-set-v5` (the
+  sha256 is checked against its manifest and recorded). Validation sample: the rule of v5 (a
+  uniform sample of the requests of all validation sites), with 38,000 normal, 19,000 attack and
+  19,000 swap requests: about the same share of each site as in v5 (13.6%), so validation gets
+  more sites, not more requests of the same sites. The default builds do not change
+  (`--val-from-train 0`).
+- **Step 2:** the v5 linear setting and the `cnn-v5` setting, 5 seeds each, on the new split;
+  thresholds from the new validation (method distinct). `combine_scores.py` compares the CNN and
+  v5 + CNN (mean prob. and AND) with the new linear model, with the 5-seed clear rule
+  (`--rule one-against`). Decision rule, set before the runs: v5 + CNN (or the CNN) becomes the
+  recommended main model only if its injected-test false alarms are not clearly higher than the
+  new-split linear model and its injected-test detection is not clearly lower
+  (`--guard injected`). The six test sets are reported for information.
+
+```bash
+.venv/bin/python -I scripts/site_false_alarms.py --set training-set-v5 --linear seeds-v5 \
+  --runs cnn-v5 cnn-v5-seeds --name site-false-alarms-v5                # 2 minutes
+.venv/bin/python -I scripts/build_training_set.py --version v5-val30    # 10 minutes, 6.4 GB
+# in parallel, 4.5 GB limit each (linear: 1 worker):
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v5-val30 --workers 2
+.venv/bin/python -I scripts/seed_runs.py --preset v5 --set training-set-v5-val30 \
+  --name seeds-v5-val30 --workers 1
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v5-val30
+.venv/bin/python -I scripts/cnn_train.py --set training-set-v5-val30 \
+  --seeds 2026 2027 2028 2029 2030 --name cnn-v5-val30
+# comparisons
+.venv/bin/python -I scripts/compare_ablations.py --base seeds-v5 --runs seeds-v5-val30 \
+  --name val30-linear-vs-v5
+.venv/bin/python -I scripts/cnn_compare.py --runs cnn-v5-val30 --base seeds-v5-val30 \
+  --rule one-against --name val30-cnn-vs-linear
+.venv/bin/python -I scripts/combine_scores.py --linear seeds-v5-val30 --cnn-runs cnn-v5-val30 \
+  --set training-set-v5-val30 --seeds 2026 2027 2028 2029 2030 --rule one-against \
+  --guard injected --candidates cnn mean_prob and --name v5-cnn-combo-val30
+.venv/bin/python -I scripts/site_false_alarms.py --set training-set-v5-val30 \
+  --linear seeds-v5-val30 --runs cnn-v5-val30 --name site-false-alarms-val30
+```
+
+Status (7 December 2026): step 1a, the split and `seeds-v5-val30` are done. `cnn-v5-val30` was
+stopped after 2 of 5 seeds: it ran beside a check build of `training-set-v5` (limits 4.5 and
+5 GB), and the machine was low on memory. Run the CNN alone or beside a small job only, then the
+three comparisons. The results are in
+[model results](model-results.md#bigger-validation-set).
 
 ## Steps
 

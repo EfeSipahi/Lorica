@@ -509,6 +509,17 @@ because of CPU load from another job, the others 145):
   --linear seeds-v4 seeds-v5 --name cnn-v5-injected-false-alarms     # 1 minute
 ```
 
+### Bigger validation set (not finished)
+
+On 7 December 2026 ([model results](model-results.md#bigger-validation-set)). Step 1a
+(`site-false-alarms-v5`, no training): the `cnn-v5` false alarms on the injected test come from
+14–33 of its 81 sites (v5: 16–20), and one site gives 21–72% of them by seed. On validation they
+are spread over 12–19 of 80 sites. A site-balanced threshold, chosen on validation (each site has
+the same weight), does not fix them: injected test 1.02 → 1.08 (site-distinct) and 1.53
+(site-request), still clearly above v5 (0.28). The CNN on the bigger validation set
+(`cnn-v5-val30`, `training-set-v5-val30`: 203 validation sites) was stopped after 2 of 5 seeds
+(the machine was low on memory), so the CNN with the new thresholds is not compared yet.
+
 ## Problems
 
 - The first full run stopped at the end: `common_format.write_manifest` reads every entry of the

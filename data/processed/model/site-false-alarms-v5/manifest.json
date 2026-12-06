@@ -1,0 +1,1562 @@
+{
+  "script": "scripts/site_false_alarms.py",
+  "script_sha256": "bcd41455a920dcef9babf374a13bf627de487f2438d188c165586843c6d098b0",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/cnn-v5/model-2026.pt",
+      "bytes": 1603893,
+      "sha256": "747a03e601ac03cfb116f237e793dc5cb2d731d00f34eb77305490a864348599"
+    },
+    {
+      "path": "data/processed/model/cnn-v5/model-2027.pt",
+      "bytes": 1603893,
+      "sha256": "33fde35a728d22ac4bdb2ed7bded4f9a3de72a1f60ac34cd621eedeb74782c41"
+    },
+    {
+      "path": "data/processed/model/cnn-v5/model-2028.pt",
+      "bytes": 1603893,
+      "sha256": "b471dddc8e52284b07f04743f92199657b27159acc994b4d1b16449f03e6ef17"
+    },
+    {
+      "path": "data/processed/model/cnn-v5-seeds/model-2029.pt",
+      "bytes": 1603893,
+      "sha256": "2eef0841bdfc626649e8a861a335d167ed25a7dd71a37968d024054928ace33d"
+    },
+    {
+      "path": "data/processed/model/cnn-v5-seeds/model-2030.pt",
+      "bytes": 1603893,
+      "sha256": "14bd6933ba5b8e28b6658821f5d6622bb18c44eb949c4e54276b78c8eacb3cff"
+    },
+    {
+      "path": "data/processed/model/seeds-v5/models.joblib",
+      "bytes": 19361505,
+      "sha256": "89e9f3787ba8311a414be594caf35503b353f04765327a75a5026a48e0c029f4"
+    },
+    {
+      "path": "data/processed/model/training-set-v5/val-requests.jsonl.gz",
+      "bytes": 56951730,
+      "sha256": "6596f6421ebb0336ed1c91860b9dbd947a3d425b979a5848c2807096b4be392e"
+    },
+    {
+      "path": "data/processed/model/training-set-v5/test-requests.jsonl.gz",
+      "bytes": 68962890,
+      "sha256": "af166a49faa73e3172972fa0e4bbad224df94b3cc1676af39c1b635d09e7f899"
+    },
+    {
+      "path": "scripts/model_features.py",
+      "bytes": 12369,
+      "sha256": "c0f901bcffe0843072c59cfca01b8de828e2ada798478f26aa3381c10c1c979d"
+    },
+    {
+      "path": "scripts/train_model.py",
+      "bytes": 27336,
+      "sha256": "162986153f1c6779e378a82c5ad2724b4c4a15bd48b96a4878cf9ba373851953"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "validation normal": 15000,
+    "validation attack": 7500,
+    "validation swap": 7500,
+    "injected-test normal": 15000,
+    "injected-test attack": 7500,
+    "injected-test swap": 7500,
+    "validation sites": 80,
+    "injected-test sites": 81
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Option C. False alarm: an untouched normal request above the threshold.",
+    "Thresholds from the untouched validation requests (1%): distinct (v3-v5 method), site-distinct (each site weight 1, shared by its distinct top values), site-request (each site weight 1, shared by its requests).",
+    "per_site: sites with a false alarm, the share of the top 1 and top 3 sites.",
+    "effects: family and method minus the base family with the method distinct, paired by seed; clear = at least 4 of 5 seeds have the sign of the mean and |mean| > the spread of the base seeds. The injected test chooses nothing."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-06T22:26:47+00:00",
+  "set": "training-set-v5",
+  "runs": [
+    "cnn-v5",
+    "cnn-v5-seeds"
+  ],
+  "linear": [
+    "seeds-v5"
+  ],
+  "results": {
+    "cnn-v5": {
+      "2026": {
+        "distinct": {
+          "threshold": 1.93731689453125,
+          "validation": {
+            "false_alarms": 0.0039,
+            "detection": 0.9967,
+            "swap_false_alarms": 0.0052,
+            "per_site": {
+              "false_alarms": 59,
+              "sites": 18,
+              "top1_share": 0.2203,
+              "top3_share": 0.4407,
+              "top_sites": {
+                "browsing_2024_walmart": 13,
+                "browsing_2024_cdw_ni": 7,
+                "browsing_fandom": 6,
+                "browsing_2024_net-a-porter_az": 5,
+                "browsing_2024_levis": 5
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0193,
+            "detection": 0.9976,
+            "swap_false_alarms": 0.0199,
+            "per_site": {
+              "false_alarms": 290,
+              "sites": 33,
+              "top1_share": 0.6207,
+              "top3_share": 0.7517,
+              "top_sites": {
+                "browsing_2024_opodo_ni": 180,
+                "browsing_2024_uplay": 30,
+                "browsing_adobe": 8,
+                "browsing_2024_pureformulas_mu": 6,
+                "browsing_2024_mcdonalds_ni": 6
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 1.4790685176849365,
+          "validation": {
+            "false_alarms": 0.0049,
+            "detection": 0.9971,
+            "swap_false_alarms": 0.0063,
+            "per_site": {
+              "false_alarms": 74,
+              "sites": 19,
+              "top1_share": 0.1757,
+              "top3_share": 0.4459,
+              "top_sites": {
+                "browsing_2024_walmart": 13,
+                "browsing_2024_cdw_ni": 11,
+                "browsing_2024_levi_hl": 9,
+                "browsing_fandom": 6,
+                "browsing_2024_net-a-porter_az": 5
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0197,
+            "detection": 0.9977,
+            "swap_false_alarms": 0.0201,
+            "per_site": {
+              "false_alarms": 296,
+              "sites": 36,
+              "top1_share": 0.6081,
+              "top3_share": 0.7365,
+              "top_sites": {
+                "browsing_2024_opodo_ni": 180,
+                "browsing_2024_uplay": 30,
+                "browsing_adobe": 8,
+                "browsing_2024_pureformulas_mu": 6,
+                "browsing_2024_mcdonalds_ni": 6
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": 0.5228992700576782,
+          "validation": {
+            "false_alarms": 0.0089,
+            "detection": 0.9975,
+            "swap_false_alarms": 0.0103,
+            "per_site": {
+              "false_alarms": 134,
+              "sites": 25,
+              "top1_share": 0.3134,
+              "top3_share": 0.5224,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 42,
+                "browsing_2024_cdw_ni": 14,
+                "browsing_2024_walmart": 14,
+                "browsing_kaza": 14,
+                "browsing_2024_levi_hl": 9
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0223,
+            "detection": 0.998,
+            "swap_false_alarms": 0.0227,
+            "per_site": {
+              "false_alarms": 335,
+              "sites": 38,
+              "top1_share": 0.5373,
+              "top3_share": 0.6896,
+              "top_sites": {
+                "browsing_2024_opodo_ni": 180,
+                "browsing_2024_uplay": 30,
+                "browsing_2024_net-a-porter_hl": 21,
+                "browsing_2024_lowe_s": 11,
+                "browsing_2024_pureformulas_mu": 9
+              }
+            }
+          }
+        }
+      },
+      "2027": {
+        "distinct": {
+          "threshold": 4.554603099822998,
+          "validation": {
+            "false_alarms": 0.0033,
+            "detection": 0.9963,
+            "swap_false_alarms": 0.0039,
+            "per_site": {
+              "false_alarms": 50,
+              "sites": 16,
+              "top1_share": 0.22,
+              "top3_share": 0.54,
+              "top_sites": {
+                "browsing_2024_dailymotion_al": 11,
+                "browsing_2024_cdw_ni": 10,
+                "browsing_fandom": 6,
+                "browsing_2024_elcorteingle_s": 4,
+                "browsing_2024_wolframalpha": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0063,
+            "detection": 0.9961,
+            "swap_false_alarms": 0.0071,
+            "per_site": {
+              "false_alarms": 95,
+              "sites": 21,
+              "top1_share": 0.3895,
+              "top3_share": 0.5684,
+              "top_sites": {
+                "browsing_2024_pureformulas_mu": 37,
+                "browsing_2024_lowe_s": 9,
+                "browsing_adobe": 8,
+                "browsing_2024_net-a-porter_hl": 7,
+                "browsing_2024_kohls_ni": 4
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 4.452525615692139,
+          "validation": {
+            "false_alarms": 0.0041,
+            "detection": 0.9963,
+            "swap_false_alarms": 0.0049,
+            "per_site": {
+              "false_alarms": 61,
+              "sites": 17,
+              "top1_share": 0.1803,
+              "top3_share": 0.5246,
+              "top_sites": {
+                "browsing_2024_dailymotion_al": 11,
+                "browsing_2024_levi_hl": 11,
+                "browsing_2024_cdw_ni": 10,
+                "browsing_fandom": 6,
+                "browsing_2024_elcorteingle_s": 4
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0064,
+            "detection": 0.9961,
+            "swap_false_alarms": 0.0071,
+            "per_site": {
+              "false_alarms": 96,
+              "sites": 21,
+              "top1_share": 0.3958,
+              "top3_share": 0.5729,
+              "top_sites": {
+                "browsing_2024_pureformulas_mu": 38,
+                "browsing_2024_lowe_s": 9,
+                "browsing_adobe": 8,
+                "browsing_2024_net-a-porter_hl": 7,
+                "browsing_2024_kohls_ni": 4
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": 2.6544747352600098,
+          "validation": {
+            "false_alarms": 0.0089,
+            "detection": 0.9972,
+            "swap_false_alarms": 0.0104,
+            "per_site": {
+              "false_alarms": 134,
+              "sites": 34,
+              "top1_share": 0.1343,
+              "top3_share": 0.3284,
+              "top_sites": {
+                "browsing_2024_cdw_ni": 18,
+                "browsing_2024_squarespace_hl": 15,
+                "browsing_2024_dailymotion_al": 11,
+                "browsing_2024_levi_hl": 11,
+                "browsing_fattal_-_searching": 9
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0115,
+            "detection": 0.9975,
+            "swap_false_alarms": 0.0121,
+            "per_site": {
+              "false_alarms": 172,
+              "sites": 37,
+              "top1_share": 0.3023,
+              "top3_share": 0.4651,
+              "top_sites": {
+                "browsing_2024_pureformulas_mu": 52,
+                "browsing_2024_qoo10": 19,
+                "browsing_2024_lowe_s": 9,
+                "browsing_adobe": 8,
+                "browsing_2024_net-a-porter_hl": 7
+              }
+            }
+          }
+        }
+      },
+      "2028": {
+        "distinct": {
+          "threshold": 2.512852430343628,
+          "validation": {
+            "false_alarms": 0.002,
+            "detection": 0.9933,
+            "swap_false_alarms": 0.0021,
+            "per_site": {
+              "false_alarms": 30,
+              "sites": 12,
+              "top1_share": 0.3333,
+              "top3_share": 0.6333,
+              "top_sites": {
+                "browsing_2024_cdw_ni": 10,
+                "browsing_fandom": 6,
+                "browsing_2024_1800flowers_al": 3,
+                "browsing_2024_shutterfly_hl": 2,
+                "browsing_2024_nespresso": 2
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0031,
+            "detection": 0.9913,
+            "swap_false_alarms": 0.0031,
+            "per_site": {
+              "false_alarms": 47,
+              "sites": 14,
+              "top1_share": 0.4043,
+              "top3_share": 0.6596,
+              "top_sites": {
+                "browsing_2024_qoo10": 19,
+                "browsing_adobe": 7,
+                "browsing_2024_mcdonalds_ni": 5,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_2024_foodnetwork": 3
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 1.2770721912384033,
+          "validation": {
+            "false_alarms": 0.0045,
+            "detection": 0.9947,
+            "swap_false_alarms": 0.0052,
+            "per_site": {
+              "false_alarms": 67,
+              "sites": 16,
+              "top1_share": 0.3881,
+              "top3_share": 0.7164,
+              "top_sites": {
+                "browsing_2024_levi_hl": 26,
+                "browsing_2024_cdw_ni": 16,
+                "browsing_fandom": 6,
+                "browsing_2024_1800flowers_al": 3,
+                "browsing_2024_terminalx": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0036,
+            "detection": 0.9944,
+            "swap_false_alarms": 0.0043,
+            "per_site": {
+              "false_alarms": 54,
+              "sites": 18,
+              "top1_share": 0.3519,
+              "top3_share": 0.5926,
+              "top_sites": {
+                "browsing_2024_qoo10": 19,
+                "browsing_adobe": 7,
+                "browsing_2024_pureformulas_mu": 6,
+                "browsing_2024_mcdonalds_ni": 5,
+                "browsing_2024_foodnetwork": 3
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": -0.578852117061615,
+          "validation": {
+            "false_alarms": 0.0078,
+            "detection": 0.9961,
+            "swap_false_alarms": 0.0092,
+            "per_site": {
+              "false_alarms": 117,
+              "sites": 27,
+              "top1_share": 0.2222,
+              "top3_share": 0.5556,
+              "top_sites": {
+                "browsing_2024_levi_hl": 26,
+                "browsing_2024_cdw_ni": 25,
+                "browsing_2024_squarespace_hl": 14,
+                "browsing_fandom": 7,
+                "browsing_2024_shutterfly_hl": 5
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0077,
+            "detection": 0.9969,
+            "swap_false_alarms": 0.0081,
+            "per_site": {
+              "false_alarms": 115,
+              "sites": 31,
+              "top1_share": 0.1826,
+              "top3_share": 0.5304,
+              "top_sites": {
+                "browsing_2024_forever21_mu": 21,
+                "browsing_2024_qoo10": 21,
+                "browsing_2024_pureformulas_mu": 19,
+                "browsing_adobe": 7,
+                "browsing_2024_mcdonalds_ni": 5
+              }
+            }
+          }
+        }
+      }
+    },
+    "cnn-v5-seeds": {
+      "2029": {
+        "distinct": {
+          "threshold": 3.411837339401245,
+          "validation": {
+            "false_alarms": 0.0031,
+            "detection": 0.9943,
+            "swap_false_alarms": 0.0052,
+            "per_site": {
+              "false_alarms": 47,
+              "sites": 12,
+              "top1_share": 0.2979,
+              "top3_share": 0.6383,
+              "top_sites": {
+                "browsing_2024_squarespace_hl": 14,
+                "browsing_2024_cdw_ni": 10,
+                "browsing_fandom": 6,
+                "browsing_2024_levis": 5,
+                "browsing_2024_nespresso": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0133,
+            "detection": 0.9945,
+            "swap_false_alarms": 0.014,
+            "per_site": {
+              "false_alarms": 200,
+              "sites": 23,
+              "top1_share": 0.72,
+              "top3_share": 0.81,
+              "top_sites": {
+                "browsing_2024_opodo_ni": 144,
+                "browsing_2024_lowe_s": 10,
+                "browsing_adobe": 8,
+                "browsing_2024_crocs": 5,
+                "browsing_2024_etsy": 5
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 2.578261613845825,
+          "validation": {
+            "false_alarms": 0.0049,
+            "detection": 0.9953,
+            "swap_false_alarms": 0.0068,
+            "per_site": {
+              "false_alarms": 74,
+              "sites": 18,
+              "top1_share": 0.2027,
+              "top3_share": 0.5676,
+              "top_sites": {
+                "browsing_2024_cdw_ni": 15,
+                "browsing_2024_squarespace_hl": 14,
+                "browsing_2024_walmart": 13,
+                "browsing_fandom": 6,
+                "browsing_2024_shutterfly_hl": 5
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0153,
+            "detection": 0.9953,
+            "swap_false_alarms": 0.0168,
+            "per_site": {
+              "false_alarms": 229,
+              "sites": 23,
+              "top1_share": 0.7424,
+              "top3_share": 0.8253,
+              "top_sites": {
+                "browsing_2024_opodo_ni": 170,
+                "browsing_2024_lowe_s": 10,
+                "browsing_adobe": 9,
+                "browsing_2024_crocs": 5,
+                "browsing_2024_etsy": 5
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": -0.1669175624847412,
+          "validation": {
+            "false_alarms": 0.0088,
+            "detection": 0.9972,
+            "swap_false_alarms": 0.0111,
+            "per_site": {
+              "false_alarms": 132,
+              "sites": 38,
+              "top1_share": 0.1439,
+              "top3_share": 0.3636,
+              "top_sites": {
+                "browsing_2024_cdw_ni": 19,
+                "browsing_2024_levi_hl": 15,
+                "browsing_2024_squarespace_hl": 14,
+                "browsing_2024_walmart": 13,
+                "browsing_fandom": 6
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0222,
+            "detection": 0.9979,
+            "swap_false_alarms": 0.0241,
+            "per_site": {
+              "false_alarms": 333,
+              "sites": 40,
+              "top1_share": 0.5405,
+              "top3_share": 0.6877,
+              "top_sites": {
+                "browsing_2024_opodo_ni": 180,
+                "browsing_adobe": 27,
+                "browsing_2024_forever21_mu": 22,
+                "browsing_2024_lowe_s": 17,
+                "browsing_2024_lenovo": 6
+              }
+            }
+          }
+        }
+      },
+      "2030": {
+        "distinct": {
+          "threshold": 2.009136915206909,
+          "validation": {
+            "false_alarms": 0.0056,
+            "detection": 0.9964,
+            "swap_false_alarms": 0.0069,
+            "per_site": {
+              "false_alarms": 84,
+              "sites": 19,
+              "top1_share": 0.4405,
+              "top3_share": 0.6667,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 37,
+                "browsing_2024_cdw_ni": 13,
+                "browsing_fandom": 6,
+                "browsing_2024_levis": 6,
+                "browsing_boohoo": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.009,
+            "detection": 0.9973,
+            "swap_false_alarms": 0.0077,
+            "per_site": {
+              "false_alarms": 135,
+              "sites": 31,
+              "top1_share": 0.2148,
+              "top3_share": 0.4815,
+              "top_sites": {
+                "browsing_2024_uplay": 29,
+                "browsing_2024_qoo10": 21,
+                "browsing_2024_net-a-porter_hl": 15,
+                "browsing_2024_lowe_s": 10,
+                "browsing_adobe": 8
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 2.009136915206909,
+          "validation": {
+            "false_alarms": 0.0056,
+            "detection": 0.9964,
+            "swap_false_alarms": 0.0069,
+            "per_site": {
+              "false_alarms": 84,
+              "sites": 19,
+              "top1_share": 0.4405,
+              "top3_share": 0.6667,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 37,
+                "browsing_2024_cdw_ni": 13,
+                "browsing_fandom": 6,
+                "browsing_2024_levis": 6,
+                "browsing_boohoo": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.009,
+            "detection": 0.9973,
+            "swap_false_alarms": 0.0077,
+            "per_site": {
+              "false_alarms": 135,
+              "sites": 31,
+              "top1_share": 0.2148,
+              "top3_share": 0.4815,
+              "top_sites": {
+                "browsing_2024_uplay": 29,
+                "browsing_2024_qoo10": 21,
+                "browsing_2024_net-a-porter_hl": 15,
+                "browsing_2024_lowe_s": 10,
+                "browsing_adobe": 8
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": 0.21334868669509888,
+          "validation": {
+            "false_alarms": 0.009,
+            "detection": 0.9969,
+            "swap_false_alarms": 0.0105,
+            "per_site": {
+              "false_alarms": 135,
+              "sites": 27,
+              "top1_share": 0.2741,
+              "top3_share": 0.6074,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 37,
+                "browsing_2024_cdw_ni": 31,
+                "browsing_2024_walmart": 14,
+                "browsing_boohoo": 9,
+                "browsing_2024_levis": 7
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0129,
+            "detection": 0.9976,
+            "swap_false_alarms": 0.0113,
+            "per_site": {
+              "false_alarms": 194,
+              "sites": 37,
+              "top1_share": 0.1495,
+              "top3_share": 0.3763,
+              "top_sites": {
+                "browsing_2024_uplay": 29,
+                "browsing_2024_forever21_mu": 23,
+                "browsing_2024_qoo10": 21,
+                "browsing_2024_ikea": 16,
+                "browsing_2024_net-a-porter_hl": 15
+              }
+            }
+          }
+        }
+      }
+    },
+    "seeds-v5": {
+      "2026": {
+        "distinct": {
+          "threshold": 1.2875050429840433,
+          "validation": {
+            "false_alarms": 0.0151,
+            "detection": 0.9877,
+            "swap_false_alarms": 0.0151,
+            "per_site": {
+              "false_alarms": 227,
+              "sites": 21,
+              "top1_share": 0.6652,
+              "top3_share": 0.837,
+              "top_sites": {
+                "browsing_2024_groceries_ni": 151,
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_2024_levi_hl": 8,
+                "browsing_fandom": 6,
+                "browsing_2024_exce_lsior": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.003,
+            "detection": 0.99,
+            "swap_false_alarms": 0.0027,
+            "per_site": {
+              "false_alarms": 45,
+              "sites": 17,
+              "top1_share": 0.4,
+              "top3_share": 0.5333,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_dermstore": 2
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 1.5950683478851664,
+          "validation": {
+            "false_alarms": 0.0039,
+            "detection": 0.9849,
+            "swap_false_alarms": 0.0027,
+            "per_site": {
+              "false_alarms": 58,
+              "sites": 12,
+              "top1_share": 0.5345,
+              "top3_share": 0.6897,
+              "top_sites": {
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_apple": 3,
+                "browsing_2024_tripadvisor2": 3,
+                "browsing_2024_wolframalpha": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0027,
+            "detection": 0.9881,
+            "swap_false_alarms": 0.0023,
+            "per_site": {
+              "false_alarms": 41,
+              "sites": 17,
+              "top1_share": 0.439,
+              "top3_share": 0.561,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_home_center": 3,
+                "browsing_2024_dermstore": 2,
+                "browsing_2024_pureformulas_mu": 2,
+                "browsing_2024_myprotein_mu": 2
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": 1.5950683478851664,
+          "validation": {
+            "false_alarms": 0.0039,
+            "detection": 0.9849,
+            "swap_false_alarms": 0.0027,
+            "per_site": {
+              "false_alarms": 58,
+              "sites": 12,
+              "top1_share": 0.5345,
+              "top3_share": 0.6897,
+              "top_sites": {
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_apple": 3,
+                "browsing_2024_tripadvisor2": 3,
+                "browsing_2024_wolframalpha": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0027,
+            "detection": 0.9881,
+            "swap_false_alarms": 0.0023,
+            "per_site": {
+              "false_alarms": 41,
+              "sites": 17,
+              "top1_share": 0.439,
+              "top3_share": 0.561,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_home_center": 3,
+                "browsing_2024_dermstore": 2,
+                "browsing_2024_pureformulas_mu": 2,
+                "browsing_2024_myprotein_mu": 2
+              }
+            }
+          }
+        }
+      },
+      "2027": {
+        "distinct": {
+          "threshold": 0.5327925269386693,
+          "validation": {
+            "false_alarms": 0.0167,
+            "detection": 0.9901,
+            "swap_false_alarms": 0.0161,
+            "per_site": {
+              "false_alarms": 250,
+              "sites": 21,
+              "top1_share": 0.604,
+              "top3_share": 0.816,
+              "top_sites": {
+                "browsing_2024_groceries_ni": 151,
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_2024_wetransfer_mu": 22,
+                "browsing_fandom": 7,
+                "browsing_2024_fox_home": 5
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0034,
+            "detection": 0.9929,
+            "swap_false_alarms": 0.0035,
+            "per_site": {
+              "false_alarms": 51,
+              "sites": 20,
+              "top1_share": 0.3529,
+              "top3_share": 0.4706,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_2024_dermstore": 3,
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 1.1169948165199681,
+          "validation": {
+            "false_alarms": 0.0037,
+            "detection": 0.9865,
+            "swap_false_alarms": 0.0028,
+            "per_site": {
+              "false_alarms": 56,
+              "sites": 12,
+              "top1_share": 0.5536,
+              "top3_share": 0.7143,
+              "top_sites": {
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_tripadvisor2": 3,
+                "browsing_2024_wolframalpha": 3,
+                "browsing_2024_terminalx": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.003,
+            "detection": 0.9893,
+            "swap_false_alarms": 0.0025,
+            "per_site": {
+              "false_alarms": 45,
+              "sites": 18,
+              "top1_share": 0.4,
+              "top3_share": 0.5333,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_2024_yandex": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_dermstore": 2,
+                "browsing_2024_pureformulas_mu": 2
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": 1.1169948165199681,
+          "validation": {
+            "false_alarms": 0.0037,
+            "detection": 0.9865,
+            "swap_false_alarms": 0.0028,
+            "per_site": {
+              "false_alarms": 56,
+              "sites": 12,
+              "top1_share": 0.5536,
+              "top3_share": 0.7143,
+              "top_sites": {
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_tripadvisor2": 3,
+                "browsing_2024_wolframalpha": 3,
+                "browsing_2024_terminalx": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.003,
+            "detection": 0.9893,
+            "swap_false_alarms": 0.0025,
+            "per_site": {
+              "false_alarms": 45,
+              "sites": 18,
+              "top1_share": 0.4,
+              "top3_share": 0.5333,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_2024_yandex": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_dermstore": 2,
+                "browsing_2024_pureformulas_mu": 2
+              }
+            }
+          }
+        }
+      },
+      "2028": {
+        "distinct": {
+          "threshold": 2.1308761223897785,
+          "validation": {
+            "false_alarms": 0.0067,
+            "detection": 0.9877,
+            "swap_false_alarms": 0.0061,
+            "per_site": {
+              "false_alarms": 101,
+              "sites": 17,
+              "top1_share": 0.3663,
+              "top3_share": 0.7327,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 37,
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_exce_lsior": 3,
+                "browsing_2024_shutterfly_hl": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.003,
+            "detection": 0.9907,
+            "swap_false_alarms": 0.0029,
+            "per_site": {
+              "false_alarms": 45,
+              "sites": 18,
+              "top1_share": 0.3333,
+              "top3_share": 0.4667,
+              "top_sites": {
+                "browsing_2024_net-a-porter_hl": 15,
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_lenovo": 2
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 2.102939186964974,
+          "validation": {
+            "false_alarms": 0.0068,
+            "detection": 0.9877,
+            "swap_false_alarms": 0.0063,
+            "per_site": {
+              "false_alarms": 102,
+              "sites": 17,
+              "top1_share": 0.3627,
+              "top3_share": 0.7255,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 37,
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_exce_lsior": 3,
+                "browsing_2024_shutterfly_hl": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.003,
+            "detection": 0.9907,
+            "swap_false_alarms": 0.0031,
+            "per_site": {
+              "false_alarms": 45,
+              "sites": 18,
+              "top1_share": 0.3333,
+              "top3_share": 0.4667,
+              "top_sites": {
+                "browsing_2024_net-a-porter_hl": 15,
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_lenovo": 2
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": 2.102939186964974,
+          "validation": {
+            "false_alarms": 0.0068,
+            "detection": 0.9877,
+            "swap_false_alarms": 0.0063,
+            "per_site": {
+              "false_alarms": 102,
+              "sites": 17,
+              "top1_share": 0.3627,
+              "top3_share": 0.7255,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 37,
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_exce_lsior": 3,
+                "browsing_2024_shutterfly_hl": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.003,
+            "detection": 0.9907,
+            "swap_false_alarms": 0.0031,
+            "per_site": {
+              "false_alarms": 45,
+              "sites": 18,
+              "top1_share": 0.3333,
+              "top3_share": 0.4667,
+              "top_sites": {
+                "browsing_2024_net-a-porter_hl": 15,
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_lenovo": 2
+              }
+            }
+          }
+        }
+      },
+      "2029": {
+        "distinct": {
+          "threshold": 1.4949771531848048,
+          "validation": {
+            "false_alarms": 0.0039,
+            "detection": 0.9875,
+            "swap_false_alarms": 0.0027,
+            "per_site": {
+              "false_alarms": 59,
+              "sites": 14,
+              "top1_share": 0.5254,
+              "top3_share": 0.678,
+              "top_sites": {
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_exce_lsior": 3,
+                "browsing_2024_tripadvisor2": 3,
+                "browsing_2024_wolframalpha": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0019,
+            "detection": 0.99,
+            "swap_false_alarms": 0.0019,
+            "per_site": {
+              "false_alarms": 29,
+              "sites": 17,
+              "top1_share": 0.1034,
+              "top3_share": 0.3103,
+              "top_sites": {
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_lenovo": 2,
+                "browsing_2024_dermstore": 2
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 1.4949771531848048,
+          "validation": {
+            "false_alarms": 0.0039,
+            "detection": 0.9875,
+            "swap_false_alarms": 0.0027,
+            "per_site": {
+              "false_alarms": 59,
+              "sites": 14,
+              "top1_share": 0.5254,
+              "top3_share": 0.678,
+              "top_sites": {
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_exce_lsior": 3,
+                "browsing_2024_tripadvisor2": 3,
+                "browsing_2024_wolframalpha": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0019,
+            "detection": 0.99,
+            "swap_false_alarms": 0.0019,
+            "per_site": {
+              "false_alarms": 29,
+              "sites": 17,
+              "top1_share": 0.1034,
+              "top3_share": 0.3103,
+              "top_sites": {
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_lenovo": 2,
+                "browsing_2024_dermstore": 2
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": 1.4949771531848048,
+          "validation": {
+            "false_alarms": 0.0039,
+            "detection": 0.9875,
+            "swap_false_alarms": 0.0027,
+            "per_site": {
+              "false_alarms": 59,
+              "sites": 14,
+              "top1_share": 0.5254,
+              "top3_share": 0.678,
+              "top_sites": {
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_exce_lsior": 3,
+                "browsing_2024_tripadvisor2": 3,
+                "browsing_2024_wolframalpha": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0019,
+            "detection": 0.99,
+            "swap_false_alarms": 0.0019,
+            "per_site": {
+              "false_alarms": 29,
+              "sites": 17,
+              "top1_share": 0.1034,
+              "top3_share": 0.3103,
+              "top_sites": {
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_lenovo": 2,
+                "browsing_2024_dermstore": 2
+              }
+            }
+          }
+        }
+      },
+      "2030": {
+        "distinct": {
+          "threshold": 1.3881239203468572,
+          "validation": {
+            "false_alarms": 0.0038,
+            "detection": 0.9864,
+            "swap_false_alarms": 0.004,
+            "per_site": {
+              "false_alarms": 57,
+              "sites": 13,
+              "top1_share": 0.5439,
+              "top3_share": 0.7018,
+              "top_sites": {
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_fandom": 6,
+                "browsing_2024_exce_lsior": 3,
+                "browsing_2024_shutterfly_hl": 3,
+                "browsing_2024_terminalx": 3
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0029,
+            "detection": 0.9893,
+            "swap_false_alarms": 0.0027,
+            "per_site": {
+              "false_alarms": 43,
+              "sites": 16,
+              "top1_share": 0.4186,
+              "top3_share": 0.5581,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_2024_yandex": 3,
+                "browsing_2024_pureformulas_mu": 3,
+                "browsing_home_center": 3,
+                "browsing_2024_dermstore": 2
+              }
+            }
+          }
+        },
+        "site-distinct": {
+          "threshold": 1.0045112875953923,
+          "validation": {
+            "false_alarms": 0.0083,
+            "detection": 0.9887,
+            "swap_false_alarms": 0.0077,
+            "per_site": {
+              "false_alarms": 125,
+              "sites": 22,
+              "top1_share": 0.296,
+              "top3_share": 0.608,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 37,
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_2024_levi_hl": 8,
+                "browsing_fandom": 7,
+                "browsing_2024_fox_home": 6
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0051,
+            "detection": 0.9915,
+            "swap_false_alarms": 0.0044,
+            "per_site": {
+              "false_alarms": 76,
+              "sites": 25,
+              "top1_share": 0.2368,
+              "top3_share": 0.4868,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_2024_net-a-porter_hl": 15,
+                "browsing_2024_trivago_hotels": 4,
+                "browsing_2024_vox": 4,
+                "browsing_2024_dermstore": 3
+              }
+            }
+          }
+        },
+        "site-request": {
+          "threshold": 0.9116477278724919,
+          "validation": {
+            "false_alarms": 0.0087,
+            "detection": 0.9892,
+            "swap_false_alarms": 0.0083,
+            "per_site": {
+              "false_alarms": 131,
+              "sites": 24,
+              "top1_share": 0.2824,
+              "top3_share": 0.5802,
+              "top_sites": {
+                "browsing_2024_net-a-porter_az": 37,
+                "browsing_2024_farfetch_hl": 31,
+                "browsing_2024_levi_hl": 8,
+                "browsing_fandom": 7,
+                "browsing_2024_fox_home": 6
+              }
+            }
+          },
+          "injected-test": {
+            "false_alarms": 0.0053,
+            "detection": 0.9921,
+            "swap_false_alarms": 0.0047,
+            "per_site": {
+              "false_alarms": 79,
+              "sites": 27,
+              "top1_share": 0.2278,
+              "top3_share": 0.4684,
+              "top_sites": {
+                "browsing_2024_lenovo": 18,
+                "browsing_2024_net-a-porter_hl": 15,
+                "browsing_2024_trivago_hotels": 4,
+                "browsing_2024_vox": 4,
+                "browsing_2024_dermstore": 3
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "means": {
+    "linear": {
+      "distinct": {
+        "validation false_alarms": 0.00924,
+        "validation detection": 0.98788,
+        "injected-test false_alarms": 0.0028399999999999996,
+        "injected-test detection": 0.9905799999999999,
+        "validation sites": 17.2,
+        "validation top1_share": 0.54096,
+        "validation top3_share": 0.7531,
+        "injected-test sites": 17.6,
+        "injected-test top1_share": 0.32164000000000004,
+        "injected-test top3_share": 0.4678
+      },
+      "site-distinct": {
+        "validation false_alarms": 0.00532,
+        "validation detection": 0.9870599999999999,
+        "injected-test false_alarms": 0.0031400000000000004,
+        "injected-test detection": 0.98992,
+        "validation sites": 15.4,
+        "validation top1_share": 0.45443999999999996,
+        "validation top3_share": 0.6831,
+        "injected-test sites": 19.0,
+        "injected-test top1_share": 0.3025,
+        "injected-test top3_share": 0.47162000000000004
+      },
+      "site-request": {
+        "validation false_alarms": 0.0054,
+        "validation detection": 0.98716,
+        "injected-test false_alarms": 0.00318,
+        "injected-test detection": 0.9900399999999999,
+        "validation sites": 15.8,
+        "validation top1_share": 0.45172,
+        "validation top3_share": 0.67754,
+        "injected-test sites": 19.4,
+        "injected-test top1_share": 0.3007,
+        "injected-test top3_share": 0.46794
+      }
+    },
+    "cnn": {
+      "distinct": {
+        "validation false_alarms": 0.00358,
+        "validation detection": 0.9954000000000001,
+        "injected-test false_alarms": 0.010199999999999999,
+        "injected-test detection": 0.99536,
+        "validation sites": 15.4,
+        "validation top1_share": 0.3024,
+        "validation top3_share": 0.5838,
+        "injected-test sites": 24.4,
+        "injected-test top1_share": 0.46986,
+        "injected-test top3_share": 0.6542399999999999
+      },
+      "site-distinct": {
+        "validation false_alarms": 0.0048000000000000004,
+        "validation detection": 0.99596,
+        "injected-test false_alarms": 0.0108,
+        "injected-test detection": 0.99616,
+        "validation sites": 17.8,
+        "validation top1_share": 0.27746,
+        "validation top3_share": 0.58424,
+        "injected-test sites": 25.8,
+        "injected-test top1_share": 0.46259999999999996,
+        "injected-test top3_share": 0.64176
+      },
+      "site-request": {
+        "validation false_alarms": 0.00868,
+        "validation detection": 0.99698,
+        "injected-test false_alarms": 0.01532,
+        "injected-test detection": 0.9975799999999999,
+        "validation sites": 30.2,
+        "validation top1_share": 0.21758000000000002,
+        "validation top3_share": 0.47548,
+        "injected-test sites": 36.6,
+        "injected-test top1_share": 0.34243999999999997,
+        "injected-test top3_share": 0.54982
+      }
+    }
+  },
+  "effects": {
+    "linear site-distinct": {
+      "validation false_alarms": {
+        "seeds": 5,
+        "mean": -0.00392,
+        "min": -0.013,
+        "max": 0.0045000000000000005,
+        "same_sign": 2,
+        "base_spread": 0.0129,
+        "verdict": "not measurable"
+      },
+      "validation detection": {
+        "seeds": 5,
+        "mean": -0.0008199999999999985,
+        "min": -0.0035999999999999366,
+        "max": 0.0022999999999999687,
+        "same_sign": 2,
+        "base_spread": 0.0036999999999999256,
+        "verdict": "not measurable"
+      },
+      "injected-test false_alarms": {
+        "seeds": 5,
+        "mean": 0.0003000000000000002,
+        "min": -0.00039999999999999975,
+        "max": 0.0022000000000000006,
+        "same_sign": 1,
+        "base_spread": 0.0014999999999999998,
+        "verdict": "not measurable"
+      },
+      "injected-test detection": {
+        "seeds": 5,
+        "mean": -0.0006599999999999939,
+        "min": -0.0036000000000000476,
+        "max": 0.0022000000000000908,
+        "same_sign": 2,
+        "base_spread": 0.0036000000000000476,
+        "verdict": "not measurable"
+      }
+    },
+    "linear site-request": {
+      "validation false_alarms": {
+        "seeds": 5,
+        "mean": -0.0038400000000000005,
+        "min": -0.013,
+        "max": 0.0049,
+        "same_sign": 2,
+        "base_spread": 0.0129,
+        "verdict": "not measurable"
+      },
+      "validation detection": {
+        "seeds": 5,
+        "mean": -0.0007200000000000095,
+        "min": -0.0035999999999999366,
+        "max": 0.0027999999999999137,
+        "same_sign": 2,
+        "base_spread": 0.0036999999999999256,
+        "verdict": "not measurable"
+      },
+      "injected-test false_alarms": {
+        "seeds": 5,
+        "mean": 0.00034000000000000013,
+        "min": -0.00039999999999999975,
+        "max": 0.0024000000000000002,
+        "same_sign": 1,
+        "base_spread": 0.0014999999999999998,
+        "verdict": "not measurable"
+      },
+      "injected-test detection": {
+        "seeds": 5,
+        "mean": -0.0005400000000000072,
+        "min": -0.0036000000000000476,
+        "max": 0.0028000000000000247,
+        "same_sign": 2,
+        "base_spread": 0.0036000000000000476,
+        "verdict": "not measurable"
+      }
+    },
+    "cnn distinct": {
+      "validation false_alarms": {
+        "seeds": 5,
+        "mean": -0.00566,
+        "min": -0.013399999999999999,
+        "max": 0.0018,
+        "same_sign": 4,
+        "base_spread": 0.0129,
+        "verdict": "not measurable"
+      },
+      "validation detection": {
+        "seeds": 5,
+        "mean": 0.007519999999999949,
+        "min": 0.005599999999999938,
+        "max": 0.009999999999999898,
+        "same_sign": 5,
+        "base_spread": 0.0036999999999999256,
+        "verdict": "clear"
+      },
+      "injected-test false_alarms": {
+        "seeds": 5,
+        "mean": 0.00736,
+        "min": 9.999999999999983e-05,
+        "max": 0.016300000000000002,
+        "same_sign": 5,
+        "base_spread": 0.0014999999999999998,
+        "verdict": "clear"
+      },
+      "injected-test detection": {
+        "seeds": 5,
+        "mean": 0.0047800000000000065,
+        "min": 0.0005999999999999339,
+        "max": 0.008000000000000007,
+        "same_sign": 5,
+        "base_spread": 0.0036000000000000476,
+        "verdict": "clear"
+      }
+    },
+    "cnn site-distinct": {
+      "validation false_alarms": {
+        "seeds": 5,
+        "mean": -0.00444,
+        "min": -0.0126,
+        "max": 0.0018,
+        "same_sign": 3,
+        "base_spread": 0.0129,
+        "verdict": "not measurable"
+      },
+      "validation detection": {
+        "seeds": 5,
+        "mean": 0.008079999999999954,
+        "min": 0.006199999999999983,
+        "max": 0.009999999999999898,
+        "same_sign": 5,
+        "base_spread": 0.0036999999999999256,
+        "verdict": "clear"
+      },
+      "injected-test false_alarms": {
+        "seeds": 5,
+        "mean": 0.007959999999999998,
+        "min": 0.0005999999999999998,
+        "max": 0.0167,
+        "same_sign": 5,
+        "base_spread": 0.0014999999999999998,
+        "verdict": "clear"
+      },
+      "injected-test detection": {
+        "seeds": 5,
+        "mean": 0.005579999999999985,
+        "min": 0.0031999999999999806,
+        "max": 0.008000000000000007,
+        "same_sign": 5,
+        "base_spread": 0.0036000000000000476,
+        "verdict": "clear"
+      }
+    },
+    "cnn site-request": {
+      "validation false_alarms": {
+        "seeds": 5,
+        "mean": -0.0005600000000000001,
+        "min": -0.0078,
+        "max": 0.0052,
+        "same_sign": 2,
+        "base_spread": 0.0129,
+        "verdict": "not measurable"
+      },
+      "validation detection": {
+        "seeds": 5,
+        "mean": 0.009099999999999974,
+        "min": 0.007099999999999995,
+        "max": 0.010499999999999954,
+        "same_sign": 5,
+        "base_spread": 0.0036999999999999256,
+        "verdict": "clear"
+      },
+      "injected-test false_alarms": {
+        "seeds": 5,
+        "mean": 0.012480000000000002,
+        "min": 0.0047,
+        "max": 0.020300000000000002,
+        "same_sign": 5,
+        "base_spread": 0.0014999999999999998,
+        "verdict": "clear"
+      },
+      "injected-test detection": {
+        "seeds": 5,
+        "mean": 0.007000000000000029,
+        "min": 0.0046000000000000485,
+        "max": 0.008300000000000085,
+        "same_sign": 5,
+        "base_spread": 0.0036000000000000476,
+        "verdict": "clear"
+      }
+    }
+  },
+  "checks": {
+    "distinct_threshold_max_difference_to_run": 1.5497207641601562e-05
+  },
+  "seconds": 95,
+  "memory": {
+    "process_peak_rss_mb": 2628
+  }
+}

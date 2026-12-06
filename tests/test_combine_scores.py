@@ -79,6 +79,22 @@ class DecisionTest(unittest.TestCase):
         self.assertEqual(d["chosen"], "c")
         self.assertIsNone(cs.decide({"b": effects["b"]}, means)["chosen"])
 
+    def test_effect_one_against_rule(self):
+        base = {s: 0.90 + 0.001 * i for i, s in enumerate(range(2026, 2031))}
+        run = {2026: 0.95, 2027: 0.96, 2028: 0.97, 2029: 0.98, 2030: 0.89}  # one seed against
+        self.assertEqual(cs.effect(base, run, spread=0.004)["verdict"], "not measurable")
+        e = cs.effect(base, run, spread=0.004, rule="one-against")
+        self.assertEqual((e["verdict"], e["same_sign"]), ("clear", 4))
+        run[2029] = 0.88  # two seeds against
+        self.assertEqual(cs.effect(base, run, 0.004, "one-against")["verdict"], "not measurable")
+
+    def test_decide_injected_guard(self):
+        effects = {"cnn": {"validation": {"false_alarms": {"mean": 0.01, "verdict": "clear"}},
+                           "injected-test": {"false_alarms": {"mean": 0.0, "verdict": ""}}}}
+        means = {"cnn": {"validation": {"detection": 0.99}, "injected-test": {"false_alarms": 0}}}
+        self.assertEqual(cs.decide(effects, means)["rejected"], {"cnn": ["validation false_alarms"]})
+        self.assertEqual(cs.decide(effects, means, cs.GUARDS["injected"])["chosen"], "cnn")
+
 
 if __name__ == "__main__":
     unittest.main()

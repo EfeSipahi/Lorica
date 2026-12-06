@@ -65,8 +65,19 @@ validation-site request each), for reporting only.
 
 Versions (--version, default v3): v4 sets the defaults of the B1 and B4 options below (B1 fixes
 and the B4 cmdi and log4shell values, no deserialization) and the name training-set-v4; v5 is v4
-with all B5 values (train split) and the name training-set-v5. Options given on the command line
-still win.
+with all B5 values (train split) and the name training-set-v5; v5-val30 is v5 with a bigger
+validation set (below). Options given on the command line still win.
+
+Bigger validation set (--val-from-train P, default 0): P% of the train-split sites go to
+validation, by a second keyed hash of the site file (key lorica-val30-v1). The test-split sites,
+the attack-value split and the B4/B5 value splits do not change. With P = 25 the sites go about
+60/30/10 into train, validation and injected test. --test-from SET takes test-requests.jsonl.gz
+byte for byte from another build (its sha256 must match the manifest of SET, and its sites must be
+test-split sites), so the injected test stays exactly the same. The validation sample keeps the
+rule of v5 (a uniform sample of the requests of all validation sites), and v5-val30 takes about
+the same share of each site as v5 (38,000 normal, 19,000 attack and 19,000 swap requests from
+about 2.5 times as many validation requests). So validation gets more sites, not only more
+requests of the same sites.
 
 Run from the repository root:
     .venv/bin/python -I scripts/build_training_set.py [--force]
@@ -74,6 +85,9 @@ Run from the repository root:
         --header-values 50000 --b4-cmdi 5000 --b4-log4shell 2000)
     training-set-v5: --version v5 (= v4 with --name training-set-v5 --b5-ua 30000
         --b5-headers 30000 --b5-text 30000 --b5-quote 30000)
+    training-set-v5-val30: --version v5-val30 (= v5 with --name training-set-v5-val30
+        --val-from-train 25 --test-from training-set-v5 --eval-normal 38000 --eval-attack 19000
+        --eval-swap 19000)
     training-set-v2: --name training-set-v2 --url-values 0 --swap-rate 0 --no-base64
     training-set-v3-b1: --name training-set-v3-b1 --http-urls 50000 --header-values 50000
     training-set-v3-b4: --name training-set-v3-b4 --http-urls 50000 --header-values 50000
@@ -85,8 +99,10 @@ from __future__ import annotations
 import argparse
 import collections
 import hashlib
+import json
 import random
 import re
+import shutil
 import sys
 import urllib.parse
 from pathlib import Path
@@ -105,6 +121,9 @@ VERSIONS = {
 }
 VERSIONS["v5"] = dict(VERSIONS["v4"], name="training-set-v5", b5_ua=30000, b5_headers=30000,
                       b5_text=30000, b5_quote=30000)
+VERSIONS["v5-val30"] = dict(VERSIONS["v5"], name="training-set-v5-val30", val_from_train=25,
+                            test_from="training-set-v5", eval_normal=38000, eval_attack=19000,
+                            eval_swap=19000)
 
 LEGIT_FIELDS = cf.COMMON_DIR / "openappsec-legit-fields-v1" / "fields.jsonl.gz"
 VALUES = cf.COMMON_DIR / "overlap-v1" / "attack-values.jsonl"
@@ -113,6 +132,7 @@ B5_VALUES = cf.COMMON_DIR / "b5-normal-values-v1" / "values.jsonl"
 
 SPLIT_KEY = b"lorica-split-v1"
 SPLITS = (("train", 80), ("val", 10), ("test", 10))
+VAL_MOVE_KEY = b"lorica-val30-v1"  # second hash: train-split sites that go to validation
 MAX_VALUE_CHARS = 4096
 
 GENERIC = {"query": 40, "body-form": 15, "body-json": 15, "cookie": 10, "header": 8,
@@ -157,6 +177,30 @@ def split_of(key: str) -> str:
             return name
         h -= share
     raise AssertionError
+
+
+def moved_to_val(site: str, share: int) -> bool:
+    """True for about share% of the sites, by a second keyed hash (--val-from-train)."""
+    h = int.from_bytes(hashlib.blake2b(site.encode("utf-8", "surrogatepass"), key=VAL_MOVE_KEY,
+                                       digest_size=8).digest(), "big") % 100
+    return h < share
+
+
+def copy_test_requests(source: str, out_dir: Path, test_sites) -> dict:
+    """Copy test-requests.jsonl.gz of another build byte for byte. Its sha256 must be the one in
+    the manifest of that build, and its sites must be test-split sites."""
+    folder = mf.MODEL_DIR / source
+    man = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    want = {o["path"]: o["sha256"] for o in man["outputs"]}.get("test-requests.jsonl.gz")
+    src = folder / "test-requests.jsonl.gz"
+    got = cf.sha256_file(src)
+    if want is None or got != want:
+        sys.exit(f"{cf.rel(src)}: sha256 is not the one in its manifest")
+    sites = {r["site"] for r in cf.read_jsonl(src)}
+    if not sites <= set(test_sites):
+        sys.exit(f"{cf.rel(src)}: {len(sites - set(test_sites))} sites are not test-split sites")
+    shutil.copyfile(src, out_dir / "test-requests.jsonl.gz")
+    return {"from": source, "sha256": got, "sites": len(sites)}
 
 
 def skeleton(value: str) -> str:
@@ -524,9 +568,13 @@ def main():
     for _, origin, key in B5_ORIGINS:
         ap.add_argument(f"--{origin}", dest=key, type=int, default=0,
                         help=f"step B5: train-split {origin[3:]} values added as normal fields")
+    ap.add_argument("--val-from-train", type=int, default=0,
+                    help="move this share (%%) of the train-split sites to validation")
+    ap.add_argument("--test-from", default=None,
+                    help="take test-requests.jsonl.gz unchanged from this training set")
     ap.add_argument("--version", choices=sorted(VERSIONS), default="v3",
                     help="defaults of a version (v4: B1 fixes, B4 cmdi and log4shell; v5: v4 "
-                         "and B5)")
+                         "and B5; v5-val30: v5 with a bigger validation set)")
     ap.set_defaults(**VERSIONS[ap.parse_known_args()[0].version])
     args = ap.parse_args()
     b4_on = [(t, origin, getattr(args, key)) for t, origin, key in B4_ORIGINS if getattr(args, key)]
@@ -552,8 +600,12 @@ def main():
     eval_size = args.eval_normal + args.eval_attack + args.eval_swap
     carriers = {"val": Reservoir(eval_size, rng), "test": Reservoir(eval_size, rng)}
     sites = {name: set() for name, _ in SPLITS}
+    moved = set()  # train-split sites in validation (--val-from-train)
     for n, (sid, site, fields) in enumerate(iter_requests(LEGIT_FIELDS), 1):
         split = split_of(site)
+        if split == "train" and args.val_from_train and moved_to_val(site, args.val_from_train):
+            split = "val"
+            moved.add(site)
         sites[split].add(site)
         counts[f"requests_{split}"] += 1
         if split == "train":
@@ -584,7 +636,7 @@ def main():
                     index[key] = len(train)
                     train.append((loc, value, 0, None, "openappsec", None))
                     occurrences.append(1)
-        else:
+        elif not (split == "test" and args.test_from):
             carriers[split].add((sid, site, fields))
         if n % 100000 == 0:
             print(f"  {n:,} requests, {len(train):,} training fields", flush=True)
@@ -780,7 +832,12 @@ def main():
     del train, occurrences, extra, extra_occ, b1, b1_occ, b4, b5, rows
     print(f"train: {dict(labels)}")
 
+    test_copy = None
     for split in ("val", "test"):
+        if split == "test" and args.test_from:
+            test_copy = copy_test_requests(args.test_from, out_dir, sites["test"])
+            print(f"test: copied from {args.test_from}")
+            continue
         reqs = make_eval_set(split, carriers[split].items, attacks[split], rng, args.eval_normal,
                              args.eval_attack, args.eval_swap, counts)
         with cf.JsonlWriter(out_dir / f"{split}-requests.jsonl.gz", lambda r: None) as w:
@@ -823,6 +880,18 @@ def main():
                      "B5 value per normal validation-site request, for reporting only.")
         extra_manifest.update({"b5_locations": dict(b5_locations.most_common()),
                                "b5_location_tables": {t: B5_LOCATIONS[t] for t, _, _ in b5_on}})
+    if args.val_from_train or args.test_from:
+        notes.append(f"Bigger validation set: {args.val_from_train}% of the train-split sites "
+                     f"(second keyed hash, key {VAL_MOVE_KEY.decode()}) are validation sites. "
+                     "Validation sample: the rule of v5 (uniform over the requests of all "
+                     "validation sites), with --eval-normal/--eval-attack/--eval-swap requests. "
+                     "test-requests.jsonl.gz is copied byte for byte from --test-from (sha256 "
+                     "checked against its manifest).")
+        extra_manifest["val_from_train"] = {
+            "share": args.val_from_train, "moved_sites": len(moved),
+            "sites": {k: len(v) for k, v in sites.items()},
+            "requests": {k: counts[f"requests_{k}"] for k, _ in SPLITS},
+            "test_copy": test_copy}
 
     cf.write_manifest(
         out_dir, script=Path(__file__),
