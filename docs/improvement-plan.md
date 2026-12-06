@@ -13,8 +13,9 @@ method "request" with split scoring for `${` values adds injected-test false ala
 v4.1 (see [threshold method](#threshold-method-and-ecml-false-alarms-done-6-december-2026)). An
 error analysis of the ECML false alarms gives the next false-alarm fixes. Step B5 (more varied
 normal values) is kept by its rule: v5 replaces v4 as the main linear setting (see
-[step B5](#step-b5-more-varied-normal-values-done-6-december-2026)). Open: the other ECML fixes, a
-final single `baseline-v5` model, and the CNN with more seeds. The character CNN and v4 + CNN (6 December 2026) do not replace v4: the mean of the two
+[step B5](#step-b5-more-varied-normal-values-done-6-december-2026)), and `baseline-v5` is the final
+model since 7 December 2026 ([baseline v5](model-results.md#baseline-v5)). Open: the other ECML
+fixes and the CNN with more seeds. The character CNN and v4 + CNN (6 December 2026) do not replace v4: the mean of the two
 logits wins on validation, but gives many false alarms on other sites (CSIC, ECML), which
 validation cannot see ([v4 + CNN](model-results.md#v4--cnn)).
 
@@ -373,6 +374,16 @@ injected test.
   v5 data it no longer fails on CSIC (0.08% false alarms). It still adds ECML false alarms (11.70 →
   18.09, clear), so the linear model stays the main model.
 
+### Baseline v5: done (7 December 2026)
+
+`baseline-v5` is seed 2026 of `seeds-v5` (the same coefficients and thresholds). On the whole test
+sets, option C, against `baseline-v4`: ECML 92.63 / 13.24 → 92.82 / 11.01, CSIC AUC 0.61 → 0.74,
+SR-BH X-WAD 42.94 / 0.32 → 43.49 / 0.32, ModSec-WP 92.96 / 0.27 → 93.21 / 0.54, ATRDF 39.01 /
+0.01 → 38.96 / 0.05. With the deserialization rule, ATRDF 59.64 / 0.05. On the open-appsec sample,
+at open-appsec's false alarms, v5 OR both rules finds 82.4% of ATRDF (v4 70.5%, open-appsec 63.9%).
+Its validation false alarms are 1.51% (one cookie value gives 1.0 point; the seed range of v5 is
+0.38–1.67%). Details: [baseline v5](model-results.md#baseline-v5).
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
@@ -412,6 +423,8 @@ injected test.
    injected-test false alarms). The ECML false-alarm analysis. Done.
 8. Step B5: more varied normal values (User-Agents, header directives, accented text,
    apostrophes and backslashes). Kept: v5 is the main linear setting. Done.
-9. Next: a final `baseline-v5` model (evaluation, rules, open-appsec sample); the other ECML
-   false-alarm fixes (tested on validation); the CNN with 5 seeds and a check of its
-   injected-test false alarms; an allow-list per site for real serialized objects.
+9. The final model `baseline-v5` (seed 2026 of `seeds-v5`): evaluation, thresholds, the
+   deserialization rule and the open-appsec sample. Done (7 December 2026).
+10. Next: the other ECML false-alarm fixes (tested on validation); the CNN with 5 seeds and a
+    check of its injected-test false alarms; an allow-list per site for real serialized
+    objects.

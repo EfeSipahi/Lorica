@@ -228,6 +228,14 @@ class BuildWithB5Test(unittest.TestCase):
                           "20", "--b5-quote", "1000")
             self.assertEqual(list(cf.read_jsonl(again / "train-fields.jsonl.gz")), rows_b5)
 
+    def test_v5_training_and_preset(self):
+        import seed_runs as sr
+        import train_model as tm
+        self.assertEqual(tm.VERSIONS["v5"], dict(tm.VERSIONS["v4"], set="training-set-v5",
+                                                 name="baseline-v5"))
+        self.assertEqual(sr.PRESETS["v5"], dict(sr.PRESETS["v4"], set="training-set-v5",
+                                                baseline="baseline-v5"))
+
     def test_v5_is_v4_with_b5(self):
         v4, v5 = bts.VERSIONS["v4"], bts.VERSIONS["v5"]
         self.assertEqual({k: v for k, v in v5.items() if not k.startswith("b5_")},

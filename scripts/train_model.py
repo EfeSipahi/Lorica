@@ -32,6 +32,7 @@ Settings of the versions:
     baseline-v3: the defaults
     baseline-v4: --version v4 (= --set training-set-v4 --name baseline-v4 --normal-weight sqrt
                  --alpha 1e-6 --epochs 3 --pick last: the setting that the v3 grid chose, no grid)
+    baseline-v5: --version v5 (the same setting on training-set-v5, step B5)
 --normal-weight log gives a normal field the weight 1 + ln(copies), sqrt gives sqrt(copies).
 --min-chars N does not score (and does not train on) values with fewer than N characters after
 strip. --type-cap C: no attack type has more than C of the attack weight.
@@ -344,6 +345,7 @@ VERSIONS = {
     "v4": {"set": "training-set-v4", "name": "baseline-v4", "normal_weight": ["sqrt"],
            "alpha": [1e-6], "epochs": 3, "pick": "last"},
 }
+VERSIONS["v5"] = dict(VERSIONS["v4"], set="training-set-v5", name="baseline-v5")
 
 
 def main():
@@ -371,7 +373,8 @@ def main():
                     help="largest share of the attack weight per attack type (0: no cap)")
     ap.add_argument("--threshold-method", choices=["request", "distinct"], default="distinct")
     ap.add_argument("--version", choices=sorted(VERSIONS), default="v3",
-                    help="defaults of a version (v4: training-set-v4 with the fixed v3 setting)")
+                    help="defaults of a version (v4: training-set-v4 with the fixed v3 setting; "
+                         "v5: the same on training-set-v5)")
     ap.set_defaults(**VERSIONS[ap.parse_known_args()[0].version])
     args = ap.parse_args()
     train_path = mf.MODEL_DIR / args.set / "train-fields.jsonl.gz"

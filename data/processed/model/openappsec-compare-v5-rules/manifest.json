@@ -1,0 +1,1626 @@
+{
+  "script": "scripts/compare_openappsec.py",
+  "script_sha256": "08518816bebfbac83ed483a195331cebf408c4d362d61467b6251a461b3a842f",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/csic-2010-v1/requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-v1/requests.jsonl.gz",
+      "bytes": 25749651,
+      "sha256": "f516792e4eceb1c0d26b12aad226babbc923a03fd749f35aa815a18ba486e1d9"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-v1/requests.jsonl.gz",
+      "bytes": 22789290,
+      "sha256": "8dbbf9d286347921291552d627e8819b532df3b1ca70d6c33b2775ab6a95e042"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-v1/requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49"
+    },
+    {
+      "path": "data/processed/common/atrdf-v1/requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-v1/requests.jsonl.gz",
+      "bytes": 2245406,
+      "sha256": "92eecb30d7e37336ba91ec8ea4b2f008924e9b10b301816d73e69efab2320639"
+    },
+    {
+      "path": "data/processed/model/openappsec-compare-v1/replay.jsonl.gz",
+      "bytes": 955355,
+      "sha256": "dbd98ecc4cc33a1bd34960a7cec6ba802dcd2f90bb4e8337ed8723f839b83f14"
+    },
+    {
+      "path": "data/processed/model/openappsec-compare-v1/events.jsonl.gz",
+      "bytes": 266357,
+      "sha256": "de790197f97693e00781f56b376376fd21f69c7f646898ff5caa994b73d1d245"
+    },
+    {
+      "path": "data/processed/model/openappsec-compare-v1/openappsec-info.json",
+      "bytes": 2270,
+      "sha256": "688bfffb02148031f7c7f2e069484591e14601218efe29c2d40795863157a5a0"
+    },
+    {
+      "path": "data/processed/model/baseline-v5/eval/scores-csic-2010.jsonl.gz",
+      "bytes": 1022663,
+      "sha256": "eb008ad5943099002245a5f36abad8dae6a398499fdb3ff7b437297ef761e403"
+    },
+    {
+      "path": "data/processed/model/baseline-v5/eval/scores-srbh-2020.jsonl.gz",
+      "bytes": 13535409,
+      "sha256": "89dd6354a05ddfe8d1694c10d902833f58cfbeacf6d7b96443b117424c6f62a3"
+    },
+    {
+      "path": "data/processed/model/baseline-v5/eval/scores-ecml-pkdd-2007.jsonl.gz",
+      "bytes": 1032536,
+      "sha256": "1c5fb1fa1fb45f3146ad3ff3ee969453899abea14857054abb68f017dd12e743"
+    },
+    {
+      "path": "data/processed/model/baseline-v5/eval/scores-modsec-wp.jsonl.gz",
+      "bytes": 454851,
+      "sha256": "3ea6d0e56ace33275499a053392a832f6794ca25d8f26eb1ba07b756a1d472de"
+    },
+    {
+      "path": "data/processed/model/baseline-v5/eval/scores-atrdf.jsonl.gz",
+      "bytes": 6986502,
+      "sha256": "4971a275cfc500446a101924c880305190bd9a2c7db588d852afb8c553b60cc1"
+    },
+    {
+      "path": "data/processed/model/baseline-v5/eval/scores-modsec-logs.jsonl.gz",
+      "bytes": 820261,
+      "sha256": "a6f9a68fc11beed94065180ad945b41c7f83e68481920558fa78bb622a5f4ffa"
+    },
+    {
+      "path": "data/processed/common/csic-2010-fields-v1/fields.jsonl.gz",
+      "bytes": 20189637,
+      "sha256": "a65f4b1e764d57e04f387d097dae73e428c63396b8dfbd1c6083112d476bf792"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-fields-v1/fields.jsonl.gz",
+      "bytes": 85360660,
+      "sha256": "2ef63fd3da9b7ca00f9c6ab5bc34ed1045765566c3f86454d1ad7bfaee8f2d57"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-fields-v1/fields.jsonl.gz",
+      "bytes": 54327051,
+      "sha256": "3eb0eb588e8f5cb56a7c120dff4c2ad56fcc88978e4c617fd4b58371dfb5dcf2"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-fields-v1/fields.jsonl.gz",
+      "bytes": 1797554,
+      "sha256": "66928fe38ee520da543d674982b4b6b09ed28dc45d2a5bc9b5e67a576352522f"
+    },
+    {
+      "path": "data/processed/common/atrdf-fields-v1/fields.jsonl.gz",
+      "bytes": 234199606,
+      "sha256": "7347af5bfc50f0ae291aa2350e41e11b59aa2fed77395c731dedcdaffb97b0cc"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-fields-v1/fields.jsonl.gz",
+      "bytes": 6458482,
+      "sha256": "df00ba91bef767d8c3bf90e9327540eb9b4675fa2f85d49cb605c2fb84d6a479"
+    },
+    {
+      "path": "scripts/deser_rules.py",
+      "bytes": 18906,
+      "sha256": "f5972f293fabf9ab12d2376b81432b63690785fc6251da7712d7d74ab60f3644"
+    },
+    {
+      "path": "data/processed/model/baseline-v5/model.joblib",
+      "bytes": 3873020,
+      "sha256": "ad224e0324d99a586c533509a9350f1b94ae0d478a0dd9a872afab66d95364cc"
+    },
+    {
+      "path": "tools/openappsec/docker-compose.yaml",
+      "bytes": 3140,
+      "sha256": "cca1c7db12a664b17927df4874245eb7a7a0862c882ba02ff4cfba81568d81c4"
+    },
+    {
+      "path": "tools/openappsec/appsec-localconfig/local_policy.yaml",
+      "bytes": 2473,
+      "sha256": "1ed0582ed83a146c15f0c8f75ade9b023c715edc99579b92ec22cc6afa14c6f3"
+    },
+    {
+      "path": "tools/openappsec/nginx-config/default.conf",
+      "bytes": 810,
+      "sha256": "77b621feff5c46a9dd976093eb0e00d40daac73052f2d7e54e967b065eca11a8"
+    },
+    {
+      "path": "tools/openappsec/backend-config/default.conf",
+      "bytes": 246,
+      "sha256": "69c246950b7548fd5dfa8accc23647c75ebc09a5763b32a08512f2ef99aac082"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "requests_sent": 55000,
+    "canaries_sent": 220,
+    "requests_delivered": 54017,
+    "requests_with_event": 20504
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Requests that did not get the backend's 200 (NGINX rejected them, or a socket error) are left out on both sides.",
+    "open-appsec: a request is flagged at a level when it has a Web Request event with eventConfidence at that level or higher. Prevent mode with minimumConfidence 'high' (the default) blocks High and Very High.",
+    "Ours: request score = highest field score of baseline-v5; alarm = score > threshold. 'detection_at_openappsec_false_alarms' sets our threshold on the normal sample so that we have at most as many false alarms as open-appsec.",
+    "open-appsec ran in detect-learn mode: its online learning saw the test traffic."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-06T21:57:18+00:00",
+  "args": {
+    "force": false,
+    "analyze_only": true,
+    "collect_only": false,
+    "name": "openappsec-compare-v1",
+    "model": "baseline-v5",
+    "results_name": "openappsec-compare-v5-rules",
+    "per_class": 5000,
+    "seed": 2026,
+    "canary_every": 250,
+    "host": "127.0.0.1",
+    "port": 8088,
+    "workers": 1,
+    "warmup": 40,
+    "recheck": 1000,
+    "timeout": 30.0,
+    "settle": 15.0,
+    "deser_rule": true
+  },
+  "openappsec": {
+    "Version": "1.1.38-open-source",
+    "AI model version": "Simple model V1.0",
+    "Management mode": "Local management",
+    "Policy load status": "Success",
+    "images": {
+      "appsec-agent": "ghcr.io/openappsec/agent@sha256:e8f2ef2b33a6d96ad22a3289bceb44e5364d25691e82a8d881f682c3f015433a",
+      "appsec-nginx": "ghcr.io/openappsec/nginx-attachment@sha256:91db83b58cc6e8bccdbb639577144a538e7a741cf559dc5faff0163a6f0fac46",
+      "appsec-smartsync": "ghcr.io/openappsec/smartsync@sha256:0ba558677417346d539b3a447552b803c232bfaae9a7f968c999376ede9afb2c",
+      "appsec-shared-storage": "ghcr.io/openappsec/smartsync-shared-files@sha256:f892be8a9168369f8ebc3e15f9e7cc1db30b24fb6e6991a7b34f0af2a1de034a",
+      "appsec-tuning-svc": "ghcr.io/openappsec/smartsync-tuning@sha256:d67c2fc73e6847af3b03888c67ba7f726bf52633a802be0cbdd77a4f6bcfc2cf",
+      "appsec-db": "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+      "lorica-backend": "nginx@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae"
+    },
+    "replay_started_utc": "2026-12-03T22:10:59.114",
+    "send_seconds": 222,
+    "workers": 1,
+    "event_names": {
+      "Web Request": 29975
+    },
+    "handler_log_files": [
+      "cp-nano-http-transaction-handler.log1",
+      "cp-nano-http-transaction-handler.log1.0.gz",
+      "cp-nano-http-transaction-handler.log1.1.gz",
+      "cp-nano-http-transaction-handler.log1.2.gz",
+      "cp-nano-http-transaction-handler.log1.3.gz",
+      "cp-nano-http-transaction-handler.log2",
+      "cp-nano-http-transaction-handler.log2.0.gz",
+      "cp-nano-http-transaction-handler.log2.1.gz",
+      "cp-nano-http-transaction-handler.log2.2.gz",
+      "cp-nano-http-transaction-handler.log2.3.gz",
+      "cp-nano-http-transaction-handler.log3",
+      "cp-nano-http-transaction-handler.log3.0.gz",
+      "cp-nano-http-transaction-handler.log3.1.gz",
+      "cp-nano-http-transaction-handler.log3.2.gz",
+      "cp-nano-http-transaction-handler.log3.3.gz",
+      "cp-nano-http-transaction-handler.log4",
+      "cp-nano-http-transaction-handler.log4.0.gz",
+      "cp-nano-http-transaction-handler.log4.1.gz",
+      "cp-nano-http-transaction-handler.log4.2.gz",
+      "cp-nano-http-transaction-handler.log4.3.gz"
+    ],
+    "oldest_log_event_utc": "2026-12-03T22:08:58.291",
+    "logs_cover_replay": true
+  },
+  "our_thresholds": {
+    "B": 0.6497987632294047,
+    "C": 1.2875050429840433
+  },
+  "canaries": {
+    "sent": 220,
+    "logged": 220,
+    "logged_first_half": 1.0,
+    "logged_second_half": 1.0,
+    "not_delivered": 0
+  },
+  "recheck": {
+    "sent": 1000,
+    "same_logged": 1.0,
+    "same_level": 1.0,
+    "logged_first": 365,
+    "logged_second": 365
+  },
+  "events_with_learned_indicators": 0,
+  "events_waap_override": {
+    "None": 21089
+  },
+  "results": {
+    "csic-2010": {
+      "sent": 10000,
+      "delivered": 10000,
+      "not_delivered": {},
+      "not_delivered_by_label": {},
+      "not_delivered_attack_types": {},
+      "changes": {},
+      "events_on_not_delivered": 0,
+      "original": {
+        "requests": {
+          "normal": 5000,
+          "attack": 5000
+        },
+        "openappsec": {
+          "Low": {
+            "detection": 0.273,
+            "false_alarms": 0.0332,
+            "false_alarm_count": 166
+          },
+          "Medium": {
+            "detection": 0.273,
+            "false_alarms": 0.0332,
+            "false_alarm_count": 166
+          },
+          "High": {
+            "detection": 0.2076,
+            "false_alarms": 0.0262,
+            "false_alarm_count": 131
+          },
+          "Very High": {
+            "detection": 0.1748,
+            "false_alarms": 0.0,
+            "false_alarm_count": 0
+          }
+        },
+        "ours": {
+          "B": {
+            "threshold": 0.6497987632294047,
+            "detection": 0.2032,
+            "false_alarms": 0.001,
+            "roc_auc": 0.7845,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.2508,
+              "Medium": 0.2508,
+              "High": 0.2286,
+              "Very High": 0.1802
+            }
+          },
+          "C": {
+            "threshold": 1.2875050429840433,
+            "detection": 0.1976,
+            "false_alarms": 0.0008,
+            "roc_auc": 0.7387,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.2508,
+              "Medium": 0.2508,
+              "High": 0.2286,
+              "Very High": 0.1802
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.2514,
+            "false_alarms": 0.0008,
+            "rule_detection": 0.0538,
+            "rule_false_alarms": 0.0
+          },
+          "C_or_deser": {
+            "detection": 0.1976,
+            "false_alarms": 0.0008,
+            "rule_detection": 0.0,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.2508,
+              "Medium": 0.2508,
+              "High": 0.2286,
+              "Very High": 0.1802
+            }
+          },
+          "C_or_deser_or_path": {
+            "detection": 0.2514,
+            "false_alarms": 0.0008,
+            "rule_detection": 0.0538,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.3046,
+              "Medium": 0.3046,
+              "High": 0.2824,
+              "Very High": 0.234
+            }
+          }
+        },
+        "overlap_B_vs_openappsec_High": {
+          "validation_threshold": {
+            "both": 867,
+            "only_openappsec": 171,
+            "only_ours": 149,
+            "neither": 3813,
+            "either": 0.2374
+          },
+          "same_false_alarms": {
+            "both": 905,
+            "only_openappsec": 133,
+            "only_ours": 238,
+            "neither": 3724,
+            "either": 0.2552
+          }
+        },
+        "per_attack_type": {
+          "(none)": {
+            "n": 5000,
+            "openappsec_any": 0.273,
+            "openappsec_High": 0.2076,
+            "ours_B_validation": 0.2032,
+            "ours_B_same_false_alarms": 0.2286,
+            "ours_C_validation": 0.1976,
+            "ours_C_same_false_alarms": 0.2286,
+            "ours_C_or_rule_validation": 0.2514,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.1976,
+            "ours_C_or_deser_or_path_validation": 0.2514
+          }
+        },
+        "openappsec_incident_types": {
+          "attacks": {
+            "Remote Code Execution, SQL Injection": 227,
+            "General": 193,
+            "SQL Injection": 161,
+            "Remote Code Execution": 126,
+            "Cross Site Scripting, Remote Code Execution, SQL Injection": 121,
+            "LDAP Injection": 86,
+            "Cross Site Scripting": 66,
+            "Cross Site Scripting, Evasion Techniques, Remote Code Execution": 62,
+            "Cross Site Scripting, Evasion Techniques, SQL Injection, Vulnerability Scanning": 47,
+            "Cross Site Scripting, Remote Code Execution, SQL Injection, Vulnerability Scanning": 40
+          },
+          "false_alarms": {
+            "Remote Code Execution": 150,
+            "LDAP Injection": 13,
+            "SQL Injection": 2,
+            "General": 1
+          }
+        }
+      }
+    },
+    "srbh-2020": {
+      "sent": 10000,
+      "delivered": 9813,
+      "not_delivered": {
+        "400": 162,
+        "405": 25
+      },
+      "not_delivered_by_label": {
+        "1": 142,
+        "0": 45
+      },
+      "not_delivered_attack_types": {
+        "path-traversal": 134,
+        "other": 8
+      },
+      "changes": {},
+      "events_on_not_delivered": 0,
+      "original": {
+        "requests": {
+          "normal": 4955,
+          "attack": 4858
+        },
+        "openappsec": {
+          "Low": {
+            "detection": 0.7254,
+            "false_alarms": 0.1219,
+            "false_alarm_count": 604
+          },
+          "Medium": {
+            "detection": 0.7254,
+            "false_alarms": 0.1219,
+            "false_alarm_count": 604
+          },
+          "High": {
+            "detection": 0.6836,
+            "false_alarms": 0.1148,
+            "false_alarm_count": 569
+          },
+          "Very High": {
+            "detection": 0.5498,
+            "false_alarms": 0.0698,
+            "false_alarm_count": 346
+          }
+        },
+        "ours": {
+          "B": {
+            "threshold": 0.6497987632294047,
+            "detection": 0.5531,
+            "false_alarms": 0.0787,
+            "roc_auc": 0.8795,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.6389,
+              "Medium": 0.6389,
+              "High": 0.6389,
+              "Very High": 0.4716
+            }
+          },
+          "C": {
+            "threshold": 1.2875050429840433,
+            "detection": 0.4864,
+            "false_alarms": 0.0704,
+            "roc_auc": 0.8742,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.6394,
+              "Medium": 0.6394,
+              "High": 0.6394,
+              "Very High": 0.472
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.4924,
+            "false_alarms": 0.0712,
+            "rule_detection": 0.006,
+            "rule_false_alarms": 0.0008
+          },
+          "C_or_deser": {
+            "detection": 0.4864,
+            "false_alarms": 0.0704,
+            "rule_detection": 0.0,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.6394,
+              "Medium": 0.6394,
+              "High": 0.6394,
+              "Very High": 0.472
+            }
+          },
+          "C_or_deser_or_path": {
+            "detection": 0.4924,
+            "false_alarms": 0.0712,
+            "rule_detection": 0.006,
+            "rule_false_alarms": 0.0008,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.6441,
+              "Medium": 0.6441,
+              "High": 0.6441,
+              "Very High": 0.4708
+            }
+          }
+        },
+        "overlap_B_vs_openappsec_High": {
+          "validation_threshold": {
+            "both": 2578,
+            "only_openappsec": 743,
+            "only_ours": 109,
+            "neither": 1428,
+            "either": 0.7061
+          },
+          "same_false_alarms": {
+            "both": 2853,
+            "only_openappsec": 468,
+            "only_ours": 251,
+            "neither": 1286,
+            "either": 0.7353
+          }
+        },
+        "per_attack_type": {
+          "cmdi": {
+            "n": 275,
+            "openappsec_any": 0.9927,
+            "openappsec_High": 0.9855,
+            "ours_B_validation": 0.9018,
+            "ours_B_same_false_alarms": 0.9455,
+            "ours_C_validation": 0.7927,
+            "ours_C_same_false_alarms": 0.9455,
+            "ours_C_or_rule_validation": 0.7927,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.7927,
+            "ours_C_or_deser_or_path_validation": 0.7927
+          },
+          "crlf": {
+            "n": 263,
+            "openappsec_any": 0.8593,
+            "openappsec_High": 0.7567,
+            "ours_B_validation": 0.1559,
+            "ours_B_same_false_alarms": 0.2281,
+            "ours_C_validation": 0.1369,
+            "ours_C_same_false_alarms": 0.2281,
+            "ours_C_or_rule_validation": 0.1369,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.1369,
+            "ours_C_or_deser_or_path_validation": 0.1369
+          },
+          "other": {
+            "n": 957,
+            "openappsec_any": 0.1118,
+            "openappsec_High": 0.0961,
+            "ours_B_validation": 0.0679,
+            "ours_B_same_false_alarms": 0.1546,
+            "ours_C_validation": 0.0585,
+            "ours_C_same_false_alarms": 0.1546,
+            "ours_C_or_rule_validation": 0.0742,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.0585,
+            "ours_C_or_deser_or_path_validation": 0.0742
+          },
+          "path-traversal": {
+            "n": 147,
+            "openappsec_any": 0.9048,
+            "openappsec_High": 0.9048,
+            "ours_B_validation": 0.8844,
+            "ours_B_same_false_alarms": 0.9116,
+            "ours_C_validation": 0.8912,
+            "ours_C_same_false_alarms": 0.9184,
+            "ours_C_or_rule_validation": 1.0,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.8912,
+            "ours_C_or_deser_or_path_validation": 1.0
+          },
+          "sqli": {
+            "n": 3301,
+            "openappsec_any": 0.8688,
+            "openappsec_High": 0.8204,
+            "ours_B_validation": 0.6898,
+            "ours_B_same_false_alarms": 0.7813,
+            "ours_C_validation": 0.6047,
+            "ours_C_same_false_alarms": 0.7816,
+            "ours_C_or_rule_validation": 0.6047,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.6047,
+            "ours_C_or_deser_or_path_validation": 0.6047
+          }
+        },
+        "openappsec_incident_types": {
+          "attacks": {
+            "SQL Injection": 1380,
+            "Remote Code Execution, SQL Injection": 1018,
+            "Remote Code Execution": 311,
+            "LDAP Injection, SQL Injection": 189,
+            "General": 165,
+            "Path Traversal, Remote Code Execution": 111,
+            "LDAP Injection, Remote Code Execution, SQL Injection": 96,
+            "Remote Code Execution, Vulnerability Scanning": 86,
+            "Cross Site Scripting, Remote Code Execution": 79,
+            "Cross Site Scripting, Remote Code Execution, SQL Injection": 31
+          },
+          "false_alarms": {
+            "Remote Code Execution, Vulnerability Scanning": 259,
+            "SQL Injection": 85,
+            "Cross Site Scripting, Remote Code Execution, SQL Injection": 51,
+            "Remote Code Execution": 45,
+            "Remote Code Execution, SQL Injection, Vulnerability Scanning": 44,
+            "Remote Code Execution, SQL Injection": 36,
+            "Path Traversal, Remote Code Execution": 29,
+            "Cross Site Scripting, Remote Code Execution": 27,
+            "Path Traversal": 12,
+            "General": 7
+          }
+        }
+      },
+      "x-wad": {
+        "requests": {
+          "normal": 3727,
+          "attack": 6086
+        },
+        "openappsec": {
+          "Low": {
+            "detection": 0.6684,
+            "false_alarms": 0.0161,
+            "false_alarm_count": 60
+          },
+          "Medium": {
+            "detection": 0.6684,
+            "false_alarms": 0.0161,
+            "false_alarm_count": 60
+          },
+          "High": {
+            "detection": 0.6324,
+            "false_alarms": 0.011,
+            "false_alarm_count": 41
+          },
+          "Very High": {
+            "detection": 0.4954,
+            "false_alarms": 0.0005,
+            "false_alarm_count": 2
+          }
+        },
+        "ours": {
+          "B": {
+            "threshold": 0.6497987632294047,
+            "detection": 0.5035,
+            "false_alarms": 0.0035,
+            "roc_auc": 0.957,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.5909,
+              "Medium": 0.5909,
+              "High": 0.5616,
+              "Very High": 0.305
+            }
+          },
+          "C": {
+            "threshold": 1.2875050429840433,
+            "detection": 0.4446,
+            "false_alarms": 0.0016,
+            "roc_auc": 0.9461,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.5912,
+              "Medium": 0.5912,
+              "High": 0.5619,
+              "Very High": 0.3053
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.4494,
+            "false_alarms": 0.0027,
+            "rule_detection": 0.0048,
+            "rule_false_alarms": 0.0011
+          },
+          "C_or_deser": {
+            "detection": 0.4446,
+            "false_alarms": 0.0016,
+            "rule_detection": 0.0,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.5912,
+              "Medium": 0.5912,
+              "High": 0.5619,
+              "Very High": 0.3053
+            }
+          },
+          "C_or_deser_or_path": {
+            "detection": 0.4494,
+            "false_alarms": 0.0027,
+            "rule_detection": 0.0048,
+            "rule_false_alarms": 0.0011,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.595,
+              "Medium": 0.595,
+              "High": 0.5577,
+              "Very High": null
+            }
+          }
+        },
+        "overlap_B_vs_openappsec_High": {
+          "validation_threshold": {
+            "both": 2933,
+            "only_openappsec": 916,
+            "only_ours": 131,
+            "neither": 2106,
+            "either": 0.654
+          },
+          "same_false_alarms": {
+            "both": 3180,
+            "only_openappsec": 669,
+            "only_ours": 238,
+            "neither": 1999,
+            "either": 0.6715
+          }
+        },
+        "per_attack_type": {
+          "cmdi": {
+            "n": 275,
+            "openappsec_any": 0.9927,
+            "openappsec_High": 0.9855,
+            "ours_B_validation": 0.9018,
+            "ours_B_same_false_alarms": 0.9382,
+            "ours_C_validation": 0.7927,
+            "ours_C_same_false_alarms": 0.9382,
+            "ours_C_or_rule_validation": 0.7927,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.7927,
+            "ours_C_or_deser_or_path_validation": 0.7927
+          },
+          "crlf": {
+            "n": 263,
+            "openappsec_any": 0.8593,
+            "openappsec_High": 0.7567,
+            "ours_B_validation": 0.1559,
+            "ours_B_same_false_alarms": 0.1863,
+            "ours_C_validation": 0.1369,
+            "ours_C_same_false_alarms": 0.1863,
+            "ours_C_or_rule_validation": 0.1369,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.1369,
+            "ours_C_or_deser_or_path_validation": 0.1369
+          },
+          "other": {
+            "n": 957,
+            "openappsec_any": 0.1118,
+            "openappsec_High": 0.0961,
+            "ours_B_validation": 0.0679,
+            "ours_B_same_false_alarms": 0.1181,
+            "ours_C_validation": 0.0585,
+            "ours_C_same_false_alarms": 0.1181,
+            "ours_C_or_rule_validation": 0.0742,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.0585,
+            "ours_C_or_deser_or_path_validation": 0.0742
+          },
+          "path-traversal": {
+            "n": 147,
+            "openappsec_any": 0.9048,
+            "openappsec_High": 0.9048,
+            "ours_B_validation": 0.8844,
+            "ours_B_same_false_alarms": 0.898,
+            "ours_C_validation": 0.8912,
+            "ours_C_same_false_alarms": 0.9048,
+            "ours_C_or_rule_validation": 1.0,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.8912,
+            "ours_C_or_deser_or_path_validation": 1.0
+          },
+          "sqli": {
+            "n": 3301,
+            "openappsec_any": 0.8688,
+            "openappsec_High": 0.8204,
+            "ours_B_validation": 0.6898,
+            "ours_B_same_false_alarms": 0.7546,
+            "ours_C_validation": 0.6047,
+            "ours_C_same_false_alarms": 0.7549,
+            "ours_C_or_rule_validation": 0.6047,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.6047,
+            "ours_C_or_deser_or_path_validation": 0.6047
+          },
+          "x-wad": {
+            "n": 1228,
+            "openappsec_any": 0.443,
+            "openappsec_High": 0.43,
+            "ours_B_validation": 0.307,
+            "ours_B_same_false_alarms": 0.3664,
+            "ours_C_validation": 0.2793,
+            "ours_C_same_false_alarms": 0.3664,
+            "ours_C_or_rule_validation": 0.2793,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.2793,
+            "ours_C_or_deser_or_path_validation": 0.2793
+          }
+        },
+        "openappsec_incident_types": {
+          "attacks": {
+            "SQL Injection": 1447,
+            "Remote Code Execution, SQL Injection": 1054,
+            "Remote Code Execution": 348,
+            "Remote Code Execution, Vulnerability Scanning": 345,
+            "LDAP Injection, SQL Injection": 189,
+            "General": 168,
+            "Path Traversal, Remote Code Execution": 125,
+            "Cross Site Scripting, Remote Code Execution": 106,
+            "LDAP Injection, Remote Code Execution, SQL Injection": 97,
+            "Cross Site Scripting, Remote Code Execution, SQL Injection": 82
+          },
+          "false_alarms": {
+            "SQL Injection": 18,
+            "Path Traversal, Remote Code Execution": 15,
+            "Path Traversal": 12,
+            "Remote Code Execution": 8,
+            "General": 4,
+            "Vulnerability Scanning": 3
+          }
+        }
+      }
+    },
+    "ecml-pkdd-2007": {
+      "sent": 10000,
+      "delivered": 9725,
+      "not_delivered": {
+        "400": 275
+      },
+      "not_delivered_by_label": {
+        "1": 215,
+        "0": 60
+      },
+      "not_delivered_attack_types": {
+        "cmdi": 141,
+        "ldapi": 14,
+        "path-traversal": 29,
+        "ssi": 5,
+        "xpathi": 7,
+        "sqli": 9,
+        "xss": 10
+      },
+      "changes": {
+        "dropped_transfer-encoding": 9720,
+        "dropped_expect": 4821,
+        "host_port_out_of_range": 91,
+        "target_escaped": 181
+      },
+      "events_on_not_delivered": 0,
+      "original": {
+        "requests": {
+          "normal": 4940,
+          "attack": 4785
+        },
+        "openappsec": {
+          "Low": {
+            "detection": 0.2044,
+            "false_alarms": 0.0061,
+            "false_alarm_count": 30
+          },
+          "Medium": {
+            "detection": 0.2044,
+            "false_alarms": 0.0061,
+            "false_alarm_count": 30
+          },
+          "High": {
+            "detection": 0.2021,
+            "false_alarms": 0.0032,
+            "false_alarm_count": 16
+          },
+          "Very High": {
+            "detection": 0.1781,
+            "false_alarms": 0.0004,
+            "false_alarm_count": 2
+          }
+        },
+        "ours": {
+          "B": {
+            "threshold": 0.6497987632294047,
+            "detection": 0.9047,
+            "false_alarms": 0.1296,
+            "roc_auc": 0.9441,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.5064,
+              "Medium": 0.5064,
+              "High": 0.4274,
+              "Very High": 0.2903
+            }
+          },
+          "C": {
+            "threshold": 1.2875050429840433,
+            "detection": 0.9252,
+            "false_alarms": 0.1093,
+            "roc_auc": 0.9649,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.5308,
+              "Medium": 0.5308,
+              "High": 0.4472,
+              "Very High": 0.3034
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9264,
+            "false_alarms": 0.1332,
+            "rule_detection": 0.0268,
+            "rule_false_alarms": 0.0269
+          },
+          "C_or_deser": {
+            "detection": 0.9252,
+            "false_alarms": 0.1093,
+            "rule_detection": 0.0,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.5308,
+              "Medium": 0.5308,
+              "High": 0.4472,
+              "Very High": 0.3034
+            }
+          },
+          "C_or_deser_or_path": {
+            "detection": 0.9264,
+            "false_alarms": 0.1332,
+            "rule_detection": 0.0268,
+            "rule_false_alarms": 0.0269,
+            "detection_at_openappsec_false_alarms": {
+              "Low": null,
+              "Medium": null,
+              "High": null,
+              "Very High": null
+            }
+          }
+        },
+        "overlap_B_vs_openappsec_High": {
+          "validation_threshold": {
+            "both": 812,
+            "only_openappsec": 155,
+            "only_ours": 3517,
+            "neither": 301,
+            "either": 0.9371
+          },
+          "same_false_alarms": {
+            "both": 386,
+            "only_openappsec": 581,
+            "only_ours": 1659,
+            "neither": 2159,
+            "either": 0.5488
+          }
+        },
+        "per_attack_type": {
+          "cmdi": {
+            "n": 619,
+            "openappsec_any": 0.1858,
+            "openappsec_High": 0.1729,
+            "ours_B_validation": 0.7641,
+            "ours_B_same_false_alarms": 0.3716,
+            "ours_C_validation": 0.7577,
+            "ours_C_same_false_alarms": 0.378,
+            "ours_C_or_rule_validation": 0.7609,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.7577,
+            "ours_C_or_deser_or_path_validation": 0.7609
+          },
+          "ldapi": {
+            "n": 727,
+            "openappsec_any": 0.1884,
+            "openappsec_High": 0.1884,
+            "ours_B_validation": 0.9312,
+            "ours_B_same_false_alarms": 0.0014,
+            "ours_C_validation": 0.9505,
+            "ours_C_same_false_alarms": 0.0014,
+            "ours_C_or_rule_validation": 0.9546,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.9505,
+            "ours_C_or_deser_or_path_validation": 0.9546
+          },
+          "path-traversal": {
+            "n": 775,
+            "openappsec_any": 0.2335,
+            "openappsec_High": 0.2297,
+            "ours_B_validation": 0.8968,
+            "ours_B_same_false_alarms": 0.6568,
+            "ours_C_validation": 0.9252,
+            "ours_C_same_false_alarms": 0.6942,
+            "ours_C_or_rule_validation": 0.9252,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.9252,
+            "ours_C_or_deser_or_path_validation": 0.9252
+          },
+          "sqli": {
+            "n": 689,
+            "openappsec_any": 0.2003,
+            "openappsec_High": 0.2003,
+            "ours_B_validation": 0.9057,
+            "ours_B_same_false_alarms": 0.5356,
+            "ours_C_validation": 0.9216,
+            "ours_C_same_false_alarms": 0.566,
+            "ours_C_or_rule_validation": 0.9216,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.9216,
+            "ours_C_or_deser_or_path_validation": 0.9216
+          },
+          "ssi": {
+            "n": 617,
+            "openappsec_any": 0.3841,
+            "openappsec_High": 0.3841,
+            "ours_B_validation": 0.8979,
+            "ours_B_same_false_alarms": 0.6078,
+            "ours_C_validation": 0.9173,
+            "ours_C_same_false_alarms": 0.6288,
+            "ours_C_or_rule_validation": 0.919,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.9173,
+            "ours_C_or_deser_or_path_validation": 0.919
+          },
+          "xpathi": {
+            "n": 759,
+            "openappsec_any": 0.1159,
+            "openappsec_High": 0.1159,
+            "ours_B_validation": 0.9631,
+            "ours_B_same_false_alarms": 0.4137,
+            "ours_C_validation": 1.0,
+            "ours_C_same_false_alarms": 0.4335,
+            "ours_C_or_rule_validation": 1.0,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 1.0,
+            "ours_C_or_deser_or_path_validation": 1.0
+          },
+          "xss": {
+            "n": 599,
+            "openappsec_any": 0.1369,
+            "openappsec_High": 0.1369,
+            "ours_B_validation": 0.9599,
+            "ours_B_same_false_alarms": 0.4124,
+            "ours_C_validation": 0.985,
+            "ours_C_same_false_alarms": 0.4341,
+            "ours_C_or_rule_validation": 0.985,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.985,
+            "ours_C_or_deser_or_path_validation": 0.985
+          }
+        },
+        "openappsec_incident_types": {
+          "attacks": {
+            "Cross Site Scripting, Remote Code Execution, SQL Injection, Vulnerability Scanning": 134,
+            "Cross Site Scripting, Remote Code Execution, SQL Injection": 90,
+            "Path Traversal, Remote Code Execution, Vulnerability Scanning": 88,
+            "SQL Injection": 70,
+            "LDAP Injection": 63,
+            "Remote Code Execution, Vulnerability Scanning": 53,
+            "LDAP Injection, Remote Code Execution": 44,
+            "Path Traversal, Remote Code Execution": 42,
+            "Remote Code Execution": 41,
+            "Path Traversal, SQL Injection": 36
+          },
+          "false_alarms": {
+            "SQL Injection": 13,
+            "Remote Code Execution": 6,
+            "Evasion Techniques, Remote Code Execution": 4,
+            "LDAP Injection, Remote Code Execution": 2,
+            "General": 2,
+            "Evasion Techniques, SQL Injection": 1,
+            "Evasion Techniques": 1,
+            "Cross Site Scripting, SQL Injection": 1
+          }
+        }
+      }
+    },
+    "modsec-wp": {
+      "sent": 10000,
+      "delivered": 10000,
+      "not_delivered": {},
+      "not_delivered_by_label": {},
+      "not_delivered_attack_types": {},
+      "changes": {
+        "target_escaped": 1
+      },
+      "events_on_not_delivered": 0,
+      "original": {
+        "requests": {
+          "normal": 5000,
+          "attack": 5000
+        },
+        "openappsec": {
+          "Low": {
+            "detection": 0.8728,
+            "false_alarms": 0.0468,
+            "false_alarm_count": 234
+          },
+          "Medium": {
+            "detection": 0.8728,
+            "false_alarms": 0.0468,
+            "false_alarm_count": 234
+          },
+          "High": {
+            "detection": 0.867,
+            "false_alarms": 0.0444,
+            "false_alarm_count": 222
+          },
+          "Very High": {
+            "detection": 0.8426,
+            "false_alarms": 0.0096,
+            "false_alarm_count": 48
+          }
+        },
+        "ours": {
+          "B": {
+            "threshold": 0.6497987632294047,
+            "detection": 0.9374,
+            "false_alarms": 0.0104,
+            "roc_auc": 0.9896,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.9498,
+              "Medium": 0.9498,
+              "High": 0.9498,
+              "Very High": 0.9366
+            }
+          },
+          "C": {
+            "threshold": 1.2875050429840433,
+            "detection": 0.9306,
+            "false_alarms": 0.0054,
+            "roc_auc": 0.9896,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.9498,
+              "Medium": 0.9498,
+              "High": 0.9498,
+              "Very High": 0.9366
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9306,
+            "false_alarms": 0.0054,
+            "rule_detection": 0.0,
+            "rule_false_alarms": 0.0
+          },
+          "C_or_deser": {
+            "detection": 0.9306,
+            "false_alarms": 0.0054,
+            "rule_detection": 0.0,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.9498,
+              "Medium": 0.9498,
+              "High": 0.9498,
+              "Very High": 0.9366
+            }
+          },
+          "C_or_deser_or_path": {
+            "detection": 0.9306,
+            "false_alarms": 0.0054,
+            "rule_detection": 0.0,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.9498,
+              "Medium": 0.9498,
+              "High": 0.9498,
+              "Very High": 0.9366
+            }
+          }
+        },
+        "overlap_B_vs_openappsec_High": {
+          "validation_threshold": {
+            "both": 4183,
+            "only_openappsec": 152,
+            "only_ours": 504,
+            "neither": 161,
+            "either": 0.9678
+          },
+          "same_false_alarms": {
+            "both": 4233,
+            "only_openappsec": 102,
+            "only_ours": 516,
+            "neither": 149,
+            "either": 0.9702
+          }
+        },
+        "per_attack_type": {
+          "cmdi": {
+            "n": 323,
+            "openappsec_any": 0.8235,
+            "openappsec_High": 0.8142,
+            "ours_B_validation": 0.644,
+            "ours_B_same_false_alarms": 0.7152,
+            "ours_C_validation": 0.5913,
+            "ours_C_same_false_alarms": 0.7152,
+            "ours_C_or_rule_validation": 0.5913,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.5913,
+            "ours_C_or_deser_or_path_validation": 0.5913
+          },
+          "other": {
+            "n": 498,
+            "openappsec_any": 0.0,
+            "openappsec_High": 0.0,
+            "ours_B_validation": 0.998,
+            "ours_B_same_false_alarms": 1.0,
+            "ours_C_validation": 0.996,
+            "ours_C_same_false_alarms": 1.0,
+            "ours_C_or_rule_validation": 0.996,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.996,
+            "ours_C_or_deser_or_path_validation": 0.996
+          },
+          "path-traversal": {
+            "n": 272,
+            "openappsec_any": 0.9926,
+            "openappsec_High": 0.9853,
+            "ours_B_validation": 0.989,
+            "ours_B_same_false_alarms": 0.9963,
+            "ours_C_validation": 0.9853,
+            "ours_C_same_false_alarms": 0.9963,
+            "ours_C_or_rule_validation": 0.9853,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.9853,
+            "ours_C_or_deser_or_path_validation": 0.9853
+          },
+          "sqli": {
+            "n": 3472,
+            "openappsec_any": 0.979,
+            "openappsec_High": 0.979,
+            "ours_B_validation": 0.9605,
+            "ours_B_same_false_alarms": 0.9706,
+            "ours_C_validation": 0.9568,
+            "ours_C_same_false_alarms": 0.9706,
+            "ours_C_or_rule_validation": 0.9568,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.9568,
+            "ours_C_or_deser_or_path_validation": 0.9568
+          },
+          "xss": {
+            "n": 435,
+            "openappsec_any": 0.9862,
+            "openappsec_High": 0.931,
+            "ours_B_validation": 0.869,
+            "ours_B_same_false_alarms": 0.8713,
+            "ours_C_validation": 0.8644,
+            "ours_C_same_false_alarms": 0.8713,
+            "ours_C_or_rule_validation": 0.8644,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.8644,
+            "ours_C_or_deser_or_path_validation": 0.8644
+          }
+        },
+        "openappsec_incident_types": {
+          "attacks": {
+            "LDAP Injection, Remote Code Execution, SQL Injection": 2271,
+            "LDAP Injection, SQL Injection": 411,
+            "SQL Injection": 303,
+            "Remote Code Execution, SQL Injection": 247,
+            "Cross Site Scripting, SQL Injection": 164,
+            "Remote Code Execution": 156,
+            "Path Traversal, Remote Code Execution, Vulnerability Scanning": 152,
+            "Path Traversal, Remote Code Execution": 98,
+            "Cross Site Scripting, Evasion Techniques, LDAP Injection, Remote Code Execution, SQL Injection": 77,
+            "Cross Site Scripting, Remote Code Execution": 77
+          },
+          "false_alarms": {
+            "Evasion Techniques, Remote Code Execution": 154,
+            "Remote Code Execution": 35,
+            "Evasion Techniques, LDAP Injection, Remote Code Execution, SQL Injection": 12,
+            "Cross Site Scripting": 6,
+            "Cross Site Scripting, Evasion Techniques, LDAP Injection, Path Traversal, Remote Code Execution, SQL Injection, Vulnerability Scanning": 5,
+            "LDAP Injection, Remote Code Execution, SQL Injection": 4,
+            "Remote Code Execution, SQL Injection": 3,
+            "General": 3,
+            "Evasion Techniques, LDAP Injection, Path Traversal, Remote Code Execution, SQL Injection, Vulnerability Scanning": 3,
+            "Remote Code Execution, Vulnerability Scanning": 3
+          }
+        }
+      }
+    },
+    "atrdf": {
+      "sent": 10000,
+      "delivered": 9479,
+      "not_delivered": {
+        "400": 521
+      },
+      "not_delivered_by_label": {
+        "1": 521
+      },
+      "not_delivered_attack_types": {
+        "path-traversal": 521
+      },
+      "changes": {
+        "target_escaped": 6
+      },
+      "events_on_not_delivered": 0,
+      "original": {
+        "requests": {
+          "normal": 5000,
+          "attack": 4479
+        },
+        "openappsec": {
+          "Low": {
+            "detection": 0.6839,
+            "false_alarms": 0.3538,
+            "false_alarm_count": 1769
+          },
+          "Medium": {
+            "detection": 0.6839,
+            "false_alarms": 0.3538,
+            "false_alarm_count": 1769
+          },
+          "High": {
+            "detection": 0.639,
+            "false_alarms": 0.1274,
+            "false_alarm_count": 637
+          },
+          "Very High": {
+            "detection": 0.4485,
+            "false_alarms": 0.0108,
+            "false_alarm_count": 54
+          }
+        },
+        "ours": {
+          "B": {
+            "threshold": 0.6497987632294047,
+            "detection": 0.2931,
+            "false_alarms": 0.0156,
+            "roc_auc": 0.7744,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.8254,
+              "Medium": 0.8254,
+              "High": 0.543,
+              "Very High": 0.2873
+            }
+          },
+          "C": {
+            "threshold": 1.2875050429840433,
+            "detection": 0.3188,
+            "false_alarms": 0.0002,
+            "roc_auc": 0.7569,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.6314,
+              "Medium": 0.6314,
+              "High": 0.5981,
+              "Very High": 0.3358
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.3188,
+            "false_alarms": 0.0002,
+            "rule_detection": 0.0,
+            "rule_false_alarms": 0.0
+          },
+          "C_or_deser": {
+            "detection": 0.5448,
+            "false_alarms": 0.0002,
+            "rule_detection": 0.2259,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.8573,
+              "Medium": 0.8573,
+              "High": 0.8241,
+              "Very High": 0.5617
+            }
+          },
+          "C_or_deser_or_path": {
+            "detection": 0.5448,
+            "false_alarms": 0.0002,
+            "rule_detection": 0.2259,
+            "rule_false_alarms": 0.0,
+            "detection_at_openappsec_false_alarms": {
+              "Low": 0.8573,
+              "Medium": 0.8573,
+              "High": 0.8241,
+              "Very High": 0.5617
+            }
+          }
+        },
+        "overlap_B_vs_openappsec_High": {
+          "validation_threshold": {
+            "both": 1313,
+            "only_openappsec": 1549,
+            "only_ours": 0,
+            "neither": 1617,
+            "either": 0.639
+          },
+          "same_false_alarms": {
+            "both": 2012,
+            "only_openappsec": 850,
+            "only_ours": 420,
+            "neither": 1197,
+            "either": 0.7328
+          }
+        },
+        "per_attack_type": {
+          "cmdi": {
+            "n": 543,
+            "openappsec_any": 1.0,
+            "openappsec_High": 1.0,
+            "ours_B_validation": 0.4586,
+            "ours_B_same_false_alarms": 1.0,
+            "ours_C_validation": 0.4586,
+            "ours_C_same_false_alarms": 1.0,
+            "ours_C_or_rule_validation": 0.4586,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.4586,
+            "ours_C_or_deser_or_path_validation": 0.4586
+          },
+          "crlf": {
+            "n": 500,
+            "openappsec_any": 0.246,
+            "openappsec_High": 0.162,
+            "ours_B_validation": 0.0,
+            "ours_B_same_false_alarms": 1.0,
+            "ours_C_validation": 0.0,
+            "ours_C_same_false_alarms": 1.0,
+            "ours_C_or_rule_validation": 0.0,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.0,
+            "ours_C_or_deser_or_path_validation": 0.0
+          },
+          "log4shell": {
+            "n": 548,
+            "openappsec_any": 0.9836,
+            "openappsec_High": 0.9672,
+            "ours_B_validation": 0.0146,
+            "ours_B_same_false_alarms": 0.1387,
+            "ours_C_validation": 0.365,
+            "ours_C_same_false_alarms": 0.5876,
+            "ours_C_or_rule_validation": 0.365,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.365,
+            "ours_C_or_deser_or_path_validation": 0.365
+          },
+          "other": {
+            "n": 1015,
+            "openappsec_any": 0.265,
+            "openappsec_High": 0.1685,
+            "ours_B_validation": 0.0,
+            "ours_B_same_false_alarms": 0.0,
+            "ours_C_validation": 0.001,
+            "ours_C_same_false_alarms": 0.001,
+            "ours_C_or_rule_validation": 0.001,
+            "deser_rule": 0.997,
+            "ours_C_or_deser_validation": 0.998,
+            "ours_C_or_deser_or_path_validation": 0.998
+          },
+          "sqli": {
+            "n": 1027,
+            "openappsec_any": 1.0,
+            "openappsec_High": 1.0,
+            "ours_B_validation": 0.6203,
+            "ours_B_same_false_alarms": 0.8705,
+            "ours_C_validation": 0.5443,
+            "ours_C_same_false_alarms": 0.8705,
+            "ours_C_or_rule_validation": 0.5443,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.5443,
+            "ours_C_or_deser_or_path_validation": 0.5443
+          },
+          "xss": {
+            "n": 846,
+            "openappsec_any": 0.6643,
+            "openappsec_High": 0.6028,
+            "ours_B_validation": 0.4953,
+            "ours_B_same_false_alarms": 0.4953,
+            "ours_C_validation": 0.4953,
+            "ours_C_same_false_alarms": 0.4953,
+            "ours_C_or_rule_validation": 0.4953,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.4953,
+            "ours_C_or_deser_or_path_validation": 0.4953
+          }
+        },
+        "openappsec_incident_types": {
+          "attacks": {
+            "Remote Code Execution": 703,
+            "Cross Site Scripting": 677,
+            "SQL Injection": 626,
+            "LDAP Injection, Remote Code Execution, SQL Injection": 499,
+            "Cross Site Scripting, Remote Code Execution": 278,
+            "General": 107,
+            "Remote Code Execution, SQL Injection": 74,
+            "Vulnerability Scanning": 16,
+            "Path Traversal": 15,
+            "Remote Code Execution, Vulnerability Scanning": 14
+          },
+          "false_alarms": {
+            "General": 1049,
+            "Remote Code Execution": 304,
+            "SQL Injection": 252,
+            "Remote Code Execution, SQL Injection": 40,
+            "Vulnerability Scanning": 30,
+            "Path Traversal": 18,
+            "Evasion Techniques, Remote Code Execution": 14,
+            "Evasion Techniques, Vulnerability Scanning": 9,
+            "Cross Site Scripting, Remote Code Execution": 7,
+            "Cross Site Scripting": 6
+          }
+        }
+      }
+    },
+    "modsec-logs": {
+      "sent": 5000,
+      "delivered": 5000,
+      "not_delivered": {},
+      "not_delivered_by_label": {},
+      "not_delivered_attack_types": {},
+      "changes": {
+        "dropped_transfer-encoding": 1
+      },
+      "events_on_not_delivered": 0,
+      "original": {
+        "requests": {
+          "normal": 0,
+          "attack": 5000
+        },
+        "openappsec": {
+          "Low": {
+            "detection": 0.8814,
+            "false_alarms": null,
+            "false_alarm_count": 0
+          },
+          "Medium": {
+            "detection": 0.8814,
+            "false_alarms": null,
+            "false_alarm_count": 0
+          },
+          "High": {
+            "detection": 0.8742,
+            "false_alarms": null,
+            "false_alarm_count": 0
+          },
+          "Very High": {
+            "detection": 0.6766,
+            "false_alarms": null,
+            "false_alarm_count": 0
+          }
+        },
+        "ours": {
+          "B": {
+            "threshold": 0.6497987632294047,
+            "detection": 0.3256,
+            "false_alarms": null
+          },
+          "C": {
+            "threshold": 1.2875050429840433,
+            "detection": 0.2914,
+            "false_alarms": null
+          },
+          "C_or_rule": {
+            "detection": 0.9214,
+            "false_alarms": null,
+            "rule_detection": 0.8154,
+            "rule_false_alarms": null
+          },
+          "C_or_deser": {
+            "detection": 0.2916,
+            "false_alarms": null,
+            "rule_detection": 0.0004,
+            "rule_false_alarms": null
+          },
+          "C_or_deser_or_path": {
+            "detection": 0.9216,
+            "false_alarms": null,
+            "rule_detection": 0.8158,
+            "rule_false_alarms": null
+          }
+        },
+        "overlap_B_vs_openappsec_High": {
+          "validation_threshold": {
+            "both": 1568,
+            "only_openappsec": 2803,
+            "only_ours": 60,
+            "neither": 569,
+            "either": 0.8862
+          }
+        },
+        "per_attack_type": {
+          "cmdi": {
+            "n": 379,
+            "openappsec_any": 0.7203,
+            "openappsec_High": 0.7045,
+            "ours_B_validation": 0.6517,
+            "ours_C_validation": 0.6359,
+            "ours_C_or_rule_validation": 0.6359,
+            "deser_rule": 0.0053,
+            "ours_C_or_deser_validation": 0.6385,
+            "ours_C_or_deser_or_path_validation": 0.6385
+          },
+          "other": {
+            "n": 4316,
+            "openappsec_any": 0.8955,
+            "openappsec_High": 0.8946,
+            "ours_B_validation": 0.26,
+            "ours_C_validation": 0.2217,
+            "ours_C_or_rule_validation": 0.9509,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.2217,
+            "ours_C_or_deser_or_path_validation": 0.9509
+          },
+          "path-traversal": {
+            "n": 136,
+            "openappsec_any": 0.8235,
+            "openappsec_High": 0.8088,
+            "ours_B_validation": 0.7941,
+            "ours_C_validation": 0.7941,
+            "ours_C_or_rule_validation": 0.8162,
+            "deser_rule": 0.0074,
+            "ours_C_or_deser_validation": 0.7941,
+            "ours_C_or_deser_or_path_validation": 0.8162
+          },
+          "sqli": {
+            "n": 249,
+            "openappsec_any": 0.9679,
+            "openappsec_High": 0.8715,
+            "ours_B_validation": 0.9438,
+            "ours_C_validation": 0.9398,
+            "ours_C_or_rule_validation": 0.9398,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.9398,
+            "ours_C_or_deser_or_path_validation": 0.9398
+          },
+          "xss": {
+            "n": 11,
+            "openappsec_any": 0.6364,
+            "openappsec_High": 0.6364,
+            "ours_B_validation": 0.5455,
+            "ours_C_validation": 0.4545,
+            "ours_C_or_rule_validation": 0.4545,
+            "deser_rule": 0.0,
+            "ours_C_or_deser_validation": 0.4545,
+            "ours_C_or_deser_or_path_validation": 0.4545
+          }
+        },
+        "openappsec_incident_types": {
+          "attacks": {
+            "Remote Code Execution": 3853,
+            "Remote Code Execution, Vulnerability Scanning": 136,
+            "Path Traversal, Remote Code Execution, Vulnerability Scanning": 84,
+            "SQL Injection": 71,
+            "LDAP Injection, SQL Injection": 68,
+            "LDAP Injection, Remote Code Execution, SQL Injection": 42,
+            "Path Traversal, Remote Code Execution": 35,
+            "Remote Code Execution, SQL Injection": 27,
+            "Cross Site Scripting, Evasion Techniques, LDAP Injection, Remote Code Execution, SQL Injection": 24,
+            "General": 12
+          },
+          "false_alarms": {}
+        }
+      }
+    }
+  }
+}

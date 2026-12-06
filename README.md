@@ -6,7 +6,7 @@ body values, path, some headers) and gives it a label: normal or attack.
 ## Status (6 December 2026)
 
 Data preparation is complete (9 of 9 steps). All datasets are in one common format, and each
-request is split into fields. The model (baseline v4) is trained on open-appsec normal traffic
+request is split into fields. The model (baseline v5) is trained on open-appsec normal traffic
 with injected attack values and scored on the six test sets. A sensitive-path rule is reported
 beside the model, and a deserialization rule since 6 December 2026. v4 is v3 with the fixes of the
 improvement plan that were kept: `http://` URLs and standard header values as normal training
@@ -16,16 +16,17 @@ method "request", also with `${` values scored in parts, gave no v4.1 (more inje
 alarms). An error analysis of the 13% ECML false alarms lists fixes to test on validation.
 Step B5 adds more varied normal values (old and rare User-Agents, `Pragma` and `Cache-Control`
 directives, accented text, short values with `'` or `\`); it is kept by its rule, so v5 (v4 + B5)
-is now the main linear setting (5 seeds; a single final `baseline-v5` model is not made yet). The
-value kinds came from test-set error analysis, so the test-set gains are optimistic.
+is now the main linear model: `baseline-v5` (seed 2026 of the 5 v5 seeds), evaluated on the six
+test sets, with the deserialization and path rules and on the open-appsec sample. The value kinds
+came from test-set error analysis, so the test-set gains are optimistic.
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
 - [Attack values review](docs/attack-values-review.md): the labeling rules for the payload lists.
 - [Model plan](docs/model-plan.md): injection, features, model, metric and the versions.
-- [Model results](docs/model-results.md): results of baseline v1 to v4 and the next steps.
+- [Model results](docs/model-results.md): results of baseline v1 to v5 and the next steps.
 - [open-appsec comparison](docs/openappsec-comparison.md): the open-appsec basic model against
-  baselines v2, v3 and v4 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
+  baselines v2, v3, v4 and v5 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
 - [Improvement plan](docs/improvement-plan.md): the known causes of missed attacks and false
   alarms after v3, the fix for each cause, the test method (step 1), and which fixes went into
   v4.
@@ -143,6 +144,17 @@ order are in [fix runs with normal data](docs/model-plan.md#fix-runs-with-normal
 .venv/bin/python -I scripts/seed_runs.py --preset v5
 .venv/bin/python -I scripts/feature_cache.py delete --set training-set-v5
 .venv/bin/python -I scripts/cnn_train.py --set training-set-v5 --seeds 2026 2027 2028 --name cnn-v5
+```
+
+The final model v5 ([baseline-v5](docs/model-plan.md#baseline-v5); training needs 1 worker under
+a 5 GB memory limit):
+
+```bash
+.venv/bin/python -I scripts/train_model.py --version v5 --workers 1
+.venv/bin/python -I scripts/evaluate_model.py --model baseline-v5
+.venv/bin/python -I scripts/deser_rules.py --model baseline-v5 --name deser-rule-v1-v5
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v5 --deser-rule \
+  --results-name openappsec-compare-v5-rules
 ```
 
 Run the tests with `PYTHONPATH=scripts .venv/bin/python -m unittest discover -s tests`.

@@ -19,12 +19,13 @@ traffic from 692 websites (open-appsec, 1.04 million requests) and about 111,000
 values, which we inject into single fields of these requests. The model is a logistic regression on
 hashed character 1–5-grams. Thresholds come from normal validation requests; six public test sets
 never set a threshold or a choice. A paired test over 5 training seeds decides whether a change
-helps. Over the seeds, the final model (baseline v4) finds 99.0% of the injected attacks with 0.33%
-false alarms and 92.7% of the ModSec-WP attacks, but only 19.6% on CSIC 2010 and 39.0% on ATRDF. The
+helps. Over the seeds, the final model (baseline v5: v4 with more varied normal training values)
+finds 99.1% of the injected attacks with 0.28% false alarms and 91.6% of the ModSec-WP attacks, but
+only 19.4% on CSIC 2010 and 39.5% on ATRDF. The
 paired tests also found a dataset shortcut: about half of the v3 detection on SR-BH 2020 came from a
 normal WordPress cookie. Without it, v4 finds 43.6% there, with 0.35% false alarms instead of 3.90%.
 A static deserialization rule beside the model raises the ATRDF detection of the final model from
-39.0% to 59.7%, with no false alarm on validation or on ATRDF.
+39.0% to 59.6%, with no false alarm of the rule on validation or on ATRDF.
 
 ## 1. Introduction
 
@@ -533,35 +534,44 @@ model (`baseline-v3` 74.1% → `baseline-v4` 46.9%) is not a measured effect.
 ### 7.4 The final model
 
 `baseline-v4` (seed 2026), option C, whole test sets, against the single `baseline-v3` model. Read
-it with the seed table above.
+it with the seed table above. Since 7 December 2026 the final model is `baseline-v5` (seed 2026 of
+the v5 seeds, Section 7.9); its columns are on the right.
 
-| Test set | v3 C | v4 C | v4 AUC | v4 det. at 1% on the set | v4 C OR rule |
-|---|---|---|---|---|---|
-| Injected test | 99.07 / 0.21 | 98.88 / 0.21 | 0.9992 | – | – |
-| ModSec-WP | 91.89 / 0.43 | 92.96 / 0.27 | 0.9841 | 94.64 | 92.96 / 0.28 |
-| ECML/PKDD 2007 | 92.95 / 11.84 | 92.63 / 13.24 | 0.9589 | 60.68 | 92.84 / 15.48 |
-| SR-BH X-WAD | 73.51 / 3.88 | 42.94 / 0.32 | 0.8994 | 49.28 | 43.46 / 0.40 |
-| ATRDF | 37.73 / 0.01 | 39.01 / 0.01 | 0.7850 | 40.98 | 39.01 / 0.01 |
-| CSIC 2010 | 19.40 / 0.02 | 19.54 / 0.06 | 0.6064 | 20.22 | 24.49 / 0.06 |
-| ModSecurity logs | 29.84 | 33.36 | – | – | 91.79 |
+| Test set | v3 C | v4 C | v4 AUC | v4 det. at 1% on the set | v4 C OR rule | v5 C | v5 AUC | v5 C OR rule |
+|---|---|---|---|---|---|---|---|---|
+| Injected test | 99.07 / 0.21 | 98.88 / 0.21 | 0.9992 | – | – | 99.00 / 0.30 | 0.9992 | – |
+| ModSec-WP | 91.89 / 0.43 | 92.96 / 0.27 | 0.9841 | 94.64 | 92.96 / 0.28 | 93.21 / 0.54 | 0.9898 | 93.21 / 0.55 |
+| ECML/PKDD 2007 | 92.95 / 11.84 | 92.63 / 13.24 | 0.9589 | 60.68 | 92.84 / 15.48 | 92.82 / 11.01 | 0.9656 | 93.02 / 13.31 |
+| SR-BH X-WAD | 73.51 / 3.88 | 42.94 / 0.32 | 0.8994 | 49.28 | 43.46 / 0.40 | 43.49 / 0.32 | 0.9419 | 44.01 / 0.40 |
+| ATRDF | 37.73 / 0.01 | 39.01 / 0.01 | 0.7850 | 40.98 | 39.01 / 0.01 | 38.96 / 0.05 | 0.7811 | 38.96 / 0.05 |
+| CSIC 2010 | 19.40 / 0.02 | 19.54 / 0.06 | 0.6064 | 20.22 | 24.49 / 0.06 | 19.64 / 0.05 | 0.7393 | 24.59 / 0.05 |
+| ModSecurity logs | 29.84 | 33.36 | – | – | 91.79 | 30.14 | – | 91.24 |
+
+v5 on validation: threshold 1.288, detection 98.77%, false alarms 1.51% (one cookie value gives 1.0
+point; the v5 seeds have 0.38–1.67%). With the deserialization rule, v5 finds 59.64% of ATRDF with
+0.05% false alarms.
 
 On validation, v4 has the threshold 1.295 and finds 98.61% with 0.46% false alarms on untouched and
 0.47% on swap requests (AUC 0.9987). Per attack type, against `baseline-v3`: ATRDF log4shell 1.7% →
 32.3%, ModSec-WP cmdi 48.4% → 61.3%, SR-BH X-WAD cmdi 92.0% → 85.4%, and ATRDF cmdi 74.1% → 46.9%
 (the seed effect above).
 
-### 7.5 v3 and v4 against open-appsec
+### 7.5 v3, v4 and v5 against open-appsec
 
 The same 55,000 sampled requests and open-appsec events (Section 6.7); one model each (seed 2026).
 
-| Test set | open-appsec High+ | v3 C | v4 C | v4 C OR deser rule | v4 C OR both rules | At open-appsec's FA: v3 C → v4 C → v4 C OR both rules |
-|---|---|---|---|---|---|---|
-| ModSec-WP | 86.7 / 4.4 | 91.8 / 0.40 | 92.7 / 0.28 | 92.7 / 0.28 | 92.7 / 0.28 | 94.3 → 95.8 → 95.8 |
-| ECML/PKDD 2007 | 20.2 / 0.3 | 92.9 / 11.9 | 92.2 / 13.2 | 92.2 / 13.2 | 92.3 / 15.6 | 53.2 → 42.7 → – |
-| SR-BH 2020, X-WAD | 63.2 / 1.1 | 74.2 / 3.7 | 44.3 / 0.13 | 44.3 / 0.13 | 44.8 / 0.24 | 30.6 → 51.0 → 51.3 |
-| ATRDF | 63.9 / 12.7 | 30.5 / 0 | 32.0 / 0 | 54.6 / 0 | 54.6 / 0 | 54.3 → 49.2 → 70.5 |
-| CSIC 2010 | 20.8 / 2.6 | 19.6 / 0.02 | 19.6 / 0.10 | 19.6 / 0.10 | 25.0 / 0.10 | 22.6 → 21.8 → 27.2 |
-| ModSecurity logs | 87.4 | 28.8 | 32.8 | 32.9 | 92.8 | – |
+| Test set | open-appsec High+ | v3 C | v4 C | v4 C OR deser rule | v4 C OR both rules | At open-appsec's FA: v3 C → v4 C → v4 C OR both rules | v5 C | v5 C OR both rules | At open-appsec's FA: v5 C → v5 C OR both rules |
+|---|---|---|---|---|---|---|---|---|---|
+| ModSec-WP | 86.7 / 4.4 | 91.8 / 0.40 | 92.7 / 0.28 | 92.7 / 0.28 | 92.7 / 0.28 | 94.3 → 95.8 → 95.8 | 93.1 / 0.54 | 93.1 / 0.54 | 95.0 → 95.0 |
+| ECML/PKDD 2007 | 20.2 / 0.3 | 92.9 / 11.9 | 92.2 / 13.2 | 92.2 / 13.2 | 92.3 / 15.6 | 53.2 → 42.7 → – | 92.5 / 10.9 | 92.6 / 13.3 | 44.7 → – |
+| SR-BH 2020, X-WAD | 63.2 / 1.1 | 74.2 / 3.7 | 44.3 / 0.13 | 44.3 / 0.13 | 44.8 / 0.24 | 30.6 → 51.0 → 51.3 | 44.5 / 0.16 | 44.9 / 0.27 | 56.2 → 55.8 |
+| ATRDF | 63.9 / 12.7 | 30.5 / 0 | 32.0 / 0 | 54.6 / 0 | 54.6 / 0 | 54.3 → 49.2 → 70.5 | 31.9 / 0.02 | 54.5 / 0.02 | 59.8 → 82.4 |
+| CSIC 2010 | 20.8 / 2.6 | 19.6 / 0.02 | 19.6 / 0.10 | 19.6 / 0.10 | 25.0 / 0.10 | 22.6 → 21.8 → 27.2 | 19.8 / 0.08 | 25.1 / 0.08 | 22.9 → 28.2 |
+| ModSecurity logs | 87.4 | 28.8 | 32.8 | 32.9 | 92.8 | – | 29.1 | 92.2 | – |
+
+The v5 columns (the final model since 7 December 2026, `openappsec-compare-v5-rules`): at
+open-appsec's false alarms, v5 OR both rules finds 82.4% of the ATRDF sample (v4 70.5%,
+open-appsec 63.9%).
 
 "Both rules" is the deserialization rule (Section 4.8) and the path rule (Section 4.7). On ECML the
 path rule alone has more false alarms than open-appsec, so that cell is empty.
@@ -707,13 +717,14 @@ some test labels come from CRS and can be wrong; and test-set errors guided whic
 ## 9. Conclusion and future work
 
 Lorica shows that a simple field-level model, trained only on real normal traffic and injected
-public payloads, can transfer to other datasets: on the open-appsec sample, the final model (v4)
-finds more ModSec-WP attacks than the open-appsec basic model (92.7% against 86.7%) with fewer false
-alarms (0.28% against 4.4%). It also shows the limits of the approach: attacks without attack text
+public payloads, can transfer to other datasets: on the open-appsec sample, the final model (v5)
+finds more ModSec-WP attacks than the open-appsec basic model (93.1% against 86.7%) with fewer false
+alarms (0.54% against 4.4%), and with the two rules it finds more ATRDF attacks at open-appsec's
+false-alarm level (82.4% against 63.9%). It also shows the limits of the approach: attacks without attack text
 (CSIC), payloads inside long normal values (ATRDF log4shell) and synthetic normal data (ECML). The
 most useful part of the project was the method around the model: one common format, an exact overlap
 check, thresholds from validation only, and a paired 5-seed test. This method found a dataset
-shortcut that a single run had hidden, and it showed that the ATRDF cmdi drop of the final model is
+shortcut that a single run had hidden, and it showed that the ATRDF cmdi drop of `baseline-v4` is
 a seed effect.
 
 Future work:

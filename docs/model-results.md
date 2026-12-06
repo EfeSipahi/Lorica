@@ -1,4 +1,4 @@
-# Model results: baseline v1 to v4
+# Model results: baseline v1 to v5
 
 Results of steps M1–M3 of the [model plan](model-plan.md): v1 and v2 on 3 December 2026, v3 on
 4 December 2026. The numbers come from `data/processed/model/baseline-v{1,2,3}/manifest.json`,
@@ -16,7 +16,9 @@ comes from `data/processed/model/baseline-v4/`, `seeds-v4/` and the `v4-*` folde
 `deser-rule-v1-request/`, the [ECML false alarms](#ecml-false-alarms) from
 `ecml-false-alarms-v4/`, and [step B5](#step-b5-more-varied-normal-values) from
 `data/processed/common/b5-normal-values-v1/`, `training-set-v5/`, `seeds-v5/`, `v5-vs-v4*/`,
-`b5-check-set/`, `cnn-v5/`, `cnn-v5-vs-v1/` and `v5-cnn-combo/`.
+`b5-check-set/`, `cnn-v5/`, `cnn-v5-vs-v1/` and `v5-cnn-combo/`. [Baseline v5](#baseline-v5)
+(7 December 2026) comes from `baseline-v5/`, `threshold-methods-v3/`, `deser-rule-v1-v5/` and
+`openappsec-compare-v5-rules/`.
 
 ## How to read the tables
 
@@ -1707,6 +1709,82 @@ and on the injected test (detection and false alarms, the clear rule).
   can replace or join the linear model.
 - **Caveat:** the four kinds of values were chosen from the error analysis of test-set false alarms,
   so the test-set gains are optimistic, although no test value was copied.
+
+## Baseline v5
+
+On 7 December 2026. Step B5 was kept, so v5 is the main linear model. `baseline-v5` is
+`train_model.py --version v5`: the fixed v3/v4 setting (weight sqrt(copies), alpha 1e-6, 3 passes,
+type cap 25%, feature version 2, base64, threshold method distinct; no grid) on `training-set-v5`,
+seed 2026. The numbers come from `data/processed/model/baseline-v5/manifest.json`,
+`baseline-v5/eval/`, `threshold-methods-v3/`, `deser-rule-v1-v5/` and
+`openappsec-compare-v5-rules/` (each `manifest.json`).
+
+Checks: `baseline-v5` has exactly the coefficients and the thresholds (both methods, options A–C)
+of seed 2026 of `seeds-v5`; the seed preset `v5` now compares seed 2026 with `baseline-v5`.
+`threshold-methods-v3` gives the same v2, v3 and v4 thresholds as `threshold-methods-v2`.
+
+Time and memory (limit 5 GB): training 26 minutes with 1 worker (5.0 GB; with 2 workers the run
+was stopped by the memory limit in pass 2), evaluation 9 minutes (1.6 GB), thresholds 1.5, rule 2.7
+and open-appsec sample 1.4 minutes.
+
+**Validation** (option C, threshold 1.288): detection 98.77%, false alarms 1.51% on untouched and
+1.51% on swap requests, AUC 0.9985 (v4: threshold 1.295, 98.61%, 0.46%, 0.47%, 0.9987). One cookie
+value (`cqgcbzvqgcbzv…`, 151 normal requests) gives 1.0 point of these false alarms: the method
+distinct counts it once, so it does not move the threshold. In the 5 seeds of v5 the validation
+false alarms are 0.38–1.67% (v4 0.46–2.15%), so seed 2026 is a high one. With the method request
+the threshold is 1.595: 0.39% false alarms and 98.49% detection.
+
+### Final model `baseline-v5` (seed 2026)
+
+Option C, detection / false alarms at the validation threshold, on the whole test sets. One model,
+so read it with the seed table of [step B5](#linear-model-v5-against-v4-5-seeds-option-c).
+
+| Test set | v4 C | v5 C | v5 AUC (v4) | v5 det. at 1% on the set (v4) | v5 B | v5 C OR path rule (v4) |
+|---|---|---|---|---|---|---|
+| Injected test | 98.88 / 0.21 | 99.00 / 0.30 | 0.9992 (0.9992) | – | 99.32 / 0.48 | – |
+| ModSec-WP | 92.96 / 0.27 | 93.21 / 0.54 | 0.9898 (0.9841) | 93.87 (94.64) | 93.96 / 1.01 | 93.21 / 0.55 (92.96 / 0.28) |
+| ECML/PKDD 2007 | 92.63 / 13.24 | 92.82 / 11.01 | 0.9656 (0.9589) | 62.59 (60.68) | 90.58 / 13.26 | 93.02 / 13.31 (92.84 / 15.48) |
+| SR-BH 2020, X-WAD labels | 42.94 / 0.32 | 43.49 / 0.32 | 0.9419 (0.8994) | 54.53 (49.28) | 48.72 / 0.43 | 44.01 / 0.40 (43.46 / 0.40) |
+| SR-BH 2020, original labels | 48.49 / 6.50 | 48.57 / 6.97 | 0.8739 (0.8403) | 11.35 (11.62) | 54.51 / 7.79 | 49.25 / 7.04 (49.17 / 6.57) |
+| ATRDF | 39.01 / 0.01 | 38.96 / 0.05 | 0.7811 (0.7850) | 40.17 (40.98) | 37.06 / 1.45 | 38.96 / 0.05 (39.01 / 0.01) |
+| CSIC 2010 | 19.54 / 0.06 | 19.64 / 0.05 | 0.7393 (0.6064) | 21.46 (20.22) | 20.22 / 0.08 | 24.59 / 0.05 (24.49 / 0.06) |
+| ModSecurity logs (attacks only, body logged) | 33.36 | 30.14 | – | – | 33.33 | 91.24 (91.79) |
+
+- ECML false alarms 13.24% → 11.01% and a better ranking (AUC 0.9589 → 0.9656); CSIC AUC 0.61 →
+  0.74 and SR-BH X-WAD AUC 0.90 → 0.94. These follow the seed means of step B5.
+- ModSec-WP false alarms 0.27% → 0.54% (option B 0.45% → 1.01%) and ATRDF option B 0.11% → 1.45%:
+  this seed has more false alarms there than `baseline-v4` (the seed means of v5: ModSec-WP 0.40%,
+  ATRDF 0.04%, option C).
+- Per attack type (option C, v4 → v5): ATRDF the same within 0.3 points (log4shell 32.3 → 32.3,
+  cmdi 46.9 → 46.9, sqli 57.3 → 57.1); ModSec-WP cmdi 61.3 → 61.8, xss 85.8 → 86.3; SR-BH X-WAD
+  cmdi 85.4 → 80.3, sqli 58.6 → 58.9.
+
+### Rules beside `baseline-v5`
+
+`deser_rules.py --model baseline-v5` (`deser-rule-v1-v5`). Detection / false alarms in %:
+
+| Set | Rule alone | v5 | v5 OR deser rule | v5 OR deser OR path rule | v4 OR deser OR path rule |
+|---|---|---|---|---|---|
+| Validation | 0 / 0 | 98.77 / 1.51 | 98.77 / 1.51 | 98.79 / 1.51 | 98.63 / 0.46 |
+| Injected test | 1.35 / 1.27 | 99.00 / 0.30 | 99.00 / 1.57 | 99.00 / 1.57 | 98.88 / 1.48 |
+| ModSec-WP | 0 / 0 | 93.21 / 0.54 | 93.21 / 0.54 | 93.21 / 0.55 | 92.96 / 0.28 |
+| ECML/PKDD 2007 | 0 / 0 | 92.82 / 11.01 | 92.82 / 11.01 | 93.02 / 13.31 | 92.84 / 15.48 |
+| SR-BH 2020, X-WAD labels | 0 / 0 | 43.49 / 0.32 | 43.49 / 0.32 | 44.01 / 0.40 | 43.46 / 0.40 |
+| ATRDF | 20.68 / 0 | 38.96 / 0.05 | **59.64 / 0.05** | 59.64 / 0.05 | 59.69 / 0.01 |
+| CSIC 2010 | 0 / 0 | 19.64 / 0.05 | 19.64 / 0.05 | 24.59 / 0.05 | 24.49 / 0.06 |
+| ModSecurity logs (attacks only) | 0.03 | 30.14 | 30.15 | 91.26 | 91.80 |
+
+ATRDF per type, v5 → v5 OR deser rule: "other" (the pickle cookies, 13,954) 0.09% → 99.84%; the
+other types do not change (log4shell 32.31%, cmdi 46.94%, sqli 57.06%, xss 50.11%, crlf 0.21%,
+path traversal 100%). The rule is the same as with v4, so its own alarms do not change.
+
+### Against open-appsec (sample)
+
+`compare_openappsec.py --analyze-only --model baseline-v5 --deser-rule` on the same 55,000 sampled
+requests and open-appsec events (`openappsec-compare-v5-rules`). The table is in the
+[open-appsec comparison](openappsec-comparison.md#v5-with-the-rules). At open-appsec's High+ false
+alarms, v5 OR both rules finds 82.4% of the ATRDF sample (v4: 70.5%; open-appsec 63.9%), 95.0% of
+ModSec-WP (v4 95.8%; open-appsec 86.7%) and 55.8% of SR-BH X-WAD (v4 51.3%; open-appsec 63.2%).
 
 ## v3 findings
 

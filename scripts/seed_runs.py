@@ -24,7 +24,7 @@ Presets (the settings of the baselines; baseline-v3: the setting that its grid c
     v3  training-set-v3, normal weight sqrt, alpha 1e-6, 3 passes, type cap 0.25, feature version
         2, base64, threshold method "distinct"
     v4  the v3 setting on training-set-v4 (step B1 fixes, step B4 cmdi and log4shell values)
-    v5  the v3 setting on training-set-v5 (v4 and the step B5 normal values; no baseline model)
+    v5  the v3 setting on training-set-v5 (v4 and the step B5 normal values)
 
 Switches for one change at a time (no rebuild of the training set):
     --exclude-origin swap url-value base64-decoded   leave out training rows of these origins
@@ -74,8 +74,8 @@ PRESETS = {
 }
 # v4: the v3 setting on training-set-v4 (B1 fixes, B4 cmdi and log4shell values)
 PRESETS["v4"] = dict(PRESETS["v3"], set="training-set-v4", baseline="baseline-v4")
-# v5: the v4 setting on training-set-v5 (step B5); no single baseline model was trained for it.
-PRESETS["v5"] = dict(PRESETS["v4"], set="training-set-v5", baseline=None)
+# v5: the v4 setting on training-set-v5 (step B5); seed 2026 is baseline-v5.
+PRESETS["v5"] = dict(PRESETS["v4"], set="training-set-v5", baseline="baseline-v5")
 DEFAULT_SEEDS = [2026, 2027, 2028, 2029, 2030]
 METHODS = ("request", "distinct")
 OPTIONS = ("B", "C")  # C is the main option

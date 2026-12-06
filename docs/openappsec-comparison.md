@@ -6,8 +6,10 @@ replay ([v3 and v4 section](#baseline-v3-and-v4-against-open-appsec)). Date: 4 D
 6 December 2026). The numbers come from
 `data/processed/model/openappsec-compare-v1/manifest.json` (v2),
 `data/processed/model/openappsec-compare-v3/manifest.json` (v3) and
-`data/processed/model/openappsec-compare-v4/manifest.json` (v4) and
-`data/processed/model/openappsec-compare-v4-rules/manifest.json` (v4 with the rules).
+`data/processed/model/openappsec-compare-v4/manifest.json` (v4),
+`data/processed/model/openappsec-compare-v4-rules/manifest.json` (v4 with the rules) and
+`data/processed/model/openappsec-compare-v5-rules/manifest.json` (the final model v5 with the
+rules, 7 December 2026: [v5 section](#v5-with-the-rules)).
 
 ## Summary
 
@@ -112,6 +114,38 @@ To make the v3 and v4 results again (no WAF needed; the replay and the events st
   --results-name openappsec-compare-v4
 .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 \
   --deser-rule --results-name openappsec-compare-v4-rules
+```
+
+### v5 with the rules
+
+On 7 December 2026, the final model `baseline-v5` ([model results](model-results.md#baseline-v5))
+on the same sample, with the same rules (`openappsec-compare-v5-rules`). Detection / false alarms in
+%. The last column is our detection at open-appsec's High+ false alarms (the model threshold set on
+the normal sample so that the model, or model OR both rules, has at most as many false alarms).
+
+| Test set | open-appsec High+ | v4 C | v5 C | v5 C OR deser rule | v5 C OR deser OR path rule | At open-appsec's FA: v4 C → v5 C → v5 C OR both rules (v4 C OR both rules) |
+|---|---|---|---|---|---|---|
+| ModSec-WP | 86.7 / 4.4 | 92.7 / 0.28 | 93.1 / 0.54 | 93.1 / 0.54 | 93.1 / 0.54 | 95.8 → 95.0 → 95.0 (95.8) |
+| ECML/PKDD 2007 | 20.2 / 0.3 | 92.2 / 13.2 | 92.5 / 10.9 | 92.5 / 10.9 | 92.6 / 13.3 | 42.7 → 44.7 → – (–) |
+| SR-BH 2020, X-WAD labels | 63.2 / 1.1 | 44.3 / 0.13 | 44.5 / 0.16 | 44.5 / 0.16 | 44.9 / 0.27 | 51.0 → 56.2 → 55.8 (51.3) |
+| SR-BH 2020, original labels | 68.4 / 11.5 | 48.9 / 6.6 | 48.6 / 7.0 | 48.6 / 7.0 | 49.2 / 7.1 | 58.2 → 63.9 → 64.4 (58.7) |
+| ATRDF | 63.9 / 12.7 | 32.0 / 0 | 31.9 / 0.02 | 54.5 / 0.02 | 54.5 / 0.02 | 49.2 → 59.8 → 82.4 (70.5) |
+| CSIC 2010 | 20.8 / 2.6 | 19.6 / 0.10 | 19.8 / 0.08 | 19.8 / 0.08 | 25.1 / 0.08 | 21.8 → 22.9 → 28.2 (27.2) |
+| ModSecurity logs (attacks only) | 87.4 | 32.8 | 29.1 | 29.2 | 92.2 | – |
+
+- **ATRDF:** at open-appsec's false alarms (12.7%), v5 OR both rules finds 82.4% (v4 70.5%,
+  open-appsec 63.9%). Per type at the validation threshold, v5 → v5 OR deser rule (open-appsec
+  High+): the cookie attacks "other" (1,015) 0.1% → 99.8% (16.9%), log4shell (548) 36.5% (96.7%),
+  sqli (1,027) 54.4% (100%), cmdi (543) 45.9% (100%), xss (846) 49.5% (60.3%), crlf (500) 0% (16.2%).
+- **SR-BH and ECML:** at open-appsec's false alarms, v5 ranks better than v4 (SR-BH X-WAD 51.0 →
+  56.2, ECML 42.7 → 44.7). On ECML the path rule alone has more false alarms than open-appsec, so
+  that cell is empty.
+- **ModSec-WP:** v5 has more false alarms at its validation threshold (0.54% against 0.28%) and
+  ranks a little lower (95.0% against 95.8%), still above open-appsec (86.7%).
+
+```bash
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v5 \
+  --deser-rule --results-name openappsec-compare-v5-rules
 ```
 
 ## Results

@@ -164,6 +164,28 @@ Commands for v4 (`attack_samples.py` makes the B4 values file, if it is not ther
 .venv/bin/python -I scripts/feature_cache.py delete --set training-set-v4
 ```
 
+### baseline-v5
+
+v5 is v4 with the step B5 normal values (`training-set-v5`; see
+[fix runs with normal data](#fix-runs-with-normal-data-step-b5)), with the same fixed setting.
+B5 was kept by its rule, so `baseline-v5` is the main linear model since 7 December 2026.
+`--version v5` sets the defaults of `build_training_set.py` and `train_model.py`;
+`seed_runs.py --preset v5` trains the same setting and compares seed 2026 with `baseline-v5`.
+Train `baseline-v5` with 1 worker under a 5 GB memory limit (it uses 5.0 GB; with 2 workers the
+limit stopped it):
+
+```bash
+.venv/bin/python -I scripts/train_model.py --version v5 --workers 1        # 26 minutes
+.venv/bin/python -I scripts/evaluate_model.py --model baseline-v5 --workers 2
+.venv/bin/python -I scripts/compare_thresholds.py --models baseline-v2 baseline-v3 baseline-v4 \
+  baseline-v5 --name threshold-methods-v3 --workers 2
+.venv/bin/python -I scripts/deser_rules.py --model baseline-v5 --name deser-rule-v1-v5 --workers 2
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v5 --deser-rule \
+  --results-name openappsec-compare-v5-rules
+```
+
+The results are in [model results](model-results.md#baseline-v5).
+
 ## Test method: seed runs
 
 This is step 1 of the [improvement plan](improvement-plan.md#step-1-the-test-method). One
@@ -433,8 +455,8 @@ $C --name v5-vs-v4-request --method request --runs seeds-v5
 
 The results are in [model results](model-results.md#step-b5-more-varied-normal-values) and
 [CNN model](cnn-model.md#cnn-on-training-set-v5). Decision: B5 is kept (no clear change on
-validation and on the injected test), so v5 is the main linear setting. No single `baseline-v5`
-model is trained yet (`seed_runs.py --preset v5` has no baseline check).
+validation and on the injected test), so v5 is the main linear setting: see
+[baseline-v5](#baseline-v5).
 
 ### Scoring runs (steps B2 and B3)
 
