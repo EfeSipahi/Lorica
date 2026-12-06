@@ -23,6 +23,8 @@ compared by the mean and the range over the seeds.
 - [Improvement plan](docs/improvement-plan.md): the known causes of missed attacks and false
   alarms after v3, the fix for each cause, the test method (step 1), and which fixes went into
   v4.
+- [Course report](docs/course-report.md): the draft project report (BIL4107). Fill in the
+  placeholders on the title page and the repository URL in Appendix A.
 
 To make the processed data again (from the project root, after the download):
 
