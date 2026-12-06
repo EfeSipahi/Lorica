@@ -1,0 +1,157 @@
+{
+  "script": "scripts/attack_samples.py",
+  "script_sha256": "77d5b320e73164faee8d6c8578880c9c1674ff9d25f67faab2ffb6f79fa94964",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/overlap-v1/attack-values.jsonl",
+      "bytes": 52109549,
+      "sha256": "8c3ffd46668e48f0a0e9fb7f0185361ff71c10cddf3570d77baa2c9465471904"
+    },
+    {
+      "path": "data/processed/common/csic-2010-fields-v1/fields.jsonl.gz",
+      "bytes": 20189637,
+      "sha256": "a65f4b1e764d57e04f387d097dae73e428c63396b8dfbd1c6083112d476bf792"
+    },
+    {
+      "path": "data/processed/common/csic-2010-v1/requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-fields-v1/fields.jsonl.gz",
+      "bytes": 85360660,
+      "sha256": "2ef63fd3da9b7ca00f9c6ab5bc34ed1045765566c3f86454d1ad7bfaee8f2d57"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-v1/requests.jsonl.gz",
+      "bytes": 25749651,
+      "sha256": "f516792e4eceb1c0d26b12aad226babbc923a03fd749f35aa815a18ba486e1d9"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-fields-v1/fields.jsonl.gz",
+      "bytes": 54327051,
+      "sha256": "3eb0eb588e8f5cb56a7c120dff4c2ad56fcc88978e4c617fd4b58371dfb5dcf2"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-v1/requests.jsonl.gz",
+      "bytes": 22789290,
+      "sha256": "8dbbf9d286347921291552d627e8819b532df3b1ca70d6c33b2775ab6a95e042"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-fields-v1/fields.jsonl.gz",
+      "bytes": 1797554,
+      "sha256": "66928fe38ee520da543d674982b4b6b09ed28dc45d2a5bc9b5e67a576352522f"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-v1/requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49"
+    },
+    {
+      "path": "data/processed/common/atrdf-fields-v1/fields.jsonl.gz",
+      "bytes": 234199606,
+      "sha256": "7347af5bfc50f0ae291aa2350e41e11b59aa2fed77395c731dedcdaffb97b0cc"
+    },
+    {
+      "path": "data/processed/common/atrdf-v1/requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-fields-v1/fields.jsonl.gz",
+      "bytes": 6458482,
+      "sha256": "df00ba91bef767d8c3bf90e9327540eb9b4675fa2f85d49cb605c2fb84d6a479"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-v1/requests.jsonl.gz",
+      "bytes": 2245406,
+      "sha256": "92eecb30d7e37336ba91ec8ea4b2f008924e9b10b301816d73e69efab2320639"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "removed-values.jsonl",
+      "bytes": 11861,
+      "sha256": "c032805533088229458d891d327c1e182f07a1f6d4e8ed3b469aaad09809b7c0"
+    },
+    {
+      "path": "values.jsonl",
+      "bytes": 2857856,
+      "sha256": "39912061cb42f278224f8b89dfe696af4b03a532d6d2edf395fe6104f02b634a"
+    }
+  ],
+  "counts": {
+    "cmdi_form:backticks": 818,
+    "cmdi_form:backticks+encoded": 107,
+    "cmdi_form:separator": 2800,
+    "cmdi_form:separator+encoded": 287,
+    "cmdi_form:substitution": 862,
+    "cmdi_form:substitution+encoded": 90,
+    "cmdi_generated": 5000,
+    "cmdi_kept": 4964,
+    "cmdi_kept_test": 477,
+    "cmdi_kept_train": 3999,
+    "cmdi_kept_val": 488,
+    "cmdi_removed_already_attack_value": 19,
+    "cmdi_removed_test_overlap_exact": 3,
+    "cmdi_removed_test_overlap_skeleton": 14,
+    "deserialization_form:dotnet-binary": 156,
+    "deserialization_form:dotnet-json": 71,
+    "deserialization_form:java-base64": 346,
+    "deserialization_form:java-hex": 105,
+    "deserialization_form:node": 132,
+    "deserialization_form:node-base64": 91,
+    "deserialization_form:php-base64": 73,
+    "deserialization_form:php-encoded": 79,
+    "deserialization_form:php-text": 212,
+    "deserialization_form:pickle-0": 64,
+    "deserialization_form:pickle-2": 49,
+    "deserialization_form:pickle-4": 122,
+    "deserialization_generated": 1500,
+    "deserialization_kept": 1500,
+    "deserialization_kept_test": 154,
+    "deserialization_kept_train": 1186,
+    "deserialization_kept_val": 160,
+    "log4shell_form:alone": 820,
+    "log4shell_form:alone+encoded": 85,
+    "log4shell_form:in-url": 279,
+    "log4shell_form:in-url+encoded": 23,
+    "log4shell_form:two": 186,
+    "log4shell_form:two+encoded": 13,
+    "log4shell_form:user-agent": 268,
+    "log4shell_form:user-agent+encoded": 21,
+    "log4shell_form:with-text": 275,
+    "log4shell_form:with-text+encoded": 30,
+    "log4shell_generated": 2000,
+    "log4shell_kept": 2000,
+    "log4shell_kept_test": 184,
+    "log4shell_kept_train": 1599,
+    "log4shell_kept_val": 217
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "none: the generator writes the values as they are",
+  "notes": [
+    "Inert samples made by scripts/attack_samples.py (step B4): reserved hosts and documentation addresses only; commands id, whoami, hostname, uname -a, echo, sleep only; non-functional deserialization samples (format markers, class names as text, random filler; no pickle call opcodes).",
+    "Labeling rules of docs/attack-values-review.md; values that are already attack values (overlap-v1) are removed.",
+    "Test overlap: a value is removed when a field of a test set (any label) has the same text or the same skeleton (check_overlap.scan_test_sets).",
+    "meta.split: the keyed 80/10/10 skeleton split of build_training_set.py."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-05T20:45:27+00:00",
+  "args": {
+    "deserialization": 1500,
+    "cmdi": 5000,
+    "log4shell": 2000,
+    "seed": 2026,
+    "force": false
+  },
+  "generator_version": 1,
+  "test_overlap_kind_to_test_source": {
+    "cmdi -> srbh-2020": 12,
+    "cmdi -> modsec-logs": 4,
+    "cmdi -> modsec-wp": 3,
+    "cmdi -> ecml-pkdd-2007": 1
+  }
+}

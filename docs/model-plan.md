@@ -28,6 +28,7 @@ The work is on the `EFE` branch.
 | path-traversal with the `bare-path` flag | query 60, body-form 20, body-json 20 |
 | log4shell | header 50, query 25, body-json 15, cookie 10 |
 | xxe | body-raw 60, query 20, body-form 20 |
+| deserialization (step B4 only) | cookie 40, body-raw 25, body-form 20, header 15 |
 
 - When the carrier request has no field in the selected location, the value goes into a new
   query parameter.
@@ -177,7 +178,7 @@ These switches change one setting of a preset. They do not need a new training s
 
 | Switch | Change |
 |---|---|
-| `--exclude-origin swap url-value base64-decoded` | Leave out the training rows of these origins (v3 additions; with `training-set-v3-b1` also `url-http` and `header-std`) |
+| `--exclude-origin swap url-value base64-decoded` | Leave out the training rows of these origins (v3 additions; with `training-set-v3-b1` also `url-http` and `header-std`; with `training-set-v3-b4` also `b4-deser`, `b4-cmdi` and `b4-log4shell`) |
 | `--type-cap 0` | No type cap |
 | `--normal-weight log`, `sqrt` or `none` | Weight of a normal field |
 | `--alpha`, `--epochs` | Model settings |
@@ -260,6 +261,74 @@ Run each step with the memory limit of the README. The results are in
 [model results](model-results.md#seed-runs),
 [ablations](model-results.md#ablations-one-change-at-a-time) and
 [step B1](model-results.md#step-b1-http-urls-and-standard-header-values).
+
+### Fix runs with attack data (step B4)
+
+Step B4 adds new attack (label 1) rows for three weak types. `scripts/attack_samples.py` makes
+the values, and writes them to `data/processed/common/b4-attack-values-v1/` (git keeps the
+manifest). The values are inert samples for a detector:
+
+- Hosts: only the reserved example domains and names (`example.com`, `.net`, `.org`,
+  `*.example`, `*.test`, `*.invalid`) and the documentation addresses (`192.0.2.0/24`,
+  `198.51.100.0/24`, `203.0.113.0/24`).
+- cmdi: only the commands `id`, `whoami`, `hostname`, `uname -a`, `echo <text>` and
+  `sleep <n>`. Only the syntax varies: `;`, `|`, `||`, `&&`, `&`, new lines, `$( )`, backticks,
+  `${IFS}`, quotes inside the command name, and percent-encoding.
+- log4shell: the public lookup syntax `${jndi:<protocol>://<host>[:<port>]/<path>}` with ldap,
+  ldaps, rmi, dns, iiop, http and https, short and long random paths, and the documented
+  obfuscations (`${lower:j}`, `${::-j}`, `${env:NAME:-j}`, `${date:'j'}`, lookups such as
+  `${env:USER}` before the host). Alone, after a User-Agent, as a parameter of a URL, or with text.
+- Deserialization: samples that do not work. They have only what a detector sees: the format
+  markers (Java `rO0AB` and `aced0005`, PHP `O:<n>:"<Class>":<k>:{…}`, Python pickle `gASV`,
+  `gAJ` and protocol-0 text, .NET `AAEAAAD/////` and JSON `$type`, Node `_$$ND_FUNC$$_`),
+  well-known class names as text, and random filler. The pickle samples have no opcode that
+  calls or builds an object (a test checks this with a static disassembler).
+
+The same rules as for the other attack values: the labeling rules of the
+[attack values review](attack-values-review.md), at most 4,096 characters, and the 80/10/10
+split by the keyed skeleton hash. A value is removed when it is already an attack value, or when
+a field of a test set (any label) has the same text or the same skeleton
+(`check_overlap.scan_test_sets`).
+
+`build_training_set.py` adds the train part as new rows, each value `--copies` (2) times:
+
+| Switch | Origin | Type | Locations |
+|---|---|---|---|
+| `--b4-deser N` | `b4-deser` | `deserialization` (new type) | cookie 40, body-raw 25, body-form 20, header 15. A base64 sample also gives its readable text (what the base64 scoring reads) as a row of the same location |
+| `--b4-cmdi N` | `b4-cmdi` | `cmdi` | the table of cmdi |
+| `--b4-log4shell N` | `b4-log4shell` | `log4shell` | the table of log4shell (header 50) |
+
+N is the most train values of that type. Each origin has its own random generator, and the new
+rows are put in with one more generator after all other rows (B1 included) are in their final
+order. So with `--exclude-origin b4-deser b4-cmdi b4-log4shell`, the rows are exactly those of
+`training-set-v3-b1`, and seed 2026 gives exactly seed 2026 of `b1-both`. The type cap (25%)
+stays: the new types share the attack weight that the capped types leave.
+
+The val part of the new values makes a small check set (`b4-check-requests.jsonl.gz`): one
+injected value in a validation-site request each. It is only for reporting, and the validation
+and test requests do not change. `scripts/check_set_scores.py` scores it with the seed models
+of several runs and their validation thresholds.
+
+```bash
+.venv/bin/python -I scripts/attack_samples.py
+.venv/bin/python -I scripts/build_training_set.py --name training-set-v3-b4 --http-urls 50000 \
+  --header-values 50000 --b4-deser 1500 --b4-cmdi 5000 --b4-log4shell 2000
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v3-b4
+P=".venv/bin/python -I scripts/seed_runs.py --preset v3 --set training-set-v3-b4"
+$P --name b4-check-2026 --exclude-origin b4-deser b4-cmdi b4-log4shell --seeds 2026 --sources none
+$P --name b4-deser --exclude-origin b4-cmdi b4-log4shell
+$P --name b4-cmdi --exclude-origin b4-deser b4-log4shell
+$P --name b4-log4shell --exclude-origin b4-deser b4-cmdi
+$P --name b4-all
+.venv/bin/python -I scripts/check_set_scores.py --set training-set-v3-b4 --name b4-check-set \
+  --runs b1-both b4-deser b4-cmdi b4-log4shell b4-all
+C=".venv/bin/python -I scripts/compare_ablations.py --base b1-both"
+$C --name b4-vs-b1 --runs b4-deser b4-cmdi b4-log4shell b4-all
+$C --name b4-vs-b1-request --method request --runs b4-deser b4-cmdi b4-log4shell b4-all
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v3-b4
+```
+
+The results are in [step B4](model-results.md#step-b4-attack-data-for-deserialization-cmdi-and-log4shell).
 
 ### Scoring runs (steps B2 and B3)
 

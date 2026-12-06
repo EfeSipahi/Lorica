@@ -1,0 +1,4196 @@
+{
+  "script": "scripts/seed_runs.py",
+  "script_sha256": "e634cd8abdce00c56ad63b1bb5dea79e86aa7783180ca57aba44db0349846410",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/training-set-v3-b4/train-fields.jsonl.gz",
+      "bytes": 758379426,
+      "sha256": "761429a4ddbb8e678c0b6978c262f5c471aafcdb175ed82830029baa463b89c8"
+    },
+    {
+      "path": "data/processed/model/training-set-v3-b4/val-requests.jsonl.gz",
+      "bytes": 56951730,
+      "sha256": "6596f6421ebb0336ed1c91860b9dbd947a3d425b979a5848c2807096b4be392e"
+    },
+    {
+      "path": "data/processed/model/training-set-v3-b4/test-requests.jsonl.gz",
+      "bytes": 68962890,
+      "sha256": "af166a49faa73e3172972fa0e4bbad224df94b3cc1676af39c1b635d09e7f899"
+    },
+    {
+      "path": "scripts/model_features.py",
+      "bytes": 12369,
+      "sha256": "c0f901bcffe0843072c59cfca01b8de828e2ada798478f26aa3381c10c1c979d"
+    },
+    {
+      "path": "scripts/feature_cache.py",
+      "bytes": 12358,
+      "sha256": "16cb58875bf8da0d57908020d39b821c0e7a3afa776eda295d9e0347567bd8dd"
+    },
+    {
+      "path": "scripts/path_rules.py",
+      "bytes": 3805,
+      "sha256": "77747c0452dca3b35701c5bc3faa5b4ea754953225ec9f06cd7bbe9fd966564f"
+    },
+    {
+      "path": "scripts/train_model.py",
+      "bytes": 26440,
+      "sha256": "89910fbd0825c92241cc116f61e5005ac2ddadf35ef45a4485b77eed03912baa"
+    },
+    {
+      "path": "scripts/evaluate_model.py",
+      "bytes": 13181,
+      "sha256": "c1146f93ccc9c69113a71782481d1a12cc0c45fb9108d4c65dec3ab7050fc878"
+    },
+    {
+      "path": "data/processed/common/csic-2010-v1/requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0"
+    },
+    {
+      "path": "data/processed/common/csic-2010-fields-v1/fields.jsonl.gz",
+      "bytes": 20189637,
+      "sha256": "a65f4b1e764d57e04f387d097dae73e428c63396b8dfbd1c6083112d476bf792"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-v1/requests.jsonl.gz",
+      "bytes": 25749651,
+      "sha256": "f516792e4eceb1c0d26b12aad226babbc923a03fd749f35aa815a18ba486e1d9"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-fields-v1/fields.jsonl.gz",
+      "bytes": 85360660,
+      "sha256": "2ef63fd3da9b7ca00f9c6ab5bc34ed1045765566c3f86454d1ad7bfaee8f2d57"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-v1/requests.jsonl.gz",
+      "bytes": 22789290,
+      "sha256": "8dbbf9d286347921291552d627e8819b532df3b1ca70d6c33b2775ab6a95e042"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-fields-v1/fields.jsonl.gz",
+      "bytes": 54327051,
+      "sha256": "3eb0eb588e8f5cb56a7c120dff4c2ad56fcc88978e4c617fd4b58371dfb5dcf2"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-v1/requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-fields-v1/fields.jsonl.gz",
+      "bytes": 1797554,
+      "sha256": "66928fe38ee520da543d674982b4b6b09ed28dc45d2a5bc9b5e67a576352522f"
+    },
+    {
+      "path": "data/processed/common/atrdf-v1/requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157"
+    },
+    {
+      "path": "data/processed/common/atrdf-fields-v1/fields.jsonl.gz",
+      "bytes": 234199606,
+      "sha256": "7347af5bfc50f0ae291aa2350e41e11b59aa2fed77395c731dedcdaffb97b0cc"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-v1/requests.jsonl.gz",
+      "bytes": 2245406,
+      "sha256": "92eecb30d7e37336ba91ec8ea4b2f008924e9b10b301816d73e69efab2320639"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-fields-v1/fields.jsonl.gz",
+      "bytes": 6458482,
+      "sha256": "df00ba91bef767d8c3bf90e9327540eb9b4675fa2f85d49cb605c2fb84d6a479"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "models.joblib",
+      "bytes": 19319442,
+      "sha256": "985532b37f37f58a54d78f7c34a7cc5101b19afe7bb4e11a24a22d67da31eb1c"
+    }
+  ],
+  "counts": {
+    "seeds": 5,
+    "train_rows": 1726820,
+    "train_normal": 1545852,
+    "train_attack": 180968
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Each seed: its own training order and SGD random_state; the same training set.",
+    "Thresholds per seed on validation, both methods; 'main_method' is the preset's.",
+    "Summary: mean, min, max, range and standard deviation (n - 1) over the seeds.",
+    "Option C is the main option; srbh-2020 x-wad counts the X-WAD rows as attacks; modsec-logs gives only the requests with a logged body.",
+    "detection_at_1pct_on_this_set sets a threshold on the test set: ranking only."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-05T21:40:57+00:00",
+  "preset": "v3",
+  "settings": {
+    "set": "training-set-v3-b4",
+    "normal_weight": "sqrt",
+    "alpha": 1e-06,
+    "epochs": 3,
+    "type_cap": 0.25,
+    "feature_version": 2,
+    "base64": true,
+    "threshold_method": "distinct",
+    "min_chars": 3,
+    "norm_version": 2,
+    "exclude_origin": [
+      "b4-cmdi",
+      "b4-deser"
+    ],
+    "drop_features": [],
+    "baseline": "baseline-v3"
+  },
+  "changed_from_preset": [
+    "exclude_origin",
+    "set"
+  ],
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "cache": {
+    "rows": 1741410,
+    "nnz": 644157911,
+    "bytes": 3932864456,
+    "seconds": 157,
+    "norm_version": 2,
+    "training_file_sha256": "761429a4ddbb8e678c0b6978c262f5c471aafcdb175ed82830029baa463b89c8"
+  },
+  "training": {
+    "rows": 1726820,
+    "normal": 1545852,
+    "attack": 180968,
+    "skipped_short": 2970,
+    "excluded_by_origin": {
+      "b4-cmdi": 7998,
+      "b4-deser": 3622
+    },
+    "type_cap_factors": {
+      "xss": 1.2105854650540513,
+      "path-traversal": 0.6386865435654188,
+      "sqli": 0.8677689120761086,
+      "cmdi": 2.1936578743211785,
+      "log4shell": 2.1936578743211785,
+      "open-redirect": 2.193657874321179,
+      "xxe": 2.1936578743211785,
+      "other": 2.1936578743211785,
+      "ssi": 2.1936578743211785,
+      "ssti": 2.1936578743211785,
+      "crlf": 2.1936578743211785,
+      "ldapi": 2.1936578743211785,
+      "nosqli": 2.1936578743211785
+    }
+  },
+  "baseline_check": {
+    "done": false,
+    "reason": "settings changed: ['exclude_origin', 'set']"
+  },
+  "seconds": {
+    "load_cache": 27,
+    "train_seeds": {
+      "2026": 57,
+      "2027": 59,
+      "2028": 57,
+      "2029": 55,
+      "2030": 57
+    },
+    "validation": 29,
+    "injected-test": 26,
+    "csic-2010": 17,
+    "srbh-2020": 116,
+    "ecml-pkdd-2007": 41,
+    "modsec-wp": 4,
+    "atrdf": 270,
+    "modsec-logs": 5,
+    "total": 821
+  },
+  "summary": {
+    "validation": {
+      "request": {
+        "B": {
+          "threshold": {
+            "mean": 1.8986,
+            "min": 0.9007341776936428,
+            "max": 3.105830557519237,
+            "range": 2.2051,
+            "std": 0.8237
+          },
+          "detection": {
+            "mean": 0.9838,
+            "min": 0.9775,
+            "max": 0.9885,
+            "range": 0.011,
+            "std": 0.0047
+          },
+          "false_alarms": {
+            "mean": 0.0055,
+            "min": 0.0038,
+            "max": 0.0083,
+            "range": 0.0045,
+            "std": 0.0018
+          },
+          "swap_false_alarms": {
+            "mean": 0.0052,
+            "min": 0.0031,
+            "max": 0.0083,
+            "range": 0.0052,
+            "std": 0.0021
+          },
+          "roc_auc": {
+            "mean": 0.9986,
+            "min": 0.9983,
+            "max": 0.9987,
+            "range": 0.0004,
+            "std": 0.0002
+          }
+        },
+        "C": {
+          "threshold": {
+            "mean": 1.8986,
+            "min": 0.9007341776936428,
+            "max": 3.105830557519237,
+            "range": 2.2051,
+            "std": 0.8237
+          },
+          "detection": {
+            "mean": 0.9838,
+            "min": 0.9775,
+            "max": 0.9885,
+            "range": 0.011,
+            "std": 0.0047
+          },
+          "false_alarms": {
+            "mean": 0.0055,
+            "min": 0.0038,
+            "max": 0.0083,
+            "range": 0.0045,
+            "std": 0.0018
+          },
+          "swap_false_alarms": {
+            "mean": 0.0052,
+            "min": 0.0031,
+            "max": 0.0083,
+            "range": 0.0052,
+            "std": 0.0021
+          },
+          "roc_auc": {
+            "mean": 0.9985,
+            "min": 0.9982,
+            "max": 0.9987,
+            "range": 0.0005,
+            "std": 0.0002
+          }
+        },
+        "C_or_rule": {
+          "detection": {
+            "mean": 0.9839,
+            "min": 0.9776,
+            "max": 0.9887,
+            "range": 0.0111,
+            "std": 0.0047
+          },
+          "false_alarms": {
+            "mean": 0.0055,
+            "min": 0.0038,
+            "max": 0.0083,
+            "range": 0.0045,
+            "std": 0.0018
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "threshold": {
+            "mean": 1.3475,
+            "min": 0.44793342696122096,
+            "max": 2.453209765130321,
+            "range": 2.0053,
+            "std": 0.7195
+          },
+          "detection": {
+            "mean": 0.9875,
+            "min": 0.9833,
+            "max": 0.9905,
+            "range": 0.0072,
+            "std": 0.0031
+          },
+          "false_alarms": {
+            "mean": 0.0204,
+            "min": 0.0169,
+            "max": 0.0231,
+            "range": 0.0062,
+            "std": 0.0026
+          },
+          "swap_false_alarms": {
+            "mean": 0.0199,
+            "min": 0.0176,
+            "max": 0.0223,
+            "range": 0.0047,
+            "std": 0.0018
+          },
+          "roc_auc": {
+            "mean": 0.9986,
+            "min": 0.9983,
+            "max": 0.9987,
+            "range": 0.0004,
+            "std": 0.0002
+          }
+        },
+        "C": {
+          "threshold": {
+            "mean": 1.5308,
+            "min": 0.710518590077676,
+            "max": 2.525402434045116,
+            "range": 1.8149,
+            "std": 0.6529
+          },
+          "detection": {
+            "mean": 0.9865,
+            "min": 0.9828,
+            "max": 0.9895,
+            "range": 0.0067,
+            "std": 0.0032
+          },
+          "false_alarms": {
+            "mean": 0.0175,
+            "min": 0.0143,
+            "max": 0.0226,
+            "range": 0.0083,
+            "std": 0.0032
+          },
+          "swap_false_alarms": {
+            "mean": 0.0172,
+            "min": 0.0143,
+            "max": 0.0219,
+            "range": 0.0076,
+            "std": 0.0032
+          },
+          "roc_auc": {
+            "mean": 0.9985,
+            "min": 0.9982,
+            "max": 0.9987,
+            "range": 0.0005,
+            "std": 0.0002
+          }
+        },
+        "C_or_rule": {
+          "detection": {
+            "mean": 0.9866,
+            "min": 0.9829,
+            "max": 0.9896,
+            "range": 0.0067,
+            "std": 0.0032
+          },
+          "false_alarms": {
+            "mean": 0.0175,
+            "min": 0.0143,
+            "max": 0.0226,
+            "range": 0.0083,
+            "std": 0.0032
+          }
+        }
+      }
+    },
+    "injected-test": {
+      "request": {
+        "B": {
+          "threshold": {
+            "mean": 1.8986,
+            "min": 0.9007341776936428,
+            "max": 3.105830557519237,
+            "range": 2.2051,
+            "std": 0.8237
+          },
+          "detection": {
+            "mean": 0.988,
+            "min": 0.9812,
+            "max": 0.9927,
+            "range": 0.0115,
+            "std": 0.0048
+          },
+          "false_alarms": {
+            "mean": 0.0026,
+            "min": 0.001,
+            "max": 0.0044,
+            "range": 0.0034,
+            "std": 0.0012
+          },
+          "swap_false_alarms": {
+            "mean": 0.0025,
+            "min": 0.0009,
+            "max": 0.0045,
+            "range": 0.0036,
+            "std": 0.0013
+          },
+          "roc_auc": {
+            "mean": 0.9993,
+            "min": 0.9992,
+            "max": 0.9994,
+            "range": 0.0002,
+            "std": 0.0001
+          }
+        },
+        "C": {
+          "threshold": {
+            "mean": 1.8986,
+            "min": 0.9007341776936428,
+            "max": 3.105830557519237,
+            "range": 2.2051,
+            "std": 0.8237
+          },
+          "detection": {
+            "mean": 0.988,
+            "min": 0.9812,
+            "max": 0.9927,
+            "range": 0.0115,
+            "std": 0.0048
+          },
+          "false_alarms": {
+            "mean": 0.0026,
+            "min": 0.001,
+            "max": 0.0044,
+            "range": 0.0034,
+            "std": 0.0012
+          },
+          "swap_false_alarms": {
+            "mean": 0.0025,
+            "min": 0.0009,
+            "max": 0.0045,
+            "range": 0.0036,
+            "std": 0.0013
+          },
+          "roc_auc": {
+            "mean": 0.9993,
+            "min": 0.999,
+            "max": 0.9994,
+            "range": 0.0004,
+            "std": 0.0002
+          }
+        },
+        "C_or_rule": {
+          "detection": {
+            "mean": 0.988,
+            "min": 0.9812,
+            "max": 0.9927,
+            "range": 0.0115,
+            "std": 0.0048
+          },
+          "false_alarms": {
+            "mean": 0.0026,
+            "min": 0.001,
+            "max": 0.0044,
+            "range": 0.0034,
+            "std": 0.0012
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "threshold": {
+            "mean": 1.3475,
+            "min": 0.44793342696122096,
+            "max": 2.453209765130321,
+            "range": 2.0053,
+            "std": 0.7195
+          },
+          "detection": {
+            "mean": 0.9916,
+            "min": 0.9883,
+            "max": 0.9941,
+            "range": 0.0058,
+            "std": 0.0027
+          },
+          "false_alarms": {
+            "mean": 0.004,
+            "min": 0.0028,
+            "max": 0.0056,
+            "range": 0.0028,
+            "std": 0.0012
+          },
+          "swap_false_alarms": {
+            "mean": 0.0038,
+            "min": 0.0023,
+            "max": 0.006,
+            "range": 0.0037,
+            "std": 0.0014
+          },
+          "roc_auc": {
+            "mean": 0.9993,
+            "min": 0.9992,
+            "max": 0.9994,
+            "range": 0.0002,
+            "std": 0.0001
+          }
+        },
+        "C": {
+          "threshold": {
+            "mean": 1.5308,
+            "min": 0.710518590077676,
+            "max": 2.525402434045116,
+            "range": 1.8149,
+            "std": 0.6529
+          },
+          "detection": {
+            "mean": 0.9905,
+            "min": 0.9869,
+            "max": 0.9935,
+            "range": 0.0066,
+            "std": 0.0031
+          },
+          "false_alarms": {
+            "mean": 0.0034,
+            "min": 0.0026,
+            "max": 0.0047,
+            "range": 0.0021,
+            "std": 0.0011
+          },
+          "swap_false_alarms": {
+            "mean": 0.003,
+            "min": 0.0019,
+            "max": 0.0048,
+            "range": 0.0029,
+            "std": 0.0012
+          },
+          "roc_auc": {
+            "mean": 0.9993,
+            "min": 0.999,
+            "max": 0.9994,
+            "range": 0.0004,
+            "std": 0.0002
+          }
+        },
+        "C_or_rule": {
+          "detection": {
+            "mean": 0.9905,
+            "min": 0.9869,
+            "max": 0.9935,
+            "range": 0.0066,
+            "std": 0.0031
+          },
+          "false_alarms": {
+            "mean": 0.0034,
+            "min": 0.0026,
+            "max": 0.0047,
+            "range": 0.0021,
+            "std": 0.0011
+          }
+        }
+      }
+    },
+    "csic-2010": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.1876,
+              "min": 0.1769,
+              "max": 0.1962,
+              "range": 0.0193,
+              "std": 0.0084
+            },
+            "false_alarms": {
+              "mean": 0.0002,
+              "min": 0.0001,
+              "max": 0.0003,
+              "range": 0.0002,
+              "std": 0.0001
+            },
+            "roc_auc": {
+              "mean": 0.6042,
+              "min": 0.5988,
+              "max": 0.6081,
+              "range": 0.0093,
+              "std": 0.0034
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.2045,
+              "min": 0.198,
+              "max": 0.2077,
+              "range": 0.0097,
+              "std": 0.004
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.1876,
+              "min": 0.1769,
+              "max": 0.1962,
+              "range": 0.0193,
+              "std": 0.0084
+            },
+            "false_alarms": {
+              "mean": 0.0002,
+              "min": 0.0001,
+              "max": 0.0003,
+              "range": 0.0002,
+              "std": 0.0001
+            },
+            "roc_auc": {
+              "mean": 0.6042,
+              "min": 0.5988,
+              "max": 0.6081,
+              "range": 0.0093,
+              "std": 0.0034
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.2045,
+              "min": 0.198,
+              "max": 0.2077,
+              "range": 0.0097,
+              "std": 0.004
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.2371,
+                "min": 0.2265,
+                "max": 0.2458,
+                "range": 0.0193,
+                "std": 0.0084
+              },
+              "false_alarms": {
+                "mean": 0.0002,
+                "min": 0.0001,
+                "max": 0.0003,
+                "range": 0.0002,
+                "std": 0.0001
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.1967,
+              "min": 0.1919,
+              "max": 0.2038,
+              "range": 0.0119,
+              "std": 0.0047
+            },
+            "false_alarms": {
+              "mean": 0.0003,
+              "min": 0.0001,
+              "max": 0.0004,
+              "range": 0.0003,
+              "std": 0.0001
+            },
+            "roc_auc": {
+              "mean": 0.6042,
+              "min": 0.5988,
+              "max": 0.6081,
+              "range": 0.0093,
+              "std": 0.0034
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.2045,
+              "min": 0.198,
+              "max": 0.2077,
+              "range": 0.0097,
+              "std": 0.004
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.195,
+              "min": 0.1904,
+              "max": 0.1993,
+              "range": 0.0089,
+              "std": 0.0035
+            },
+            "false_alarms": {
+              "mean": 0.0002,
+              "min": 0.0001,
+              "max": 0.0003,
+              "range": 0.0002,
+              "std": 0.0001
+            },
+            "roc_auc": {
+              "mean": 0.6042,
+              "min": 0.5988,
+              "max": 0.6081,
+              "range": 0.0093,
+              "std": 0.0034
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.2045,
+              "min": 0.198,
+              "max": 0.2077,
+              "range": 0.0097,
+              "std": 0.004
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.2445,
+                "min": 0.2399,
+                "max": 0.2488,
+                "range": 0.0089,
+                "std": 0.0035
+              },
+              "false_alarms": {
+                "mean": 0.0002,
+                "min": 0.0001,
+                "max": 0.0003,
+                "range": 0.0002,
+                "std": 0.0001
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "(none)": {
+            "mean": 0.195,
+            "min": 0.1904,
+            "max": 0.1993,
+            "range": 0.0089,
+            "std": 0.0035
+          }
+        }
+      }
+    },
+    "srbh-2020": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.4676,
+              "min": 0.3811,
+              "max": 0.547,
+              "range": 0.1659,
+              "std": 0.0702
+            },
+            "false_alarms": {
+              "mean": 0.0648,
+              "min": 0.0536,
+              "max": 0.0763,
+              "range": 0.0227,
+              "std": 0.0097
+            },
+            "roc_auc": {
+              "mean": 0.839,
+              "min": 0.8248,
+              "max": 0.8497,
+              "range": 0.0249,
+              "std": 0.0095
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1181,
+              "min": 0.1108,
+              "max": 0.128,
+              "range": 0.0172,
+              "std": 0.0067
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.4678,
+              "min": 0.3812,
+              "max": 0.5471,
+              "range": 0.1659,
+              "std": 0.0702
+            },
+            "false_alarms": {
+              "mean": 0.0648,
+              "min": 0.0536,
+              "max": 0.0763,
+              "range": 0.0227,
+              "std": 0.0097
+            },
+            "roc_auc": {
+              "mean": 0.8391,
+              "min": 0.8248,
+              "max": 0.8498,
+              "range": 0.025,
+              "std": 0.0095
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1181,
+              "min": 0.1108,
+              "max": 0.1281,
+              "range": 0.0173,
+              "std": 0.0067
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.4746,
+                "min": 0.3881,
+                "max": 0.5538,
+                "range": 0.1657,
+                "std": 0.0702
+              },
+              "false_alarms": {
+                "mean": 0.0655,
+                "min": 0.0542,
+                "max": 0.0769,
+                "range": 0.0227,
+                "std": 0.0097
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.5082,
+              "min": 0.4269,
+              "max": 0.5695,
+              "range": 0.1426,
+              "std": 0.0621
+            },
+            "false_alarms": {
+              "mean": 0.073,
+              "min": 0.0627,
+              "max": 0.0851,
+              "range": 0.0224,
+              "std": 0.0098
+            },
+            "roc_auc": {
+              "mean": 0.839,
+              "min": 0.8248,
+              "max": 0.8497,
+              "range": 0.0249,
+              "std": 0.0095
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1181,
+              "min": 0.1108,
+              "max": 0.128,
+              "range": 0.0172,
+              "std": 0.0067
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.4959,
+              "min": 0.4213,
+              "max": 0.5582,
+              "range": 0.1369,
+              "std": 0.0624
+            },
+            "false_alarms": {
+              "mean": 0.0701,
+              "min": 0.06,
+              "max": 0.0811,
+              "range": 0.0211,
+              "std": 0.009
+            },
+            "roc_auc": {
+              "mean": 0.8391,
+              "min": 0.8248,
+              "max": 0.8498,
+              "range": 0.025,
+              "std": 0.0095
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.1181,
+              "min": 0.1108,
+              "max": 0.1281,
+              "range": 0.0173,
+              "std": 0.0067
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.5027,
+                "min": 0.4281,
+                "max": 0.5648,
+                "range": 0.1367,
+                "std": 0.0623
+              },
+              "false_alarms": {
+                "mean": 0.0708,
+                "min": 0.0607,
+                "max": 0.0818,
+                "range": 0.0211,
+                "std": 0.009
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.8276,
+            "min": 0.7784,
+            "max": 0.865,
+            "range": 0.0866,
+            "std": 0.0415
+          },
+          "crlf": {
+            "mean": 0.1136,
+            "min": 0.0944,
+            "max": 0.1366,
+            "range": 0.0422,
+            "std": 0.0171
+          },
+          "other": {
+            "mean": 0.0462,
+            "min": 0.0368,
+            "max": 0.0733,
+            "range": 0.0365,
+            "std": 0.0154
+          },
+          "path-traversal": {
+            "mean": 0.9338,
+            "min": 0.9317,
+            "max": 0.9372,
+            "range": 0.0055,
+            "std": 0.0022
+          },
+          "sqli": {
+            "mean": 0.607,
+            "min": 0.5012,
+            "max": 0.6886,
+            "range": 0.1874,
+            "std": 0.0874
+          }
+        }
+      },
+      "x-wad": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.4164,
+              "min": 0.3405,
+              "max": 0.4868,
+              "range": 0.1463,
+              "std": 0.062
+            },
+            "false_alarms": {
+              "mean": 0.0029,
+              "min": 0.0019,
+              "max": 0.0043,
+              "range": 0.0024,
+              "std": 0.001
+            },
+            "roc_auc": {
+              "mean": 0.8969,
+              "min": 0.8794,
+              "max": 0.9079,
+              "range": 0.0285,
+              "std": 0.0132
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.4935,
+              "min": 0.4056,
+              "max": 0.5314,
+              "range": 0.1258,
+              "std": 0.0501
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.4165,
+              "min": 0.3406,
+              "max": 0.4869,
+              "range": 0.1463,
+              "std": 0.062
+            },
+            "false_alarms": {
+              "mean": 0.0029,
+              "min": 0.0019,
+              "max": 0.0043,
+              "range": 0.0024,
+              "std": 0.001
+            },
+            "roc_auc": {
+              "mean": 0.897,
+              "min": 0.8794,
+              "max": 0.908,
+              "range": 0.0286,
+              "std": 0.0133
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.4936,
+              "min": 0.4057,
+              "max": 0.5315,
+              "range": 0.1258,
+              "std": 0.0501
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.4217,
+                "min": 0.3458,
+                "max": 0.492,
+                "range": 0.1462,
+                "std": 0.062
+              },
+              "false_alarms": {
+                "mean": 0.0037,
+                "min": 0.0027,
+                "max": 0.0051,
+                "range": 0.0024,
+                "std": 0.001
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.4547,
+              "min": 0.3838,
+              "max": 0.512,
+              "range": 0.1282,
+              "std": 0.0557
+            },
+            "false_alarms": {
+              "mean": 0.0038,
+              "min": 0.0026,
+              "max": 0.0054,
+              "range": 0.0028,
+              "std": 0.0012
+            },
+            "roc_auc": {
+              "mean": 0.8969,
+              "min": 0.8794,
+              "max": 0.9079,
+              "range": 0.0285,
+              "std": 0.0132
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.4935,
+              "min": 0.4056,
+              "max": 0.5314,
+              "range": 0.1258,
+              "std": 0.0501
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.4427,
+              "min": 0.3787,
+              "max": 0.4999,
+              "range": 0.1212,
+              "std": 0.0552
+            },
+            "false_alarms": {
+              "mean": 0.0035,
+              "min": 0.0024,
+              "max": 0.0048,
+              "range": 0.0024,
+              "std": 0.001
+            },
+            "roc_auc": {
+              "mean": 0.897,
+              "min": 0.8794,
+              "max": 0.908,
+              "range": 0.0286,
+              "std": 0.0133
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.4936,
+              "min": 0.4057,
+              "max": 0.5315,
+              "range": 0.1258,
+              "std": 0.0501
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.4479,
+                "min": 0.3839,
+                "max": 0.5049,
+                "range": 0.121,
+                "std": 0.0552
+              },
+              "false_alarms": {
+                "mean": 0.0043,
+                "min": 0.0031,
+                "max": 0.0056,
+                "range": 0.0025,
+                "std": 0.0011
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.8276,
+            "min": 0.7784,
+            "max": 0.865,
+            "range": 0.0866,
+            "std": 0.0415
+          },
+          "crlf": {
+            "mean": 0.1136,
+            "min": 0.0944,
+            "max": 0.1366,
+            "range": 0.0422,
+            "std": 0.0171
+          },
+          "other": {
+            "mean": 0.0462,
+            "min": 0.0368,
+            "max": 0.0733,
+            "range": 0.0365,
+            "std": 0.0154
+          },
+          "path-traversal": {
+            "mean": 0.9338,
+            "min": 0.9317,
+            "max": 0.9372,
+            "range": 0.0055,
+            "std": 0.0022
+          },
+          "sqli": {
+            "mean": 0.607,
+            "min": 0.5012,
+            "max": 0.6886,
+            "range": 0.1874,
+            "std": 0.0874
+          },
+          "x-wad": {
+            "mean": 0.2812,
+            "min": 0.2426,
+            "max": 0.3228,
+            "range": 0.0802,
+            "std": 0.0342
+          }
+        }
+      }
+    },
+    "ecml-pkdd-2007": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.8797,
+              "min": 0.8621,
+              "max": 0.8924,
+              "range": 0.0303,
+              "std": 0.0131
+            },
+            "false_alarms": {
+              "mean": 0.075,
+              "min": 0.0509,
+              "max": 0.0985,
+              "range": 0.0476,
+              "std": 0.0202
+            },
+            "roc_auc": {
+              "mean": 0.9441,
+              "min": 0.9419,
+              "max": 0.9478,
+              "range": 0.0059,
+              "std": 0.0024
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.6435,
+              "min": 0.6222,
+              "max": 0.6721,
+              "range": 0.0499,
+              "std": 0.0184
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.92,
+              "min": 0.9024,
+              "max": 0.9343,
+              "range": 0.0319,
+              "std": 0.0131
+            },
+            "false_alarms": {
+              "mean": 0.0925,
+              "min": 0.0609,
+              "max": 0.1291,
+              "range": 0.0682,
+              "std": 0.0285
+            },
+            "roc_auc": {
+              "mean": 0.9652,
+              "min": 0.9628,
+              "max": 0.9693,
+              "range": 0.0065,
+              "std": 0.0027
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.6727,
+              "min": 0.652,
+              "max": 0.6997,
+              "range": 0.0477,
+              "std": 0.0181
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9223,
+                "min": 0.9053,
+                "max": 0.9361,
+                "range": 0.0308,
+                "std": 0.0126
+              },
+              "false_alarms": {
+                "mean": 0.116,
+                "min": 0.0854,
+                "max": 0.1514,
+                "range": 0.066,
+                "std": 0.0276
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.8961,
+              "min": 0.8826,
+              "max": 0.9066,
+              "range": 0.024,
+              "std": 0.0123
+            },
+            "false_alarms": {
+              "mean": 0.1102,
+              "min": 0.0795,
+              "max": 0.1458,
+              "range": 0.0663,
+              "std": 0.0284
+            },
+            "roc_auc": {
+              "mean": 0.9441,
+              "min": 0.9419,
+              "max": 0.9478,
+              "range": 0.0059,
+              "std": 0.0024
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.6435,
+              "min": 0.6222,
+              "max": 0.6721,
+              "range": 0.0499,
+              "std": 0.0184
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.93,
+              "min": 0.9176,
+              "max": 0.9402,
+              "range": 0.0226,
+              "std": 0.0099
+            },
+            "false_alarms": {
+              "mean": 0.1165,
+              "min": 0.0916,
+              "max": 0.1464,
+              "range": 0.0548,
+              "std": 0.0238
+            },
+            "roc_auc": {
+              "mean": 0.9652,
+              "min": 0.9628,
+              "max": 0.9693,
+              "range": 0.0065,
+              "std": 0.0027
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.6727,
+              "min": 0.652,
+              "max": 0.6997,
+              "range": 0.0477,
+              "std": 0.0181
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9319,
+                "min": 0.9199,
+                "max": 0.942,
+                "range": 0.0221,
+                "std": 0.0096
+              },
+              "false_alarms": {
+                "mean": 0.1393,
+                "min": 0.1153,
+                "max": 0.1682,
+                "range": 0.0529,
+                "std": 0.023
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.7706,
+            "min": 0.7437,
+            "max": 0.795,
+            "range": 0.0513,
+            "std": 0.0213
+          },
+          "ldapi": {
+            "mean": 0.9863,
+            "min": 0.9741,
+            "max": 0.9965,
+            "range": 0.0224,
+            "std": 0.0105
+          },
+          "path-traversal": {
+            "mean": 0.9141,
+            "min": 0.9059,
+            "max": 0.922,
+            "range": 0.0161,
+            "std": 0.0066
+          },
+          "sqli": {
+            "mean": 0.9361,
+            "min": 0.9134,
+            "max": 0.9529,
+            "range": 0.0395,
+            "std": 0.018
+          },
+          "ssi": {
+            "mean": 0.9266,
+            "min": 0.9176,
+            "max": 0.9359,
+            "range": 0.0183,
+            "std": 0.0081
+          },
+          "xpathi": {
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "xss": {
+            "mean": 0.989,
+            "min": 0.9825,
+            "max": 0.9978,
+            "range": 0.0153,
+            "std": 0.0056
+          }
+        }
+      }
+    },
+    "modsec-wp": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.9013,
+              "min": 0.849,
+              "max": 0.9341,
+              "range": 0.0851,
+              "std": 0.0387
+            },
+            "false_alarms": {
+              "mean": 0.003,
+              "min": 0.002,
+              "max": 0.0054,
+              "range": 0.0034,
+              "std": 0.0014
+            },
+            "roc_auc": {
+              "mean": 0.9856,
+              "min": 0.9826,
+              "max": 0.9895,
+              "range": 0.0069,
+              "std": 0.0033
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.9403,
+              "min": 0.9292,
+              "max": 0.9493,
+              "range": 0.0201,
+              "std": 0.0081
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.9013,
+              "min": 0.849,
+              "max": 0.9341,
+              "range": 0.0851,
+              "std": 0.0387
+            },
+            "false_alarms": {
+              "mean": 0.003,
+              "min": 0.002,
+              "max": 0.0054,
+              "range": 0.0034,
+              "std": 0.0014
+            },
+            "roc_auc": {
+              "mean": 0.9856,
+              "min": 0.9826,
+              "max": 0.9895,
+              "range": 0.0069,
+              "std": 0.0033
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.9403,
+              "min": 0.9292,
+              "max": 0.9493,
+              "range": 0.0201,
+              "std": 0.0081
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9013,
+                "min": 0.849,
+                "max": 0.9341,
+                "range": 0.0851,
+                "std": 0.0387
+              },
+              "false_alarms": {
+                "mean": 0.0031,
+                "min": 0.0021,
+                "max": 0.0055,
+                "range": 0.0034,
+                "std": 0.0014
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.9313,
+              "min": 0.9208,
+              "max": 0.9398,
+              "range": 0.019,
+              "std": 0.0096
+            },
+            "false_alarms": {
+              "mean": 0.0056,
+              "min": 0.0026,
+              "max": 0.01,
+              "range": 0.0074,
+              "std": 0.0027
+            },
+            "roc_auc": {
+              "mean": 0.9856,
+              "min": 0.9826,
+              "max": 0.9895,
+              "range": 0.0069,
+              "std": 0.0033
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.9403,
+              "min": 0.9292,
+              "max": 0.9493,
+              "range": 0.0201,
+              "std": 0.0081
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.9258,
+              "min": 0.9037,
+              "max": 0.9364,
+              "range": 0.0327,
+              "std": 0.0141
+            },
+            "false_alarms": {
+              "mean": 0.0047,
+              "min": 0.0026,
+              "max": 0.0068,
+              "range": 0.0042,
+              "std": 0.0015
+            },
+            "roc_auc": {
+              "mean": 0.9856,
+              "min": 0.9826,
+              "max": 0.9895,
+              "range": 0.0069,
+              "std": 0.0033
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.9403,
+              "min": 0.9292,
+              "max": 0.9493,
+              "range": 0.0201,
+              "std": 0.0081
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9258,
+                "min": 0.9037,
+                "max": 0.9364,
+                "range": 0.0327,
+                "std": 0.0141
+              },
+              "false_alarms": {
+                "mean": 0.0049,
+                "min": 0.0027,
+                "max": 0.0069,
+                "range": 0.0042,
+                "std": 0.0015
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.5868,
+            "min": 0.4861,
+            "max": 0.6516,
+            "range": 0.1655,
+            "std": 0.073
+          },
+          "other": {
+            "mean": 0.9603,
+            "min": 0.8494,
+            "max": 0.9905,
+            "range": 0.1411,
+            "std": 0.062
+          },
+          "path-traversal": {
+            "mean": 0.9743,
+            "min": 0.9652,
+            "max": 0.9781,
+            "range": 0.0129,
+            "std": 0.0055
+          },
+          "sqli": {
+            "mean": 0.9595,
+            "min": 0.9562,
+            "max": 0.9624,
+            "range": 0.0062,
+            "std": 0.0029
+          },
+          "xss": {
+            "mean": 0.8504,
+            "min": 0.8291,
+            "max": 0.8657,
+            "range": 0.0366,
+            "std": 0.0195
+          }
+        }
+      }
+    },
+    "atrdf": {
+      "original": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.3576,
+              "min": 0.3433,
+              "max": 0.3899,
+              "range": 0.0466,
+              "std": 0.0193
+            },
+            "false_alarms": {
+              "mean": 0.0028,
+              "min": 0.0,
+              "max": 0.0109,
+              "range": 0.0109,
+              "std": 0.0047
+            },
+            "roc_auc": {
+              "mean": 0.7736,
+              "min": 0.759,
+              "max": 0.7931,
+              "range": 0.0341,
+              "std": 0.0138
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.3745,
+              "min": 0.3609,
+              "max": 0.4065,
+              "range": 0.0456,
+              "std": 0.0185
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.3933,
+              "min": 0.3782,
+              "max": 0.4278,
+              "range": 0.0496,
+              "std": 0.0209
+            },
+            "false_alarms": {
+              "mean": 0.0028,
+              "min": 0.0,
+              "max": 0.0109,
+              "range": 0.0109,
+              "std": 0.0047
+            },
+            "roc_auc": {
+              "mean": 0.7893,
+              "min": 0.7779,
+              "max": 0.8045,
+              "range": 0.0266,
+              "std": 0.0119
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.4152,
+              "min": 0.3987,
+              "max": 0.4524,
+              "range": 0.0537,
+              "std": 0.0216
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.3933,
+                "min": 0.3782,
+                "max": 0.4278,
+                "range": 0.0496,
+                "std": 0.0209
+              },
+              "false_alarms": {
+                "mean": 0.0028,
+                "min": 0.0,
+                "max": 0.0109,
+                "range": 0.0109,
+                "std": 0.0047
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.3728,
+              "min": 0.3485,
+              "max": 0.4011,
+              "range": 0.0526,
+              "std": 0.0256
+            },
+            "false_alarms": {
+              "mean": 0.0068,
+              "min": 0.0,
+              "max": 0.0193,
+              "range": 0.0193,
+              "std": 0.0086
+            },
+            "roc_auc": {
+              "mean": 0.7736,
+              "min": 0.759,
+              "max": 0.7931,
+              "range": 0.0341,
+              "std": 0.0138
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.3745,
+              "min": 0.3609,
+              "max": 0.4065,
+              "range": 0.0456,
+              "std": 0.0185
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.4012,
+              "min": 0.3809,
+              "max": 0.4336,
+              "range": 0.0527,
+              "std": 0.0203
+            },
+            "false_alarms": {
+              "mean": 0.0047,
+              "min": 0.0,
+              "max": 0.015,
+              "range": 0.015,
+              "std": 0.0066
+            },
+            "roc_auc": {
+              "mean": 0.7893,
+              "min": 0.7779,
+              "max": 0.8045,
+              "range": 0.0266,
+              "std": 0.0119
+            },
+            "detection_at_1pct_on_this_set": {
+              "mean": 0.4152,
+              "min": 0.3987,
+              "max": 0.4524,
+              "range": 0.0537,
+              "std": 0.0216
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.4012,
+                "min": 0.3809,
+                "max": 0.4336,
+                "range": 0.0527,
+                "std": 0.0203
+              },
+              "false_alarms": {
+                "mean": 0.0047,
+                "min": 0.0,
+                "max": 0.015,
+                "range": 0.015,
+                "std": 0.0066
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.5239,
+            "min": 0.4694,
+            "max": 0.7417,
+            "range": 0.2723,
+            "std": 0.1218
+          },
+          "crlf": {
+            "mean": 0.0025,
+            "min": 0.0022,
+            "max": 0.0027,
+            "range": 0.0005,
+            "std": 0.0002
+          },
+          "log4shell": {
+            "mean": 0.3675,
+            "min": 0.3326,
+            "max": 0.385,
+            "range": 0.0524,
+            "std": 0.0202
+          },
+          "other": {
+            "mean": 0.001,
+            "min": 0.0009,
+            "max": 0.0011,
+            "range": 0.0002,
+            "std": 0.0001
+          },
+          "path-traversal": {
+            "mean": 1.0,
+            "min": 1.0,
+            "max": 1.0,
+            "range": 0.0,
+            "std": 0.0
+          },
+          "sqli": {
+            "mean": 0.577,
+            "min": 0.5239,
+            "max": 0.6154,
+            "range": 0.0915,
+            "std": 0.0439
+          },
+          "xss": {
+            "mean": 0.5011,
+            "min": 0.5011,
+            "max": 0.5013,
+            "range": 0.0002,
+            "std": 0.0001
+          }
+        }
+      }
+    },
+    "modsec-logs": {
+      "body logged": {
+        "request": {
+          "B": {
+            "detection": {
+              "mean": 0.3422,
+              "min": 0.252,
+              "max": 0.5002,
+              "range": 0.2482,
+              "std": 0.1071
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.3422,
+              "min": 0.252,
+              "max": 0.5002,
+              "range": 0.2482,
+              "std": 0.1071
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9131,
+                "min": 0.9059,
+                "max": 0.922,
+                "range": 0.0161,
+                "std": 0.008
+              }
+            }
+          }
+        },
+        "distinct": {
+          "B": {
+            "detection": {
+              "mean": 0.4069,
+              "min": 0.2758,
+              "max": 0.5616,
+              "range": 0.2858,
+              "std": 0.1318
+            }
+          },
+          "C": {
+            "detection": {
+              "mean": 0.3728,
+              "min": 0.2654,
+              "max": 0.5283,
+              "range": 0.2629,
+              "std": 0.1099
+            },
+            "model_or_rule": {
+              "detection": {
+                "mean": 0.9178,
+                "min": 0.9093,
+                "max": 0.9256,
+                "range": 0.0163,
+                "std": 0.0076
+              }
+            }
+          }
+        },
+        "per_attack_type_C": {
+          "cmdi": {
+            "mean": 0.6139,
+            "min": 0.6058,
+            "max": 0.6188,
+            "range": 0.013,
+            "std": 0.0053
+          },
+          "other": {
+            "mean": 0.315,
+            "min": 0.1899,
+            "max": 0.4963,
+            "range": 0.3064,
+            "std": 0.1278
+          },
+          "path-traversal": {
+            "mean": 0.7539,
+            "min": 0.7479,
+            "max": 0.7642,
+            "range": 0.0163,
+            "std": 0.0062
+          },
+          "sqli": {
+            "mean": 0.9311,
+            "min": 0.9137,
+            "max": 0.9429,
+            "range": 0.0292,
+            "std": 0.0146
+          },
+          "xss": {
+            "mean": 0.7727,
+            "min": 0.7343,
+            "max": 0.7934,
+            "range": 0.0591,
+            "std": 0.023
+          }
+        }
+      }
+    }
+  },
+  "results": {
+    "main_method": "distinct",
+    "validation": [
+      {
+        "seed": 2026,
+        "thresholds": {
+          "request": {
+            "A": 0.9007341776936428,
+            "B": 0.9007341776936428,
+            "C": 0.9007341776936428
+          },
+          "distinct": {
+            "A": 0.4356076632588284,
+            "B": 0.44793342696122096,
+            "C": 0.710518590077676
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 0.9007341776936428,
+            "detection": 0.9885,
+            "false_alarms": 0.0083,
+            "swap_false_alarms": 0.0083,
+            "roc_auc": 0.9987
+          },
+          "C": {
+            "threshold": 0.9007341776936428,
+            "detection": 0.9885,
+            "false_alarms": 0.0083,
+            "swap_false_alarms": 0.0083,
+            "roc_auc": 0.9986
+          },
+          "C_or_rule": {
+            "detection": 0.9887,
+            "false_alarms": 0.0083,
+            "swap_false_alarms": 0.0083
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.44793342696122096,
+            "detection": 0.9905,
+            "false_alarms": 0.0195,
+            "swap_false_alarms": 0.0203,
+            "roc_auc": 0.9987,
+            "per_attack_type": {
+              "cmdi": 0.9864,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.875,
+              "other": 0.8125,
+              "path-traversal": 0.9928,
+              "sqli": 0.9888,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.996,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 0.710518590077676,
+            "detection": 0.9895,
+            "false_alarms": 0.0185,
+            "swap_false_alarms": 0.0187,
+            "roc_auc": 0.9986,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.875,
+              "other": 0.8125,
+              "path-traversal": 0.9918,
+              "sqli": 0.9874,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9954,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9896,
+            "false_alarms": 0.0185,
+            "swap_false_alarms": 0.0187
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "thresholds": {
+          "request": {
+            "A": 2.200081608707592,
+            "B": 2.200081608707592,
+            "C": 2.200081608707592
+          },
+          "distinct": {
+            "A": 1.3362391213723868,
+            "B": 1.3372652749368399,
+            "C": 1.496931336338207
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 2.200081608707592,
+            "detection": 0.9839,
+            "false_alarms": 0.006,
+            "swap_false_alarms": 0.0048,
+            "roc_auc": 0.9986
+          },
+          "C": {
+            "threshold": 2.200081608707592,
+            "detection": 0.9839,
+            "false_alarms": 0.006,
+            "swap_false_alarms": 0.0048,
+            "roc_auc": 0.9986
+          },
+          "C_or_rule": {
+            "detection": 0.984,
+            "false_alarms": 0.006,
+            "swap_false_alarms": 0.0048
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 1.3372652749368399,
+            "detection": 0.9892,
+            "false_alarms": 0.0231,
+            "swap_false_alarms": 0.0223,
+            "roc_auc": 0.9986,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.8125,
+              "path-traversal": 0.9911,
+              "sqli": 0.9879,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9954,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 1.496931336338207,
+            "detection": 0.9887,
+            "false_alarms": 0.0226,
+            "swap_false_alarms": 0.0219,
+            "roc_auc": 0.9986,
+            "per_attack_type": {
+              "cmdi": 0.9834,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.8125,
+              "path-traversal": 0.9908,
+              "sqli": 0.987,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9954,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9888,
+            "false_alarms": 0.0226,
+            "swap_false_alarms": 0.0219
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "thresholds": {
+          "request": {
+            "A": 3.105830557519237,
+            "B": 3.105830557519237,
+            "C": 3.105830557519237
+          },
+          "distinct": {
+            "A": 2.453209765130321,
+            "B": 2.453209765130321,
+            "C": 2.525402434045116
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 3.105830557519237,
+            "detection": 0.9775,
+            "false_alarms": 0.0039,
+            "swap_false_alarms": 0.0037,
+            "roc_auc": 0.9983
+          },
+          "C": {
+            "threshold": 3.105830557519237,
+            "detection": 0.9775,
+            "false_alarms": 0.0039,
+            "swap_false_alarms": 0.0037,
+            "roc_auc": 0.9982
+          },
+          "C_or_rule": {
+            "detection": 0.9776,
+            "false_alarms": 0.0039,
+            "swap_false_alarms": 0.0037
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 2.453209765130321,
+            "detection": 0.9833,
+            "false_alarms": 0.0195,
+            "swap_false_alarms": 0.0187,
+            "roc_auc": 0.9983,
+            "per_attack_type": {
+              "cmdi": 0.9819,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.75,
+              "path-traversal": 0.9842,
+              "sqli": 0.9798,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.994,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 2.525402434045116,
+            "detection": 0.9828,
+            "false_alarms": 0.0143,
+            "swap_false_alarms": 0.0144,
+            "roc_auc": 0.9982,
+            "per_attack_type": {
+              "cmdi": 0.9819,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.75,
+              "path-traversal": 0.9836,
+              "sqli": 0.9793,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9934,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9829,
+            "false_alarms": 0.0143,
+            "swap_false_alarms": 0.0144
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "thresholds": {
+          "request": {
+            "A": 1.5025070292561589,
+            "B": 1.5025070292561589,
+            "C": 1.5025070292561589
+          },
+          "distinct": {
+            "A": 1.150630293568903,
+            "B": 1.150630293568903,
+            "C": 1.33366757460528
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 1.5025070292561589,
+            "detection": 0.988,
+            "false_alarms": 0.0057,
+            "swap_false_alarms": 0.0063,
+            "roc_auc": 0.9987
+          },
+          "C": {
+            "threshold": 1.5025070292561589,
+            "detection": 0.988,
+            "false_alarms": 0.0057,
+            "swap_false_alarms": 0.0063,
+            "roc_auc": 0.9987
+          },
+          "C_or_rule": {
+            "detection": 0.9881,
+            "false_alarms": 0.0057,
+            "swap_false_alarms": 0.0063
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 1.150630293568903,
+            "detection": 0.9893,
+            "false_alarms": 0.0169,
+            "swap_false_alarms": 0.0176,
+            "roc_auc": 0.9987,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.875,
+              "other": 0.8125,
+              "path-traversal": 0.9918,
+              "sqli": 0.9874,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9947,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 1.33366757460528,
+            "detection": 0.9884,
+            "false_alarms": 0.0161,
+            "swap_false_alarms": 0.0168,
+            "roc_auc": 0.9987,
+            "per_attack_type": {
+              "cmdi": 0.9849,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.8125,
+              "path-traversal": 0.9898,
+              "sqli": 0.9874,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9947,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9885,
+            "false_alarms": 0.0161,
+            "swap_false_alarms": 0.0168
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "thresholds": {
+          "request": {
+            "A": 1.783678035480511,
+            "B": 1.783678035480511,
+            "C": 1.783678035480511
+          },
+          "distinct": {
+            "A": 1.3486609265632747,
+            "B": 1.3486609265632747,
+            "C": 1.5877122685737728
+          }
+        },
+        "request": {
+          "B": {
+            "threshold": 1.783678035480511,
+            "detection": 0.9809,
+            "false_alarms": 0.0038,
+            "swap_false_alarms": 0.0031,
+            "roc_auc": 0.9985
+          },
+          "C": {
+            "threshold": 1.783678035480511,
+            "detection": 0.9809,
+            "false_alarms": 0.0038,
+            "swap_false_alarms": 0.0031,
+            "roc_auc": 0.9983
+          },
+          "C_or_rule": {
+            "detection": 0.9811,
+            "false_alarms": 0.0038,
+            "swap_false_alarms": 0.0031
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 1.3486609265632747,
+            "detection": 0.9851,
+            "false_alarms": 0.0229,
+            "swap_false_alarms": 0.0207,
+            "roc_auc": 0.9985,
+            "per_attack_type": {
+              "cmdi": 0.9834,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.8125,
+              "path-traversal": 0.9862,
+              "sqli": 0.9838,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9914,
+              "xxe": 0.6667
+            }
+          },
+          "C": {
+            "threshold": 1.5877122685737728,
+            "detection": 0.9832,
+            "false_alarms": 0.0158,
+            "swap_false_alarms": 0.0143,
+            "roc_auc": 0.9983,
+            "per_attack_type": {
+              "cmdi": 0.9804,
+              "ldapi": 0.5714,
+              "log4shell": 1.0,
+              "open-redirect": 0.75,
+              "other": 0.75,
+              "path-traversal": 0.9842,
+              "sqli": 0.9825,
+              "ssi": 1.0,
+              "ssti": 1.0,
+              "xss": 0.9901,
+              "xxe": 0.6667
+            }
+          },
+          "C_or_rule": {
+            "detection": 0.9833,
+            "false_alarms": 0.0158,
+            "swap_false_alarms": 0.0143
+          }
+        }
+      }
+    ],
+    "validation_path_rule": {
+      "detection": 0.0023,
+      "false_alarms": 0.0,
+      "swap_false_alarms": 0.0
+    },
+    "injected-test": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "threshold": 0.9007341776936428,
+            "detection": 0.9927,
+            "false_alarms": 0.0044,
+            "swap_false_alarms": 0.0045,
+            "roc_auc": 0.9994
+          },
+          "C": {
+            "threshold": 0.9007341776936428,
+            "detection": 0.9927,
+            "false_alarms": 0.0044,
+            "swap_false_alarms": 0.0045,
+            "roc_auc": 0.9993
+          },
+          "C_or_rule": {
+            "detection": 0.9927,
+            "false_alarms": 0.0044
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 0.44793342696122096,
+            "detection": 0.9941,
+            "false_alarms": 0.0056,
+            "swap_false_alarms": 0.006,
+            "roc_auc": 0.9994
+          },
+          "C": {
+            "threshold": 0.710518590077676,
+            "detection": 0.9935,
+            "false_alarms": 0.0047,
+            "swap_false_alarms": 0.0048,
+            "roc_auc": 0.9993
+          },
+          "C_or_rule": {
+            "detection": 0.9935,
+            "false_alarms": 0.0047
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "threshold": 2.200081608707592,
+            "detection": 0.9883,
+            "false_alarms": 0.0027,
+            "swap_false_alarms": 0.0025,
+            "roc_auc": 0.9994
+          },
+          "C": {
+            "threshold": 2.200081608707592,
+            "detection": 0.9883,
+            "false_alarms": 0.0027,
+            "swap_false_alarms": 0.0025,
+            "roc_auc": 0.9994
+          },
+          "C_or_rule": {
+            "detection": 0.9883,
+            "false_alarms": 0.0027
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 1.3372652749368399,
+            "detection": 0.9932,
+            "false_alarms": 0.0047,
+            "swap_false_alarms": 0.004,
+            "roc_auc": 0.9994
+          },
+          "C": {
+            "threshold": 1.496931336338207,
+            "detection": 0.992,
+            "false_alarms": 0.0045,
+            "swap_false_alarms": 0.0037,
+            "roc_auc": 0.9994
+          },
+          "C_or_rule": {
+            "detection": 0.992,
+            "false_alarms": 0.0045
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "threshold": 3.105830557519237,
+            "detection": 0.9812,
+            "false_alarms": 0.001,
+            "swap_false_alarms": 0.0009,
+            "roc_auc": 0.9993
+          },
+          "C": {
+            "threshold": 3.105830557519237,
+            "detection": 0.9812,
+            "false_alarms": 0.001,
+            "swap_false_alarms": 0.0009,
+            "roc_auc": 0.9992
+          },
+          "C_or_rule": {
+            "detection": 0.9812,
+            "false_alarms": 0.001
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 2.453209765130321,
+            "detection": 0.9883,
+            "false_alarms": 0.0028,
+            "swap_false_alarms": 0.0023,
+            "roc_auc": 0.9993
+          },
+          "C": {
+            "threshold": 2.525402434045116,
+            "detection": 0.9869,
+            "false_alarms": 0.0027,
+            "swap_false_alarms": 0.0021,
+            "roc_auc": 0.9992
+          },
+          "C_or_rule": {
+            "detection": 0.9869,
+            "false_alarms": 0.0027
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "threshold": 1.5025070292561589,
+            "detection": 0.9921,
+            "false_alarms": 0.0023,
+            "swap_false_alarms": 0.0025,
+            "roc_auc": 0.9994
+          },
+          "C": {
+            "threshold": 1.5025070292561589,
+            "detection": 0.9921,
+            "false_alarms": 0.0023,
+            "swap_false_alarms": 0.0025,
+            "roc_auc": 0.9994
+          },
+          "C_or_rule": {
+            "detection": 0.9921,
+            "false_alarms": 0.0023
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 1.150630293568903,
+            "detection": 0.9932,
+            "false_alarms": 0.0029,
+            "swap_false_alarms": 0.0035,
+            "roc_auc": 0.9994
+          },
+          "C": {
+            "threshold": 1.33366757460528,
+            "detection": 0.9927,
+            "false_alarms": 0.0027,
+            "swap_false_alarms": 0.0027,
+            "roc_auc": 0.9994
+          },
+          "C_or_rule": {
+            "detection": 0.9927,
+            "false_alarms": 0.0027
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "threshold": 1.783678035480511,
+            "detection": 0.9855,
+            "false_alarms": 0.0026,
+            "swap_false_alarms": 0.0019,
+            "roc_auc": 0.9992
+          },
+          "C": {
+            "threshold": 1.783678035480511,
+            "detection": 0.9855,
+            "false_alarms": 0.0026,
+            "swap_false_alarms": 0.0019,
+            "roc_auc": 0.999
+          },
+          "C_or_rule": {
+            "detection": 0.9855,
+            "false_alarms": 0.0026
+          }
+        },
+        "distinct": {
+          "B": {
+            "threshold": 1.3486609265632747,
+            "detection": 0.9891,
+            "false_alarms": 0.0039,
+            "swap_false_alarms": 0.0033,
+            "roc_auc": 0.9992
+          },
+          "C": {
+            "threshold": 1.5877122685737728,
+            "detection": 0.9875,
+            "false_alarms": 0.0026,
+            "swap_false_alarms": 0.0019,
+            "roc_auc": 0.999
+          },
+          "C_or_rule": {
+            "detection": 0.9875,
+            "false_alarms": 0.0026
+          }
+        }
+      }
+    ],
+    "injected-test_path_rule": {
+      "detection": 0.0025,
+      "false_alarms": 0.0,
+      "swap_false_alarms": 0.0
+    },
+    "csic-2010": {
+      "original": {
+        "requests": {
+          "normal": 72000,
+          "attack": 25065
+        },
+        "path_rule": {
+          "detection": 0.0495,
+          "false_alarms": 0.0
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.1962,
+                "false_alarms": 0.0002,
+                "roc_auc": 0.6081,
+                "detection_at_1pct_on_this_set": 0.2077
+              },
+              "C": {
+                "detection": 0.1962,
+                "false_alarms": 0.0002,
+                "roc_auc": 0.6081,
+                "detection_at_1pct_on_this_set": 0.2077,
+                "model_or_rule": {
+                  "detection": 0.2458,
+                  "false_alarms": 0.0002
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.2038,
+                "false_alarms": 0.0003,
+                "roc_auc": 0.6081,
+                "detection_at_1pct_on_this_set": 0.2077
+              },
+              "C": {
+                "detection": 0.1993,
+                "false_alarms": 0.0003,
+                "roc_auc": 0.6081,
+                "detection_at_1pct_on_this_set": 0.2077,
+                "model_or_rule": {
+                  "detection": 0.2488,
+                  "false_alarms": 0.0003
+                },
+                "per_attack_type": {
+                  "(none)": 0.1993
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.1817,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.605,
+                "detection_at_1pct_on_this_set": 0.2053
+              },
+              "C": {
+                "detection": 0.1817,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.605,
+                "detection_at_1pct_on_this_set": 0.2053,
+                "model_or_rule": {
+                  "detection": 0.2312,
+                  "false_alarms": 0.0001
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.1965,
+                "false_alarms": 0.0003,
+                "roc_auc": 0.605,
+                "detection_at_1pct_on_this_set": 0.2053
+              },
+              "C": {
+                "detection": 0.1953,
+                "false_alarms": 0.0003,
+                "roc_auc": 0.605,
+                "detection_at_1pct_on_this_set": 0.2053,
+                "model_or_rule": {
+                  "detection": 0.2448,
+                  "false_alarms": 0.0003
+                },
+                "per_attack_type": {
+                  "(none)": 0.1953
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.1769,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.5988,
+                "detection_at_1pct_on_this_set": 0.198
+              },
+              "C": {
+                "detection": 0.1769,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.5988,
+                "detection_at_1pct_on_this_set": 0.198,
+                "model_or_rule": {
+                  "detection": 0.2265,
+                  "false_alarms": 0.0001
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.1932,
+                "false_alarms": 0.0002,
+                "roc_auc": 0.5988,
+                "detection_at_1pct_on_this_set": 0.198
+              },
+              "C": {
+                "detection": 0.1929,
+                "false_alarms": 0.0002,
+                "roc_auc": 0.5988,
+                "detection_at_1pct_on_this_set": 0.198,
+                "model_or_rule": {
+                  "detection": 0.2424,
+                  "false_alarms": 0.0002
+                },
+                "per_attack_type": {
+                  "(none)": 0.1929
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.1951,
+                "false_alarms": 0.0003,
+                "roc_auc": 0.6043,
+                "detection_at_1pct_on_this_set": 0.2038
+              },
+              "C": {
+                "detection": 0.1951,
+                "false_alarms": 0.0003,
+                "roc_auc": 0.6043,
+                "detection_at_1pct_on_this_set": 0.2038,
+                "model_or_rule": {
+                  "detection": 0.2446,
+                  "false_alarms": 0.0003
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.198,
+                "false_alarms": 0.0004,
+                "roc_auc": 0.6043,
+                "detection_at_1pct_on_this_set": 0.2038
+              },
+              "C": {
+                "detection": 0.197,
+                "false_alarms": 0.0003,
+                "roc_auc": 0.6043,
+                "detection_at_1pct_on_this_set": 0.2038,
+                "model_or_rule": {
+                  "detection": 0.2465,
+                  "false_alarms": 0.0003
+                },
+                "per_attack_type": {
+                  "(none)": 0.197
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.1881,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.6048,
+                "detection_at_1pct_on_this_set": 0.2077
+              },
+              "C": {
+                "detection": 0.1881,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.6048,
+                "detection_at_1pct_on_this_set": 0.2077,
+                "model_or_rule": {
+                  "detection": 0.2376,
+                  "false_alarms": 0.0001
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.1919,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.6048,
+                "detection_at_1pct_on_this_set": 0.2077
+              },
+              "C": {
+                "detection": 0.1904,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.6048,
+                "detection_at_1pct_on_this_set": 0.2077,
+                "model_or_rule": {
+                  "detection": 0.2399,
+                  "false_alarms": 0.0001
+                },
+                "per_attack_type": {
+                  "(none)": 0.1904
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "srbh-2020": {
+      "original": {
+        "requests": {
+          "normal": 525193,
+          "attack": 382620
+        },
+        "path_rule": {
+          "detection": 0.0069,
+          "false_alarms": 0.0007
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.547,
+                "false_alarms": 0.0763,
+                "roc_auc": 0.8497,
+                "detection_at_1pct_on_this_set": 0.1108
+              },
+              "C": {
+                "detection": 0.5471,
+                "false_alarms": 0.0763,
+                "roc_auc": 0.8498,
+                "detection_at_1pct_on_this_set": 0.1108,
+                "model_or_rule": {
+                  "detection": 0.5538,
+                  "false_alarms": 0.0769
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5695,
+                "false_alarms": 0.0851,
+                "roc_auc": 0.8497,
+                "detection_at_1pct_on_this_set": 0.1108
+              },
+              "C": {
+                "detection": 0.5582,
+                "false_alarms": 0.0811,
+                "roc_auc": 0.8498,
+                "detection_at_1pct_on_this_set": 0.1108,
+                "model_or_rule": {
+                  "detection": 0.5648,
+                  "false_alarms": 0.0818
+                },
+                "per_attack_type": {
+                  "cmdi": 0.865,
+                  "crlf": 0.1366,
+                  "other": 0.0733,
+                  "path-traversal": 0.9372,
+                  "sqli": 0.6886
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.4632,
+                "false_alarms": 0.0652,
+                "roc_auc": 0.8442,
+                "detection_at_1pct_on_this_set": 0.116
+              },
+              "C": {
+                "detection": 0.4634,
+                "false_alarms": 0.0652,
+                "roc_auc": 0.8442,
+                "detection_at_1pct_on_this_set": 0.116,
+                "model_or_rule": {
+                  "detection": 0.4702,
+                  "false_alarms": 0.0659
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5423,
+                "false_alarms": 0.0767,
+                "roc_auc": 0.8442,
+                "detection_at_1pct_on_this_set": 0.116
+              },
+              "C": {
+                "detection": 0.5268,
+                "false_alarms": 0.073,
+                "roc_auc": 0.8442,
+                "detection_at_1pct_on_this_set": 0.116,
+                "model_or_rule": {
+                  "detection": 0.5336,
+                  "false_alarms": 0.0737
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8451,
+                  "crlf": 0.1165,
+                  "other": 0.0427,
+                  "path-traversal": 0.9336,
+                  "sqli": 0.6535
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.3811,
+                "false_alarms": 0.0536,
+                "roc_auc": 0.8248,
+                "detection_at_1pct_on_this_set": 0.1144
+              },
+              "C": {
+                "detection": 0.3812,
+                "false_alarms": 0.0536,
+                "roc_auc": 0.8248,
+                "detection_at_1pct_on_this_set": 0.1145,
+                "model_or_rule": {
+                  "detection": 0.3881,
+                  "false_alarms": 0.0542
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4269,
+                "false_alarms": 0.0627,
+                "roc_auc": 0.8248,
+                "detection_at_1pct_on_this_set": 0.1144
+              },
+              "C": {
+                "detection": 0.4213,
+                "false_alarms": 0.0618,
+                "roc_auc": 0.8248,
+                "detection_at_1pct_on_this_set": 0.1145,
+                "model_or_rule": {
+                  "detection": 0.4281,
+                  "false_alarms": 0.0624
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7784,
+                  "crlf": 0.0991,
+                  "other": 0.0371,
+                  "path-traversal": 0.9322,
+                  "sqli": 0.5012
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.5275,
+                "false_alarms": 0.0722,
+                "roc_auc": 0.8352,
+                "detection_at_1pct_on_this_set": 0.128
+              },
+              "C": {
+                "detection": 0.5277,
+                "false_alarms": 0.0722,
+                "roc_auc": 0.8353,
+                "detection_at_1pct_on_this_set": 0.1281,
+                "model_or_rule": {
+                  "detection": 0.5345,
+                  "false_alarms": 0.0729
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5447,
+                "false_alarms": 0.0776,
+                "roc_auc": 0.8352,
+                "detection_at_1pct_on_this_set": 0.128
+              },
+              "C": {
+                "detection": 0.5367,
+                "false_alarms": 0.0747,
+                "roc_auc": 0.8353,
+                "detection_at_1pct_on_this_set": 0.1281,
+                "model_or_rule": {
+                  "detection": 0.5435,
+                  "false_alarms": 0.0753
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8619,
+                  "crlf": 0.1212,
+                  "other": 0.041,
+                  "path-traversal": 0.9343,
+                  "sqli": 0.6674
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.4192,
+                "false_alarms": 0.0569,
+                "roc_auc": 0.8412,
+                "detection_at_1pct_on_this_set": 0.1213
+              },
+              "C": {
+                "detection": 0.4194,
+                "false_alarms": 0.0569,
+                "roc_auc": 0.8413,
+                "detection_at_1pct_on_this_set": 0.1213,
+                "model_or_rule": {
+                  "detection": 0.4262,
+                  "false_alarms": 0.0575
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4576,
+                "false_alarms": 0.063,
+                "roc_auc": 0.8412,
+                "detection_at_1pct_on_this_set": 0.1213
+              },
+              "C": {
+                "detection": 0.4367,
+                "false_alarms": 0.06,
+                "roc_auc": 0.8413,
+                "detection_at_1pct_on_this_set": 0.1213,
+                "model_or_rule": {
+                  "detection": 0.4436,
+                  "false_alarms": 0.0607
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7878,
+                  "crlf": 0.0944,
+                  "other": 0.0368,
+                  "path-traversal": 0.9317,
+                  "sqli": 0.5241
+                }
+              }
+            }
+          }
+        ]
+      },
+      "x-wad": {
+        "requests": {
+          "normal": 399190,
+          "attack": 508623
+        },
+        "path_rule": {
+          "detection": 0.0053,
+          "false_alarms": 0.0008
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.4868,
+                "false_alarms": 0.0043,
+                "roc_auc": 0.9079,
+                "detection_at_1pct_on_this_set": 0.5314
+              },
+              "C": {
+                "detection": 0.4869,
+                "false_alarms": 0.0043,
+                "roc_auc": 0.908,
+                "detection_at_1pct_on_this_set": 0.5315,
+                "model_or_rule": {
+                  "detection": 0.492,
+                  "false_alarms": 0.0051
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.512,
+                "false_alarms": 0.0054,
+                "roc_auc": 0.9079,
+                "detection_at_1pct_on_this_set": 0.5314
+              },
+              "C": {
+                "detection": 0.4999,
+                "false_alarms": 0.0048,
+                "roc_auc": 0.908,
+                "detection_at_1pct_on_this_set": 0.5315,
+                "model_or_rule": {
+                  "detection": 0.5049,
+                  "false_alarms": 0.0056
+                },
+                "per_attack_type": {
+                  "cmdi": 0.865,
+                  "crlf": 0.1366,
+                  "other": 0.0733,
+                  "path-traversal": 0.9372,
+                  "sqli": 0.6886,
+                  "x-wad": 0.3228
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.4137,
+                "false_alarms": 0.0027,
+                "roc_auc": 0.9061,
+                "detection_at_1pct_on_this_set": 0.5161
+              },
+              "C": {
+                "detection": 0.4138,
+                "false_alarms": 0.0027,
+                "roc_auc": 0.9061,
+                "detection_at_1pct_on_this_set": 0.5162,
+                "model_or_rule": {
+                  "detection": 0.419,
+                  "false_alarms": 0.0035
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.484,
+                "false_alarms": 0.004,
+                "roc_auc": 0.9061,
+                "detection_at_1pct_on_this_set": 0.5161
+              },
+              "C": {
+                "detection": 0.4688,
+                "false_alarms": 0.0037,
+                "roc_auc": 0.9061,
+                "detection_at_1pct_on_this_set": 0.5162,
+                "model_or_rule": {
+                  "detection": 0.474,
+                  "false_alarms": 0.0045
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8451,
+                  "crlf": 0.1165,
+                  "other": 0.0427,
+                  "path-traversal": 0.9336,
+                  "sqli": 0.6535,
+                  "x-wad": 0.2926
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.3405,
+                "false_alarms": 0.0019,
+                "roc_auc": 0.8794,
+                "detection_at_1pct_on_this_set": 0.4056
+              },
+              "C": {
+                "detection": 0.3406,
+                "false_alarms": 0.0019,
+                "roc_auc": 0.8794,
+                "detection_at_1pct_on_this_set": 0.4057,
+                "model_or_rule": {
+                  "detection": 0.3458,
+                  "false_alarms": 0.0027
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3838,
+                "false_alarms": 0.0027,
+                "roc_auc": 0.8794,
+                "detection_at_1pct_on_this_set": 0.4056
+              },
+              "C": {
+                "detection": 0.3787,
+                "false_alarms": 0.0026,
+                "roc_auc": 0.8794,
+                "detection_at_1pct_on_this_set": 0.4057,
+                "model_or_rule": {
+                  "detection": 0.3839,
+                  "false_alarms": 0.0033
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7784,
+                  "crlf": 0.0991,
+                  "other": 0.0371,
+                  "path-traversal": 0.9322,
+                  "sqli": 0.5012,
+                  "x-wad": 0.2493
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.4685,
+                "false_alarms": 0.0037,
+                "roc_auc": 0.886,
+                "detection_at_1pct_on_this_set": 0.5089
+              },
+              "C": {
+                "detection": 0.4686,
+                "false_alarms": 0.0037,
+                "roc_auc": 0.886,
+                "detection_at_1pct_on_this_set": 0.509,
+                "model_or_rule": {
+                  "detection": 0.4739,
+                  "false_alarms": 0.0045
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4864,
+                "false_alarms": 0.0044,
+                "roc_auc": 0.886,
+                "detection_at_1pct_on_this_set": 0.5089
+              },
+              "C": {
+                "detection": 0.4777,
+                "false_alarms": 0.004,
+                "roc_auc": 0.886,
+                "detection_at_1pct_on_this_set": 0.509,
+                "model_or_rule": {
+                  "detection": 0.4829,
+                  "false_alarms": 0.0048
+                },
+                "per_attack_type": {
+                  "cmdi": 0.8619,
+                  "crlf": 0.1212,
+                  "other": 0.041,
+                  "path-traversal": 0.9343,
+                  "sqli": 0.6674,
+                  "x-wad": 0.2985
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.3725,
+                "false_alarms": 0.0021,
+                "roc_auc": 0.9053,
+                "detection_at_1pct_on_this_set": 0.5053
+              },
+              "C": {
+                "detection": 0.3726,
+                "false_alarms": 0.0021,
+                "roc_auc": 0.9054,
+                "detection_at_1pct_on_this_set": 0.5054,
+                "model_or_rule": {
+                  "detection": 0.3778,
+                  "false_alarms": 0.0029
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4072,
+                "false_alarms": 0.0026,
+                "roc_auc": 0.9053,
+                "detection_at_1pct_on_this_set": 0.5053
+              },
+              "C": {
+                "detection": 0.3886,
+                "false_alarms": 0.0024,
+                "roc_auc": 0.9054,
+                "detection_at_1pct_on_this_set": 0.5054,
+                "model_or_rule": {
+                  "detection": 0.3939,
+                  "false_alarms": 0.0031
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7878,
+                  "crlf": 0.0944,
+                  "other": 0.0368,
+                  "path-traversal": 0.9317,
+                  "sqli": 0.5241,
+                  "x-wad": 0.2426
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "ecml-pkdd-2007": {
+      "original": {
+        "requests": {
+          "normal": 35006,
+          "attack": 15110
+        },
+        "path_rule": {
+          "detection": 0.0253,
+          "false_alarms": 0.0259
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.8924,
+                "false_alarms": 0.0985,
+                "roc_auc": 0.9449,
+                "detection_at_1pct_on_this_set": 0.6407
+              },
+              "C": {
+                "detection": 0.9343,
+                "false_alarms": 0.1291,
+                "roc_auc": 0.9663,
+                "detection_at_1pct_on_this_set": 0.6733,
+                "model_or_rule": {
+                  "detection": 0.9361,
+                  "false_alarms": 0.1514
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9066,
+                "false_alarms": 0.1286,
+                "roc_auc": 0.9449,
+                "detection_at_1pct_on_this_set": 0.6407
+              },
+              "C": {
+                "detection": 0.9402,
+                "false_alarms": 0.1464,
+                "roc_auc": 0.9663,
+                "detection_at_1pct_on_this_set": 0.6733,
+                "model_or_rule": {
+                  "detection": 0.942,
+                  "false_alarms": 0.1682
+                },
+                "per_attack_type": {
+                  "cmdi": 0.795,
+                  "ldapi": 0.9965,
+                  "path-traversal": 0.922,
+                  "sqli": 0.9529,
+                  "ssi": 0.9359,
+                  "xpathi": 1.0,
+                  "xss": 0.9901
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.8797,
+                "false_alarms": 0.0669,
+                "roc_auc": 0.9478,
+                "detection_at_1pct_on_this_set": 0.6721
+              },
+              "C": {
+                "detection": 0.9191,
+                "false_alarms": 0.0775,
+                "roc_auc": 0.9693,
+                "detection_at_1pct_on_this_set": 0.6997,
+                "model_or_rule": {
+                  "detection": 0.9215,
+                  "false_alarms": 0.1014
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9018,
+                "false_alarms": 0.1127,
+                "roc_auc": 0.9478,
+                "detection_at_1pct_on_this_set": 0.6721
+              },
+              "C": {
+                "detection": 0.9358,
+                "false_alarms": 0.1234,
+                "roc_auc": 0.9693,
+                "detection_at_1pct_on_this_set": 0.6997,
+                "model_or_rule": {
+                  "detection": 0.9375,
+                  "false_alarms": 0.1461
+                },
+                "per_attack_type": {
+                  "cmdi": 0.778,
+                  "ldapi": 0.9934,
+                  "path-traversal": 0.9159,
+                  "sqli": 0.9472,
+                  "ssi": 0.9316,
+                  "xpathi": 1.0,
+                  "xss": 0.9978
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.8621,
+                "false_alarms": 0.0509,
+                "roc_auc": 0.9419,
+                "detection_at_1pct_on_this_set": 0.6471
+              },
+              "C": {
+                "detection": 0.9024,
+                "false_alarms": 0.0609,
+                "roc_auc": 0.9628,
+                "detection_at_1pct_on_this_set": 0.6774,
+                "model_or_rule": {
+                  "detection": 0.9053,
+                  "false_alarms": 0.0854
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.8829,
+                "false_alarms": 0.0795,
+                "roc_auc": 0.9419,
+                "detection_at_1pct_on_this_set": 0.6471
+              },
+              "C": {
+                "detection": 0.9213,
+                "false_alarms": 0.0927,
+                "roc_auc": 0.9628,
+                "detection_at_1pct_on_this_set": 0.6774,
+                "model_or_rule": {
+                  "detection": 0.9236,
+                  "false_alarms": 0.1162
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7533,
+                  "ldapi": 0.9759,
+                  "path-traversal": 0.9089,
+                  "sqli": 0.92,
+                  "ssi": 0.9176,
+                  "xpathi": 1.0,
+                  "xss": 0.9879
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.8922,
+                "false_alarms": 0.0934,
+                "roc_auc": 0.9437,
+                "detection_at_1pct_on_this_set": 0.6352
+              },
+              "C": {
+                "detection": 0.931,
+                "false_alarms": 0.1154,
+                "roc_auc": 0.9648,
+                "detection_at_1pct_on_this_set": 0.661,
+                "model_or_rule": {
+                  "detection": 0.9329,
+                  "false_alarms": 0.1382
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9065,
+                "false_alarms": 0.1458,
+                "roc_auc": 0.9437,
+                "detection_at_1pct_on_this_set": 0.6352
+              },
+              "C": {
+                "detection": 0.9349,
+                "false_alarms": 0.1283,
+                "roc_auc": 0.9648,
+                "detection_at_1pct_on_this_set": 0.661,
+                "model_or_rule": {
+                  "detection": 0.9367,
+                  "false_alarms": 0.1508
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7828,
+                  "ldapi": 0.9917,
+                  "path-traversal": 0.9176,
+                  "sqli": 0.9468,
+                  "ssi": 0.9294,
+                  "xpathi": 1.0,
+                  "xss": 0.9868
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.8722,
+                "false_alarms": 0.0652,
+                "roc_auc": 0.9421,
+                "detection_at_1pct_on_this_set": 0.6222
+              },
+              "C": {
+                "detection": 0.9131,
+                "false_alarms": 0.0796,
+                "roc_auc": 0.963,
+                "detection_at_1pct_on_this_set": 0.652,
+                "model_or_rule": {
+                  "detection": 0.9156,
+                  "false_alarms": 0.1036
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.8826,
+                "false_alarms": 0.0843,
+                "roc_auc": 0.9421,
+                "detection_at_1pct_on_this_set": 0.6222
+              },
+              "C": {
+                "detection": 0.9176,
+                "false_alarms": 0.0916,
+                "roc_auc": 0.963,
+                "detection_at_1pct_on_this_set": 0.652,
+                "model_or_rule": {
+                  "detection": 0.9199,
+                  "false_alarms": 0.1153
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7437,
+                  "ldapi": 0.9741,
+                  "path-traversal": 0.9059,
+                  "sqli": 0.9134,
+                  "ssi": 0.9186,
+                  "xpathi": 1.0,
+                  "xss": 0.9825
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "modsec-wp": {
+      "original": {
+        "requests": {
+          "normal": 9125,
+          "attack": 18561
+        },
+        "path_rule": {
+          "detection": 0.0,
+          "false_alarms": 0.0001
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.9336,
+                "false_alarms": 0.0054,
+                "roc_auc": 0.9886,
+                "detection_at_1pct_on_this_set": 0.9406
+              },
+              "C": {
+                "detection": 0.9336,
+                "false_alarms": 0.0054,
+                "roc_auc": 0.9886,
+                "detection_at_1pct_on_this_set": 0.9406,
+                "model_or_rule": {
+                  "detection": 0.9336,
+                  "false_alarms": 0.0055
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9398,
+                "false_alarms": 0.01,
+                "roc_auc": 0.9886,
+                "detection_at_1pct_on_this_set": 0.9406
+              },
+              "C": {
+                "detection": 0.9353,
+                "false_alarms": 0.0068,
+                "roc_auc": 0.9886,
+                "detection_at_1pct_on_this_set": 0.9406,
+                "model_or_rule": {
+                  "detection": 0.9353,
+                  "false_alarms": 0.0069
+                },
+                "per_attack_type": {
+                  "cmdi": 0.642,
+                  "other": 0.9905,
+                  "path-traversal": 0.9781,
+                  "sqli": 0.9614,
+                  "xss": 0.8638
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.9179,
+                "false_alarms": 0.002,
+                "roc_auc": 0.9895,
+                "detection_at_1pct_on_this_set": 0.9465
+              },
+              "C": {
+                "detection": 0.9179,
+                "false_alarms": 0.002,
+                "roc_auc": 0.9895,
+                "detection_at_1pct_on_this_set": 0.9465,
+                "model_or_rule": {
+                  "detection": 0.9179,
+                  "false_alarms": 0.0021
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9361,
+                "false_alarms": 0.0053,
+                "roc_auc": 0.9895,
+                "detection_at_1pct_on_this_set": 0.9465
+              },
+              "C": {
+                "detection": 0.9338,
+                "false_alarms": 0.005,
+                "roc_auc": 0.9895,
+                "detection_at_1pct_on_this_set": 0.9465,
+                "model_or_rule": {
+                  "detection": 0.9338,
+                  "false_alarms": 0.0052
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6205,
+                  "other": 0.9905,
+                  "path-traversal": 0.9771,
+                  "sqli": 0.9612,
+                  "xss": 0.8657
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.849,
+                "false_alarms": 0.0022,
+                "roc_auc": 0.9827,
+                "detection_at_1pct_on_this_set": 0.9292
+              },
+              "C": {
+                "detection": 0.849,
+                "false_alarms": 0.0022,
+                "roc_auc": 0.9827,
+                "detection_at_1pct_on_this_set": 0.9292,
+                "model_or_rule": {
+                  "detection": 0.849,
+                  "false_alarms": 0.0023
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9208,
+                "false_alarms": 0.0026,
+                "roc_auc": 0.9827,
+                "detection_at_1pct_on_this_set": 0.9292
+              },
+              "C": {
+                "detection": 0.9199,
+                "false_alarms": 0.0026,
+                "roc_auc": 0.9827,
+                "detection_at_1pct_on_this_set": 0.9292,
+                "model_or_rule": {
+                  "detection": 0.9199,
+                  "false_alarms": 0.0027
+                },
+                "per_attack_type": {
+                  "cmdi": 0.5338,
+                  "other": 0.9831,
+                  "path-traversal": 0.9652,
+                  "sqli": 0.9562,
+                  "xss": 0.8291
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.9341,
+                "false_alarms": 0.0031,
+                "roc_auc": 0.9845,
+                "detection_at_1pct_on_this_set": 0.9493
+              },
+              "C": {
+                "detection": 0.9341,
+                "false_alarms": 0.0031,
+                "roc_auc": 0.9845,
+                "detection_at_1pct_on_this_set": 0.9493,
+                "model_or_rule": {
+                  "detection": 0.9341,
+                  "false_alarms": 0.0032
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.9387,
+                "false_alarms": 0.0053,
+                "roc_auc": 0.9845,
+                "detection_at_1pct_on_this_set": 0.9493
+              },
+              "C": {
+                "detection": 0.9364,
+                "false_alarms": 0.0049,
+                "roc_auc": 0.9845,
+                "detection_at_1pct_on_this_set": 0.9493,
+                "model_or_rule": {
+                  "detection": 0.9364,
+                  "false_alarms": 0.005
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6516,
+                  "other": 0.9878,
+                  "path-traversal": 0.9781,
+                  "sqli": 0.9624,
+                  "xss": 0.8644
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.872,
+                "false_alarms": 0.0024,
+                "roc_auc": 0.9826,
+                "detection_at_1pct_on_this_set": 0.9359
+              },
+              "C": {
+                "detection": 0.872,
+                "false_alarms": 0.0024,
+                "roc_auc": 0.9826,
+                "detection_at_1pct_on_this_set": 0.9359,
+                "model_or_rule": {
+                  "detection": 0.872,
+                  "false_alarms": 0.0025
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.921,
+                "false_alarms": 0.0046,
+                "roc_auc": 0.9826,
+                "detection_at_1pct_on_this_set": 0.9359
+              },
+              "C": {
+                "detection": 0.9037,
+                "false_alarms": 0.0044,
+                "roc_auc": 0.9826,
+                "detection_at_1pct_on_this_set": 0.9359,
+                "model_or_rule": {
+                  "detection": 0.9037,
+                  "false_alarms": 0.0045
+                },
+                "per_attack_type": {
+                  "cmdi": 0.4861,
+                  "other": 0.8494,
+                  "path-traversal": 0.9732,
+                  "sqli": 0.9565,
+                  "xss": 0.8291
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "atrdf": {
+      "original": {
+        "requests": {
+          "normal": 391747,
+          "attack": 67302
+        },
+        "path_rule": {
+          "detection": 0.0,
+          "false_alarms": 0.0
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.3899,
+                "false_alarms": 0.0109,
+                "roc_auc": 0.759,
+                "detection_at_1pct_on_this_set": 0.3609
+              },
+              "C": {
+                "detection": 0.4278,
+                "false_alarms": 0.0109,
+                "roc_auc": 0.7779,
+                "detection_at_1pct_on_this_set": 0.3987,
+                "model_or_rule": {
+                  "detection": 0.4278,
+                  "false_alarms": 0.0109
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.4011,
+                "false_alarms": 0.0193,
+                "roc_auc": 0.759,
+                "detection_at_1pct_on_this_set": 0.3609
+              },
+              "C": {
+                "detection": 0.4336,
+                "false_alarms": 0.015,
+                "roc_auc": 0.7779,
+                "detection_at_1pct_on_this_set": 0.3987,
+                "model_or_rule": {
+                  "detection": 0.4336,
+                  "false_alarms": 0.015
+                },
+                "per_attack_type": {
+                  "cmdi": 0.7417,
+                  "crlf": 0.0025,
+                  "log4shell": 0.385,
+                  "other": 0.0011,
+                  "path-traversal": 1.0,
+                  "sqli": 0.6154,
+                  "xss": 0.5013
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.3494,
+                "false_alarms": 0.0,
+                "roc_auc": 0.7764,
+                "detection_at_1pct_on_this_set": 0.3737
+              },
+              "C": {
+                "detection": 0.3837,
+                "false_alarms": 0.0,
+                "roc_auc": 0.7838,
+                "detection_at_1pct_on_this_set": 0.4144,
+                "model_or_rule": {
+                  "detection": 0.3837,
+                  "false_alarms": 0.0
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3665,
+                "false_alarms": 0.0025,
+                "roc_auc": 0.7764,
+                "detection_at_1pct_on_this_set": 0.3737
+              },
+              "C": {
+                "detection": 0.4009,
+                "false_alarms": 0.0009,
+                "roc_auc": 0.7838,
+                "detection_at_1pct_on_this_set": 0.4144,
+                "model_or_rule": {
+                  "detection": 0.4009,
+                  "false_alarms": 0.0009
+                },
+                "per_attack_type": {
+                  "cmdi": 0.4694,
+                  "crlf": 0.0025,
+                  "log4shell": 0.3719,
+                  "other": 0.001,
+                  "path-traversal": 1.0,
+                  "sqli": 0.6005,
+                  "xss": 0.5011
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.3433,
+                "false_alarms": 0.0,
+                "roc_auc": 0.7776,
+                "detection_at_1pct_on_this_set": 0.4065
+              },
+              "C": {
+                "detection": 0.3789,
+                "false_alarms": 0.0,
+                "roc_auc": 0.7994,
+                "detection_at_1pct_on_this_set": 0.4524,
+                "model_or_rule": {
+                  "detection": 0.3789,
+                  "false_alarms": 0.0
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3496,
+                "false_alarms": 0.0,
+                "roc_auc": 0.7776,
+                "detection_at_1pct_on_this_set": 0.4065
+              },
+              "C": {
+                "detection": 0.3876,
+                "false_alarms": 0.0,
+                "roc_auc": 0.7994,
+                "detection_at_1pct_on_this_set": 0.4524,
+                "model_or_rule": {
+                  "detection": 0.3876,
+                  "false_alarms": 0.0
+                },
+                "per_attack_type": {
+                  "cmdi": 0.4694,
+                  "crlf": 0.0027,
+                  "log4shell": 0.3748,
+                  "other": 0.001,
+                  "path-traversal": 1.0,
+                  "sqli": 0.5352,
+                  "xss": 0.5011
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.3607,
+                "false_alarms": 0.003,
+                "roc_auc": 0.7618,
+                "detection_at_1pct_on_this_set": 0.3678
+              },
+              "C": {
+                "detection": 0.398,
+                "false_alarms": 0.003,
+                "roc_auc": 0.781,
+                "detection_at_1pct_on_this_set": 0.4065,
+                "model_or_rule": {
+                  "detection": 0.398,
+                  "false_alarms": 0.003
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3982,
+                "false_alarms": 0.0121,
+                "roc_auc": 0.7618,
+                "detection_at_1pct_on_this_set": 0.3678
+              },
+              "C": {
+                "detection": 0.403,
+                "false_alarms": 0.0074,
+                "roc_auc": 0.781,
+                "detection_at_1pct_on_this_set": 0.4065,
+                "model_or_rule": {
+                  "detection": 0.403,
+                  "false_alarms": 0.0074
+                },
+                "per_attack_type": {
+                  "cmdi": 0.4694,
+                  "crlf": 0.0025,
+                  "log4shell": 0.3734,
+                  "other": 0.001,
+                  "path-traversal": 1.0,
+                  "sqli": 0.6102,
+                  "xss": 0.5011
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.3448,
+                "false_alarms": 0.0,
+                "roc_auc": 0.7931,
+                "detection_at_1pct_on_this_set": 0.3636
+              },
+              "C": {
+                "detection": 0.3782,
+                "false_alarms": 0.0,
+                "roc_auc": 0.8045,
+                "detection_at_1pct_on_this_set": 0.4039,
+                "model_or_rule": {
+                  "detection": 0.3782,
+                  "false_alarms": 0.0
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3485,
+                "false_alarms": 0.0001,
+                "roc_auc": 0.7931,
+                "detection_at_1pct_on_this_set": 0.3636
+              },
+              "C": {
+                "detection": 0.3809,
+                "false_alarms": 0.0,
+                "roc_auc": 0.8045,
+                "detection_at_1pct_on_this_set": 0.4039,
+                "model_or_rule": {
+                  "detection": 0.3809,
+                  "false_alarms": 0.0
+                },
+                "per_attack_type": {
+                  "cmdi": 0.4694,
+                  "crlf": 0.0022,
+                  "log4shell": 0.3326,
+                  "other": 0.0009,
+                  "path-traversal": 1.0,
+                  "sqli": 0.5239,
+                  "xss": 0.5011
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "modsec-logs": {
+      "body logged": {
+        "requests": {
+          "normal": 0,
+          "attack": 59344
+        },
+        "path_rule": {
+          "detection": 0.8019,
+          "false_alarms": null
+        },
+        "seeds": [
+          {
+            "seed": 2026,
+            "request": {
+              "B": {
+                "detection": 0.5002,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.5002,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.922,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5616,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.5283,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9256,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.617,
+                  "other": 0.4963,
+                  "path-traversal": 0.7642,
+                  "sqli": 0.9415,
+                  "xss": 0.7712
+                }
+              }
+            }
+          },
+          {
+            "seed": 2027,
+            "request": {
+              "B": {
+                "detection": 0.2787,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2787,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9081,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.3736,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.359,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9203,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6166,
+                  "other": 0.2981,
+                  "path-traversal": 0.7533,
+                  "sqli": 0.9408,
+                  "xss": 0.7934
+                }
+              }
+            }
+          },
+          {
+            "seed": 2028,
+            "request": {
+              "B": {
+                "detection": 0.252,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.252,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9059,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.2758,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2654,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9101,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6112,
+                  "other": 0.1899,
+                  "path-traversal": 0.7509,
+                  "sqli": 0.9165,
+                  "xss": 0.7786
+                }
+              }
+            }
+          },
+          {
+            "seed": 2029,
+            "request": {
+              "B": {
+                "detection": 0.4061,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.4061,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9216,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.5283,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.4324,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9237,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6188,
+                  "other": 0.3839,
+                  "path-traversal": 0.7533,
+                  "sqli": 0.9429,
+                  "xss": 0.786
+                }
+              }
+            }
+          },
+          {
+            "seed": 2030,
+            "request": {
+              "B": {
+                "detection": 0.274,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2741,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9077,
+                  "false_alarms": null
+                }
+              }
+            },
+            "distinct": {
+              "B": {
+                "detection": 0.2952,
+                "false_alarms": null
+              },
+              "C": {
+                "detection": 0.2787,
+                "false_alarms": null,
+                "model_or_rule": {
+                  "detection": 0.9093,
+                  "false_alarms": null
+                },
+                "per_attack_type": {
+                  "cmdi": 0.6058,
+                  "other": 0.2067,
+                  "path-traversal": 0.7479,
+                  "sqli": 0.9137,
+                  "xss": 0.7343
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

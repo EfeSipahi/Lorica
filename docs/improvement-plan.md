@@ -197,6 +197,45 @@ What B2 and B3 show:
   it now.**
 - **v4 base: unchanged** by B2 and B3 (`b1-both` if the B1 fixes are taken).
 
+### Step B4: done (6 December 2026)
+
+New attack training data for three weak types, each as its own origin of `training-set-v3-b4`
+(`b1-both` plus the new rows): deserialization (`b4-deser`, 3,622 rows, a new type), cmdi
+(`b4-cmdi`, 7,998 rows) and log4shell (`b4-log4shell`, 3,198 rows). All public cmdi lists in
+`data/raw` were already in use, so `scripts/attack_samples.py` makes all values: inert samples
+with reserved hosts, harmless commands, and deserialization samples that do not work (format
+markers, class names as text, random filler). After the labeling rules and the removal of
+attack-value copies (19) and test-set matches (17, same text or skeleton): 1,500
+deserialization, 4,964 cmdi and 2,000 log4shell values, split 80/10/10 by skeleton. The val part
+makes a small check set (865 requests) for reporting. Without the B4 origins, the rows are those
+of `training-set-v3-b1`, and seed 2026 gives exactly seed 2026 of `b1-both`. Four runs with the 5
+seeds: each addition alone and all three (12–14 minutes each; all steps about 70 minutes).
+The three types were chosen from test-set errors, so the test results of this step are not a
+fair estimate. Details and tables:
+[step B4](model-results.md#step-b4-attack-data-for-deserialization-cmdi-and-log4shell).
+Commands: [fix runs with attack data](model-plan.md#fix-runs-with-attack-data-step-b4).
+
+What B4 shows:
+
+- **Validation does not change measurably** with any addition. It has only 6 log4shell
+  requests and no deserialization request, so the evidence is the check set and the test sets.
+- **log4shell:** ATRDF log4shell 0.7% → 36.8% (clear). The ATRDF expression alone now scores
+  high (found in 80–85%); the rest of the misses are the long URLs around it (the B3 problem).
+  Check set 18% → 99%. No clear cost except a small ModSec-WP AUC loss (−0.0039).
+- **cmdi:** SR-BH X-WAD cmdi +6.4 (clear), SR-BH and ModSecurity logs gains (clear with option
+  B), check set 49% → 97%. Costs: ECML detection at 1% false alarms on the set −6.9 (clear),
+  small ATRDF and CSIC false-alarm rises.
+- **deser:** the ATRDF cookie attacks are found (0% → 99.8%), but only through the name
+  `builtins.eval` in the pickle (13,921 of the 13,954 attacks have it; 7 train values too).
+  Pickle objects with other names are found in 0–17.5%. And a real Java object in a cookie of
+  one injected-test site becomes a false alarm (injected-test false alarms 0.30% → 1.48%,
+  clear). Also SR-BH cmdi −14.8 and ECML ranking −9.4 (clear).
+- **All three:** worse than cmdi and log4shell: the deser costs stay, and the log4shell gain
+  halves, because the types share the same 25% of the attack weight under the type cap.
+- **Recommendation (open for a decision):** take the cmdi and log4shell rows into the v4 base,
+  after one confirmation run of the two together; do not take deser in this form. Next for
+  log4shell: the B3 split scoring on the new models (scoring only).
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
@@ -210,9 +249,9 @@ What B2 and B3 show:
 
 | Problem (v3) | Where | Fix |
 |---|---|---|
-| log4shell inside a long URL: the many normal pieces of the URL outweigh the few attack pieces (the payload alone scores 4.55, inside the URL −3.42) | ATRDF log4shell: 1.7% (`b1-both`: 0.7%) | Score long values in parts (windows of about 100 characters, or split at `${`, `;` and `&`), and keep the highest part score. **Tried (B3): no effect.** The ATRDF expression itself has a long web address and scores low alone. Next: log4shell payloads with web addresses in the training data (B4) |
-| No deserialization attacks in training, so the decoded base64 text gets a low score (−2.45) | ATRDF cookie attacks | Add deserialization payloads from public lists: Java `rO0AB…`, PHP `O:8:"…"`, Python pickle |
-| cmdi is still weak | ModSec-WP cmdi: 53% | More kinds of cmdi in training (`;`, `\|`, `$( )` and backticks in different forms) |
+| log4shell inside a long URL: the many normal pieces of the URL outweigh the few attack pieces (the payload alone scores 4.55, inside the URL −3.42) | ATRDF log4shell: 1.7% (`b1-both`: 0.7%) | Score long values in parts (windows of about 100 characters, or split at `${`, `;` and `&`), and keep the highest part score. **Tried (B3): no effect.** The ATRDF expression itself has a long web address and scores low alone. **B4:** log4shell payloads with web addresses in training: ATRDF log4shell 0.7% → 36.8%, the expression alone is found in 80–85%. Next: B3 split scoring on these models |
+| No deserialization attacks in training, so the decoded base64 text gets a low score (−2.45) | ATRDF cookie attacks | Add deserialization payloads from public lists: Java `rO0AB…`, PHP `O:8:"…"`, Python pickle. **Tried (B4):** ATRDF cookie attacks 0% → 99.8%, but only through the name `builtins.eval`; other pickle names 0–17.5%; a real Java cookie becomes a false alarm. Not recommended in this form |
+| cmdi is still weak | ModSec-WP cmdi: 53% | More kinds of cmdi in training (`;`, `\|`, `$( )` and backticks in different forms). **Done (B4):** SR-BH cmdi +6.4 (clear), ModSec-WP cmdi +4.6 (not measurable), check set 49% → 97% |
 | A linear model scores each piece alone | All sets | Later: a non-linear model (gradient boosting, or a character CNN on the GPU) |
 
 ## Order
@@ -221,5 +260,6 @@ What B2 and B3 show:
 2. The cheap fixes with the largest expected effect: `http://` URLs and normal header values
    (false alarms; done, step B1), a threshold for each location and long values in parts
    (done, steps B2 and B3; recommendation: take neither), no decoding-pass feature.
-3. Attack data (step B4): deserialization, cmdi, and log4shell with web addresses.
+3. Attack data (step B4): deserialization, cmdi, and log4shell with web addresses. Done;
+   recommendation: take cmdi and log4shell, not deserialization.
 4. Later: a non-linear model.

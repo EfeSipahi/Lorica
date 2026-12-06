@@ -1,0 +1,2111 @@
+{
+  "script": "scripts/check_set_scores.py",
+  "script_sha256": "68a1dba120bdb992724ff8e90d79d9207f7cb78b40d792924c6e3988eafe7456",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/training-set-v3-b4/b4-check-requests.jsonl.gz",
+      "bytes": 1521965,
+      "sha256": "9822f35c84f36ddbbd8b8273be5506371f2188427b44a9df432bca82aaeba316"
+    },
+    {
+      "path": "data/processed/model/b1-both/models.joblib",
+      "bytes": 19284748,
+      "sha256": "830d3e62bdc7af936281bb11288eb53a1e4a9e2595500a2a7ad3360cc1aae314"
+    },
+    {
+      "path": "data/processed/model/b4-deser/models.joblib",
+      "bytes": 19366872,
+      "sha256": "38c8539274d8f9ad1723b5c28f6d4fe631d3175afdd74ca69b4e624c598a0849"
+    },
+    {
+      "path": "data/processed/model/b4-cmdi/models.joblib",
+      "bytes": 19292398,
+      "sha256": "4a356034f2904baee39a78de8cddad04127d9a776ad0b2683e5eaa80607684df"
+    },
+    {
+      "path": "data/processed/model/b4-log4shell/models.joblib",
+      "bytes": 19319442,
+      "sha256": "985532b37f37f58a54d78f7c34a7cc5101b19afe7bb4e11a24a22d67da31eb1c"
+    },
+    {
+      "path": "data/processed/model/b4-all/models.joblib",
+      "bytes": 19402892,
+      "sha256": "3f32155eaa0ea210692fd72f599f7b930d6a2679fe6ddd023bef93c00f03b1f3"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "requests": 865,
+    "requests:cmdi": 488,
+    "requests:deserialization": 160,
+    "requests:log4shell": 217
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Detection = share of the check requests with a score above the validation threshold of each seed (option and method as named). Reporting only.",
+    "effects: run minus b1-both, paired by seed; verdict as in compare_ablations.py"
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-05T21:54:00+00:00",
+  "set": "training-set-v3-b4",
+  "runs": [
+    "b1-both",
+    "b4-deser",
+    "b4-cmdi",
+    "b4-log4shell",
+    "b4-all"
+  ],
+  "base": "b1-both",
+  "seeds": {
+    "b1-both": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "b4-deser": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "b4-cmdi": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "b4-log4shell": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "b4-all": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ]
+  },
+  "seconds": {
+    "b1-both": 2,
+    "b4-deser": 1,
+    "b4-cmdi": 1,
+    "b4-log4shell": 1,
+    "b4-all": 1
+  },
+  "results": {
+    "b1-both": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmdi": 0.5,
+            "deserialization": 0.025,
+            "log4shell": 0.1244,
+            "all": 0.3179
+          },
+          "C": {
+            "cmdi": 0.5,
+            "deserialization": 0.025,
+            "log4shell": 0.1244,
+            "all": 0.3179
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.5656,
+            "deserialization": 0.0312,
+            "log4shell": 0.2166,
+            "all": 0.3792
+          },
+          "C": {
+            "cmdi": 0.5635,
+            "deserialization": 0.0312,
+            "log4shell": 0.212,
+            "all": 0.3769
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmdi": 0.5061,
+            "deserialization": 0.025,
+            "log4shell": 0.129,
+            "all": 0.3225
+          },
+          "C": {
+            "cmdi": 0.5061,
+            "deserialization": 0.025,
+            "log4shell": 0.129,
+            "all": 0.3225
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.5553,
+            "deserialization": 0.0312,
+            "log4shell": 0.1889,
+            "all": 0.3665
+          },
+          "C": {
+            "cmdi": 0.5266,
+            "deserialization": 0.0312,
+            "log4shell": 0.1475,
+            "all": 0.3399
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmdi": 0.5266,
+            "deserialization": 0.025,
+            "log4shell": 0.2258,
+            "all": 0.3584
+          },
+          "C": {
+            "cmdi": 0.5266,
+            "deserialization": 0.025,
+            "log4shell": 0.2258,
+            "all": 0.3584
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.5225,
+            "deserialization": 0.025,
+            "log4shell": 0.2212,
+            "all": 0.3549
+          },
+          "C": {
+            "cmdi": 0.4754,
+            "deserialization": 0.0187,
+            "log4shell": 0.1889,
+            "all": 0.3191
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmdi": 0.5348,
+            "deserialization": 0.025,
+            "log4shell": 0.1889,
+            "all": 0.3538
+          },
+          "C": {
+            "cmdi": 0.5348,
+            "deserialization": 0.025,
+            "log4shell": 0.1889,
+            "all": 0.3538
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.543,
+            "deserialization": 0.0312,
+            "log4shell": 0.212,
+            "all": 0.3653
+          },
+          "C": {
+            "cmdi": 0.5061,
+            "deserialization": 0.0125,
+            "log4shell": 0.1751,
+            "all": 0.3318
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmdi": 0.3033,
+            "deserialization": 0.0063,
+            "log4shell": 0.0968,
+            "all": 0.1965
+          },
+          "C": {
+            "cmdi": 0.3033,
+            "deserialization": 0.0063,
+            "log4shell": 0.0968,
+            "all": 0.1965
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.4324,
+            "deserialization": 0.025,
+            "log4shell": 0.1889,
+            "all": 0.296
+          },
+          "C": {
+            "cmdi": 0.3996,
+            "deserialization": 0.0187,
+            "log4shell": 0.1705,
+            "all": 0.2717
+          }
+        }
+      }
+    ],
+    "b4-deser": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmdi": 0.3402,
+            "deserialization": 0.85,
+            "log4shell": 0.3134,
+            "all": 0.4277
+          },
+          "C": {
+            "cmdi": 0.3402,
+            "deserialization": 0.85,
+            "log4shell": 0.3134,
+            "all": 0.4277
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.4078,
+            "deserialization": 0.8812,
+            "log4shell": 0.4147,
+            "all": 0.4971
+          },
+          "C": {
+            "cmdi": 0.3689,
+            "deserialization": 0.875,
+            "log4shell": 0.3548,
+            "all": 0.459
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmdi": 0.5184,
+            "deserialization": 0.9125,
+            "log4shell": 0.5069,
+            "all": 0.5884
+          },
+          "C": {
+            "cmdi": 0.5184,
+            "deserialization": 0.9125,
+            "log4shell": 0.5069,
+            "all": 0.5884
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.5082,
+            "deserialization": 0.9125,
+            "log4shell": 0.5069,
+            "all": 0.5827
+          },
+          "C": {
+            "cmdi": 0.4057,
+            "deserialization": 0.8562,
+            "log4shell": 0.3226,
+            "all": 0.4682
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmdi": 0.252,
+            "deserialization": 0.7438,
+            "log4shell": 0.1014,
+            "all": 0.3052
+          },
+          "C": {
+            "cmdi": 0.252,
+            "deserialization": 0.7438,
+            "log4shell": 0.1014,
+            "all": 0.3052
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.498,
+            "deserialization": 0.9375,
+            "log4shell": 0.447,
+            "all": 0.5665
+          },
+          "C": {
+            "cmdi": 0.418,
+            "deserialization": 0.8688,
+            "log4shell": 0.3041,
+            "all": 0.4728
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmdi": 0.3156,
+            "deserialization": 0.7937,
+            "log4shell": 0.235,
+            "all": 0.3838
+          },
+          "C": {
+            "cmdi": 0.3156,
+            "deserialization": 0.7937,
+            "log4shell": 0.235,
+            "all": 0.3838
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.5082,
+            "deserialization": 0.9375,
+            "log4shell": 0.5069,
+            "all": 0.5873
+          },
+          "C": {
+            "cmdi": 0.3934,
+            "deserialization": 0.8812,
+            "log4shell": 0.3641,
+            "all": 0.4763
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmdi": 0.4898,
+            "deserialization": 0.8938,
+            "log4shell": 0.4793,
+            "all": 0.5618
+          },
+          "C": {
+            "cmdi": 0.4898,
+            "deserialization": 0.8938,
+            "log4shell": 0.4793,
+            "all": 0.5618
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.502,
+            "deserialization": 0.8938,
+            "log4shell": 0.4931,
+            "all": 0.5723
+          },
+          "C": {
+            "cmdi": 0.4467,
+            "deserialization": 0.8688,
+            "log4shell": 0.4194,
+            "all": 0.5179
+          }
+        }
+      }
+    ],
+    "b4-cmdi": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmdi": 0.9611,
+            "deserialization": 0.025,
+            "log4shell": 0.2627,
+            "all": 0.6127
+          },
+          "C": {
+            "cmdi": 0.9611,
+            "deserialization": 0.025,
+            "log4shell": 0.2627,
+            "all": 0.6127
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9631,
+            "deserialization": 0.0312,
+            "log4shell": 0.2903,
+            "all": 0.622
+          },
+          "C": {
+            "cmdi": 0.957,
+            "deserialization": 0.0187,
+            "log4shell": 0.212,
+            "all": 0.5965
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmdi": 0.959,
+            "deserialization": 0.025,
+            "log4shell": 0.2535,
+            "all": 0.6092
+          },
+          "C": {
+            "cmdi": 0.959,
+            "deserialization": 0.025,
+            "log4shell": 0.2535,
+            "all": 0.6092
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9693,
+            "deserialization": 0.0375,
+            "log4shell": 0.3041,
+            "all": 0.6301
+          },
+          "C": {
+            "cmdi": 0.9672,
+            "deserialization": 0.0375,
+            "log4shell": 0.2857,
+            "all": 0.6243
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmdi": 0.9611,
+            "deserialization": 0.0187,
+            "log4shell": 0.2258,
+            "all": 0.6023
+          },
+          "C": {
+            "cmdi": 0.9611,
+            "deserialization": 0.0187,
+            "log4shell": 0.2258,
+            "all": 0.6023
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9754,
+            "deserialization": 0.0375,
+            "log4shell": 0.3318,
+            "all": 0.6405
+          },
+          "C": {
+            "cmdi": 0.9652,
+            "deserialization": 0.0312,
+            "log4shell": 0.2719,
+            "all": 0.6185
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmdi": 0.9795,
+            "deserialization": 0.0312,
+            "log4shell": 0.2995,
+            "all": 0.6335
+          },
+          "C": {
+            "cmdi": 0.9795,
+            "deserialization": 0.0312,
+            "log4shell": 0.2995,
+            "all": 0.6335
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9857,
+            "deserialization": 0.0375,
+            "log4shell": 0.3272,
+            "all": 0.6451
+          },
+          "C": {
+            "cmdi": 0.9836,
+            "deserialization": 0.0375,
+            "log4shell": 0.3272,
+            "all": 0.6439
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmdi": 0.9467,
+            "deserialization": 0.0187,
+            "log4shell": 0.1106,
+            "all": 0.5653
+          },
+          "C": {
+            "cmdi": 0.9467,
+            "deserialization": 0.0187,
+            "log4shell": 0.1106,
+            "all": 0.5653
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9898,
+            "deserialization": 0.0375,
+            "log4shell": 0.3318,
+            "all": 0.6486
+          },
+          "C": {
+            "cmdi": 0.9836,
+            "deserialization": 0.0375,
+            "log4shell": 0.2949,
+            "all": 0.6358
+          }
+        }
+      }
+    ],
+    "b4-log4shell": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmdi": 0.6209,
+            "deserialization": 0.025,
+            "log4shell": 0.9816,
+            "all": 0.6012
+          },
+          "C": {
+            "cmdi": 0.6209,
+            "deserialization": 0.025,
+            "log4shell": 0.9816,
+            "all": 0.6012
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.6844,
+            "deserialization": 0.0375,
+            "log4shell": 0.9908,
+            "all": 0.6416
+          },
+          "C": {
+            "cmdi": 0.6516,
+            "deserialization": 0.0312,
+            "log4shell": 0.9908,
+            "all": 0.622
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmdi": 0.4631,
+            "deserialization": 0.0187,
+            "log4shell": 0.977,
+            "all": 0.5098
+          },
+          "C": {
+            "cmdi": 0.4631,
+            "deserialization": 0.0187,
+            "log4shell": 0.977,
+            "all": 0.5098
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.625,
+            "deserialization": 0.0375,
+            "log4shell": 0.9954,
+            "all": 0.6092
+          },
+          "C": {
+            "cmdi": 0.6025,
+            "deserialization": 0.0312,
+            "log4shell": 0.9954,
+            "all": 0.5954
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmdi": 0.3893,
+            "deserialization": 0.0125,
+            "log4shell": 0.9816,
+            "all": 0.4682
+          },
+          "C": {
+            "cmdi": 0.3893,
+            "deserialization": 0.0125,
+            "log4shell": 0.9816,
+            "all": 0.4682
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.4959,
+            "deserialization": 0.0312,
+            "log4shell": 0.9954,
+            "all": 0.5353
+          },
+          "C": {
+            "cmdi": 0.4857,
+            "deserialization": 0.0312,
+            "log4shell": 0.9908,
+            "all": 0.5283
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmdi": 0.5963,
+            "deserialization": 0.025,
+            "log4shell": 0.9862,
+            "all": 0.5884
+          },
+          "C": {
+            "cmdi": 0.5963,
+            "deserialization": 0.025,
+            "log4shell": 0.9862,
+            "all": 0.5884
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.6393,
+            "deserialization": 0.0437,
+            "log4shell": 0.9954,
+            "all": 0.6185
+          },
+          "C": {
+            "cmdi": 0.6189,
+            "deserialization": 0.0375,
+            "log4shell": 0.9954,
+            "all": 0.6058
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmdi": 0.4488,
+            "deserialization": 0.0187,
+            "log4shell": 0.9677,
+            "all": 0.4994
+          },
+          "C": {
+            "cmdi": 0.4488,
+            "deserialization": 0.0187,
+            "log4shell": 0.9677,
+            "all": 0.4994
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.5123,
+            "deserialization": 0.0312,
+            "log4shell": 0.9816,
+            "all": 0.541
+          },
+          "C": {
+            "cmdi": 0.4898,
+            "deserialization": 0.025,
+            "log4shell": 0.977,
+            "all": 0.526
+          }
+        }
+      }
+    ],
+    "b4-all": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmdi": 0.9693,
+            "deserialization": 0.8562,
+            "log4shell": 1.0,
+            "all": 0.9561
+          },
+          "C": {
+            "cmdi": 0.9693,
+            "deserialization": 0.8562,
+            "log4shell": 1.0,
+            "all": 0.9561
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9611,
+            "deserialization": 0.825,
+            "log4shell": 0.9908,
+            "all": 0.9434
+          },
+          "C": {
+            "cmdi": 0.957,
+            "deserialization": 0.8125,
+            "log4shell": 0.9908,
+            "all": 0.9387
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmdi": 0.9201,
+            "deserialization": 0.7312,
+            "log4shell": 0.9493,
+            "all": 0.8925
+          },
+          "C": {
+            "cmdi": 0.9201,
+            "deserialization": 0.7312,
+            "log4shell": 0.9493,
+            "all": 0.8925
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9652,
+            "deserialization": 0.8625,
+            "log4shell": 0.9954,
+            "all": 0.9538
+          },
+          "C": {
+            "cmdi": 0.9631,
+            "deserialization": 0.8562,
+            "log4shell": 0.9954,
+            "all": 0.9514
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmdi": 0.9447,
+            "deserialization": 0.7688,
+            "log4shell": 0.9631,
+            "all": 0.9168
+          },
+          "C": {
+            "cmdi": 0.9447,
+            "deserialization": 0.7688,
+            "log4shell": 0.9631,
+            "all": 0.9168
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9816,
+            "deserialization": 0.875,
+            "log4shell": 0.9954,
+            "all": 0.9653
+          },
+          "C": {
+            "cmdi": 0.9713,
+            "deserialization": 0.8313,
+            "log4shell": 0.9954,
+            "all": 0.9514
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmdi": 0.9529,
+            "deserialization": 0.85,
+            "log4shell": 0.9908,
+            "all": 0.9434
+          },
+          "C": {
+            "cmdi": 0.9529,
+            "deserialization": 0.85,
+            "log4shell": 0.9908,
+            "all": 0.9434
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9652,
+            "deserialization": 0.9,
+            "log4shell": 0.9954,
+            "all": 0.9607
+          },
+          "C": {
+            "cmdi": 0.9529,
+            "deserialization": 0.8625,
+            "log4shell": 0.9954,
+            "all": 0.9468
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmdi": 0.9631,
+            "deserialization": 0.8562,
+            "log4shell": 0.9954,
+            "all": 0.9514
+          },
+          "C": {
+            "cmdi": 0.9631,
+            "deserialization": 0.8562,
+            "log4shell": 0.9954,
+            "all": 0.9514
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9631,
+            "deserialization": 0.8562,
+            "log4shell": 0.9954,
+            "all": 0.9514
+          },
+          "C": {
+            "cmdi": 0.9549,
+            "deserialization": 0.8313,
+            "log4shell": 0.9862,
+            "all": 0.9399
+          }
+        }
+      }
+    ]
+  },
+  "summary": {
+    "b1-both": {
+      "request": {
+        "B": {
+          "cmdi": {
+            "mean": 0.4742,
+            "min": 0.3033,
+            "max": 0.5348,
+            "range": 0.2315,
+            "std": 0.0966
+          },
+          "deserialization": {
+            "mean": 0.0213,
+            "min": 0.0063,
+            "max": 0.025,
+            "range": 0.0187,
+            "std": 0.0084
+          },
+          "log4shell": {
+            "mean": 0.153,
+            "min": 0.0968,
+            "max": 0.2258,
+            "range": 0.129,
+            "std": 0.0528
+          },
+          "all": {
+            "mean": 0.3098,
+            "min": 0.1965,
+            "max": 0.3584,
+            "range": 0.1619,
+            "std": 0.0659
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.4742,
+            "min": 0.3033,
+            "max": 0.5348,
+            "range": 0.2315,
+            "std": 0.0966
+          },
+          "deserialization": {
+            "mean": 0.0213,
+            "min": 0.0063,
+            "max": 0.025,
+            "range": 0.0187,
+            "std": 0.0084
+          },
+          "log4shell": {
+            "mean": 0.153,
+            "min": 0.0968,
+            "max": 0.2258,
+            "range": 0.129,
+            "std": 0.0528
+          },
+          "all": {
+            "mean": 0.3098,
+            "min": 0.1965,
+            "max": 0.3584,
+            "range": 0.1619,
+            "std": 0.0659
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmdi": {
+            "mean": 0.5238,
+            "min": 0.4324,
+            "max": 0.5656,
+            "range": 0.1332,
+            "std": 0.0535
+          },
+          "deserialization": {
+            "mean": 0.0287,
+            "min": 0.025,
+            "max": 0.0312,
+            "range": 0.0062,
+            "std": 0.0034
+          },
+          "log4shell": {
+            "mean": 0.2055,
+            "min": 0.1889,
+            "max": 0.2212,
+            "range": 0.0323,
+            "std": 0.0155
+          },
+          "all": {
+            "mean": 0.3524,
+            "min": 0.296,
+            "max": 0.3792,
+            "range": 0.0832,
+            "std": 0.0327
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.4942,
+            "min": 0.3996,
+            "max": 0.5635,
+            "range": 0.1639,
+            "std": 0.0618
+          },
+          "deserialization": {
+            "mean": 0.0225,
+            "min": 0.0125,
+            "max": 0.0312,
+            "range": 0.0187,
+            "std": 0.0084
+          },
+          "log4shell": {
+            "mean": 0.1788,
+            "min": 0.1475,
+            "max": 0.212,
+            "range": 0.0645,
+            "std": 0.0238
+          },
+          "all": {
+            "mean": 0.3279,
+            "min": 0.2717,
+            "max": 0.3769,
+            "range": 0.1052,
+            "std": 0.0381
+          }
+        }
+      }
+    },
+    "b4-deser": {
+      "request": {
+        "B": {
+          "cmdi": {
+            "mean": 0.3832,
+            "min": 0.252,
+            "max": 0.5184,
+            "range": 0.2664,
+            "std": 0.1154
+          },
+          "deserialization": {
+            "mean": 0.8388,
+            "min": 0.7438,
+            "max": 0.9125,
+            "range": 0.1687,
+            "std": 0.0701
+          },
+          "log4shell": {
+            "mean": 0.3272,
+            "min": 0.1014,
+            "max": 0.5069,
+            "range": 0.4055,
+            "std": 0.1696
+          },
+          "all": {
+            "mean": 0.4534,
+            "min": 0.3052,
+            "max": 0.5884,
+            "range": 0.2832,
+            "std": 0.1198
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.3832,
+            "min": 0.252,
+            "max": 0.5184,
+            "range": 0.2664,
+            "std": 0.1154
+          },
+          "deserialization": {
+            "mean": 0.8388,
+            "min": 0.7438,
+            "max": 0.9125,
+            "range": 0.1687,
+            "std": 0.0701
+          },
+          "log4shell": {
+            "mean": 0.3272,
+            "min": 0.1014,
+            "max": 0.5069,
+            "range": 0.4055,
+            "std": 0.1696
+          },
+          "all": {
+            "mean": 0.4534,
+            "min": 0.3052,
+            "max": 0.5884,
+            "range": 0.2832,
+            "std": 0.1198
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmdi": {
+            "mean": 0.4848,
+            "min": 0.4078,
+            "max": 0.5082,
+            "range": 0.1004,
+            "std": 0.0433
+          },
+          "deserialization": {
+            "mean": 0.9125,
+            "min": 0.8812,
+            "max": 0.9375,
+            "range": 0.0563,
+            "std": 0.0254
+          },
+          "log4shell": {
+            "mean": 0.4737,
+            "min": 0.4147,
+            "max": 0.5069,
+            "range": 0.0922,
+            "std": 0.0412
+          },
+          "all": {
+            "mean": 0.5612,
+            "min": 0.4971,
+            "max": 0.5873,
+            "range": 0.0902,
+            "std": 0.0368
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.4065,
+            "min": 0.3689,
+            "max": 0.4467,
+            "range": 0.0778,
+            "std": 0.0289
+          },
+          "deserialization": {
+            "mean": 0.87,
+            "min": 0.8562,
+            "max": 0.8812,
+            "range": 0.025,
+            "std": 0.0093
+          },
+          "log4shell": {
+            "mean": 0.353,
+            "min": 0.3041,
+            "max": 0.4194,
+            "range": 0.1153,
+            "std": 0.0443
+          },
+          "all": {
+            "mean": 0.4788,
+            "min": 0.459,
+            "max": 0.5179,
+            "range": 0.0589,
+            "std": 0.0228
+          }
+        }
+      }
+    },
+    "b4-cmdi": {
+      "request": {
+        "B": {
+          "cmdi": {
+            "mean": 0.9615,
+            "min": 0.9467,
+            "max": 0.9795,
+            "range": 0.0328,
+            "std": 0.0117
+          },
+          "deserialization": {
+            "mean": 0.0237,
+            "min": 0.0187,
+            "max": 0.0312,
+            "range": 0.0125,
+            "std": 0.0052
+          },
+          "log4shell": {
+            "mean": 0.2304,
+            "min": 0.1106,
+            "max": 0.2995,
+            "range": 0.1889,
+            "std": 0.072
+          },
+          "all": {
+            "mean": 0.6046,
+            "min": 0.5653,
+            "max": 0.6335,
+            "range": 0.0682,
+            "std": 0.0249
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.9615,
+            "min": 0.9467,
+            "max": 0.9795,
+            "range": 0.0328,
+            "std": 0.0117
+          },
+          "deserialization": {
+            "mean": 0.0237,
+            "min": 0.0187,
+            "max": 0.0312,
+            "range": 0.0125,
+            "std": 0.0052
+          },
+          "log4shell": {
+            "mean": 0.2304,
+            "min": 0.1106,
+            "max": 0.2995,
+            "range": 0.1889,
+            "std": 0.072
+          },
+          "all": {
+            "mean": 0.6046,
+            "min": 0.5653,
+            "max": 0.6335,
+            "range": 0.0682,
+            "std": 0.0249
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmdi": {
+            "mean": 0.9767,
+            "min": 0.9631,
+            "max": 0.9898,
+            "range": 0.0267,
+            "std": 0.0111
+          },
+          "deserialization": {
+            "mean": 0.0362,
+            "min": 0.0312,
+            "max": 0.0375,
+            "range": 0.0063,
+            "std": 0.0028
+          },
+          "log4shell": {
+            "mean": 0.317,
+            "min": 0.2903,
+            "max": 0.3318,
+            "range": 0.0415,
+            "std": 0.0189
+          },
+          "all": {
+            "mean": 0.6373,
+            "min": 0.622,
+            "max": 0.6486,
+            "range": 0.0266,
+            "std": 0.011
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.9713,
+            "min": 0.957,
+            "max": 0.9836,
+            "range": 0.0266,
+            "std": 0.0118
+          },
+          "deserialization": {
+            "mean": 0.0325,
+            "min": 0.0187,
+            "max": 0.0375,
+            "range": 0.0188,
+            "std": 0.0082
+          },
+          "log4shell": {
+            "mean": 0.2783,
+            "min": 0.212,
+            "max": 0.3272,
+            "range": 0.1152,
+            "std": 0.0423
+          },
+          "all": {
+            "mean": 0.6238,
+            "min": 0.5965,
+            "max": 0.6439,
+            "range": 0.0474,
+            "std": 0.0182
+          }
+        }
+      }
+    },
+    "b4-log4shell": {
+      "request": {
+        "B": {
+          "cmdi": {
+            "mean": 0.5037,
+            "min": 0.3893,
+            "max": 0.6209,
+            "range": 0.2316,
+            "std": 0.1001
+          },
+          "deserialization": {
+            "mean": 0.02,
+            "min": 0.0125,
+            "max": 0.025,
+            "range": 0.0125,
+            "std": 0.0052
+          },
+          "log4shell": {
+            "mean": 0.9788,
+            "min": 0.9677,
+            "max": 0.9862,
+            "range": 0.0185,
+            "std": 0.007
+          },
+          "all": {
+            "mean": 0.5334,
+            "min": 0.4682,
+            "max": 0.6012,
+            "range": 0.133,
+            "std": 0.0583
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.5037,
+            "min": 0.3893,
+            "max": 0.6209,
+            "range": 0.2316,
+            "std": 0.1001
+          },
+          "deserialization": {
+            "mean": 0.02,
+            "min": 0.0125,
+            "max": 0.025,
+            "range": 0.0125,
+            "std": 0.0052
+          },
+          "log4shell": {
+            "mean": 0.9788,
+            "min": 0.9677,
+            "max": 0.9862,
+            "range": 0.0185,
+            "std": 0.007
+          },
+          "all": {
+            "mean": 0.5334,
+            "min": 0.4682,
+            "max": 0.6012,
+            "range": 0.133,
+            "std": 0.0583
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmdi": {
+            "mean": 0.5914,
+            "min": 0.4959,
+            "max": 0.6844,
+            "range": 0.1885,
+            "std": 0.0828
+          },
+          "deserialization": {
+            "mean": 0.0362,
+            "min": 0.0312,
+            "max": 0.0437,
+            "range": 0.0125,
+            "std": 0.0052
+          },
+          "log4shell": {
+            "mean": 0.9917,
+            "min": 0.9816,
+            "max": 0.9954,
+            "range": 0.0138,
+            "std": 0.006
+          },
+          "all": {
+            "mean": 0.5891,
+            "min": 0.5353,
+            "max": 0.6416,
+            "range": 0.1063,
+            "std": 0.048
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.5697,
+            "min": 0.4857,
+            "max": 0.6516,
+            "range": 0.1659,
+            "std": 0.0769
+          },
+          "deserialization": {
+            "mean": 0.0312,
+            "min": 0.025,
+            "max": 0.0375,
+            "range": 0.0125,
+            "std": 0.0044
+          },
+          "log4shell": {
+            "mean": 0.9899,
+            "min": 0.977,
+            "max": 0.9954,
+            "range": 0.0184,
+            "std": 0.0076
+          },
+          "all": {
+            "mean": 0.5755,
+            "min": 0.526,
+            "max": 0.622,
+            "range": 0.096,
+            "std": 0.0452
+          }
+        }
+      }
+    },
+    "b4-all": {
+      "request": {
+        "B": {
+          "cmdi": {
+            "mean": 0.95,
+            "min": 0.9201,
+            "max": 0.9693,
+            "range": 0.0492,
+            "std": 0.0192
+          },
+          "deserialization": {
+            "mean": 0.8125,
+            "min": 0.7312,
+            "max": 0.8562,
+            "range": 0.125,
+            "std": 0.0586
+          },
+          "log4shell": {
+            "mean": 0.9797,
+            "min": 0.9493,
+            "max": 1.0,
+            "range": 0.0507,
+            "std": 0.0223
+          },
+          "all": {
+            "mean": 0.932,
+            "min": 0.8925,
+            "max": 0.9561,
+            "range": 0.0636,
+            "std": 0.0268
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.95,
+            "min": 0.9201,
+            "max": 0.9693,
+            "range": 0.0492,
+            "std": 0.0192
+          },
+          "deserialization": {
+            "mean": 0.8125,
+            "min": 0.7312,
+            "max": 0.8562,
+            "range": 0.125,
+            "std": 0.0586
+          },
+          "log4shell": {
+            "mean": 0.9797,
+            "min": 0.9493,
+            "max": 1.0,
+            "range": 0.0507,
+            "std": 0.0223
+          },
+          "all": {
+            "mean": 0.932,
+            "min": 0.8925,
+            "max": 0.9561,
+            "range": 0.0636,
+            "std": 0.0268
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmdi": {
+            "mean": 0.9672,
+            "min": 0.9611,
+            "max": 0.9816,
+            "range": 0.0205,
+            "std": 0.0082
+          },
+          "deserialization": {
+            "mean": 0.8637,
+            "min": 0.825,
+            "max": 0.9,
+            "range": 0.075,
+            "std": 0.0274
+          },
+          "log4shell": {
+            "mean": 0.9945,
+            "min": 0.9908,
+            "max": 0.9954,
+            "range": 0.0046,
+            "std": 0.0021
+          },
+          "all": {
+            "mean": 0.9549,
+            "min": 0.9434,
+            "max": 0.9653,
+            "range": 0.0219,
+            "std": 0.0085
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.9598,
+            "min": 0.9529,
+            "max": 0.9713,
+            "range": 0.0184,
+            "std": 0.0075
+          },
+          "deserialization": {
+            "mean": 0.8388,
+            "min": 0.8125,
+            "max": 0.8625,
+            "range": 0.05,
+            "std": 0.0204
+          },
+          "log4shell": {
+            "mean": 0.9926,
+            "min": 0.9862,
+            "max": 0.9954,
+            "range": 0.0092,
+            "std": 0.0041
+          },
+          "all": {
+            "mean": 0.9456,
+            "min": 0.9387,
+            "max": 0.9514,
+            "range": 0.0127,
+            "std": 0.0061
+          }
+        }
+      }
+    }
+  },
+  "effects": {
+    "b4-deser": {
+      "request B cmdi": {
+        "seeds": 5,
+        "mean": -0.09096000000000001,
+        "min": -0.27459999999999996,
+        "max": 0.1865,
+        "same_sign": 3,
+        "base_spread": 0.23150000000000004,
+        "verdict": "not measurable"
+      },
+      "request B deserialization": {
+        "seeds": 5,
+        "mean": 0.8175000000000001,
+        "min": 0.7188,
+        "max": 0.8875000000000001,
+        "same_sign": 5,
+        "base_spread": 0.0187,
+        "verdict": "clear"
+      },
+      "request B log4shell": {
+        "seeds": 5,
+        "mean": 0.17421999999999999,
+        "min": -0.1244,
+        "max": 0.3825,
+        "same_sign": 4,
+        "base_spread": 0.129,
+        "verdict": "clear"
+      },
+      "request B all": {
+        "seeds": 5,
+        "mean": 0.14356,
+        "min": -0.05319999999999997,
+        "max": 0.36529999999999996,
+        "same_sign": 4,
+        "base_spread": 0.1619,
+        "verdict": "not measurable"
+      },
+      "request C cmdi": {
+        "seeds": 5,
+        "mean": -0.09096000000000001,
+        "min": -0.27459999999999996,
+        "max": 0.1865,
+        "same_sign": 3,
+        "base_spread": 0.23150000000000004,
+        "verdict": "not measurable"
+      },
+      "request C deserialization": {
+        "seeds": 5,
+        "mean": 0.8175000000000001,
+        "min": 0.7188,
+        "max": 0.8875000000000001,
+        "same_sign": 5,
+        "base_spread": 0.0187,
+        "verdict": "clear"
+      },
+      "request C log4shell": {
+        "seeds": 5,
+        "mean": 0.17421999999999999,
+        "min": -0.1244,
+        "max": 0.3825,
+        "same_sign": 4,
+        "base_spread": 0.129,
+        "verdict": "clear"
+      },
+      "request C all": {
+        "seeds": 5,
+        "mean": 0.14356,
+        "min": -0.05319999999999997,
+        "max": 0.36529999999999996,
+        "same_sign": 4,
+        "base_spread": 0.1619,
+        "verdict": "not measurable"
+      },
+      "distinct B cmdi": {
+        "seeds": 5,
+        "mean": -0.03892000000000001,
+        "min": -0.1578,
+        "max": 0.0696,
+        "same_sign": 4,
+        "base_spread": 0.13319999999999999,
+        "verdict": "not measurable"
+      },
+      "distinct B deserialization": {
+        "seeds": 5,
+        "mean": 0.88378,
+        "min": 0.85,
+        "max": 0.9125,
+        "same_sign": 5,
+        "base_spread": 0.006199999999999997,
+        "verdict": "clear"
+      },
+      "distinct B log4shell": {
+        "seeds": 5,
+        "mean": 0.2682,
+        "min": 0.19810000000000003,
+        "max": 0.318,
+        "same_sign": 5,
+        "base_spread": 0.032299999999999995,
+        "verdict": "clear"
+      },
+      "distinct B all": {
+        "seeds": 5,
+        "mean": 0.2088,
+        "min": 0.1179,
+        "max": 0.27630000000000005,
+        "same_sign": 5,
+        "base_spread": 0.0832,
+        "verdict": "clear"
+      },
+      "distinct C cmdi": {
+        "seeds": 5,
+        "mean": -0.08769999999999999,
+        "min": -0.1946,
+        "max": 0.047099999999999975,
+        "same_sign": 4,
+        "base_spread": 0.1639,
+        "verdict": "not measurable"
+      },
+      "distinct C deserialization": {
+        "seeds": 5,
+        "mean": 0.8475400000000001,
+        "min": 0.825,
+        "max": 0.8687,
+        "same_sign": 5,
+        "base_spread": 0.018699999999999998,
+        "verdict": "clear"
+      },
+      "distinct C log4shell": {
+        "seeds": 5,
+        "mean": 0.1742,
+        "min": 0.11519999999999997,
+        "max": 0.24889999999999998,
+        "same_sign": 5,
+        "base_spread": 0.0645,
+        "verdict": "clear"
+      },
+      "distinct C all": {
+        "seeds": 5,
+        "mean": 0.15096000000000004,
+        "min": 0.0821,
+        "max": 0.24620000000000003,
+        "same_sign": 5,
+        "base_spread": 0.10520000000000002,
+        "verdict": "clear"
+      }
+    },
+    "b4-cmdi": {
+      "request B cmdi": {
+        "seeds": 5,
+        "mean": 0.48732,
+        "min": 0.4345,
+        "max": 0.6434,
+        "same_sign": 5,
+        "base_spread": 0.23150000000000004,
+        "verdict": "clear"
+      },
+      "request B deserialization": {
+        "seeds": 5,
+        "mean": 0.0024599999999999995,
+        "min": -0.0063,
+        "max": 0.012400000000000001,
+        "same_sign": 2,
+        "base_spread": 0.0187,
+        "verdict": "not measurable"
+      },
+      "request B log4shell": {
+        "seeds": 5,
+        "mean": 0.07744,
+        "min": 0.0,
+        "max": 0.13829999999999998,
+        "same_sign": 4,
+        "base_spread": 0.129,
+        "verdict": "not measurable"
+      },
+      "request B all": {
+        "seeds": 5,
+        "mean": 0.29478,
+        "min": 0.24389999999999995,
+        "max": 0.3688,
+        "same_sign": 5,
+        "base_spread": 0.1619,
+        "verdict": "clear"
+      },
+      "request C cmdi": {
+        "seeds": 5,
+        "mean": 0.48732,
+        "min": 0.4345,
+        "max": 0.6434,
+        "same_sign": 5,
+        "base_spread": 0.23150000000000004,
+        "verdict": "clear"
+      },
+      "request C deserialization": {
+        "seeds": 5,
+        "mean": 0.0024599999999999995,
+        "min": -0.0063,
+        "max": 0.012400000000000001,
+        "same_sign": 2,
+        "base_spread": 0.0187,
+        "verdict": "not measurable"
+      },
+      "request C log4shell": {
+        "seeds": 5,
+        "mean": 0.07744,
+        "min": 0.0,
+        "max": 0.13829999999999998,
+        "same_sign": 4,
+        "base_spread": 0.129,
+        "verdict": "not measurable"
+      },
+      "request C all": {
+        "seeds": 5,
+        "mean": 0.29478,
+        "min": 0.24389999999999995,
+        "max": 0.3688,
+        "same_sign": 5,
+        "base_spread": 0.1619,
+        "verdict": "clear"
+      },
+      "distinct B cmdi": {
+        "seeds": 5,
+        "mean": 0.45289999999999997,
+        "min": 0.39749999999999996,
+        "max": 0.5574,
+        "same_sign": 5,
+        "base_spread": 0.13319999999999999,
+        "verdict": "clear"
+      },
+      "distinct B deserialization": {
+        "seeds": 5,
+        "mean": 0.007519999999999999,
+        "min": 0.0,
+        "max": 0.012499999999999997,
+        "same_sign": 4,
+        "base_spread": 0.006199999999999997,
+        "verdict": "clear"
+      },
+      "distinct B log4shell": {
+        "seeds": 5,
+        "mean": 0.11151999999999998,
+        "min": 0.07370000000000002,
+        "max": 0.14289999999999997,
+        "same_sign": 5,
+        "base_spread": 0.032299999999999995,
+        "verdict": "clear"
+      },
+      "distinct B all": {
+        "seeds": 5,
+        "mean": 0.28487999999999997,
+        "min": 0.24280000000000002,
+        "max": 0.35259999999999997,
+        "same_sign": 5,
+        "base_spread": 0.0832,
+        "verdict": "clear"
+      },
+      "distinct C cmdi": {
+        "seeds": 5,
+        "mean": 0.47708000000000006,
+        "min": 0.39349999999999996,
+        "max": 0.5840000000000001,
+        "same_sign": 5,
+        "base_spread": 0.1639,
+        "verdict": "clear"
+      },
+      "distinct C deserialization": {
+        "seeds": 5,
+        "mean": 0.010019999999999998,
+        "min": -0.012499999999999997,
+        "max": 0.024999999999999998,
+        "same_sign": 4,
+        "base_spread": 0.018699999999999998,
+        "verdict": "not measurable"
+      },
+      "distinct C log4shell": {
+        "seeds": 5,
+        "mean": 0.09953999999999999,
+        "min": 0.0,
+        "max": 0.15209999999999999,
+        "same_sign": 4,
+        "base_spread": 0.0645,
+        "verdict": "clear"
+      },
+      "distinct C all": {
+        "seeds": 5,
+        "mean": 0.29592,
+        "min": 0.21960000000000002,
+        "max": 0.36410000000000003,
+        "same_sign": 5,
+        "base_spread": 0.10520000000000002,
+        "verdict": "clear"
+      }
+    },
+    "b4-log4shell": {
+      "request B cmdi": {
+        "seeds": 5,
+        "mean": 0.02952,
+        "min": -0.13729999999999998,
+        "max": 0.14549999999999996,
+        "same_sign": 3,
+        "base_spread": 0.23150000000000004,
+        "verdict": "not measurable"
+      },
+      "request B deserialization": {
+        "seeds": 5,
+        "mean": -0.0012799999999999999,
+        "min": -0.0125,
+        "max": 0.012400000000000001,
+        "same_sign": 2,
+        "base_spread": 0.0187,
+        "verdict": "not measurable"
+      },
+      "request B log4shell": {
+        "seeds": 5,
+        "mean": 0.82584,
+        "min": 0.7558,
+        "max": 0.8709,
+        "same_sign": 5,
+        "base_spread": 0.129,
+        "verdict": "clear"
+      },
+      "request B all": {
+        "seeds": 5,
+        "mean": 0.22358000000000003,
+        "min": 0.10980000000000001,
+        "max": 0.3029,
+        "same_sign": 5,
+        "base_spread": 0.1619,
+        "verdict": "clear"
+      },
+      "request C cmdi": {
+        "seeds": 5,
+        "mean": 0.02952,
+        "min": -0.13729999999999998,
+        "max": 0.14549999999999996,
+        "same_sign": 3,
+        "base_spread": 0.23150000000000004,
+        "verdict": "not measurable"
+      },
+      "request C deserialization": {
+        "seeds": 5,
+        "mean": -0.0012799999999999999,
+        "min": -0.0125,
+        "max": 0.012400000000000001,
+        "same_sign": 2,
+        "base_spread": 0.0187,
+        "verdict": "not measurable"
+      },
+      "request C log4shell": {
+        "seeds": 5,
+        "mean": 0.82584,
+        "min": 0.7558,
+        "max": 0.8709,
+        "same_sign": 5,
+        "base_spread": 0.129,
+        "verdict": "clear"
+      },
+      "request C all": {
+        "seeds": 5,
+        "mean": 0.22358000000000003,
+        "min": 0.10980000000000001,
+        "max": 0.3029,
+        "same_sign": 5,
+        "base_spread": 0.1619,
+        "verdict": "clear"
+      },
+      "distinct B cmdi": {
+        "seeds": 5,
+        "mean": 0.06761999999999999,
+        "min": -0.026599999999999957,
+        "max": 0.11880000000000002,
+        "same_sign": 4,
+        "base_spread": 0.13319999999999999,
+        "verdict": "not measurable"
+      },
+      "distinct B deserialization": {
+        "seeds": 5,
+        "mean": 0.0075,
+        "min": 0.006199999999999997,
+        "max": 0.012500000000000004,
+        "same_sign": 5,
+        "base_spread": 0.006199999999999997,
+        "verdict": "clear"
+      },
+      "distinct B log4shell": {
+        "seeds": 5,
+        "mean": 0.7862,
+        "min": 0.7742,
+        "max": 0.8065,
+        "same_sign": 5,
+        "base_spread": 0.032299999999999995,
+        "verdict": "clear"
+      },
+      "distinct B all": {
+        "seeds": 5,
+        "mean": 0.23674,
+        "min": 0.1804,
+        "max": 0.26239999999999997,
+        "same_sign": 5,
+        "base_spread": 0.0832,
+        "verdict": "clear"
+      },
+      "distinct C cmdi": {
+        "seeds": 5,
+        "mean": 0.07546000000000001,
+        "min": 0.010300000000000031,
+        "max": 0.11280000000000001,
+        "same_sign": 5,
+        "base_spread": 0.1639,
+        "verdict": "not measurable"
+      },
+      "distinct C deserialization": {
+        "seeds": 5,
+        "mean": 0.008759999999999999,
+        "min": 0.0,
+        "max": 0.024999999999999998,
+        "same_sign": 3,
+        "base_spread": 0.018699999999999998,
+        "verdict": "not measurable"
+      },
+      "distinct C log4shell": {
+        "seeds": 5,
+        "mean": 0.8110799999999999,
+        "min": 0.7788,
+        "max": 0.8479,
+        "same_sign": 5,
+        "base_spread": 0.0645,
+        "verdict": "clear"
+      },
+      "distinct C all": {
+        "seeds": 5,
+        "mean": 0.24762000000000003,
+        "min": 0.2092,
+        "max": 0.274,
+        "same_sign": 5,
+        "base_spread": 0.10520000000000002,
+        "verdict": "clear"
+      }
+    },
+    "b4-all": {
+      "request B cmdi": {
+        "seeds": 5,
+        "mean": 0.47585999999999995,
+        "min": 0.41400000000000003,
+        "max": 0.6597999999999999,
+        "same_sign": 5,
+        "base_spread": 0.23150000000000004,
+        "verdict": "clear"
+      },
+      "request B deserialization": {
+        "seeds": 5,
+        "mean": 0.7912199999999999,
+        "min": 0.7061999999999999,
+        "max": 0.8499,
+        "same_sign": 5,
+        "base_spread": 0.0187,
+        "verdict": "clear"
+      },
+      "request B log4shell": {
+        "seeds": 5,
+        "mean": 0.82674,
+        "min": 0.7373,
+        "max": 0.8986,
+        "same_sign": 5,
+        "base_spread": 0.129,
+        "verdict": "clear"
+      },
+      "request B all": {
+        "seeds": 5,
+        "mean": 0.62222,
+        "min": 0.5584,
+        "max": 0.7549,
+        "same_sign": 5,
+        "base_spread": 0.1619,
+        "verdict": "clear"
+      },
+      "request C cmdi": {
+        "seeds": 5,
+        "mean": 0.47585999999999995,
+        "min": 0.41400000000000003,
+        "max": 0.6597999999999999,
+        "same_sign": 5,
+        "base_spread": 0.23150000000000004,
+        "verdict": "clear"
+      },
+      "request C deserialization": {
+        "seeds": 5,
+        "mean": 0.7912199999999999,
+        "min": 0.7061999999999999,
+        "max": 0.8499,
+        "same_sign": 5,
+        "base_spread": 0.0187,
+        "verdict": "clear"
+      },
+      "request C log4shell": {
+        "seeds": 5,
+        "mean": 0.82674,
+        "min": 0.7373,
+        "max": 0.8986,
+        "same_sign": 5,
+        "base_spread": 0.129,
+        "verdict": "clear"
+      },
+      "request C all": {
+        "seeds": 5,
+        "mean": 0.62222,
+        "min": 0.5584,
+        "max": 0.7549,
+        "same_sign": 5,
+        "base_spread": 0.1619,
+        "verdict": "clear"
+      },
+      "distinct B cmdi": {
+        "seeds": 5,
+        "mean": 0.44347999999999993,
+        "min": 0.39549999999999996,
+        "max": 0.5307,
+        "same_sign": 5,
+        "base_spread": 0.13319999999999999,
+        "verdict": "clear"
+      },
+      "distinct B deserialization": {
+        "seeds": 5,
+        "mean": 0.8350199999999999,
+        "min": 0.7938,
+        "max": 0.8688,
+        "same_sign": 5,
+        "base_spread": 0.006199999999999997,
+        "verdict": "clear"
+      },
+      "distinct B log4shell": {
+        "seeds": 5,
+        "mean": 0.78896,
+        "min": 0.7742,
+        "max": 0.8065,
+        "same_sign": 5,
+        "base_spread": 0.032299999999999995,
+        "verdict": "clear"
+      },
+      "distinct B all": {
+        "seeds": 5,
+        "mean": 0.60254,
+        "min": 0.5642,
+        "max": 0.6554,
+        "same_sign": 5,
+        "base_spread": 0.0832,
+        "verdict": "clear"
+      },
+      "distinct C cmdi": {
+        "seeds": 5,
+        "mean": 0.46559999999999996,
+        "min": 0.39349999999999996,
+        "max": 0.5552999999999999,
+        "same_sign": 5,
+        "base_spread": 0.1639,
+        "verdict": "clear"
+      },
+      "distinct C deserialization": {
+        "seeds": 5,
+        "mean": 0.8163,
+        "min": 0.7813,
+        "max": 0.8500000000000001,
+        "same_sign": 5,
+        "base_spread": 0.018699999999999998,
+        "verdict": "clear"
+      },
+      "distinct C log4shell": {
+        "seeds": 5,
+        "mean": 0.8138400000000001,
+        "min": 0.7788,
+        "max": 0.8479,
+        "same_sign": 5,
+        "base_spread": 0.0645,
+        "verdict": "clear"
+      },
+      "distinct C all": {
+        "seeds": 5,
+        "mean": 0.61776,
+        "min": 0.5618,
+        "max": 0.6681999999999999,
+        "same_sign": 5,
+        "base_spread": 0.10520000000000002,
+        "verdict": "clear"
+      }
+    }
+  }
+}

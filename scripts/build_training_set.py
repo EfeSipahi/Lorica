@@ -32,10 +32,26 @@ rows is final. A B1 value that is already a training field is not added. So the 
 origins are exactly the rows of training-set-v3, in the same order, and the validation and test
 requests do not change.
 
+Step B4 (off by default) adds attack (label 1) fields from the B4 values file
+(data/processed/common/b4-attack-values-v1/values.jsonl, made by scripts/attack_samples.py):
+    b4-deser         deserialization samples (--b4-deser): cookie, body-raw, body-form, header;
+                     a base64 sample also gives its readable text (model_features.base64_text)
+                     as a field of the same location
+    b4-cmdi          cmdi samples (--b4-cmdi): the location table of cmdi
+    b4-log4shell     log4shell samples (--b4-log4shell): the location table of log4shell
+Only values of the train split are used (at most the given number per origin), each --copies
+times. Each origin has its own random generator, and the new rows are put in with one more
+generator AFTER all other rows (B1 included) are in their final order. So without the B4 origins
+the rows are those of the build without B4, and the validation and test requests do not change.
+The val split of the B4 values goes into a small check set (b4-check-requests.jsonl.gz, one
+injected value in a validation-site request each), for reporting only.
+
 Run from the repository root:
     .venv/bin/python -I scripts/build_training_set.py [--force]
     training-set-v2: --name training-set-v2 --url-values 0 --swap-rate 0 --no-base64
     training-set-v3-b1: --name training-set-v3-b1 --http-urls 50000 --header-values 50000
+    training-set-v3-b4: --name training-set-v3-b4 --http-urls 50000 --header-values 50000
+        --b4-deser 1500 --b4-cmdi 5000 --b4-log4shell 2000
 """
 
 from __future__ import annotations
@@ -57,6 +73,7 @@ import path_rules as pr  # noqa: E402
 
 LEGIT_FIELDS = cf.COMMON_DIR / "openappsec-legit-fields-v1" / "fields.jsonl.gz"
 VALUES = cf.COMMON_DIR / "overlap-v1" / "attack-values.jsonl"
+B4_VALUES = cf.COMMON_DIR / "b4-attack-values-v1" / "values.jsonl"
 
 SPLIT_KEY = b"lorica-split-v1"
 SPLITS = (("train", 80), ("val", 10), ("test", 10))
@@ -83,6 +100,11 @@ MAX_URL_CHARS = 2048
 _URL_PARTS = re.compile(r"^(?:https?:)?//([^\s/?#]+)([^?#]*)(\?[^#]*)?", re.IGNORECASE)
 _IP_HOST = re.compile(r"^[\d.:\[\]]+$")
 HTTP_URL_ROUNDS = 4  # at most this many variants per training URL
+# Step B4: (type in meta.b4_type, origin, switch). Deserialization has its own location table;
+# cmdi and log4shell use the tables above.
+B4_ORIGINS = (("deserialization", "b4-deser", "b4_deser"), ("cmdi", "b4-cmdi", "b4_cmdi"),
+              ("log4shell", "b4-log4shell", "b4_log4shell"))
+B4_LOCATIONS = {"deserialization": {"cookie": 40, "body-raw": 25, "body-form": 20, "header": 15}}
 
 
 def split_of(key: str) -> str:
@@ -109,6 +131,43 @@ def location_for(rng, attack_type, flags) -> str:
     if "bare-path" in (flags or ()):
         return weighted(rng, LOCATION_WEIGHTS["bare-path"])
     return weighted(rng, LOCATION_WEIGHTS.get(attack_type, GENERIC))
+
+
+def b4_location(rng, b4_type) -> str:
+    return weighted(rng, B4_LOCATIONS.get(b4_type) or LOCATION_WEIGHTS.get(b4_type, GENERIC))
+
+
+def load_b4_values(path, counts):
+    """B4 values with label 1 per type and split: {type: {split: [value records]}}."""
+    out = {t: {name: [] for name, _ in SPLITS} for t, _, _ in B4_ORIGINS}
+    for v in cf.read_jsonl(path):
+        t = v["meta"]["b4_type"]
+        if v["label"] != 1 or len(v["value"]) > MAX_VALUE_CHARS:
+            counts[f"b4_values_skipped:{t}"] += 1
+            continue
+        out[t][v["meta"]["split"]].append(v)
+    for t, splits in out.items():
+        for name, vals in splits.items():
+            counts[f"b4_values_{name}:{t}"] = len(vals)
+    return out
+
+
+def make_b4_check_set(carriers, b4_values, types, rng, counts):
+    """One injected request per val-split B4 value, in a validation-site request (for
+    reporting only: the thresholds come from the normal validation requests)."""
+    out = []
+    for t in types:
+        for v in b4_values[t]["val"]:
+            sid, site, fields = rng.choice(carriers)
+            new, info = place(fields, b4_location(rng, t), v["value"], rng,
+                              header_name=weighted(rng, HEADER_NAMES),
+                              new_name=rng.choice(NEW_NAMES))
+            counts[f"b4_check_location:{t}:{info['location']}"] += 1
+            out.append({"request_id": f"{sid}+{v['value_id']}", "kind": "attack", "label": 1,
+                        "site": site, "attack_type": t, "value_id": v["value_id"],
+                        "injected": info, "fields": new})
+        counts[f"b4_check_requests:{t}"] = len(b4_values[t]["val"])
+    return out
 
 
 def path_dir(path: str) -> str:
@@ -381,8 +440,15 @@ def main():
                     help="step B1: distinct http:// URL variants added as normal fields (0: none)")
     ap.add_argument("--header-values", type=int, default=0,
                     help="step B1: distinct standard header values added as normal fields (0: none)")
+    ap.add_argument("--b4-deser", type=int, default=0,
+                    help="step B4: train-split deserialization values added as attack fields")
+    ap.add_argument("--b4-cmdi", type=int, default=0,
+                    help="step B4: train-split cmdi values added as attack fields")
+    ap.add_argument("--b4-log4shell", type=int, default=0,
+                    help="step B4: train-split log4shell values added as attack fields")
     args = ap.parse_args()
-    for p in (LEGIT_FIELDS, VALUES):
+    b4_on = [(t, origin, getattr(args, key)) for t, origin, key in B4_ORIGINS if getattr(args, key)]
+    for p in (LEGIT_FIELDS, VALUES) + ((B4_VALUES,) if b4_on else ()):
         if not p.exists():
             sys.exit(f"missing {cf.rel(p)}")
     out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
@@ -550,18 +616,52 @@ def main():
         new = [(b1, b1_occ, j) for j in range(len(b1))]
         brng.shuffle(new)
         rows = insert_rows(rows, new, brng)
+    # Step B4: new attack fields, one generator per origin, put in after all rows above are in
+    # their final order (with one more generator).
+    b4, b4_values, b4_locations = [], None, collections.Counter()
+    if b4_on:
+        b4_values = load_b4_values(B4_VALUES, counts)
+
+        def add_b4(loc, value, b4_type, origin, value_id, what):
+            key = hashlib.blake2b(f"{loc}\0{value}".encode("utf-8", "surrogatepass"),
+                                  digest_size=8).digest()
+            if key in index or len(value.strip()) < 3:  # never a normal training field
+                counts[f"{origin}_skipped_normal_or_short"] += 1
+                return
+            b4.append((loc, value, 1, b4_type, origin, value_id))
+            counts[f"{origin}_{what}"] += 1
+            b4_locations[f"{origin}:{loc}"] += 1
+
+        for b4_type, origin, limit in b4_on:
+            grng = random.Random(f"{args.seed}-training-set-b4-{origin}")
+            chosen = b4_values[b4_type]["train"][:limit]
+            counts[f"{origin}_values"] = len(chosen)
+            for v in chosen:
+                text = mf.base64_text(v["value"]) if b4_type == "deserialization" else None
+                for _ in range(args.copies):
+                    loc = b4_location(grng, b4_type)
+                    value = grng.choice(dirs) + v["value"] if loc == "path" else v["value"]
+                    add_b4(loc, value, b4_type, origin, v["value_id"], "fields")
+                    if text and len(text.strip()) >= 3:  # what the base64 scoring reads
+                        add_b4(loc, text, b4_type, origin, v["value_id"], "decoded_fields")
+        irng = random.Random(f"{args.seed}-training-set-b4")
+        b4_occ = [1] * len(b4)
+        new = [(b4, b4_occ, j) for j in range(len(b4))]
+        irng.shuffle(new)
+        rows = insert_rows(rows, new, irng)
     del index
     labels = (collections.Counter(t[2] for t in train) + collections.Counter(t[2] for t in extra)
-              + collections.Counter(t[2] for t in b1))
-    types = collections.Counter(t[3] for t in train if t[2] == 1)
+              + collections.Counter(t[2] for t in b1) + collections.Counter(t[2] for t in b4))
+    types = (collections.Counter(t[3] for t in train if t[2] == 1)
+             + collections.Counter(t[3] for t in b4))
     origins = (collections.Counter(t[4] for t in train) + collections.Counter(t[4] for t in extra)
-               + collections.Counter(t[4] for t in b1))
+               + collections.Counter(t[4] for t in b1) + collections.Counter(t[4] for t in b4))
     with cf.JsonlWriter(out_dir / "train-fields.jsonl.gz", lambda r: None) as w:
         for table, occ, i in rows:
             loc, value, label, attack_type, origin, value_id = table[i]
             w.write({"location": loc, "value": value, "label": label, "attack_type": attack_type,
                      "origin": origin, "value_id": value_id, "count": occ[i]})
-    del train, occurrences, extra, extra_occ, b1, b1_occ, rows
+    del train, occurrences, extra, extra_occ, b1, b1_occ, b4, rows
     print(f"train: {dict(labels)}")
 
     for split in ("val", "test"):
@@ -571,9 +671,29 @@ def main():
             for r in reqs:
                 w.write(r)
         print(f"{split}: {len(reqs):,} requests")
+    if b4_on:  # step B4 check set: its own generator, after validation and test are final
+        reqs = make_b4_check_set(carriers["val"].items, b4_values, [t for t, _, _ in b4_on],
+                                 random.Random(f"{args.seed}-training-set-b4-check"), counts)
+        with cf.JsonlWriter(out_dir / "b4-check-requests.jsonl.gz", lambda r: None) as w:
+            for r in reqs:
+                w.write(r)
+        print(f"b4 check set: {len(reqs):,} requests")
+    notes, extra_manifest = [], {}
+    if b4_on:
+        notes = ["Step B4 attack fields (origins b4-deser, b4-cmdi, b4-log4shell; off by "
+                 "default) come from the train split of the B4 values file, use one random "
+                 "generator per origin and are put in with one more generator after all other "
+                 "rows are in their final order; without them the rows are those of the build "
+                 "without B4. b4-check-requests.jsonl.gz: one injected val-split B4 value per "
+                 "validation-site request, for reporting only."]
+        extra_manifest = {"b4_locations": dict(b4_locations.most_common()),
+                          "b4_location_tables": {t: B4_LOCATIONS.get(t) or
+                                                 LOCATION_WEIGHTS.get(t, GENERIC)
+                                                 for t, _, _ in b4_on}}
 
     cf.write_manifest(
-        out_dir, script=Path(__file__), inputs=[LEGIT_FIELDS, VALUES], counts=dict(counts),
+        out_dir, script=Path(__file__),
+        inputs=[LEGIT_FIELDS, VALUES] + ([B4_VALUES] if b4_on else []), counts=dict(counts),
         labels=dict(labels), attack_types=dict(types),
         decoding="values as in the inputs (one decoding pass); features decode more later",
         notes=["Sites and attack-value skeletons are split 80/10/10 by a keyed BLAKE2b hash.",
@@ -588,12 +708,13 @@ def main():
                "training-set-v2.",
                "Step B1 normal fields (origins url-http, header-std; off by default) use a third "
                "random generator and are put in at random places after the other rows are in "
-               "their final order; without them the rows are those of training-set-v3."],
+               "their final order; without them the rows are those of training-set-v3."] + notes,
         extra={"args": vars(args), "train_attack_locations": dict(attack_locations.most_common()),
                "origins": dict(origins.most_common()),
                "path_rule": {"version": pr.RULE_VERSION,
                              "train_requests_matched": dict(rule_hits.most_common())},
-               "sites": {k: sorted(v) for k, v in sites.items() if k != "train"}})
+               "sites": {k: sorted(v) for k, v in sites.items() if k != "train"},
+               **extra_manifest})
 
 
 if __name__ == "__main__":

@@ -82,7 +82,11 @@ Run each step with the memory limit above (peak 6.2 GB with the file cache, 0.1 
 ```
 
 A fix that adds new training rows needs a new training set and its own cache. Step B1 shows how,
-in [fix runs](docs/model-plan.md#fix-runs-step-b1). A change of the scoring (steps B2 and B3)
+in [fix runs](docs/model-plan.md#fix-runs-step-b1). Step B4 adds attack rows: first
+`.venv/bin/python -I scripts/attack_samples.py` makes the inert deserialization, cmdi and log4shell
+samples, then the build takes them with `--b4-deser`, `--b4-cmdi` and `--b4-log4shell`, and
+`scripts/check_set_scores.py` scores the small B4 check set
+([fix runs with attack data](docs/model-plan.md#fix-runs-with-attack-data-step-b4)). A change of the scoring (steps B2 and B3)
 needs no training: `scripts/scoring_runs.py` scores the saved seed models again, in
 [scoring runs](docs/model-plan.md#scoring-runs-steps-b2-and-b3).
 
