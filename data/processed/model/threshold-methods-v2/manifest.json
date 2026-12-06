@@ -1,0 +1,385 @@
+{
+  "script": "scripts/compare_thresholds.py",
+  "script_sha256": "bc302ab1fee8309066cd92e51ce445575d594d5b550793e28360dff6bf017106",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/baseline-v2/model.joblib",
+      "bytes": 3867525,
+      "sha256": "29d9b91baa6b9f721e6c5511b7b9778d008c65f27f5833baf5bf6571877dd399"
+    },
+    {
+      "path": "data/processed/model/training-set-v2/val-requests.jsonl.gz",
+      "bytes": 56951730,
+      "sha256": "6596f6421ebb0336ed1c91860b9dbd947a3d425b979a5848c2807096b4be392e"
+    },
+    {
+      "path": "data/processed/model/baseline-v3/model.joblib",
+      "bytes": 3857021,
+      "sha256": "9acb3807f07c7c03ad5e3c2507cadbcf94d823039a597b0efd5249ded0a4d9e9"
+    },
+    {
+      "path": "data/processed/model/training-set-v3/val-requests.jsonl.gz",
+      "bytes": 56951730,
+      "sha256": "6596f6421ebb0336ed1c91860b9dbd947a3d425b979a5848c2807096b4be392e"
+    },
+    {
+      "path": "data/processed/model/baseline-v4/model.joblib",
+      "bytes": 3869563,
+      "sha256": "3ede4adeba9ed6fd4ffd3deaf68fbd14724d00c209c2fd8d75cb3b74f96f6a23"
+    },
+    {
+      "path": "data/processed/model/training-set-v4/val-requests.jsonl.gz",
+      "bytes": 56951730,
+      "sha256": "6596f6421ebb0336ed1c91860b9dbd947a3d425b979a5848c2807096b4be392e"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "models": 3
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "request: 1% of the untouched validation requests above the threshold.",
+    "distinct: each distinct (location, normalized value) of the highest-scoring field counts once; false alarms are still counted per request."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-06T00:57:41+00:00",
+  "results": {
+    "baseline-v2": {
+      "request": {
+        "A": {
+          "threshold": 1.9356467368788826,
+          "false_alarms": 0.0045,
+          "detection": 0.9629,
+          "swap_false_alarms": 0.0051,
+          "roc_auc": 0.9885,
+          "distinct_top_values": 801,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-json: <% server_data %>": 6,
+            "path: /et": 3,
+            "body-json: incorrect username or password. ": 2,
+            "query: machine plp order vl - all users (machine plp order vl - all": 1,
+            "body-json: (0)-": 1
+          }
+        },
+        "B": {
+          "threshold": 1.9356467368788826,
+          "false_alarms": 0.0045,
+          "detection": 0.9805,
+          "swap_false_alarms": 0.006,
+          "roc_auc": 0.9972,
+          "distinct_top_values": 769,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-json: <% server_data %>": 6,
+            "path: /et": 3,
+            "body-json: incorrect username or password. ": 2,
+            "query: machine plp order vl - all users (machine plp order vl - all": 1,
+            "body-json: (0)-": 1
+          }
+        },
+        "C": {
+          "threshold": 2.9856435897536384,
+          "false_alarms": 0.0035,
+          "detection": 0.9631,
+          "swap_false_alarms": 0.0023,
+          "roc_auc": 0.9858,
+          "distinct_top_values": 130,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "path: /et": 3,
+            "body-json: <h4 style=\"white-space:pre-wrap;\">contact</h4><p class=\"\" st": 1,
+            "body-form: /": 1,
+            "body-form: on click: select 7b": 1
+          }
+        }
+      },
+      "distinct": {
+        "A": {
+          "threshold": 2.8898026588149177,
+          "false_alarms": 0.0036,
+          "detection": 0.948,
+          "swap_false_alarms": 0.0039,
+          "roc_auc": 0.9885,
+          "distinct_top_values": 801,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "path: /et": 3,
+            "body-json: <h4 style=\"white-space:pre-wrap;\">contact</h4><p class=\"\" st": 1,
+            "body-form: /": 1,
+            "body-json: setconfig": 1,
+            "body-form: on click: select 7b": 1
+          }
+        },
+        "B": {
+          "threshold": 2.9502527358718025,
+          "false_alarms": 0.0035,
+          "detection": 0.9637,
+          "swap_false_alarms": 0.0048,
+          "roc_auc": 0.9972,
+          "distinct_top_values": 769,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "path: /et": 3,
+            "body-json: <h4 style=\"white-space:pre-wrap;\">contact</h4><p class=\"\" st": 1,
+            "body-form: /": 1,
+            "body-form: on click: select 7b": 1
+          }
+        },
+        "C": {
+          "threshold": 3.9004852416701423,
+          "false_alarms": 0.0002,
+          "detection": 0.9385,
+          "swap_false_alarms": 0.0001,
+          "roc_auc": 0.9858,
+          "distinct_top_values": 130,
+          "false_alarm_values": {
+            "path: /et": 3
+          }
+        }
+      }
+    },
+    "baseline-v3": {
+      "request": {
+        "A": {
+          "threshold": 1.5082389576034627,
+          "false_alarms": 0.0088,
+          "detection": 0.9723,
+          "swap_false_alarms": 0.0077,
+          "roc_auc": 0.9901,
+          "distinct_top_values": 2930,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "cookie: (min-width: 1024px) and (max-aspect-ratio: 1/1)": 27,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-json: <% server_data %>": 6,
+            "path: /var": 6,
+            "body-json: all users": 4,
+            "cookie: {us={t=a;i=r221;};}": 3
+          }
+        },
+        "B": {
+          "threshold": 1.5082389576034627,
+          "false_alarms": 0.0088,
+          "detection": 0.9899,
+          "swap_false_alarms": 0.0077,
+          "roc_auc": 0.9988,
+          "distinct_top_values": 2829,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "cookie: (min-width: 1024px) and (max-aspect-ratio: 1/1)": 27,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-json: <% server_data %>": 6,
+            "path: /var": 6,
+            "body-json: all users": 4,
+            "cookie: {us={t=a;i=r221;};}": 3
+          }
+        },
+        "C": {
+          "threshold": 1.5082389576034627,
+          "false_alarms": 0.0088,
+          "detection": 0.9899,
+          "swap_false_alarms": 0.0077,
+          "roc_auc": 0.9987,
+          "distinct_top_values": 2135,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "cookie: (min-width: 1024px) and (max-aspect-ratio: 1/1)": 27,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-json: <% server_data %>": 6,
+            "path: /var": 6,
+            "body-json: all users": 4,
+            "cookie: {us={t=a;i=r221;};}": 3
+          }
+        }
+      },
+      "distinct": {
+        "A": {
+          "threshold": 1.8096629840927205,
+          "false_alarms": 0.0058,
+          "detection": 0.9707,
+          "swap_false_alarms": 0.0057,
+          "roc_auc": 0.9901,
+          "distinct_top_values": 2930,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-json: <% server_data %>": 6,
+            "body-json: all users": 4,
+            "referer-query: {{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}": 3,
+            "path: /et": 3,
+            "body-json: incorrect username or password. ": 2
+          }
+        },
+        "B": {
+          "threshold": 1.8715812427597127,
+          "false_alarms": 0.0057,
+          "detection": 0.9881,
+          "swap_false_alarms": 0.0056,
+          "roc_auc": 0.9988,
+          "distinct_top_values": 2829,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-json: <% server_data %>": 6,
+            "body-json: all users": 4,
+            "referer-query: {{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}": 3,
+            "path: /et": 3,
+            "body-json: incorrect username or password. ": 2
+          }
+        },
+        "C": {
+          "threshold": 2.1732451183395467,
+          "false_alarms": 0.0045,
+          "detection": 0.9861,
+          "swap_false_alarms": 0.0043,
+          "roc_auc": 0.9987,
+          "distinct_top_values": 2135,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "body-json: <% server_data %>": 6,
+            "referer-query: {{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}": 3,
+            "path: /et": 3,
+            "body-json: incorrect username or password. ": 2,
+            "query: machine plp order vl - all users (machine plp order vl - all": 1,
+            "body-json:  query user($userid: id!) { user(accountid: $userid) { id na": 1
+          }
+        }
+      }
+    },
+    "baseline-v4": {
+      "request": {
+        "A": {
+          "threshold": 0.5238181915841902,
+          "false_alarms": 0.0092,
+          "detection": 0.9724,
+          "swap_false_alarms": 0.0091,
+          "roc_auc": 0.9898,
+          "distinct_top_values": 2823,
+          "false_alarm_values": {
+            "query: g-xxxxxxxxxxxxxxx": 37,
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-form: name": 6,
+            "body-json: <% server_data %>": 6,
+            "path: /var": 6,
+            "cookie: {us={t=a;i=r221;};}": 3
+          }
+        },
+        "B": {
+          "threshold": 0.5238181915841902,
+          "false_alarms": 0.0092,
+          "detection": 0.9901,
+          "swap_false_alarms": 0.0091,
+          "roc_auc": 0.9987,
+          "distinct_top_values": 2750,
+          "false_alarm_values": {
+            "query: g-xxxxxxxxxxxxxxx": 37,
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-form: name": 6,
+            "body-json: <% server_data %>": 6,
+            "path: /var": 6,
+            "cookie: {us={t=a;i=r221;};}": 3
+          }
+        },
+        "C": {
+          "threshold": 0.5238181915841902,
+          "false_alarms": 0.0092,
+          "detection": 0.9901,
+          "swap_false_alarms": 0.0091,
+          "roc_auc": 0.9987,
+          "distinct_top_values": 1988,
+          "false_alarm_values": {
+            "query: g-xxxxxxxxxxxxxxx": 37,
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-form: name": 6,
+            "body-json: <% server_data %>": 6,
+            "path: /var": 6,
+            "cookie: {us={t=a;i=r221;};}": 3
+          }
+        }
+      },
+      "distinct": {
+        "A": {
+          "threshold": 0.9152824249826277,
+          "false_alarms": 0.0061,
+          "detection": 0.9704,
+          "swap_false_alarms": 0.0061,
+          "roc_auc": 0.9898,
+          "distinct_top_values": 2823,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-form: name": 6,
+            "body-json: <% server_data %>": 6,
+            "cookie: {us={t=a;i=r221;};}": 3,
+            "referer-query: {{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}": 3,
+            "path: /et": 3
+          }
+        },
+        "B": {
+          "threshold": 0.941913303431114,
+          "false_alarms": 0.0059,
+          "detection": 0.988,
+          "swap_false_alarms": 0.0061,
+          "roc_auc": 0.9987,
+          "distinct_top_values": 2750,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "path: /c/": 8,
+            "body-form: name": 6,
+            "body-json: <% server_data %>": 6,
+            "cookie: {us={t=a;i=r221;};}": 3,
+            "referer-query: {{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}": 3,
+            "path: /et": 3
+          }
+        },
+        "C": {
+          "threshold": 1.2954766121469343,
+          "false_alarms": 0.0046,
+          "detection": 0.9861,
+          "swap_false_alarms": 0.0047,
+          "roc_auc": 0.9987,
+          "distinct_top_values": 1988,
+          "false_alarm_values": {
+            "cookie: /": 31,
+            "body-form: no stretch (0%)": 8,
+            "body-json: <% server_data %>": 6,
+            "cookie: {us={t=a;i=r221;};}": 3,
+            "referer-query: {{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}": 3,
+            "path: /et": 3,
+            "query: ${user_id}": 2,
+            "body-json: incorrect username or password. ": 2
+          }
+        }
+      }
+    }
+  }
+}

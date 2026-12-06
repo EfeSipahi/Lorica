@@ -124,6 +124,46 @@ Commands for v3 (the defaults):
 .venv/bin/python -I scripts/compare_thresholds.py --models baseline-v2 baseline-v3
 ```
 
+### baseline-v4
+
+v4 is v3 with the fixes that the improvement plan kept (decisions of 6 December 2026). The
+setting is the one that the v3 grid chose (weight sqrt(copies), alpha 1e-6, 3 passes, type cap
+25%, feature version 2, base64, threshold method distinct). v4 has no grid. The validation and
+injected-test requests of `training-set-v4` are the same as those of `training-set-v3` (the new
+rows use their own random generators and are put in after all other rows), so v3 and v4 compare
+directly.
+
+| # | Change from v3 | Origin | Training rows | Why |
+|---|---|---|---|---|
+| 1 | `http://` forms of the training URLs (step B1) | `url-http` | 50,000 | The cookie value `http://www.example.com` gave most SR-BH false alarms |
+| 2 | Normal values of the standard request headers (step B1) | `header-std` | 49,962 | ECML false alarms on `Cookie2: $Version="2"` |
+| 3 | Inert cmdi samples (step B4) | `b4-cmdi` | 7,998 | cmdi was weak (ModSec-WP, SR-BH, check set) |
+| 4 | Inert log4shell samples with web addresses (step B4) | `b4-log4shell` | 3,198 | ATRDF log4shell was almost never found |
+
+Not in v4: the deserialization samples of step B4 (the model learned only one class name, and a
+real Java cookie became a false alarm), the threshold for each location (step B2, much worse) and
+the scoring of long values in parts (step B3, no effect). The reasons are in the
+[improvement plan](improvement-plan.md).
+
+`--version v4` sets the defaults of `build_training_set.py` and `train_model.py`; options given
+on the command line still win. The default of both scripts stays v3. `seed_runs.py --preset v4`
+trains the same setting on `training-set-v4`. Train `baseline-v4` before the seed runs: the
+seed runs compare seed 2026 with it.
+
+Commands for v4 (`attack_samples.py` makes the B4 values file, if it is not there):
+
+```bash
+.venv/bin/python -I scripts/attack_samples.py
+.venv/bin/python -I scripts/build_training_set.py --version v4
+.venv/bin/python -I scripts/train_model.py --version v4
+.venv/bin/python -I scripts/evaluate_model.py --model baseline-v4
+.venv/bin/python -I scripts/compare_thresholds.py --models baseline-v2 baseline-v3 baseline-v4 \
+  --name threshold-methods-v2
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v4
+.venv/bin/python -I scripts/seed_runs.py --preset v4
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v4
+```
+
 ## Test method: seed runs
 
 This is step 1 of the [improvement plan](improvement-plan.md#step-1-the-test-method). One
@@ -171,6 +211,7 @@ default seeds are 2026–2030.
 |---|---|---|---|---|---|---|---|---|
 | v2 | `training-set-v2` | 1 + ln(copies) | 2e-6 | 3 | none | version 1 | no | request |
 | v3 | `training-set-v3` | sqrt(copies) | 1e-6 | 3 | 25% | version 2 | yes | distinct |
+| v4 | `training-set-v4` | sqrt(copies) | 1e-6 | 3 | 25% | version 2 | yes | distinct |
 
 ### One change at a time
 

@@ -46,8 +46,14 @@ the rows are those of the build without B4, and the validation and test requests
 The val split of the B4 values goes into a small check set (b4-check-requests.jsonl.gz, one
 injected value in a validation-site request each), for reporting only.
 
+Versions (--version, default v3): v4 sets the defaults of the B1 and B4 options below (B1 fixes
+and the B4 cmdi and log4shell values, no deserialization) and the name training-set-v4. Options
+given on the command line still win.
+
 Run from the repository root:
     .venv/bin/python -I scripts/build_training_set.py [--force]
+    training-set-v4: --version v4 (= --name training-set-v4 --http-urls 50000
+        --header-values 50000 --b4-cmdi 5000 --b4-log4shell 2000)
     training-set-v2: --name training-set-v2 --url-values 0 --swap-rate 0 --no-base64
     training-set-v3-b1: --name training-set-v3-b1 --http-urls 50000 --header-values 50000
     training-set-v3-b4: --name training-set-v3-b4 --http-urls 50000 --header-values 50000
@@ -70,6 +76,13 @@ import common_format as cf  # noqa: E402
 import header_values as hv  # noqa: E402
 import model_features as mf  # noqa: E402
 import path_rules as pr  # noqa: E402
+
+# Defaults per version; v3 is the default of every option.
+VERSIONS = {
+    "v3": {},
+    "v4": {"name": "training-set-v4", "http_urls": 50000, "header_values": 50000,
+           "b4_cmdi": 5000, "b4_log4shell": 2000},
+}
 
 LEGIT_FIELDS = cf.COMMON_DIR / "openappsec-legit-fields-v1" / "fields.jsonl.gz"
 VALUES = cf.COMMON_DIR / "overlap-v1" / "attack-values.jsonl"
@@ -446,6 +459,9 @@ def main():
                     help="step B4: train-split cmdi values added as attack fields")
     ap.add_argument("--b4-log4shell", type=int, default=0,
                     help="step B4: train-split log4shell values added as attack fields")
+    ap.add_argument("--version", choices=sorted(VERSIONS), default="v3",
+                    help="defaults of a version (v4: B1 fixes, B4 cmdi and log4shell)")
+    ap.set_defaults(**VERSIONS[ap.parse_known_args()[0].version])
     args = ap.parse_args()
     b4_on = [(t, origin, getattr(args, key)) for t, origin, key in B4_ORIGINS if getattr(args, key)]
     for p in (LEGIT_FIELDS, VALUES) + ((B4_VALUES,) if b4_on else ()):

@@ -14,6 +14,7 @@ rate at 1% false alarms on that test set is also given, only to compare the rank
 
 Run from the repository root:
     .venv/bin/python -I scripts/evaluate_model.py [--model baseline-v3] [--force]
+    .venv/bin/python -I scripts/evaluate_model.py --model baseline-v4
 
 The model file gives the training set, the short-value rule, the normalization and feature
 versions and the base64 setting. A file without a feature version or a base64 setting is scored

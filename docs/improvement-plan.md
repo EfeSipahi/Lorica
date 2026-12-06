@@ -1,9 +1,13 @@
 # Improvement plan (after v3)
 
-Date: 4 December 2026. This plan comes from the v3 results in [model results](model-results.md)
-and the [open-appsec comparison](openappsec-comparison.md). It lists the known causes of missed
-attacks and false alarms, and a fix for each cause. The fixes are not done yet. Each fix will be
-tested alone, after step 1.
+Written on 4 December 2026, updated on 6 December 2026. This plan comes from the v3 results in
+[model results](model-results.md) and the [open-appsec comparison](openappsec-comparison.md). It
+lists the known causes of missed attacks and false alarms, and a fix for each cause.
+
+Status: step 1 (the test method), step A and steps B1–B4 are done. Each fix was tested alone with
+5 seeds. Baseline v4 has the fixes that were kept: both B1 fixes and the cmdi and log4shell data
+of B4 (see [baseline v4](#baseline-v4-done-6-december-2026)). Not kept: B2, B3 and the
+deserialization data of B4. Open: a non-linear model.
 
 A **false alarm** is a normal request that the model marks as an attack. **Detection** is the
 share of attacks that the model finds.
@@ -150,12 +154,14 @@ What B1 shows:
 - **ECML:** with header values, no seed has the `Cookie2: $Version="2"` false alarms (v3: 3 of 5
   seeds, about 1,000 requests each). The ECML false-alarm rate does not fall measurably: the
   other ECML false alarms are random synthetic values, not standard header values. So the
-  earlier claim "most of its 11.9%" was wrong: `Cookie2` was about 2.8 points of it.
+  earlier claim that `Cookie2` made most of the ECML false alarms of v3 (11.8% for
+  `baseline-v3` on the whole test set) was wrong: `Cookie2` was about 2.8 points of it.
 - **Validation:** no measurable change of detection. Option B false alarms rise by about 1 point
   with each fix alone (clear), mainly because one frequent consent cookie is above the threshold
   in more seeds.
 - **Other test sets:** no measurable change.
-- **Recommendation (open for a decision):** take both fixes into the v4 base.
+- **Recommendation (open for a decision):** take both fixes into the v4 base. **Decision:**
+  both are in v4.
 
 ### Steps B2 and B3: done (5 December 2026)
 
@@ -235,13 +241,36 @@ What B4 shows:
 - **Recommendation (open for a decision):** take the cmdi and log4shell rows into the v4 base,
   after one confirmation run of the two together; do not take deser in this form. Next for
   log4shell: the B3 split scoring on the new models (scoring only).
+- **Decision (6 December 2026):** cmdi and log4shell are in v4; deser is not. cmdi and log4shell
+  each had a clear gain on the type they were made for (SR-BH cmdi, ATRDF log4shell) and on the
+  check set, and only small costs. deser is dropped because the model learned only one class
+  name (`builtins.eval`), not the format, and because a real Java object in a cookie became a
+  false alarm (a clear cost on the injected test).
+
+### Baseline v4: done (6 December 2026)
+
+v4 is the v3 setting (no grid) on `training-set-v4`: the B1 fixes (`url-http`, `header-std`) and
+the B4 cmdi and log4shell rows. `--version v4` of `build_training_set.py` and `train_model.py`
+and `seed_runs.py --preset v4` make it; the defaults stay v3. 5 seeds (`seeds-v4`), the final
+model `baseline-v4` (seed 2026, the same as seed 2026 of the seeds), and the open-appsec sample.
+Details: [baseline v4](model-results.md#baseline-v4).
+
+- **cmdi and log4shell work together:** ATRDF log4shell 0.65% → 32.10% against `b1-both`
+  (clear), check set cmdi 96.5% and log4shell 98.1%.
+- **Costs against `b1-both` (clear):** ECML detection at 1% false alarms on the set −7.0,
+  ModSec-WP AUC −0.0058, ATRDF false alarms +0.25 and CSIC false alarms +0.04.
+- **Against v3:** SR-BH X-WAD detection −28.5 and false alarms −3.55 (clear; the B1 cookie
+  effect), ATRDF detection +3.8 (clear), validation +0.34 (not measurable).
+- **Not done:** the B3 split scoring on the v4 seed models. It scores all ATRDF requests with 5
+  models (about 11–12 minutes, from the B3 run), more than the 10 minutes allowed for this
+  optional step.
 
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
 |---|---|---|
 | `http://www.example.com` in a WordPress cookie scores 3.95. The URL values that v3 added are almost all `https://` | SR-BH: 383 of 400 sampled false alarms | Add normal `http://` URLs too, and URLs with paths and parameters. **Done (B1):** no more such false alarms |
-| `Cookie2: $Version="2"`: the `$`, `"` and `=` look like an injection | ECML: about 2.8 points of its 11.9%, in 3 of 5 seeds | Train with normal values of all standard headers, including the old cookie syntax (`$Version`, `$Path`). **Done (B1):** the `Cookie2` false alarms are gone with header values alone, but the ECML rate does not fall measurably |
+| `Cookie2: $Version="2"`: the `$`, `"` and `=` look like an injection | ECML: about 2.8 points of its 11.8% (`baseline-v3`, whole test set), in 3 of 5 seeds | Train with normal values of all standard headers, including the old cookie syntax (`$Version`, `$Path`). **Done (B1):** the `Cookie2` false alarms are gone with header values alone, but the ECML rate does not fall measurably |
 | The cookie `ckm-ctx-sf=%2F`: the feature "decoded 1 time" makes it suspect | Validation: 31 requests | Remove the decoding-pass feature. It did not help detection ("decoded 2 times" got a negative weight). Step A: without it, no measurable change |
 | One threshold for all locations | All sets | A threshold for each location (query, cookie, header, …), all set on validation. **Tried (B2): much worse.** The header threshold falls far below the others, and ECML and CSIC false alarms rise to 74–80% |
 
@@ -261,5 +290,7 @@ What B4 shows:
    (false alarms; done, step B1), a threshold for each location and long values in parts
    (done, steps B2 and B3; recommendation: take neither), no decoding-pass feature.
 3. Attack data (step B4): deserialization, cmdi, and log4shell with web addresses. Done;
-   recommendation: take cmdi and log4shell, not deserialization.
-4. Later: a non-linear model.
+   cmdi and log4shell kept, deserialization dropped.
+4. Baseline v4: v3 with the kept fixes (B1, B4 cmdi and log4shell). Done.
+5. Next: B3 split scoring on the v4 models for ATRDF log4shell (scoring only); a better
+   deserialization check (a rule on the decoded structure); later a non-linear model.

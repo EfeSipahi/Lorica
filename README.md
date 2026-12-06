@@ -3,22 +3,26 @@
 An HTTP intrusion detection model. The model examines each value in an HTTP request (query and
 body values, path, some headers) and gives it a label: normal or attack.
 
-## Status (4 December 2026)
+## Status (6 December 2026)
 
 Data preparation is complete (9 of 9 steps). All datasets are in one common format, and each
-request is split into fields. The model (baseline v3) is trained on open-appsec normal traffic
+request is split into fields. The model (baseline v4) is trained on open-appsec normal traffic
 with injected attack values and scored on the six test sets. A sensitive-path rule is reported
-beside the model.
+beside the model. v4 is v3 with the fixes of the improvement plan that were kept: `http://` URLs
+and standard header values as normal training values (step B1), and inert cmdi and log4shell
+samples as attack values (step B4). Each version is also trained with 5 seeds, so versions are
+compared by the mean and the range over the seeds.
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
 - [Attack values review](docs/attack-values-review.md): the labeling rules for the payload lists.
 - [Model plan](docs/model-plan.md): injection, features, model, metric and the versions.
-- [Model results](docs/model-results.md): results of baseline v1, v2 and v3 and the next steps.
+- [Model results](docs/model-results.md): results of baseline v1 to v4 and the next steps.
 - [open-appsec comparison](docs/openappsec-comparison.md): the open-appsec basic model against
-  baseline v2 and v3 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
+  baselines v2, v3 and v4 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
 - [Improvement plan](docs/improvement-plan.md): the known causes of missed attacks and false
-  alarms after v3, the fix for each cause, and the test method (step 1).
+  alarms after v3, the fix for each cause, the test method (step 1), and which fixes went into
+  v4.
 
 To make the processed data again (from the project root, after the download):
 
@@ -37,10 +41,22 @@ files. To check a rebuild, compare the `outputs` in your manifests with the comm
 `content_sha256` for `.gz` files and `sha256` for other files. The compressed bytes of a `.gz`
 file can be different on another machine, because zlib versions compress differently.
 
-To make the training set, train the model (v3: a grid of 6 settings, 6 passes) and score it
-(about 40 minutes: build 10, training 22, evaluation 7). The training needs about 7.5 GB of
-memory: 6.2 GB of RAM and 1.3 GB of swap with the limit below. The other steps need at most
-6.2 GB:
+To make the training set, train the model and score it. v4 (the current version, one fixed
+setting) takes about 30 minutes: build 10, training 11, evaluation 7. The largest process
+needs about 4.9 GB. The B4 values file comes from `scripts/attack_samples.py`:
+
+```bash
+.venv/bin/python -I scripts/attack_samples.py
+.venv/bin/python -I scripts/build_training_set.py --version v4
+.venv/bin/python -I scripts/train_model.py --version v4
+.venv/bin/python -I scripts/evaluate_model.py --model baseline-v4
+.venv/bin/python -I scripts/compare_thresholds.py --models baseline-v2 baseline-v3 baseline-v4 \
+  --name threshold-methods-v2
+```
+
+The defaults of the scripts still make v3 (a grid of 6 settings, 6 passes; about 40 minutes:
+build 10, training 22, evaluation 7). The v3 training needs about 7.5 GB of memory: 6.2 GB of RAM
+and 1.3 GB of swap with the limit below:
 
 ```bash
 .venv/bin/python -I scripts/build_training_set.py
@@ -64,17 +80,21 @@ WSL the memory controller is not on there: then the limit does nothing. To check
 run `systemd-run --user --scope --slice=lorica.slice -p MemoryMax=300M -p MemorySwapMax=0
 .venv/bin/python -c "bytearray(600 * 2**20)"`. This test must stop with "Killed".
 
-The defaults make `training-set-v3` and `baseline-v3`. The [model plan](docs/model-plan.md#versions)
-gives the commands for v1 and v2. The outputs go to `data/processed/model/` (about 860 MB for
-v3). Git keeps only their `manifest.json` files.
+The defaults make `training-set-v3` and `baseline-v3`; `--version v4` makes `training-set-v4`
+and `baseline-v4`. The [model plan](docs/model-plan.md#versions) gives the commands for v1 and
+v2. The outputs go to `data/processed/model/` (about 860 MB for v3). Git keeps only their
+`manifest.json` files.
 
 To compare versions or one change, use seed runs ([test method](docs/model-plan.md#test-method-seed-runs)).
 Make the feature cache of the training set one time, train one fixed setting with 5 seeds and
 score all seeds together, then delete the cache. For v3 this takes about 16 minutes (cache 3,
-5 seeds with scoring 13), and the cache needs about 3.7 GB of disk. Keep only one cache on disk.
+5 seeds with scoring 13; v4: 14 minutes), and the cache needs about 3.7 GB of disk. Keep only one cache on disk.
 Run each step with the memory limit above (peak 6.2 GB with the file cache, 0.1 GB swap):
 
 ```bash
+.venv/bin/python -I scripts/feature_cache.py build --set training-set-v4
+.venv/bin/python -I scripts/seed_runs.py --preset v4      # after train_model.py --version v4
+.venv/bin/python -I scripts/feature_cache.py delete --set training-set-v4
 .venv/bin/python -I scripts/feature_cache.py build --set training-set-v3
 .venv/bin/python -I scripts/seed_runs.py --preset v3
 .venv/bin/python -I scripts/seed_runs.py --preset v3 --exclude-origin swap --name seeds-v3-no-swap
@@ -117,7 +137,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The project uses Python 3.14.7 and scikit-learn 1.9.1 on Linux. `requirements.txt` gives all package
+The project uses Python 3.14.3 and scikit-learn 1.9.1 on Linux. `requirements.txt` gives all package
 versions. The saved models in `archive/models/` load only with scikit-learn 1.9.1.
 
 The ATRDF converter also needs the `7z` program (Fedora: `sudo dnf install 7zip`).

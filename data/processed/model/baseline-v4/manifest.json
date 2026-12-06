@@ -1,0 +1,1240 @@
+{
+  "script": "scripts/train_model.py",
+  "script_sha256": "87d1cf098a0cdd8d0a038ad9f989375184b36e49d7a49fe1fbd63ee58653ca5a",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/training-set-v4/train-fields.jsonl.gz",
+      "bytes": 757518593,
+      "sha256": "a5cb3050451b838eea8e7f48873b648f9588c7e62d1d88b893c339b20baebb6a"
+    },
+    {
+      "path": "data/processed/model/training-set-v4/val-requests.jsonl.gz",
+      "bytes": 56951730,
+      "sha256": "6596f6421ebb0336ed1c91860b9dbd947a3d425b979a5848c2807096b4be392e"
+    },
+    {
+      "path": "scripts/model_features.py",
+      "bytes": 12369,
+      "sha256": "c0f901bcffe0843072c59cfca01b8de828e2ada798478f26aa3381c10c1c979d"
+    },
+    {
+      "path": "scripts/path_rules.py",
+      "bytes": 3805,
+      "sha256": "77747c0452dca3b35701c5bc3faa5b4ea754953225ec9f06cd7bbe9fd966564f"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "model.joblib",
+      "bytes": 3869563,
+      "sha256": "3ede4adeba9ed6fd4ffd3deaf68fbd14724d00c209c2fd8d75cb3b74f96f6a23"
+    },
+    {
+      "path": "val-scores.jsonl.gz",
+      "bytes": 1300740,
+      "sha256": "fc875df7e5fbdb35355b3c23edcbf035e32d06130e5f28f2cecf7a087f316b33",
+      "content_sha256": "843bd80e84215dd12008b5b4aa351e785306e1f9dbc3c34ad1eab62a5b9a995a"
+    }
+  ],
+  "counts": {
+    "train_fields": 1734818,
+    "train_attack": 188966,
+    "train_normal": 1545852,
+    "train_skipped_short": 2970,
+    "val_requests": 30000,
+    "val_scored_fields": 1327246,
+    "val_distinct_fields": 127793
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Request score = highest score of the scored fields; alarm = score > threshold.",
+    "Thresholds: method 'distinct' on untouched validation requests (target 1%). 'validation_by_method' gives both methods for the chosen model.",
+    "Option A scores only the User-Agent header; option B all but fixed headers; option C all headers.",
+    "Grid: chosen by option C validation detection and AUC at the request threshold (the same 1% false alarms for every setting), among settings with at most 2% false alarms on untouched and swap requests at the threshold of the method."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-06T00:35:54+00:00",
+  "args": {
+    "force": false,
+    "alpha": [
+      1e-06
+    ],
+    "normal_weight": [
+      "sqrt"
+    ],
+    "epochs": 3,
+    "pick": "last",
+    "batch": 50000,
+    "workers": 4,
+    "seed": 2026,
+    "set": "training-set-v4",
+    "name": "baseline-v4",
+    "min_chars": 3,
+    "norm_version": 2,
+    "feature_version": 2,
+    "base64": true,
+    "type_cap": 0.25,
+    "threshold_method": "distinct",
+    "version": "v4"
+  },
+  "chosen": {
+    "normal_weight": "sqrt",
+    "alpha": 1e-06,
+    "epochs": 3
+  },
+  "thresholds": {
+    "A": 0.9152824249826277,
+    "B": 0.941913303431114,
+    "C": 1.2954766121469343
+  },
+  "train_origins": {
+    "openappsec": 1277596,
+    "attack-value": 177770,
+    "swap": 88885,
+    "url-http": 50000,
+    "header-std": 49962,
+    "url-value": 41214,
+    "base64-decoded": 37975,
+    "b4-cmdi": 7998,
+    "b4-log4shell": 3198,
+    "benign-value": 220
+  },
+  "type_cap_factors": {
+    "xss": 1.264088087338114,
+    "path-traversal": 0.6669137161895082,
+    "sqli": 0.9061205309191346,
+    "cmdi": 1.6505310600237575,
+    "log4shell": 1.6505310600237575,
+    "open-redirect": 1.6505310600237575,
+    "xxe": 1.6505310600237575,
+    "other": 1.6505310600237575,
+    "ssi": 1.6505310600237575,
+    "ssti": 1.6505310600237573,
+    "crlf": 1.6505310600237575,
+    "ldapi": 1.6505310600237575,
+    "nosqli": 1.6505310600237575
+  },
+  "train_check": {
+    "fields": 200000,
+    "accuracy_at_0": 0.9988
+  },
+  "validation": {
+    "A": {
+      "threshold": 0.9152824249826277,
+      "requests": {
+        "normal": 15000,
+        "attack": 7500,
+        "swap": 7500
+      },
+      "false_alarms": 0.0061,
+      "detection": 0.9704,
+      "swap_false_alarms": 0.0061,
+      "roc_auc": 0.9898,
+      "per_attack_type": {
+        "cmdi": {
+          "n": 664,
+          "detection": 0.9623
+        },
+        "ldapi": {
+          "n": 7,
+          "detection": 0.5714
+        },
+        "log4shell": {
+          "n": 6,
+          "detection": 0.8333
+        },
+        "open-redirect": {
+          "n": 8,
+          "detection": 0.75
+        },
+        "other": {
+          "n": 16,
+          "detection": 0.6875
+        },
+        "path-traversal": {
+          "n": 3047,
+          "detection": 0.9892
+        },
+        "sqli": {
+          "n": 2226,
+          "detection": 0.9591
+        },
+        "ssi": {
+          "n": 6,
+          "detection": 1.0
+        },
+        "ssti": {
+          "n": 5,
+          "detection": 1.0
+        },
+        "xss": {
+          "n": 1509,
+          "detection": 0.9602
+        },
+        "xxe": {
+          "n": 6,
+          "detection": 0.6667
+        }
+      },
+      "per_location": {
+        "body-form": {
+          "n": 37,
+          "detection": 1.0
+        },
+        "body-json": {
+          "n": 212,
+          "detection": 0.9858
+        },
+        "body-raw": {
+          "n": 5,
+          "detection": 0.6
+        },
+        "cookie": {
+          "n": 309,
+          "detection": 0.9871
+        },
+        "header": {
+          "n": 352,
+          "detection": 0.5966
+        },
+        "path": {
+          "n": 682,
+          "detection": 0.9692
+        },
+        "query": {
+          "n": 5848,
+          "detection": 0.9915
+        },
+        "referer-query": {
+          "n": 55,
+          "detection": 1.0
+        }
+      },
+      "distinct_top_values": 2823
+    },
+    "B": {
+      "threshold": 0.941913303431114,
+      "requests": {
+        "normal": 15000,
+        "attack": 7500,
+        "swap": 7500
+      },
+      "false_alarms": 0.0059,
+      "detection": 0.988,
+      "swap_false_alarms": 0.0061,
+      "roc_auc": 0.9987,
+      "per_attack_type": {
+        "cmdi": {
+          "n": 664,
+          "detection": 0.991
+        },
+        "ldapi": {
+          "n": 7,
+          "detection": 0.5714
+        },
+        "log4shell": {
+          "n": 6,
+          "detection": 1.0
+        },
+        "open-redirect": {
+          "n": 8,
+          "detection": 0.75
+        },
+        "other": {
+          "n": 16,
+          "detection": 0.75
+        },
+        "path-traversal": {
+          "n": 3047,
+          "detection": 0.9888
+        },
+        "sqli": {
+          "n": 2226,
+          "detection": 0.9865
+        },
+        "ssi": {
+          "n": 6,
+          "detection": 1.0
+        },
+        "ssti": {
+          "n": 5,
+          "detection": 1.0
+        },
+        "xss": {
+          "n": 1509,
+          "detection": 0.994
+        },
+        "xxe": {
+          "n": 6,
+          "detection": 0.6667
+        }
+      },
+      "per_location": {
+        "body-form": {
+          "n": 37,
+          "detection": 1.0
+        },
+        "body-json": {
+          "n": 212,
+          "detection": 0.9858
+        },
+        "body-raw": {
+          "n": 5,
+          "detection": 0.6
+        },
+        "cookie": {
+          "n": 309,
+          "detection": 0.9871
+        },
+        "header": {
+          "n": 352,
+          "detection": 0.9744
+        },
+        "path": {
+          "n": 682,
+          "detection": 0.9677
+        },
+        "query": {
+          "n": 5848,
+          "detection": 0.9915
+        },
+        "referer-query": {
+          "n": 55,
+          "detection": 1.0
+        }
+      },
+      "distinct_top_values": 2750
+    },
+    "C": {
+      "threshold": 1.2954766121469343,
+      "requests": {
+        "normal": 15000,
+        "attack": 7500,
+        "swap": 7500
+      },
+      "false_alarms": 0.0046,
+      "detection": 0.9861,
+      "swap_false_alarms": 0.0047,
+      "roc_auc": 0.9987,
+      "per_attack_type": {
+        "cmdi": {
+          "n": 664,
+          "detection": 0.991
+        },
+        "ldapi": {
+          "n": 7,
+          "detection": 0.5714
+        },
+        "log4shell": {
+          "n": 6,
+          "detection": 1.0
+        },
+        "open-redirect": {
+          "n": 8,
+          "detection": 0.75
+        },
+        "other": {
+          "n": 16,
+          "detection": 0.75
+        },
+        "path-traversal": {
+          "n": 3047,
+          "detection": 0.9859
+        },
+        "sqli": {
+          "n": 2226,
+          "detection": 0.9847
+        },
+        "ssi": {
+          "n": 6,
+          "detection": 1.0
+        },
+        "ssti": {
+          "n": 5,
+          "detection": 1.0
+        },
+        "xss": {
+          "n": 1509,
+          "detection": 0.9934
+        },
+        "xxe": {
+          "n": 6,
+          "detection": 0.6667
+        }
+      },
+      "per_location": {
+        "body-form": {
+          "n": 37,
+          "detection": 1.0
+        },
+        "body-json": {
+          "n": 212,
+          "detection": 0.9858
+        },
+        "body-raw": {
+          "n": 5,
+          "detection": 0.6
+        },
+        "cookie": {
+          "n": 309,
+          "detection": 0.9871
+        },
+        "header": {
+          "n": 352,
+          "detection": 0.9744
+        },
+        "path": {
+          "n": 682,
+          "detection": 0.956
+        },
+        "query": {
+          "n": 5848,
+          "detection": 0.9904
+        },
+        "referer-query": {
+          "n": 55,
+          "detection": 1.0
+        }
+      },
+      "distinct_top_values": 1988
+    }
+  },
+  "validation_by_method": {
+    "request": {
+      "A": {
+        "threshold": 0.5238181915841902,
+        "requests": {
+          "normal": 15000,
+          "attack": 7500,
+          "swap": 7500
+        },
+        "false_alarms": 0.0092,
+        "detection": 0.9724,
+        "swap_false_alarms": 0.0091,
+        "roc_auc": 0.9898,
+        "per_attack_type": {
+          "cmdi": {
+            "n": 664,
+            "detection": 0.9623
+          },
+          "ldapi": {
+            "n": 7,
+            "detection": 0.5714
+          },
+          "log4shell": {
+            "n": 6,
+            "detection": 0.8333
+          },
+          "open-redirect": {
+            "n": 8,
+            "detection": 0.875
+          },
+          "other": {
+            "n": 16,
+            "detection": 0.75
+          },
+          "path-traversal": {
+            "n": 3047,
+            "detection": 0.9915
+          },
+          "sqli": {
+            "n": 2226,
+            "detection": 0.9614
+          },
+          "ssi": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "ssti": {
+            "n": 5,
+            "detection": 1.0
+          },
+          "xss": {
+            "n": 1509,
+            "detection": 0.9609
+          },
+          "xxe": {
+            "n": 6,
+            "detection": 0.6667
+          }
+        },
+        "per_location": {
+          "body-form": {
+            "n": 37,
+            "detection": 1.0
+          },
+          "body-json": {
+            "n": 212,
+            "detection": 0.9953
+          },
+          "body-raw": {
+            "n": 5,
+            "detection": 0.6
+          },
+          "cookie": {
+            "n": 309,
+            "detection": 0.9903
+          },
+          "header": {
+            "n": 352,
+            "detection": 0.5994
+          },
+          "path": {
+            "n": 682,
+            "detection": 0.9721
+          },
+          "query": {
+            "n": 5848,
+            "detection": 0.993
+          },
+          "referer-query": {
+            "n": 55,
+            "detection": 1.0
+          }
+        },
+        "distinct_top_values": 2823
+      },
+      "B": {
+        "threshold": 0.5238181915841902,
+        "requests": {
+          "normal": 15000,
+          "attack": 7500,
+          "swap": 7500
+        },
+        "false_alarms": 0.0092,
+        "detection": 0.9901,
+        "swap_false_alarms": 0.0091,
+        "roc_auc": 0.9987,
+        "per_attack_type": {
+          "cmdi": {
+            "n": 664,
+            "detection": 0.991
+          },
+          "ldapi": {
+            "n": 7,
+            "detection": 0.5714
+          },
+          "log4shell": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "open-redirect": {
+            "n": 8,
+            "detection": 0.875
+          },
+          "other": {
+            "n": 16,
+            "detection": 0.8125
+          },
+          "path-traversal": {
+            "n": 3047,
+            "detection": 0.9915
+          },
+          "sqli": {
+            "n": 2226,
+            "detection": 0.9888
+          },
+          "ssi": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "ssti": {
+            "n": 5,
+            "detection": 1.0
+          },
+          "xss": {
+            "n": 1509,
+            "detection": 0.9947
+          },
+          "xxe": {
+            "n": 6,
+            "detection": 0.6667
+          }
+        },
+        "per_location": {
+          "body-form": {
+            "n": 37,
+            "detection": 1.0
+          },
+          "body-json": {
+            "n": 212,
+            "detection": 0.9953
+          },
+          "body-raw": {
+            "n": 5,
+            "detection": 0.6
+          },
+          "cookie": {
+            "n": 309,
+            "detection": 0.9903
+          },
+          "header": {
+            "n": 352,
+            "detection": 0.9773
+          },
+          "path": {
+            "n": 682,
+            "detection": 0.9721
+          },
+          "query": {
+            "n": 5848,
+            "detection": 0.993
+          },
+          "referer-query": {
+            "n": 55,
+            "detection": 1.0
+          }
+        },
+        "distinct_top_values": 2750
+      },
+      "C": {
+        "threshold": 0.5238181915841902,
+        "requests": {
+          "normal": 15000,
+          "attack": 7500,
+          "swap": 7500
+        },
+        "false_alarms": 0.0092,
+        "detection": 0.9901,
+        "swap_false_alarms": 0.0091,
+        "roc_auc": 0.9987,
+        "per_attack_type": {
+          "cmdi": {
+            "n": 664,
+            "detection": 0.991
+          },
+          "ldapi": {
+            "n": 7,
+            "detection": 0.5714
+          },
+          "log4shell": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "open-redirect": {
+            "n": 8,
+            "detection": 0.875
+          },
+          "other": {
+            "n": 16,
+            "detection": 0.8125
+          },
+          "path-traversal": {
+            "n": 3047,
+            "detection": 0.9915
+          },
+          "sqli": {
+            "n": 2226,
+            "detection": 0.9888
+          },
+          "ssi": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "ssti": {
+            "n": 5,
+            "detection": 1.0
+          },
+          "xss": {
+            "n": 1509,
+            "detection": 0.9947
+          },
+          "xxe": {
+            "n": 6,
+            "detection": 0.6667
+          }
+        },
+        "per_location": {
+          "body-form": {
+            "n": 37,
+            "detection": 1.0
+          },
+          "body-json": {
+            "n": 212,
+            "detection": 0.9953
+          },
+          "body-raw": {
+            "n": 5,
+            "detection": 0.6
+          },
+          "cookie": {
+            "n": 309,
+            "detection": 0.9903
+          },
+          "header": {
+            "n": 352,
+            "detection": 0.9773
+          },
+          "path": {
+            "n": 682,
+            "detection": 0.9721
+          },
+          "query": {
+            "n": 5848,
+            "detection": 0.993
+          },
+          "referer-query": {
+            "n": 55,
+            "detection": 1.0
+          }
+        },
+        "distinct_top_values": 1988
+      }
+    },
+    "distinct": {
+      "A": {
+        "threshold": 0.9152824249826277,
+        "requests": {
+          "normal": 15000,
+          "attack": 7500,
+          "swap": 7500
+        },
+        "false_alarms": 0.0061,
+        "detection": 0.9704,
+        "swap_false_alarms": 0.0061,
+        "roc_auc": 0.9898,
+        "per_attack_type": {
+          "cmdi": {
+            "n": 664,
+            "detection": 0.9623
+          },
+          "ldapi": {
+            "n": 7,
+            "detection": 0.5714
+          },
+          "log4shell": {
+            "n": 6,
+            "detection": 0.8333
+          },
+          "open-redirect": {
+            "n": 8,
+            "detection": 0.75
+          },
+          "other": {
+            "n": 16,
+            "detection": 0.6875
+          },
+          "path-traversal": {
+            "n": 3047,
+            "detection": 0.9892
+          },
+          "sqli": {
+            "n": 2226,
+            "detection": 0.9591
+          },
+          "ssi": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "ssti": {
+            "n": 5,
+            "detection": 1.0
+          },
+          "xss": {
+            "n": 1509,
+            "detection": 0.9602
+          },
+          "xxe": {
+            "n": 6,
+            "detection": 0.6667
+          }
+        },
+        "per_location": {
+          "body-form": {
+            "n": 37,
+            "detection": 1.0
+          },
+          "body-json": {
+            "n": 212,
+            "detection": 0.9858
+          },
+          "body-raw": {
+            "n": 5,
+            "detection": 0.6
+          },
+          "cookie": {
+            "n": 309,
+            "detection": 0.9871
+          },
+          "header": {
+            "n": 352,
+            "detection": 0.5966
+          },
+          "path": {
+            "n": 682,
+            "detection": 0.9692
+          },
+          "query": {
+            "n": 5848,
+            "detection": 0.9915
+          },
+          "referer-query": {
+            "n": 55,
+            "detection": 1.0
+          }
+        },
+        "distinct_top_values": 2823
+      },
+      "B": {
+        "threshold": 0.941913303431114,
+        "requests": {
+          "normal": 15000,
+          "attack": 7500,
+          "swap": 7500
+        },
+        "false_alarms": 0.0059,
+        "detection": 0.988,
+        "swap_false_alarms": 0.0061,
+        "roc_auc": 0.9987,
+        "per_attack_type": {
+          "cmdi": {
+            "n": 664,
+            "detection": 0.991
+          },
+          "ldapi": {
+            "n": 7,
+            "detection": 0.5714
+          },
+          "log4shell": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "open-redirect": {
+            "n": 8,
+            "detection": 0.75
+          },
+          "other": {
+            "n": 16,
+            "detection": 0.75
+          },
+          "path-traversal": {
+            "n": 3047,
+            "detection": 0.9888
+          },
+          "sqli": {
+            "n": 2226,
+            "detection": 0.9865
+          },
+          "ssi": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "ssti": {
+            "n": 5,
+            "detection": 1.0
+          },
+          "xss": {
+            "n": 1509,
+            "detection": 0.994
+          },
+          "xxe": {
+            "n": 6,
+            "detection": 0.6667
+          }
+        },
+        "per_location": {
+          "body-form": {
+            "n": 37,
+            "detection": 1.0
+          },
+          "body-json": {
+            "n": 212,
+            "detection": 0.9858
+          },
+          "body-raw": {
+            "n": 5,
+            "detection": 0.6
+          },
+          "cookie": {
+            "n": 309,
+            "detection": 0.9871
+          },
+          "header": {
+            "n": 352,
+            "detection": 0.9744
+          },
+          "path": {
+            "n": 682,
+            "detection": 0.9677
+          },
+          "query": {
+            "n": 5848,
+            "detection": 0.9915
+          },
+          "referer-query": {
+            "n": 55,
+            "detection": 1.0
+          }
+        },
+        "distinct_top_values": 2750
+      },
+      "C": {
+        "threshold": 1.2954766121469343,
+        "requests": {
+          "normal": 15000,
+          "attack": 7500,
+          "swap": 7500
+        },
+        "false_alarms": 0.0046,
+        "detection": 0.9861,
+        "swap_false_alarms": 0.0047,
+        "roc_auc": 0.9987,
+        "per_attack_type": {
+          "cmdi": {
+            "n": 664,
+            "detection": 0.991
+          },
+          "ldapi": {
+            "n": 7,
+            "detection": 0.5714
+          },
+          "log4shell": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "open-redirect": {
+            "n": 8,
+            "detection": 0.75
+          },
+          "other": {
+            "n": 16,
+            "detection": 0.75
+          },
+          "path-traversal": {
+            "n": 3047,
+            "detection": 0.9859
+          },
+          "sqli": {
+            "n": 2226,
+            "detection": 0.9847
+          },
+          "ssi": {
+            "n": 6,
+            "detection": 1.0
+          },
+          "ssti": {
+            "n": 5,
+            "detection": 1.0
+          },
+          "xss": {
+            "n": 1509,
+            "detection": 0.9934
+          },
+          "xxe": {
+            "n": 6,
+            "detection": 0.6667
+          }
+        },
+        "per_location": {
+          "body-form": {
+            "n": 37,
+            "detection": 1.0
+          },
+          "body-json": {
+            "n": 212,
+            "detection": 0.9858
+          },
+          "body-raw": {
+            "n": 5,
+            "detection": 0.6
+          },
+          "cookie": {
+            "n": 309,
+            "detection": 0.9871
+          },
+          "header": {
+            "n": 352,
+            "detection": 0.9744
+          },
+          "path": {
+            "n": 682,
+            "detection": 0.956
+          },
+          "query": {
+            "n": 5848,
+            "detection": 0.9904
+          },
+          "referer-query": {
+            "n": 55,
+            "detection": 1.0
+          }
+        },
+        "distinct_top_values": 1988
+      }
+    }
+  },
+  "validation_path_rule": {
+    "false_alarms": 0.0,
+    "swap_false_alarms": 0.0,
+    "detection": 0.0023,
+    "model_or_rule_C": {
+      "false_alarms": 0.0046,
+      "detection": 0.9863
+    }
+  },
+  "validation_false_alarm_top_values": {
+    "A": [
+      {
+        "location": "cookie",
+        "value": "/",
+        "requests": 31
+      },
+      {
+        "location": "body-form",
+        "value": "no stretch (0%)",
+        "requests": 8
+      },
+      {
+        "location": "path",
+        "value": "/c/",
+        "requests": 8
+      },
+      {
+        "location": "body-form",
+        "value": "name",
+        "requests": 6
+      },
+      {
+        "location": "body-json",
+        "value": "<% server_data %>",
+        "requests": 6
+      },
+      {
+        "location": "cookie",
+        "value": "{us={t=a;i=r221;};}",
+        "requests": 3
+      },
+      {
+        "location": "referer-query",
+        "value": "{{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}",
+        "requests": 3
+      },
+      {
+        "location": "path",
+        "value": "/et",
+        "requests": 3
+      },
+      {
+        "location": "query",
+        "value": "${user_id}",
+        "requests": 2
+      },
+      {
+        "location": "body-json",
+        "value": "incorrect username or password. ",
+        "requests": 2
+      },
+      {
+        "location": "body-form",
+        "value": "25%-49%||50%-74%",
+        "requests": 2
+      },
+      {
+        "location": "query",
+        "value": "machine plp order vl - all users (machine plp order vl - all users)",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": " query user($userid: id!) { user(accountid: $userid) { id name picture accountst",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": "admin",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": "cookie unique id",
+        "requests": 1
+      }
+    ],
+    "B": [
+      {
+        "location": "cookie",
+        "value": "/",
+        "requests": 31
+      },
+      {
+        "location": "body-form",
+        "value": "no stretch (0%)",
+        "requests": 8
+      },
+      {
+        "location": "path",
+        "value": "/c/",
+        "requests": 8
+      },
+      {
+        "location": "body-form",
+        "value": "name",
+        "requests": 6
+      },
+      {
+        "location": "body-json",
+        "value": "<% server_data %>",
+        "requests": 6
+      },
+      {
+        "location": "cookie",
+        "value": "{us={t=a;i=r221;};}",
+        "requests": 3
+      },
+      {
+        "location": "referer-query",
+        "value": "{{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}",
+        "requests": 3
+      },
+      {
+        "location": "path",
+        "value": "/et",
+        "requests": 3
+      },
+      {
+        "location": "query",
+        "value": "${user_id}",
+        "requests": 2
+      },
+      {
+        "location": "body-json",
+        "value": "incorrect username or password. ",
+        "requests": 2
+      },
+      {
+        "location": "query",
+        "value": "machine plp order vl - all users (machine plp order vl - all users)",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": " query user($userid: id!) { user(accountid: $userid) { id name picture accountst",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": "admin",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": "cookie unique id",
+        "requests": 1
+      },
+      {
+        "location": "query",
+        "value": "<?xml version=\"1.0\" encoding=\"utf-8\"?> <svg xmlns=\"http://www.w3.org/2000/svg\" x",
+        "requests": 1
+      }
+    ],
+    "C": [
+      {
+        "location": "cookie",
+        "value": "/",
+        "requests": 31
+      },
+      {
+        "location": "body-form",
+        "value": "no stretch (0%)",
+        "requests": 8
+      },
+      {
+        "location": "body-json",
+        "value": "<% server_data %>",
+        "requests": 6
+      },
+      {
+        "location": "cookie",
+        "value": "{us={t=a;i=r221;};}",
+        "requests": 3
+      },
+      {
+        "location": "referer-query",
+        "value": "{{1,2,3},{4,5,6},{7,8,9}}{{1,2,3},{4,5,6},{7,8,9}}",
+        "requests": 3
+      },
+      {
+        "location": "path",
+        "value": "/et",
+        "requests": 3
+      },
+      {
+        "location": "query",
+        "value": "${user_id}",
+        "requests": 2
+      },
+      {
+        "location": "body-json",
+        "value": "incorrect username or password. ",
+        "requests": 2
+      },
+      {
+        "location": "query",
+        "value": "machine plp order vl - all users (machine plp order vl - all users)",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": " query user($userid: id!) { user(accountid: $userid) { id name picture accountst",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": "cookie unique id",
+        "requests": 1
+      },
+      {
+        "location": "query",
+        "value": "<?xml version=\"1.0\" encoding=\"utf-8\"?> <svg xmlns=\"http://www.w3.org/2000/svg\" x",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": "<h4 style=\"white-space:pre-wrap;\">contact</h4><p class=\"\" style=\"white-space:pre",
+        "requests": 1
+      },
+      {
+        "location": "body-json",
+        "value": "<svg xmlns=\"http://www.w3.org/2000/svg\" id=\"flag-icons-gr\" viewbox=\"0 0 640 480\"",
+        "requests": 1
+      },
+      {
+        "location": "body-form",
+        "value": "/",
+        "requests": 1
+      }
+    ]
+  },
+  "grid": [
+    {
+      "normal_weight": "sqrt",
+      "alpha": 1e-06,
+      "epoch": 3,
+      "B": {
+        "threshold": 0.9419,
+        "detection": 0.988,
+        "false_alarms": 0.0059,
+        "swap_false_alarms": 0.0061,
+        "roc_auc": 0.9987
+      },
+      "C": {
+        "threshold": 1.2955,
+        "detection": 0.9861,
+        "false_alarms": 0.0046,
+        "swap_false_alarms": 0.0047,
+        "roc_auc": 0.9987
+      },
+      "request_method_C": {
+        "threshold": 0.5238,
+        "detection": 0.9901,
+        "false_alarms": 0.0092,
+        "swap_false_alarms": 0.0091,
+        "roc_auc": 0.9987
+      }
+    }
+  ],
+  "seconds": 632
+}

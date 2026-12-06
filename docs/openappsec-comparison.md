@@ -1,10 +1,12 @@
 # open-appsec comparison (basic model)
 
 This note compares the open-appsec WAF (basic "Simple model", local, no cloud account) with our
-baseline v2 on samples of the six test sets, and then baseline v3 on the same saved replay
-([v3 section](#baseline-v3-against-open-appsec)). Date: 4 December 2026. The numbers come from
-`data/processed/model/openappsec-compare-v1/manifest.json` (v2) and
-`data/processed/model/openappsec-compare-v3/manifest.json` (v3).
+baseline v2 on samples of the six test sets, and then baselines v3 and v4 on the same saved
+replay ([v3 and v4 section](#baseline-v3-and-v4-against-open-appsec)). Date: 4 December 2026 (v4:
+6 December 2026). The numbers come from
+`data/processed/model/openappsec-compare-v1/manifest.json` (v2),
+`data/processed/model/openappsec-compare-v3/manifest.json` (v3) and
+`data/processed/model/openappsec-compare-v4/manifest.json` (v4).
 
 ## Summary
 
@@ -27,20 +29,20 @@ baseline v2 on samples of the six test sets, and then baseline v3 on the same sa
   log4shell in fixed headers (ATRDF), and the `Set-Cookie` request header of ATRDF (open-appsec
   false alarms).
 
-## baseline v3 against open-appsec
+## baseline v3 and v4 against open-appsec
 
 The same 55,000 sampled requests and the same open-appsec events; only our scores changed (no
-second WAF run). v3 uses option C as its main result and has the sensitive-path rule (see the
-[model results](model-results.md)). Detection / false alarms.
+second WAF run). v3 and v4 use option C as their main result and have the sensitive-path rule
+(see the [model results](model-results.md)). Detection / false alarms.
 
-| Test set | open-appsec High+ (default) | v2 B, validation threshold | v3 C, validation threshold | v3 C OR rule | Ours at open-appsec's High+ false alarms: v2 B → v3 C |
-|---|---|---|---|---|---|
-| ModSec-WP | 86.7% / 4.4% | 80.6% / 0.10% | 91.8% / 0.40% | 91.8% / 0.40% | 94.6% → 94.3% |
-| ECML/PKDD 2007 | 20.2% / 0.3% | 87.3% / 7.0% | 92.9% / 11.9% | 93.0% / 14.4% | 43.9% → 53.2% |
-| SR-BH 2020, X-WAD labels | 63.2% / 1.1% | 73.1% / 3.7% | 74.2% / 3.7% | 74.6% / 3.8% | 39.7% → 30.6% |
-| ATRDF | 63.9% / 12.7% | 26.1% / 0% | 30.5% / 0% | 30.5% / 0% | 42.5% → 54.3% |
-| CSIC 2010 | 20.8% / 2.6% | 19.3% / 0.02% | 19.6% / 0.02% | 25.0% / 0.02% | 22.6% → 22.6% |
-| ModSecurity logs (attacks only) | 87.4% | 14.4% | 28.8% | 92.4% | – |
+| Test set | open-appsec High+ (default) | v2 B, validation threshold | v3 C, validation threshold | v3 C OR rule | v4 C, validation threshold | v4 C OR rule | Ours at open-appsec's High+ false alarms: v2 B → v3 C → v4 C |
+|---|---|---|---|---|---|---|---|
+| ModSec-WP | 86.7% / 4.4% | 80.6% / 0.10% | 91.8% / 0.40% | 91.8% / 0.40% | 92.7% / 0.28% | 92.7% / 0.28% | 94.6% → 94.3% → 95.8% |
+| ECML/PKDD 2007 | 20.2% / 0.3% | 87.3% / 7.0% | 92.9% / 11.9% | 93.0% / 14.4% | 92.2% / 13.2% | 92.3% / 15.6% | 43.9% → 53.2% → 42.7% |
+| SR-BH 2020, X-WAD labels | 63.2% / 1.1% | 73.1% / 3.7% | 74.2% / 3.7% | 74.6% / 3.8% | 44.3% / 0.13% | 44.8% / 0.24% | 39.7% → 30.6% → 51.0% |
+| ATRDF | 63.9% / 12.7% | 26.1% / 0% | 30.5% / 0% | 30.5% / 0% | 32.0% / 0% | 32.0% / 0% | 42.5% → 54.3% → 49.2% |
+| CSIC 2010 | 20.8% / 2.6% | 19.3% / 0.02% | 19.6% / 0.02% | 25.0% / 0.02% | 19.6% / 0.10% | 25.0% / 0.10% | 22.6% → 22.6% → 21.8% |
+| ModSecurity logs (attacks only) | 87.4% | 14.4% | 28.8% | 92.4% | 32.8% | 92.8% | – |
 
 - **The ModSecurity logs:** with the rule, v3 finds more than open-appsec (92.4% against
   87.4%). File probes: 95.2% against 89.5%.
@@ -49,7 +51,8 @@ second WAF run). v3 uses option C as its main result and has the sensitive-path 
   86.7%) with fewer false alarms (0.40% against 4.4%). This result changes between training runs
   (see [model results](model-results.md#two-v3-runs)).
 - **ECML:** the gap grows (53.2% against 20.2% at the same false alarms), but v3 has 11.9% false
-  alarms at its validation threshold.
+  alarms at its validation threshold on this sample (11.8% on the whole ECML test set; 11.11% is
+  the mean of the 5 v3 seeds on the whole test set).
 - **SR-BH:** at the validation threshold v3 finds more (74.2% against 63.2%), but with more false
   alarms (3.7% against 1.1%). At open-appsec's false alarms, v3 is worse than v2 (30.6% against
   39.7%) and than open-appsec. Most v3 false alarms are the cookie value `http://www.example.com`.
@@ -58,12 +61,28 @@ second WAF run). v3 uses option C as its main result and has the sensitive-path 
 - **Either model:** with v3 (option B), either model finds 96.7% on ModSec-WP, 93.1% on ECML,
   79.8% on SR-BH (X-WAD) and 88.7% on the ModSecurity logs.
 
-To make the v3 results again (no WAF needed; the replay and the events stay in
+v4 (6 December 2026) is v3 with `http://` URLs, standard header values, and inert cmdi and
+log4shell samples in training (see [baseline v4](model-results.md#baseline-v4)). One model each
+(seed 2026); the [seed runs](model-results.md#baseline-v4) show how much one model can differ.
+
+- **v4, SR-BH:** fewer detections at the validation threshold (44.3% against 74.2% for v3), but
+  far fewer false alarms (0.13% against 3.7%; open-appsec 1.1%). At open-appsec's false alarms,
+  v4 finds 51.0% (v3 30.6%, open-appsec 63.2%). About half of the v3 detections there came from
+  the cookie value `http://www.example.com`, a normal value that many attack requests carry too.
+- **v4, ATRDF:** log4shell 36.1% (v3 2.7%, open-appsec 96.7%). cmdi 45.9% (v3 75.7%): this rate
+  depends on the training seed (see the model results). sqli 55.3% (v3 50.9%, open-appsec 100%).
+- **v4, ModSec-WP:** more found (92.7%) with fewer false alarms (0.28%) than v3 and open-appsec.
+- **v4, ECML:** at open-appsec's false alarms (0.3%), v4 finds 42.7% (v3 53.2%): the cmdi rows
+  cost ranking on ECML, as in the seed runs. Still more than open-appsec (20.2%).
+
+To make the v3 and v4 results again (no WAF needed; the replay and the events stay in
 `openappsec-compare-v1`):
 
 ```bash
 .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v3 \
   --results-name openappsec-compare-v3
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 \
+  --results-name openappsec-compare-v4
 ```
 
 ## Results

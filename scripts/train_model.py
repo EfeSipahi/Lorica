@@ -30,6 +30,8 @@ Settings of the versions:
                  --epochs 3 --pick last --type-cap 0 --feature-version 1 --no-base64
                  --threshold-method request
     baseline-v3: the defaults
+    baseline-v4: --version v4 (= --set training-set-v4 --name baseline-v4 --normal-weight sqrt
+                 --alpha 1e-6 --epochs 3 --pick last: the setting that the v3 grid chose, no grid)
 --normal-weight log gives a normal field the weight 1 + ln(copies), sqrt gives sqrt(copies).
 --min-chars N does not score (and does not train on) values with fewer than N characters after
 strip. --type-cap C: no attack type has more than C of the attack weight.
@@ -336,6 +338,14 @@ def choice_key(row):
     return (ok, same["detection"], same["roc_auc"])
 
 
+# Defaults per version; v3 (the grid) is the default of every option.
+VERSIONS = {
+    "v3": {},
+    "v4": {"set": "training-set-v4", "name": "baseline-v4", "normal_weight": ["sqrt"],
+           "alpha": [1e-6], "epochs": 3, "pick": "last"},
+}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--force", action="store_true", help="replace an existing output folder")
@@ -360,6 +370,9 @@ def main():
     ap.add_argument("--type-cap", type=float, default=0.25,
                     help="largest share of the attack weight per attack type (0: no cap)")
     ap.add_argument("--threshold-method", choices=["request", "distinct"], default="distinct")
+    ap.add_argument("--version", choices=sorted(VERSIONS), default="v3",
+                    help="defaults of a version (v4: training-set-v4 with the fixed v3 setting)")
+    ap.set_defaults(**VERSIONS[ap.parse_known_args()[0].version])
     args = ap.parse_args()
     train_path = mf.MODEL_DIR / args.set / "train-fields.jsonl.gz"
     val_path = mf.MODEL_DIR / args.set / "val-requests.jsonl.gz"
