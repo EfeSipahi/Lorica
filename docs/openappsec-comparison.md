@@ -148,6 +148,37 @@ the normal sample so that the model, or model OR both rules, has at most as many
   --deser-rule --results-name openappsec-compare-v5-rules
 ```
 
+### Final CNN with the rules
+
+On 7 December 2026, the final CNN `cnn-final-val30` (seed 2026 of `cnn-v5-val30`, chosen on
+validation; [model results](model-results.md#final-cnn-cnn-final-val30)) on the same sample, with
+the same rules (`openappsec-compare-cnn-final-rules`; `--cnn-run` reads the thresholds from its
+manifest and the scores from `cnn-final-val30-scores/`). Detection / false alarms in %. The last
+column is the detection at open-appsec's High+ false alarms (threshold set on the normal sample).
+
+| Test set | open-appsec High+ | v5 C | v5 C OR both rules | CNN C | CNN C OR deser rule | CNN C OR both rules | At open-appsec's FA: v5 C → CNN C; v5 OR both → CNN OR both |
+|---|---|---|---|---|---|---|---|
+| ModSec-WP | 86.7 / 4.4 | 93.1 / 0.5 | 93.1 / 0.5 | 88.0 / 3.4 | 88.0 / 3.4 | 88.0 / 3.4 | 95.0 → 97.2; 95.0 → 97.2 |
+| ECML/PKDD 2007 | 20.2 / 0.3 | 92.5 / 10.9 | 92.6 / 13.3 | 93.5 / 15.8 | 93.5 / 15.8 | 93.7 / 18.2 | 44.7 → 61.0; – → – |
+| SR-BH 2020, X-WAD labels | 63.2 / 1.1 | 44.5 / 0.2 | 44.9 / 0.3 | 59.9 / 0.7 | 59.9 / 0.7 | 60.4 / 0.8 | 56.2 → 65.9; 55.8 → 65.4 |
+| SR-BH 2020, original labels | 68.4 / 11.5 | 48.6 / 7.0 | 49.2 / 7.1 | 65.6 / 9.8 | 65.6 / 9.8 | 66.2 / 9.9 | 63.9 → 71.7; 64.4 → 72.2 |
+| ATRDF | 63.9 / 12.7 | 31.9 / 0.0 | 54.5 / 0.0 | 48.0 / 0.0 | 70.6 / 0.0 | 70.6 / 0.0 | 59.8 → 60.9; 82.4 → 81.5 |
+| CSIC 2010 | 20.8 / 2.6 | 19.8 / 0.1 | 25.1 / 0.1 | 18.5 / 0.1 | 18.5 / 0.1 | 23.8 / 0.1 | 22.9 → 28.3; 28.2 → 33.7 |
+| ModSecurity logs (attacks only) | 87.4 | 29.1 | 92.2 | 44.5 | 44.5 | 92.9 | – |
+
+- At its validation threshold the CNN finds more than v5 on ATRDF, SR-BH and the ModSecurity logs,
+  and less on ModSec-WP and CSIC; its ModSec-WP false alarms (3.4%) are near open-appsec's (4.4%).
+- At open-appsec's false alarms, the CNN ranks better than v5 on every set except ATRDF with both
+  rules (81.5% against 82.4%). On SR-BH X-WAD it is above open-appsec (65.4% against 63.2%).
+- ATRDF per type at the validation threshold (CNN; open-appsec High+): cmdi 100% (100%), sqli
+  80.6% (100%), log4shell 65.5% (96.7%), xss 49.5% (60.3%), the cookie attacks "other" 0.1% → 99.8% with
+  the deser rule (16.9%), crlf 0% (16.2%).
+
+```bash
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --cnn-run cnn-final-val30 \
+  --deser-rule --results-name openappsec-compare-cnn-final-rules
+```
+
 ## Results
 
 Each cell gives detection / false alarms, per request, for the delivered requests. "Medium+"

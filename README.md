@@ -20,11 +20,12 @@ is now the main linear model: `baseline-v5` (seed 2026 of the 5 v5 seeds), evalu
 test sets, with the deserialization and path rules and on the open-appsec sample. The value kinds
 came from test-set error analysis, so the test-set gains are optimistic.
 With a bigger validation set (`training-set-v5-val30`: 203 instead of 80 validation sites, the
-same injected test), the character CNN has about the same injected-test results as the linear model
-on the same split (99.18% / 0.51% against 99.16% / 0.43%), so by the rule set before the runs the
-CNN (trained on the new split, with the deserialization and path rules) is now the recommended main
-model. It is not stable over seeds, and a final single CNN model is not made yet
-([bigger validation set](docs/model-results.md#bigger-validation-set)).
+same injected test), the 5 seeds of the character CNN have about the same injected-test results as
+the linear model on the same split (99.18% / 0.51% against 99.16% / 0.43%). The one final CNN,
+chosen on validation (`cnn-final-val30`, seed 2026), has 1.53% injected-test false alarms, so
+**the main system stays linear v5 + deserialization rule + path rule**; the final CNN is an
+evaluated second model: more found on ATRDF and SR-BH, fewer on ModSec-WP and CSIC, more ModSec-WP
+and ECML false alarms ([final CNN](docs/model-results.md#final-cnn-cnn-final-val30)).
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
@@ -173,7 +174,15 @@ Bigger validation set (the full list and the order are in
 ```
 
 Run each long step alone with the 8 GB limit (a CNN run beside a training-set build used too
-much memory).
+much memory). The final CNN (seed chosen on validation), its rules and the open-appsec sample:
+
+```bash
+.venv/bin/python -I scripts/cnn_final.py --run cnn-v5-val30 --linear seeds-v5-val30 \
+  --name cnn-final-val30
+.venv/bin/python -I scripts/cnn_rules.py --run cnn-final-val30
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --cnn-run cnn-final-val30 \
+  --deser-rule --results-name openappsec-compare-cnn-final-rules
+```
 
 The final model v5 ([baseline-v5](docs/model-plan.md#baseline-v5); training needs 1 worker under
 a 5 GB memory limit):

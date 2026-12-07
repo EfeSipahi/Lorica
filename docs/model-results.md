@@ -1799,7 +1799,9 @@ alarms (step 1a). With the bigger validation set (203 sites instead of 80), the 
 same injected-test false alarms as the linear model on the same split (0.51 against 0.43, not
 clear) and the same detection, so by the rule set before the runs the CNN becomes the recommended
 main model ([decision](#decision)). It is not stable over seeds, and on the test sets it trades
-detection on ECML and CSIC for detection on ATRDF and SR-BH.
+detection on ECML and CSIC for detection on ATRDF and SR-BH. The one final CNN, chosen on
+validation, fails the injected-test guard, so linear v5 + rules stays the main system
+([final CNN](#final-cnn-cnn-final-val30)).
 
 ### Step 1a: false alarms per site (current split, no training)
 
@@ -1957,7 +1959,8 @@ injected-test false alarms. The six test sets are for information.
 
 So, by the rule, the CNN setting (`cnn-v5` settings, trained on `training-set-v5-val30`, threshold
 from its validation) is now the recommended main model, with the deserialization and path rules
-beside it. Points to read with it (test sets, for information only):
+beside it. (Later step: the one final CNN, chosen on validation, fails the injected-test guard, so
+linear v5 + rules stays the main system; see [final CNN](#final-cnn-cnn-final-val30).) Points to read with it (test sets, for information only):
 
 - It is not stable over seeds: seed 2026 has 1.53% injected-test false alarms, and three seeds have
   3.3–3.5% on ModSec-WP (linear 0.5–0.8%).
@@ -1984,6 +1987,135 @@ The first CNN run was stopped after 2 of 5 seeds because it ran beside a check b
 and 5 GB) and the machine was low on memory; it was run again alone with `--force`. The CNN cache
 `cnn-cache-v1-training-set-v5-val30/` (221 MB) and the score files `cnn-v5-val30-scores/` (92 MB)
 are kept (not in git).
+
+## Final CNN (`cnn-final-val30`)
+
+On 7 December 2026. One CNN model from the 5 seeds of `cnn-v5-val30`, chosen on validation only,
+with its rules and the open-appsec sample. The rules for the seed and for the main system were set
+before the choice.
+
+### Why seed 2026 has a threshold of 0.36
+
+Validation only (the 38,000 normal requests of `training-set-v5-val30`):
+
+- **No bug.** The threshold in the manifest is the one recomputed from `model-2026.pt` (0.3624);
+  the epoch table of the run has the same value; all five models give logits on the same scale
+  (field logits from about −39 to +34); the model files are those of the second run (times and
+  sha256 in the manifest). Nothing was changed or scored again.
+- **The threshold level moves between epochs** of the same seed: seed 2026 7.79, 5.01, 0.35, 0.36,
+  1.70; seed 2028 2.58, 2.77, 4.75, 2.66, 1.83. The CNN logits are not calibrated.
+- **1% of the distinct values is few values.** The 38,000 normal requests have only 3,269–4,817
+  distinct top values, so the threshold is the 33rd–49th highest value. In seeds 2027, 2029 and
+  2030 this part is filled by the image-server values of one site (query values such as
+  `is{$b$6/optimized/360546_fpx.tif}`; each image number is its own distinct value) at logits
+  5.7–6.7, so these values set the threshold (5.7–6.1). Seed 2026 scores them lower, and its 1%
+  line falls among short comparison values (`<=462`, `>=22---<=250`) at 0.36. Seed 2028 (4.75) has
+  other values there (`50%-74%||75%-99%`, ad and XML values).
+- Score distributions (logits): the 99th percentile of the distinct normal values is 0.31 for seed
+  2026 and 4.72–6.07 for the others; the 1st percentile of the attack requests is 6.48 (others
+  4.68–9.88). So seed 2026 is not less sure about attacks; its threshold is lower because no block
+  of near-copies sits at its 1% line. The top-1% values of the seeds overlap little (Jaccard
+  0.01–0.29).
+- **Consequence:** the distinct method counts each value once, but many near-copies of one site
+  (values that differ only in digits) can still set the threshold. The higher thresholds of three
+  seeds, and so part of their low injected-test false alarms, come from one validation site. A
+  distinct key with digits as `0` would be a new threshold rule and must be tested on validation;
+  it is not done here.
+
+### The seed choice (validation only)
+
+Rule: the highest validation detection (option C, distinct) at the seed's own threshold; seeds
+within 0.05 points tie, then the lower validation false alarms, then the threshold closest to the
+median threshold (5.70).
+
+| Seed | Validation detection | Validation false alarms | Threshold |
+|---|---|---|---|
+| **2026** | **99.65** | 0.31 | 0.36 |
+| 2027 | 98.55 | 0.12 | 6.08 |
+| 2028 | 99.33 | 0.22 | 4.75 |
+| 2029 | 99.52 | 0.19 | 5.93 |
+| 2030 | 98.92 | 0.16 | 5.70 |
+
+Seed 2026 is 0.13 points ahead of seed 2029, so there is no tie: **seed 2026** is the final CNN.
+`cnn_final.py` copies its weights, epoch table and score files into `cnn-final-val30/` (the format
+of `cnn_train.py`, one seed; no training, no new scoring) and records the seed table. The rule
+takes the seed with the lowest threshold, which is the seed with the most injected-test false
+alarms in step 2.
+
+### Results (option C, distinct, validation threshold)
+
+Final CNN against the linear model of the same split and the same seed (`seeds-v5-val30`, seed
+2026). Detection / false alarms in %:
+
+| Set | Linear, seed 2026 | Final CNN | CNN AUC (linear) | CNN det. at 1% on the set (linear) |
+|---|---|---|---|---|
+| Validation | 98.99 / 1.00 | 99.65 / 0.31 | 0.9995 (0.9992) | – |
+| Injected test | 99.27 / 0.49 | 99.68 / **1.53** | 0.9995 (0.9993) | – |
+| CSIC 2010 | 19.62 / 0.06 | 18.52 / 0.05 | 0.7075 (0.7213) | 24.54 (19.99) |
+| SR-BH 2020, X-WAD labels | 45.57 / 0.41 | 58.68 / 0.72 | 0.9171 (0.9394) | 63.88 (54.35) |
+| SR-BH 2020, original labels | 50.26 / 7.83 | 65.40 / 9.73 | 0.8619 (0.8706) | 6.19 (10.87) |
+| ECML/PKDD 2007 | 93.61 / 12.65 | 93.18 / 15.28 | 0.9630 (0.9668) | 72.37 (63.07) |
+| ModSec-WP | 93.66 / 0.56 | 87.65 / 3.48 | 0.9785 (0.9864) | 83.59 (94.30) |
+| ATRDF 2023 | 40.48 / 0.08 | 52.81 / 0.00 | 0.8118 (0.8381) | 60.02 (41.57) |
+| ModSecurity logs (detection) | 31.63 | 45.61 | – | – |
+
+- Per type, linear → CNN: ATRDF cmdi 46.9 → 100, log4shell 34.5 → 62.2, sqli 63.3 → 82.4; SR-BH
+  X-WAD sqli 61.3 → 82.7, cmdi 80.1 → 94.5; ECML ldapi 96.3 → 80.3; ModSec-WP "other" (the
+  XML-RPC login attempts) 99.1 → 18.9, sqli 96.2 → 99.0.
+- With its low threshold, seed 2026 keeps the ECML detection (unlike the 5-seed mean of step 2),
+  but it has more false alarms on ECML, ModSec-WP and the injected test.
+
+### Rules beside the final CNN
+
+`cnn_rules.py --run cnn-final-val30` (`cnn-final-val30-deser-rule`; the injected test from
+`v5-cnn-combo-val30`, seed 2026). Detection / false alarms in %:
+
+| Set | Rule alone | Final CNN | CNN OR deser rule | CNN OR deser OR path rule | Linear seed 2026 OR deser OR path rule |
+|---|---|---|---|---|---|
+| Injected test | 1.35 / 1.27 | 99.68 / 1.53 | – | 99.68 / 1.60 | 99.27 / 1.75 |
+| CSIC 2010 | 0 / 0 | 18.52 / 0.05 | 18.52 / 0.05 | 23.47 / 0.05 | 24.58 / 0.06 |
+| SR-BH 2020, X-WAD labels | 0 / 0 | 58.68 / 0.72 | 58.68 / 0.72 | 59.19 / 0.80 | 46.09 / 0.49 |
+| ECML/PKDD 2007 | 0 / 0 | 93.18 / 15.28 | 93.18 / 15.28 | 93.36 / 17.49 | 93.77 / 14.89 |
+| ModSec-WP | 0 / 0 | 87.65 / 3.48 | 87.65 / 3.48 | 87.65 / 3.50 | 93.66 / 0.57 |
+| ATRDF | 20.68 / 0 | 52.81 / 0.00 | **73.50 / 0.00** | 73.50 / 0.00 | 61.16 / 0.08 |
+| ModSecurity logs (attacks only) | 0.03 | 45.61 | 45.62 | 92.24 | 91.36 |
+
+ATRDF per type, CNN → CNN OR deser rule: "other" (the pickle cookies, 13,954) 0.16% → 99.92%;
+cmdi 100%, path traversal 100%, sqli 82.4%, log4shell 62.2%, xss 50.2%, crlf 0.35% (the rule adds
+nothing there). On the injected test, most deser-rule alarms are also CNN alarms, so the rules add
+only 0.07 points to the CNN (1.53 → 1.60) and 1.26 points to the linear model.
+
+### Against open-appsec (sample)
+
+`compare_openappsec.py --analyze-only --cnn-run cnn-final-val30 --deser-rule`
+(`openappsec-compare-cnn-final-rules`), on the same 55,000 sampled requests. The table is in the
+[open-appsec comparison](openappsec-comparison.md#final-cnn-with-the-rules). At open-appsec's High+
+false alarms, the CNN OR both rules finds 81.5% of ATRDF (v5 OR both rules 82.4%, open-appsec
+63.9%), 97.2% of ModSec-WP (95.0%; 86.7%) and 65.4% of SR-BH X-WAD (55.8%; 63.2%).
+
+### Decision: the main system
+
+The rule, set before the choice: the recommended main system becomes "final CNN + deser rule +
+path rule" only if step 1 finds no defect, AND the final CNN's injected-test false alarms are not
+clearly higher than the new-split linear model's (step 2: 0.43%, seeds 0.27–0.51, spread 0.24),
+AND its injected-test detection is not lower (99.16%).
+
+- Step 1: no defect (above).
+- Detection: 99.68%, not lower. Passes.
+- False alarms: **1.53%**, above all five linear seeds, and 1.10 points above their mean (more
+  than the spread). **Clearly higher: fails.**
+
+So **linear v5 + deser rule + path rule (`baseline-v5`) stays the main system.** The final CNN is
+an evaluated second model. Its trade-offs, against the linear model of the same seed: much more on
+ATRDF (52.8% against 40.5%; with the rules 73.5% against 61.2%), SR-BH (X-WAD 58.7% against 45.6%)
+and the ModSecurity logs (45.6% against 31.6%); less on CSIC (18.5% against 19.6%) and ModSec-WP
+(87.7% against 93.7%, with 3.48% false alarms against 0.56%); more ECML false alarms (15.3% against
+12.6%). With both rules, the injected-test false alarms of the two systems are close (1.60%
+against 1.75% for the same seed), because the deserialization rule gives most of them; the rule
+above compares the models alone, as in step 2.
+
+Time and memory (each job alone, limit 8 GB): validation analysis 111 s (3.8 GB), `cnn_final.py` a
+few seconds, `cnn_rules.py` 118 s (1.7 GB), open-appsec sample 88 s (0.2 GB).
 
 ## v3 findings
 

@@ -612,8 +612,26 @@ its injected-test false alarms. Two steps:
 ```
 
 Status (7 December 2026): done. Run each long step alone (limit 8 GB): the first CNN run beside
-a training-set build was stopped for low memory. Decision: the CNN passes the rule and is the
-recommended main model. The results are in
+a training-set build was stopped for low memory. Decision: the 5 CNN seeds pass the rule.
+
+**Final CNN.** `cnn_final.py` chooses one seed on validation only (the highest validation
+detection, option C, distinct; seeds within 0.05 points tie, then the lower validation false
+alarms, then the threshold closest to the median) and copies its files to `cnn-final-val30/` (the
+format of `cnn_train.py`, one seed). Rule for the main system, set before the choice: "final CNN +
+deser rule + path rule" only if the threshold check finds no defect, its injected-test false
+alarms are not clearly higher than the new-split linear model (0.43%, spread 0.24) and its
+injected-test detection is not lower. Result: seed 2026, 1.53% false alarms, so linear v5 + rules
+stays the main system.
+
+```bash
+.venv/bin/python -I scripts/cnn_final.py --run cnn-v5-val30 --linear seeds-v5-val30 \
+  --name cnn-final-val30
+.venv/bin/python -I scripts/cnn_rules.py --run cnn-final-val30                      # 2 minutes
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --cnn-run cnn-final-val30 \
+  --deser-rule --results-name openappsec-compare-cnn-final-rules                   # 1.5 minutes
+```
+
+The results are in
 [model results](model-results.md#bigger-validation-set).
 
 ## Steps

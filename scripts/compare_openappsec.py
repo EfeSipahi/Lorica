@@ -45,6 +45,13 @@ option, the results are as before.
     .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 \
         --deser-rule --results-name openappsec-compare-v4-rules
 
+With --cnn-run, "ours" is a CNN run of one seed (for example cnn-final-val30 of cnn_final.py):
+the thresholds come from its manifest (validation, the main method, options B and C) and the
+scores from <run>-scores/seed-<seed>/eval/ (the format of evaluate_model.py). Without the option,
+the results are as before.
+    .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --cnn-run cnn-final-val30 \
+        --deser-rule --results-name openappsec-compare-cnn-final-rules
+
 The agent rotates its log files about once a minute (.logN.0.gz, .logN.1.gz, ...) and keeps only
 a few parts. The script reads all parts, and records whether they still reach back to the start
 of the replay ("logs_cover_replay"). If they do not, events were lost: copy the log files during
@@ -519,6 +526,19 @@ def evaluate_all(replay, events, scores, thresholds):
     return results
 
 
+def cnn_thresholds(run: str):
+    """(manifest path, score folder, thresholds per option, name) of a CNN run with one seed."""
+    path = mf.MODEL_DIR / run / "manifest.json"
+    man = json.loads(path.read_text(encoding="utf-8"))
+    if len(man["seeds"]) != 1:
+        sys.exit(f"{run}: --cnn-run needs a run with one seed (cnn_final.py)")
+    seed = man["seeds"][0]
+    method = man["results"]["main_method"]
+    row = next(r for r in man["results"]["validation"] if r["seed"] == seed)
+    return (path, f"{run}-scores/seed-{seed}",
+            {o: float(row["thresholds"][method][o]) for o in OUR_OPTIONS}, f"{run} (seed {seed})")
+
+
 def load_scores(model, source, wanted):
     path = mf.MODEL_DIR / model / "eval" / f"scores-{source}.jsonl.gz"
     out = {}
@@ -634,7 +654,11 @@ def main():
                     help="folder with the agent log files")
     ap.add_argument("--deser-rule", action="store_true",
                     help="also report option C OR the deserialization rule (deser_rules.py)")
+    ap.add_argument("--cnn-run", default=None,
+                    help="with --analyze-only: a CNN run with one seed (cnn_final.py) as ours")
     args = ap.parse_args()
+    if args.cnn_run and not args.analyze_only:
+        sys.exit("--cnn-run needs --analyze-only")
 
     out_dir = mf.MODEL_DIR / args.name
     if args.results_name and not args.analyze_only:
@@ -679,15 +703,20 @@ def main():
             "same_level": rate([a == b for a, b in zip(first, second)]),
             "logged_first": sum(a > 0 for a in first), "logged_second": sum(b > 0 for b in second)})
 
-    bundle = joblib.load(mf.MODEL_DIR / args.model / "model.joblib")
-    thresholds = {o: float(bundle["thresholds"][o]) for o in OUR_OPTIONS}
+    if args.cnn_run:
+        model_file, score_dir, thresholds, model_name = cnn_thresholds(args.cnn_run)
+    else:
+        model_file = mf.MODEL_DIR / args.model / "model.joblib"
+        bundle = joblib.load(model_file)
+        thresholds = {o: float(bundle["thresholds"][o]) for o in OUR_OPTIONS}
+        score_dir, model_name = args.model, args.model
     scores, score_paths = {}, []
     for source in TEST_SOURCES:
         wanted = {r["sample_id"] for r in requests if r["source"] == source}
-        got, path = load_scores(args.model, source, wanted)
+        got, path = load_scores(score_dir, source, wanted)
         missing = wanted - set(got)
         if missing:
-            sys.exit(f"{len(missing)} sampled {source} requests have no {args.model} score")
+            sys.exit(f"{len(missing)} sampled {source} requests have no {model_name} score")
         scores.update(got)
         score_paths.append(path)
     if args.deser_rule:
@@ -729,7 +758,7 @@ def main():
     if args.results_name:
         inputs += [inputs_dir / "replay.jsonl.gz", inputs_dir / "events.jsonl.gz",
                    inputs_dir / "openappsec-info.json"]
-    inputs += score_paths + [mf.MODEL_DIR / args.model / "model.joblib",
+    inputs += score_paths + [model_file,
                              OAS_DIR / "docker-compose.yaml",
                              OAS_DIR / "appsec-localconfig" / "local_policy.yaml",
                              OAS_DIR / "nginx-config" / "default.conf",
@@ -744,7 +773,7 @@ def main():
                "open-appsec: a request is flagged at a level when it has a Web Request event "
                "with eventConfidence at that level or higher. Prevent mode with "
                "minimumConfidence 'high' (the default) blocks High and Very High.",
-               f"Ours: request score = highest field score of {args.model}; alarm = score > "
+               f"Ours: request score = highest field score of {model_name}; alarm = score > "
                "threshold. 'detection_at_openappsec_false_alarms' sets our threshold on the "
                "normal sample so that we have at most as many false alarms as open-appsec.",
                "open-appsec ran in detect-learn mode: its online learning saw the test traffic."],

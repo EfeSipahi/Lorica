@@ -665,12 +665,16 @@ that gives each validation site the same weight did not help. So a new split mov
 the training sites to validation (203 validation sites; the injected test and the attack-value
 split stay the same), and both models are trained again with 5 seeds. With thresholds from this
 validation, the CNN has about the same injected-test results as the linear model on the same split
-(detection 99.18% against 99.16%, false alarms 0.51% against 0.43%; neither is clear). By the rule
-set before the runs, the CNN is now the recommended main model, with the two rules beside it. It
-finds much more on ATRDF (39.8% → 53.8%) and SR-BH X-WAD (48.0% → 55.8%) but less on ECML (92.4% →
-84.7%, with false alarms 13.2% → 7.4%) and CSIC, and it is not stable over seeds (one seed has
-1.53% injected-test false alarms; three seeds have 3.3–3.5% on ModSec-WP). A final single CNN
-model is not made yet.
+(detection 99.18% against 99.16%, false alarms 0.51% against 0.43%; neither is clear), so the CNN
+passed that rule. It finds much more on ATRDF (39.8% → 53.8%) and SR-BH X-WAD (48.0% → 55.8%) but
+less on ECML (92.4% → 84.7%, with false alarms 13.2% → 7.4%) and CSIC, and it is not stable over
+seeds. One final CNN was then chosen on validation only (the highest validation detection): seed
+2026. Its low threshold is not a bug: in three other seeds, many near-copies of one validation
+site (image-server values that differ only in digits) set the threshold, which shows a limit of the
+"distinct" threshold. The final CNN has 1.53% injected-test false alarms, clearly more than the
+linear model on the same split, so by the rule set before the choice the main system stays linear
+v5 with the two rules. The final CNN is a second model: with the deserialization rule it finds
+73.5% of ATRDF (v5 with the rules 59.6%), but it has 3.5% false alarms on ModSec-WP.
 
 ## 8. Discussion
 
@@ -756,9 +760,9 @@ Future work:
    finds clearly more on ATRDF (38.9% → 56.4%) and SR-BH X-WAD (44.9% → 59.2%), but each
    seed marks some frequent unseen normal values as attacks, so its test-set false alarms
    rise (ModSec-WP 0.5% → 19.3%). With the B5 normal values (Section 7.9) these false
-   alarms are low in every seed. With a bigger validation set (Section 7.10) it passes the
-   injected-test rule and is the recommended main model; the next step is one final CNN
-   model, chosen on validation, and a more stable training (the seeds still differ).
+   alarms are low in every seed. With a bigger validation set (Section 7.10) the 5 seeds pass
+   the injected-test rule, but the final CNN chosen on validation does not. Next: a threshold
+   that near-copies of one site cannot set, and a more stable training (the seeds differ).
 5. **Better data:** more varied normal header values in validation, normal profiles per parameter
    (CSIC), parameter names as inputs (NoSQL `$ne`), and real traffic from Biblio-US17.
 6. **Combine with a rule WAF:** open-appsec and Lorica find different attacks; an alarm when either

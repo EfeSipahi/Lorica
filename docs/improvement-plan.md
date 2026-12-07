@@ -398,6 +398,16 @@ model (with the deserialization and path rules). It is not stable over seeds (on
 injected-test false alarms), and on the test sets it finds more on ATRDF and SR-BH and less on
 ECML and CSIC. Details: [bigger validation set](model-results.md#bigger-validation-set).
 
+### Final CNN: done (7 December 2026)
+
+Seed 2026 of `cnn-v5-val30` has a low threshold (0.36) because no block of near-copies sits at its
+1% line; in three other seeds one validation site's image-server values set the threshold near 6.
+No bug. By the validation rule, seed 2026 is the final CNN (`cnn-final-val30`). Its injected-test
+false alarms are 1.53% (new-split linear 0.27–0.51%), clearly higher, so **linear v5 + rules stays
+the main system**; the CNN is an evaluated second model (ATRDF 52.8%, 73.5% with the deser rule;
+SR-BH X-WAD 58.7%; ModSec-WP false alarms 3.5%). Details:
+[final CNN](model-results.md#final-cnn-cnn-final-val30).
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
@@ -443,6 +453,8 @@ ECML and CSIC. Details: [bigger validation set](model-results.md#bigger-validati
     check of its injected-test false alarms; an allow-list per site for real serialized
     objects.
 11. A bigger validation set (`training-set-v5-val30`) and the CNN with its thresholds. Done:
-    the CNN passes the injected-test rule and is the recommended main model.
-12. Next: one final CNN model (a seed chosen on validation) with its full evaluation, the rules
-    and the open-appsec sample; a more stable CNN training (the seeds differ).
+    the 5 CNN seeds pass the injected-test rule.
+12. One final CNN (seed 2026, chosen on validation) with its evaluation, the rules and the
+    open-appsec sample. Done: it fails the injected-test guard; linear v5 + rules stays main.
+13. Next: a threshold rule that near-copies of one site cannot set (for example digits as `0` in
+    the distinct key), tested on validation; a more stable CNN training (the seeds differ).

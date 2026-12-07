@@ -6,10 +6,12 @@ evaluation?
 
 ## Short answer
 
-**Update (7 December 2026):** with a bigger validation set (203 sites), the CNN passes the
-injected-test rule against the linear model on the same split and is now the recommended main
-model; see [bigger validation set](#bigger-validation-set-the-cnn-with-the-new-thresholds). The
-answer below is the first result (cnn-v1 against v4).
+**Update (7 December 2026):** with a bigger validation set (203 sites), the 5 CNN seeds pass the
+injected-test rule against the linear model on the same split
+([bigger validation set](#bigger-validation-set-the-cnn-with-the-new-thresholds)). But the one
+final CNN, chosen on validation (seed 2026), has 1.53% injected-test false alarms, so linear v5 +
+rules stays the main system ([final CNN](#final-cnn-cnn-final-val30)). The answer below is the
+first result (cnn-v1 against v4).
 
 **Mixed.** In the mean of 3 seeds (2026–2028, paired with `seeds-v4`), the CNN finds more
 attacks on validation (+0.76 points, clear), the injected test (+0.39, clear), ModSec-WP (+2.6,
@@ -542,10 +544,33 @@ On 7 December 2026 ([model results](model-results.md#bigger-validation-set)).
   detection not clearly lower than the new-split linear model): the CNN and v5 + CNN AND pass,
   mean prob. fails (false alarms +0.33, clear). The order of `combine_scores.py` (validation
   detection first) chooses the CNN. So the CNN setting, trained on the new split, is now the
-  recommended main model, with the deserialization and path rules. It is not stable over seeds,
-  and a final single CNN model is not made yet.
+  recommended main model, with the deserialization and path rules. It is not stable over seeds.
+  The final single CNN (below) fails the guard.
 
 Commands: [model plan](model-plan.md#bigger-validation-set).
+
+### Final CNN (`cnn-final-val30`)
+
+On 7 December 2026 ([model results](model-results.md#final-cnn-cnn-final-val30)).
+
+- **Seed 2026 threshold (0.36, others 4.7–6.1): no bug.** The stored and recomputed thresholds
+  are the same, and the logits have the same scale in all seeds. The validation normal requests
+  have only 3,269–4,817 distinct top values, so 1% is 32–48 values. In three seeds the
+  image-server values of one site (`is{$b$…/optimized/…_fpx.tif}`) fill this part and set the
+  threshold near 6; seed 2026 scores them lower, so its line falls at 0.36. The level also moves
+  between epochs of one seed (seed 2026: 7.79 to 0.35).
+- **Seed choice** (validation only; highest validation detection, ties within 0.05 points by
+  false alarms, then by the threshold closest to the median): seed 2026 (99.65%; next 2029,
+  99.52%). `cnn_final.py` copies its files to `cnn-final-val30/`.
+- **Results** (detection / false alarms, %; linear = `seeds-v5-val30` seed 2026): injected test
+  99.68 / 1.53 (linear 99.27 / 0.49); ATRDF 52.81 / 0.00 (40.48 / 0.08), with the deser rule 73.50;
+  SR-BH X-WAD 58.68 / 0.72 (45.57 / 0.41); ECML 93.18 / 15.28 (93.61 / 12.65); ModSec-WP 87.65 /
+  3.48 (93.66 / 0.56); CSIC 18.52 / 0.05 (19.62 / 0.06). On the open-appsec sample, at
+  open-appsec's false alarms, CNN OR both rules: ATRDF 81.5% (v5 82.4%), ModSec-WP 97.2% (95.0%),
+  SR-BH X-WAD 65.4% (55.8%).
+- **Decision** (rule set before the choice): the injected-test false alarms (1.53%) are clearly
+  higher than the new-split linear model (0.27–0.51%), so the CNN does not become the main
+  system. It stays an evaluated second model.
 
 ## Problems
 
