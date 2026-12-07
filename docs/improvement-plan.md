@@ -384,16 +384,19 @@ at open-appsec's false alarms, v5 OR both rules finds 82.4% of ATRDF (v4 70.5%, 
 Its validation false alarms are 1.51% (one cookie value gives 1.0 point; the seed range of v5 is
 0.38–1.67%). Details: [baseline v5](model-results.md#baseline-v5).
 
-### Bigger validation set: in progress (7 December 2026)
+### Bigger validation set: done (7 December 2026)
 
-Step 1a: per-site false alarms of v5 and `cnn-v5` (5 seeds each). A site-balanced threshold does
-not fix the CNN injected-test false alarms (1.02 → 1.08; v5 0.28). Step 1b: `training-set-v5-val30`
-(sites 59/29/12: 203 validation sites instead of 80; the injected test is the same file) and
-`seeds-v5-val30`: against `seeds-v5`, no clear effect on the injected test (false alarms 0.28 →
-0.43, 4 of 5 seeds; detection 99.06 → 99.16), ATRDF false alarms clearly higher (0.04 → 0.81).
-The CNN run on the new split was stopped after 2 of 5 seeds (low memory), so the comparisons
-with the CNN and the decision are open. Linear v5 (+ rules) stays the main model. Details:
-[bigger validation set](model-results.md#bigger-validation-set).
+Step 1a: per-site false alarms of v5 and `cnn-v5` (5 seeds each); a site-balanced threshold does
+not fix the CNN injected-test false alarms (1.02 → 1.08; v5 0.28). Step 1b:
+`training-set-v5-val30` (sites 59/29/12: 203 validation sites instead of 80; the injected test is
+the same file). The linear model on it (`seeds-v5-val30`) has no clear change on the injected
+test against `seeds-v5` (0.28 → 0.43 false alarms, 4 of 5 seeds). Step 2, both models on the new
+split with thresholds from its validation: the CNN 99.18 / 0.51 against the linear model 99.16 /
+0.43 (no clear effect); v5 + CNN mean prob. has clearly more injected-test false alarms (0.76),
+AND clearly fewer (0.08). By the rule set before the runs, the CNN is now the recommended main
+model (with the deserialization and path rules). It is not stable over seeds (one seed 1.53%
+injected-test false alarms), and on the test sets it finds more on ATRDF and SR-BH and less on
+ECML and CSIC. Details: [bigger validation set](model-results.md#bigger-validation-set).
 
 ## Fewer false alarms
 
@@ -439,5 +442,7 @@ with the CNN and the decision are open. Linear v5 (+ rules) stays the main model
 10. Next: the other ECML false-alarm fixes (tested on validation); the CNN with 5 seeds and a
     check of its injected-test false alarms; an allow-list per site for real serialized
     objects.
-11. A bigger validation set (`training-set-v5-val30`) and the CNN with its thresholds. Step 1a,
-    the split and the linear seed runs done; the CNN seeds and the decision are open.
+11. A bigger validation set (`training-set-v5-val30`) and the CNN with its thresholds. Done:
+    the CNN passes the injected-test rule and is the recommended main model.
+12. Next: one final CNN model (a seed chosen on validation) with its full evaluation, the rules
+    and the open-appsec sample; a more stable CNN training (the seeds differ).

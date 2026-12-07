@@ -1794,11 +1794,12 @@ v5 (linear), but it has clearly more false alarms on the injected test (0.28 →
 test sets, while its validation false alarms are 0.36%. Validation has only 80 sites (10%).
 Commands and rules: [model plan](model-plan.md#bigger-validation-set).
 
-**Status: not finished.** Step 1a, the new split and the linear seed runs are done. The CNN run on
-the new split (`cnn-v5-val30`) was stopped after 2 of 5 seeds: it ran at the same time as a check
-build of `training-set-v5`, the machine was low on memory, and both jobs were stopped. So
-comparisons (ii) and (iii) and the decision are not made yet; linear v5 (+ rules) stays the main
-model.
+**Short answer.** A site-balanced threshold on the old validation does not fix the CNN false
+alarms (step 1a). With the bigger validation set (203 sites instead of 80), the CNN has about the
+same injected-test false alarms as the linear model on the same split (0.51 against 0.43, not
+clear) and the same detection, so by the rule set before the runs the CNN becomes the recommended
+main model ([decision](#decision)). It is not stable over seeds, and on the test sets it trades
+detection on ECML and CSIC for detection on ATRDF and SR-BH.
 
 ### Step 1a: false alarms per site (current split, no training)
 
@@ -1847,6 +1848,9 @@ new manifest); the attack rows are the same number (188,966); the B5 rows are in
   same share of each site (13.6%). All 203 sites are in the normal sample (17–1,074 normal
   requests per site, median 169).
 - The B4 and B5 check sets (705 and 6,716 requests) now use the new validation sites.
+- The default build does not change: `build_training_set.py --version v5` made again gives the
+  same content sha256 for all five files of `training-set-v5` (9.3 minutes, 6.6 GB; the check
+  folder was deleted).
 - Time and memory: build 10 minutes (6.4 GB with the file cache); feature cache 3.6 minutes (3.23
   GB on disk; deleted after the run); 5 linear seeds with scoring 21 minutes with 1 worker (limit
   4.5 GB: 4.3 GB and 0.3 GB of swap), at the same time as the CNN run.
@@ -1875,21 +1879,111 @@ are on different validation sets. Means (lowest–highest) in %, option C, disti
   set). All other test-set effects are not measurable (most have 4 of 5 seeds higher in
   detection and in false alarms).
 
-### Not done yet: (ii), (iii) and the decision
+### (ii) CNN against the linear model, both on the new split
 
-`cnn-v5-val30` (the `cnn-v5` settings, seeds 2026–2030) was stopped in seed 2028. The chosen
-epochs of the two finished seeds were 4 and 5. The partial folder `cnn-v5-val30/` has their
-models; a new run needs `--force`. The CNN cache `cnn-cache-v1-training-set-v5-val30/` (221 MB) is
-kept. The rest of step 2 needs the 5 CNN seeds:
+`cnn-v5-val30` (the `cnn-v5` settings on `training-set-v5-val30`, seeds 2026–2030; chosen epochs
+4, 3, 3, 4, 3) against `seeds-v5-val30`, paired by seed (`val30-cnn-vs-linear`,
+`cnn_compare.py --rule one-against`). Both models take their thresholds from the new validation
+(method distinct). Means in %, option C. **Bold**: clear (at least 4 of 5 seeds have the sign of
+the mean, and the mean is larger than the spread of the 5 linear seeds):
 
-- (ii) CNN against the linear model on the new split (`cnn_compare.py --rule one-against`);
-- (iii) v5 + CNN (mean prob. and AND) against the linear model (`combine_scores.py --rule
-  one-against --guard injected --candidates cnn mean_prob and`), with the deserialization and
-  path rules;
-- the decision by the rule set before the runs ([model plan](model-plan.md#bigger-validation-set)).
+| Set | Detection linear → CNN | Effect | False alarms linear → CNN | Effect |
+|---|---|---|---|---|
+| Validation | 98.90 → 99.19 | +0.30 (4/5) | 1.27 → 0.20 | −1.07 (5/5; spread 1.84) |
+| Injected test | 99.16 → 99.18 | +0.02 (2/5) | 0.43 → 0.51 | +0.08 (1/5) |
+| CSIC 2010 | 19.62 → 16.88 | **−2.74 (5/5)** | 0.05 → 0.03 | −0.02 (4/5) |
+| SR-BH 2020, X-WAD labels | 47.98 → 55.81 | **+7.83 (5/5)** | 0.45 → 0.72 | **+0.27 (5/5)** |
+| ECML/PKDD 2007 | 92.40 → 84.66 | **−7.74 (5/5)** | 13.19 → 7.42 | **−5.77 (4/5)** |
+| ModSec-WP | 93.16 → 90.71 | −2.45 (2/5) | 0.62 → 2.16 | +1.54 (3/5) |
+| ATRDF 2023 | 39.83 → 53.83 | **+14.00 (5/5)** | 0.81 → 0.00 | −0.80 (5/5; spread 1.76) |
+| ModSecurity logs (detection) | 33.93 → 26.17 | −7.76 (3/5) | – | – |
 
-Step 1a already shows that a site-balanced threshold alone does not fix the CNN injected-test false
-alarms.
+- **Injected test: no clear difference.** The CNN false alarms per seed are 1.53, 0.07, 0.48,
+  0.33 and 0.13 (linear 0.27–0.51). Seed 2026 has a low threshold (0.36; the other seeds 4.7–6.1)
+  and most of the false alarms. With the old split, `cnn-v5` had 1.02 against 0.28 (+0.74, clear).
+- The AUC is clearly higher on validation and on the injected test (0.9990 → 0.9995 and 0.9991 →
+  0.9995). Detection at 1% false alarms on the set (ranking only): clearly higher on ATRDF
+  (+19.5), ECML (+8.9), SR-BH X-WAD (+7.3) and CSIC (+3.4), clearly lower on ModSec-WP (−7.7).
+- ATRDF per type: cmdi 46.9 → 100, log4shell 37.3 → 69.5, sqli 58.8 → 83.7 (clear).
+- The higher thresholds cost detection on ECML (ldapi 91.4 → 63.3, xpathi 100 → 84.9), CSIC and
+  the ModSecurity logs. ModSec-WP false alarms are 3.3–3.5% in 3 seeds (0.13% and 0.37% in the
+  others).
+- The two CNN runs (`cnn-v5`, `cnn-v5-val30`) differ in training data and in validation, so this
+  does not show the effect of the bigger validation alone. The old `cnn-v5` models cannot use the
+  new validation: 123 of its sites were their training sites.
+
+### (iii) v5 + CNN against the linear model, both on the new split
+
+`combine_scores.py` with the 5 seeds of `seeds-v5-val30` and `cnn-v5-val30`
+(`v5-cnn-combo-val30`), thresholds from the new validation (method distinct; AND uses the two
+thresholds). The linear model in this run has exactly the results of `seeds-v5-val30` (check: 0
+different values). Detection / false alarms in %, mean of 5 seeds, option C. **Bold**: clear
+against the linear model (the rule of (ii)). "OR rules": model OR deserialization rule OR path
+rule:
+
+| Set | Linear | CNN | v5 + CNN, mean prob. | v5 + CNN, AND |
+|---|---|---|---|---|
+| Validation | 98.90 / 1.27 | 99.19 / 0.20 | **99.60** / 0.40 | 98.59 / 0.09 |
+| Injected test | 99.16 / 0.43 | 99.18 / 0.51 | 99.66 / **0.76** | 98.77 / **0.08** |
+| Injected test, OR rules | 99.16 / 1.69 | 99.18 / 1.54 | 99.66 / 1.80 | 98.77 / **1.35** |
+| CSIC 2010 | 19.62 / 0.05 | **16.88** / 0.03 | 19.40 / 0.07 | **16.17** / **0.01** |
+| SR-BH 2020, X-WAD labels | 47.98 / 0.45 | **55.81** / **0.72** | **57.32** / **0.83** | 45.91 / 0.37 |
+| ECML/PKDD 2007 | 92.40 / 13.19 | **84.66** / **7.42** | 95.40 / 16.84 | **81.99** / **3.67** |
+| ModSec-WP | 93.16 / 0.62 | 90.71 / 2.16 | **95.21** / **2.45** | **88.39** / **0.21** |
+| ATRDF 2023 | 39.83 / 0.81 | **53.83** / 0.00 | **50.67** / 0.11 | 39.62 / 0.00 |
+| ATRDF, OR rules | 60.52 / 0.81 | 74.52 / 0.00 | 71.35 / 0.11 | 60.31 / 0.00 |
+| ModSecurity logs (detection; OR rules) | 33.93 (91.35) | 26.17 (91.08) | **49.25** (92.62) | **19.98** (90.14) |
+
+- On the injected test the deserialization rule adds about 1 point of false alarms to every model
+  (rule alone 1.27%, as with `baseline-v5`).
+- Mean prob. has the best validation detection (+0.71, clear), but clearly more injected-test
+  false alarms (+0.33, 4 of 5 seeds).
+- AND has clearly fewer injected-test false alarms (−0.35) and the fewest false alarms on every
+  test set, but lower detection (injected test −0.40 in 5 of 5 seeds, not larger than the spread
+  0.64; ECML, CSIC, ModSec-WP and the ModSecurity logs clearly lower).
+
+### Decision
+
+The rule, set before the runs: the CNN or v5 + CNN becomes the recommended main model only if,
+with thresholds from the bigger validation, its injected-test false alarms are not clearly higher
+than the new-split linear model and its injected-test detection is not clearly lower. Among the
+models that pass, `combine_scores.py` takes the highest validation detection, then the lowest
+injected-test false alarms. The six test sets are for information.
+
+- CNN: false alarms +0.08 (1 of 5 seeds), detection +0.02. **Passes.**
+- v5 + CNN, AND: false alarms −0.35 (clear, fewer), detection −0.40 (not clear). **Passes.**
+- v5 + CNN, mean prob.: false alarms +0.33 (clear). **Fails.**
+- Chosen by the order: **the CNN** (validation detection 99.19 against 98.59 for AND).
+
+So, by the rule, the CNN setting (`cnn-v5` settings, trained on `training-set-v5-val30`, threshold
+from its validation) is now the recommended main model, with the deserialization and path rules
+beside it. Points to read with it (test sets, for information only):
+
+- It is not stable over seeds: seed 2026 has 1.53% injected-test false alarms, and three seeds have
+  3.3–3.5% on ModSec-WP (linear 0.5–0.8%).
+- Its thresholds are high, so it misses more on ECML (−7.7), CSIC (−2.7) and the ModSecurity logs;
+  it finds much more on ATRDF (+14.0) and SR-BH X-WAD (+7.8, with +0.27 false alarms).
+- One final CNN model (one seed, its full evaluation and the open-appsec sample, as for
+  `baseline-v5`) is not made yet. The seed must be chosen on validation only.
+
+Step 1a showed that a site-balanced threshold alone does not fix the CNN injected-test false
+alarms. With the bigger validation set, the mean falls from 1.02 to 0.51; four of five seeds are
+at or below the linear model.
+
+### Time and memory (step 2)
+
+Each job ran alone (limit 8 GB of RAM and 1.5 GB of swap):
+
+| Job | Time | Memory |
+|---|---|---|
+| `cnn-v5-val30` (5 seeds, scoring) | 72 minutes: 641–713 s per seed (119 s per epoch, 5 epochs each), scoring 16 minutes | process 4.2 GB, cgroup 6.6 GB with the file cache, no swap; GPU 5.0 GB |
+| `val30-cnn-vs-linear` | a few seconds | – |
+| `v5-cnn-combo-val30` | 20 minutes (ATRDF 9) | process 3.6 GB, cgroup 4.3 GB |
+
+The first CNN run was stopped after 2 of 5 seeds because it ran beside a check build (limits 4.5
+and 5 GB) and the machine was low on memory; it was run again alone with `--force`. The CNN cache
+`cnn-cache-v1-training-set-v5-val30/` (221 MB) and the score files `cnn-v5-val30-scores/` (92 MB)
+are kept (not in git).
 
 ## v3 findings
 

@@ -3,7 +3,7 @@
 An HTTP intrusion detection model. The model examines each value in an HTTP request (query and
 body values, path, some headers) and gives it a label: normal or attack.
 
-## Status (6 December 2026)
+## Status (7 December 2026)
 
 Data preparation is complete (9 of 9 steps). All datasets are in one common format, and each
 request is split into fields. The model (baseline v5) is trained on open-appsec normal traffic
@@ -19,9 +19,11 @@ directives, accented text, short values with `'` or `\`); it is kept by its rule
 is now the main linear model: `baseline-v5` (seed 2026 of the 5 v5 seeds), evaluated on the six
 test sets, with the deserialization and path rules and on the open-appsec sample. The value kinds
 came from test-set error analysis, so the test-set gains are optimistic.
-A bigger validation set (`training-set-v5-val30`: 203 instead of 80 validation sites, the same
-injected test) is in progress: a site-balanced threshold does not fix the CNN false alarms on
-unseen sites, and the CNN runs on the new split are not finished
+With a bigger validation set (`training-set-v5-val30`: 203 instead of 80 validation sites, the
+same injected test), the character CNN has about the same injected-test results as the linear model
+on the same split (99.18% / 0.51% against 99.16% / 0.43%), so by the rule set before the runs the
+CNN (trained on the new split, with the deserialization and path rules) is now the recommended main
+model. It is not stable over seeds, and a final single CNN model is not made yet
 ([bigger validation set](docs/model-results.md#bigger-validation-set)).
 
 - [Common format](docs/common-format.md): the request, value and field records.
@@ -163,7 +165,15 @@ Bigger validation set (the full list and the order are in
 .venv/bin/python -I scripts/feature_cache.py delete --set training-set-v5-val30
 .venv/bin/python -I scripts/cnn_train.py --set training-set-v5-val30 \
   --seeds 2026 2027 2028 2029 2030 --name cnn-v5-val30
+.venv/bin/python -I scripts/cnn_compare.py --runs cnn-v5-val30 --base seeds-v5-val30 \
+  --rule one-against --name val30-cnn-vs-linear
+.venv/bin/python -I scripts/combine_scores.py --linear seeds-v5-val30 --cnn-runs cnn-v5-val30 \
+  --set training-set-v5-val30 --seeds 2026 2027 2028 2029 2030 --rule one-against \
+  --guard injected --candidates cnn mean_prob and --name v5-cnn-combo-val30
 ```
+
+Run each long step alone with the 8 GB limit (a CNN run beside a training-set build used too
+much memory).
 
 The final model v5 ([baseline-v5](docs/model-plan.md#baseline-v5); training needs 1 worker under
 a 5 GB memory limit):

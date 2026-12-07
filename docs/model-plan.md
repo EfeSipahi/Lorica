@@ -592,7 +592,7 @@ its injected-test false alarms. Two steps:
 .venv/bin/python -I scripts/site_false_alarms.py --set training-set-v5 --linear seeds-v5 \
   --runs cnn-v5 cnn-v5-seeds --name site-false-alarms-v5                # 2 minutes
 .venv/bin/python -I scripts/build_training_set.py --version v5-val30    # 10 minutes, 6.4 GB
-# in parallel, 4.5 GB limit each (linear: 1 worker):
+# one long job at a time, limit 8 GB (the linear run used 4.3 GB with 1 worker):
 .venv/bin/python -I scripts/feature_cache.py build --set training-set-v5-val30 --workers 2
 .venv/bin/python -I scripts/seed_runs.py --preset v5 --set training-set-v5-val30 \
   --name seeds-v5-val30 --workers 1
@@ -611,10 +611,9 @@ its injected-test false alarms. Two steps:
   --linear seeds-v5-val30 --runs cnn-v5-val30 --name site-false-alarms-val30
 ```
 
-Status (7 December 2026): step 1a, the split and `seeds-v5-val30` are done. `cnn-v5-val30` was
-stopped after 2 of 5 seeds: it ran beside a check build of `training-set-v5` (limits 4.5 and
-5 GB), and the machine was low on memory. Run the CNN alone or beside a small job only, then the
-three comparisons. The results are in
+Status (7 December 2026): done. Run each long step alone (limit 8 GB): the first CNN run beside
+a training-set build was stopped for low memory. Decision: the CNN passes the rule and is the
+recommended main model. The results are in
 [model results](model-results.md#bigger-validation-set).
 
 ## Steps

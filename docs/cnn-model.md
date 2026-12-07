@@ -6,6 +6,11 @@ evaluation?
 
 ## Short answer
 
+**Update (7 December 2026):** with a bigger validation set (203 sites), the CNN passes the
+injected-test rule against the linear model on the same split and is now the recommended main
+model; see [bigger validation set](#bigger-validation-set-the-cnn-with-the-new-thresholds). The
+answer below is the first result (cnn-v1 against v4).
+
 **Mixed.** In the mean of 3 seeds (2026–2028, paired with `seeds-v4`), the CNN finds more
 attacks on validation (+0.76 points, clear), the injected test (+0.39, clear), ModSec-WP (+2.6,
 clear), SR-BH (+14.3 with X-WAD labels, clear) and ATRDF (+17.5, clear), with large gains on
@@ -509,16 +514,38 @@ because of CPU load from another job, the others 145):
   --linear seeds-v4 seeds-v5 --name cnn-v5-injected-false-alarms     # 1 minute
 ```
 
-### Bigger validation set (not finished)
+### Bigger validation set: the CNN with the new thresholds
 
-On 7 December 2026 ([model results](model-results.md#bigger-validation-set)). Step 1a
-(`site-false-alarms-v5`, no training): the `cnn-v5` false alarms on the injected test come from
-14–33 of its 81 sites (v5: 16–20), and one site gives 21–72% of them by seed. On validation they
-are spread over 12–19 of 80 sites. A site-balanced threshold, chosen on validation (each site has
-the same weight), does not fix them: injected test 1.02 → 1.08 (site-distinct) and 1.53
-(site-request), still clearly above v5 (0.28). The CNN on the bigger validation set
-(`cnn-v5-val30`, `training-set-v5-val30`: 203 validation sites) was stopped after 2 of 5 seeds
-(the machine was low on memory), so the CNN with the new thresholds is not compared yet.
+On 7 December 2026 ([model results](model-results.md#bigger-validation-set)).
+
+- **Step 1a** (`site-false-alarms-v5`, no training): the `cnn-v5` false alarms on the injected
+  test come from 14–33 of its 81 sites (v5: 16–20); one site gives 21–72% of them by seed. A
+  site-balanced threshold, chosen on validation, does not fix them (1.02 → 1.08 and 1.53).
+- **New split** `training-set-v5-val30`: 203 validation sites instead of 80, the same injected
+  test, 25% fewer training sites. `cnn-v5-val30` (the `cnn-v5` settings, seeds 2026–2030; chosen
+  epochs 4, 3, 3, 4, 3) against `seeds-v5-val30`, both with thresholds from the new validation.
+  Means in %, option C, distinct:
+
+| Set | Linear (new split) | CNN (new split) | Clear effects |
+|---|---|---|---|
+| Validation | 98.90 / 1.27 | 99.19 / 0.20 | AUC +0.0005 |
+| Injected test | 99.16 / 0.43 | 99.18 / 0.51 | AUC +0.0004 (no clear effect on detection or false alarms) |
+| CSIC 2010 | 19.62 / 0.05 | 16.88 / 0.03 | detection −2.74 |
+| SR-BH 2020, X-WAD labels | 47.98 / 0.45 | 55.81 / 0.72 | detection +7.83, false alarms +0.27 |
+| ECML/PKDD 2007 | 92.40 / 13.19 | 84.66 / 7.42 | detection −7.74, false alarms −5.77 |
+| ModSec-WP | 93.16 / 0.62 | 90.71 / 2.16 | none (false alarms 3.3–3.5% in 3 seeds) |
+| ATRDF 2023 | 39.83 / 0.81 | 53.83 / 0.00 | detection +14.00 |
+
+- The new validation gives the CNN higher thresholds in 4 of 5 seeds (4.7–6.1). The injected-test
+  false alarms are 0.07–0.48% in these seeds; seed 2026 (threshold 0.36) has 1.53%.
+- **Decision** (rule set before the runs: injected-test false alarms not clearly higher and
+  detection not clearly lower than the new-split linear model): the CNN and v5 + CNN AND pass,
+  mean prob. fails (false alarms +0.33, clear). The order of `combine_scores.py` (validation
+  detection first) chooses the CNN. So the CNN setting, trained on the new split, is now the
+  recommended main model, with the deserialization and path rules. It is not stable over seeds,
+  and a final single CNN model is not made yet.
+
+Commands: [model plan](model-plan.md#bigger-validation-set).
 
 ## Problems
 
