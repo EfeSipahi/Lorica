@@ -76,6 +76,9 @@ PRESETS = {
 PRESETS["v4"] = dict(PRESETS["v3"], set="training-set-v4", baseline="baseline-v4")
 # v5: the v4 setting on training-set-v5 (step B5); seed 2026 is baseline-v5.
 PRESETS["v5"] = dict(PRESETS["v4"], set="training-set-v5", baseline="baseline-v5")
+# v6: the v5 setting with normalization 3 (line breaks kept) on training-set-v6 (step B6);
+# the baseline model is made after the keep decision, so the check is not done here.
+PRESETS["v6"] = dict(PRESETS["v5"], set="training-set-v6", norm_version=3, baseline=None)
 DEFAULT_SEEDS = [2026, 2027, 2028, 2029, 2030]
 METHODS = ("request", "distinct")
 OPTIONS = ("B", "C")  # C is the main option

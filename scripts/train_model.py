@@ -346,6 +346,7 @@ VERSIONS = {
            "alpha": [1e-6], "epochs": 3, "pick": "last"},
 }
 VERSIONS["v5"] = dict(VERSIONS["v4"], set="training-set-v5", name="baseline-v5")
+VERSIONS["v6"] = dict(VERSIONS["v5"], set="training-set-v6", name="baseline-v6", norm_version=3)
 
 
 def main():
@@ -365,7 +366,7 @@ def main():
     ap.add_argument("--set", default="training-set-v3", help="training set folder")
     ap.add_argument("--name", default="baseline-v3", help="output folder")
     ap.add_argument("--min-chars", type=int, default=3)
-    ap.add_argument("--norm-version", type=int, choices=[1, 2], default=mf.NORM_VERSION)
+    ap.add_argument("--norm-version", type=int, choices=list(mf.NORM_VERSIONS), default=mf.NORM_VERSION)
     ap.add_argument("--feature-version", type=int, choices=[1, 2], default=mf.FEATURE_VERSION)
     ap.add_argument("--base64", action=argparse.BooleanOptionalAction, default=True,
                     help="also score the readable text inside base64 values")

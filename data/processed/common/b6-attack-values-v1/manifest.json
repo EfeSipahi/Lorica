@@ -1,0 +1,164 @@
+{
+  "script": "scripts/b6_samples.py",
+  "script_sha256": "2172e971ff0e6ffd4c92e6dbd8bd688c01a03419be01763513ae4c163cfc9f15",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/overlap-v1/attack-values.jsonl",
+      "bytes": 52109549,
+      "sha256": "8c3ffd46668e48f0a0e9fb7f0185361ff71c10cddf3570d77baa2c9465471904"
+    },
+    {
+      "path": "data/processed/common/b4-attack-values-v1/values.jsonl",
+      "bytes": 2857856,
+      "sha256": "39912061cb42f278224f8b89dfe696af4b03a532d6d2edf395fe6104f02b634a"
+    },
+    {
+      "path": "data/processed/common/csic-2010-fields-v1/fields.jsonl.gz",
+      "bytes": 20189637,
+      "sha256": "a65f4b1e764d57e04f387d097dae73e428c63396b8dfbd1c6083112d476bf792"
+    },
+    {
+      "path": "data/processed/common/csic-2010-v1/requests.jsonl.gz",
+      "bytes": 5469838,
+      "sha256": "f56c9933be39100a71fd90d7d93ece8c2c7dd335b6621310c994399bf24da0a0"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-fields-v1/fields.jsonl.gz",
+      "bytes": 85360660,
+      "sha256": "2ef63fd3da9b7ca00f9c6ab5bc34ed1045765566c3f86454d1ad7bfaee8f2d57"
+    },
+    {
+      "path": "data/processed/common/srbh-2020-v1/requests.jsonl.gz",
+      "bytes": 25749651,
+      "sha256": "f516792e4eceb1c0d26b12aad226babbc923a03fd749f35aa815a18ba486e1d9"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-fields-v1/fields.jsonl.gz",
+      "bytes": 54327051,
+      "sha256": "3eb0eb588e8f5cb56a7c120dff4c2ad56fcc88978e4c617fd4b58371dfb5dcf2"
+    },
+    {
+      "path": "data/processed/common/ecml-pkdd-2007-v1/requests.jsonl.gz",
+      "bytes": 22789290,
+      "sha256": "8dbbf9d286347921291552d627e8819b532df3b1ca70d6c33b2775ab6a95e042"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-fields-v1/fields.jsonl.gz",
+      "bytes": 1797554,
+      "sha256": "66928fe38ee520da543d674982b4b6b09ed28dc45d2a5bc9b5e67a576352522f"
+    },
+    {
+      "path": "data/processed/common/modsec-wp-v1/requests.jsonl.gz",
+      "bytes": 811823,
+      "sha256": "37ce3d1a356c1e6053bbf8b3285cb9b927dd15488d973e57ee43b92262caca49"
+    },
+    {
+      "path": "data/processed/common/atrdf-fields-v1/fields.jsonl.gz",
+      "bytes": 234199606,
+      "sha256": "7347af5bfc50f0ae291aa2350e41e11b59aa2fed77395c731dedcdaffb97b0cc"
+    },
+    {
+      "path": "data/processed/common/atrdf-v1/requests.jsonl.gz",
+      "bytes": 151750604,
+      "sha256": "48767969c0c11a5052e609a75dad055ad61a9299fc885a0acc326e151d5bb157"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-fields-v1/fields.jsonl.gz",
+      "bytes": 6458482,
+      "sha256": "df00ba91bef767d8c3bf90e9327540eb9b4675fa2f85d49cb605c2fb84d6a479"
+    },
+    {
+      "path": "data/processed/common/modsec-logs-v1/requests.jsonl.gz",
+      "bytes": 2245406,
+      "sha256": "92eecb30d7e37336ba91ec8ea4b2f008924e9b10b301816d73e69efab2320639"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "removed-values.jsonl",
+      "bytes": 5523,
+      "sha256": "8550a967aa1358881c3660055405ea113d20ad3f79c1e6cf219a75801578121b"
+    },
+    {
+      "path": "values.jsonl",
+      "bytes": 3387573,
+      "sha256": "3d8b24515b9ae6fbe1f7a901627164b6b063f716d963a116e16fb68144f4d3f8"
+    }
+  ],
+  "counts": {
+    "cmd-oob_form:backticks": 985,
+    "cmd-oob_form:backticks+encoded": 90,
+    "cmd-oob_form:separator": 986,
+    "cmd-oob_form:separator+encoded": 80,
+    "cmd-oob_form:substitution": 792,
+    "cmd-oob_form:substitution+encoded": 67,
+    "cmd-oob_generated": 3000,
+    "cmd-oob_kept": 3000,
+    "cmd-oob_kept_test": 317,
+    "cmd-oob_kept_train": 2388,
+    "cmd-oob_kept_val": 295,
+    "crlf_form:header": 1221,
+    "crlf_form:header+encoded": 102,
+    "crlf_form:log": 1175,
+    "crlf_form:log+encoded": 99,
+    "crlf_form:response": 369,
+    "crlf_form:response+encoded": 34,
+    "crlf_generated": 3000,
+    "crlf_kept": 3000,
+    "crlf_kept_test": 306,
+    "crlf_kept_train": 2387,
+    "crlf_kept_val": 307,
+    "sqli-word_form:probe": 925,
+    "sqli-word_form:probe+encoded": 151,
+    "sqli-word_form:union-repeat": 1007,
+    "sqli-word_form:union-repeat+encoded": 127,
+    "sqli-word_form:word-tautology": 1602,
+    "sqli-word_form:word-tautology+encoded": 178,
+    "sqli-word_generated": 4000,
+    "sqli-word_kept": 3990,
+    "sqli-word_kept_test": 391,
+    "sqli-word_kept_train": 3220,
+    "sqli-word_kept_val": 379,
+    "sqli-word_removed_test_overlap_skeleton": 10,
+    "ssti_form:arithmetic": 328,
+    "ssti_form:arithmetic+encoded": 54,
+    "ssti_form:engine": 588,
+    "ssti_form:engine+encoded": 68,
+    "ssti_form:jinja": 878,
+    "ssti_form:jinja+encoded": 80,
+    "ssti_generated": 2000,
+    "ssti_kept": 1996,
+    "ssti_kept_test": 204,
+    "ssti_kept_train": 1593,
+    "ssti_kept_val": 199,
+    "ssti_removed_already_attack_value": 3,
+    "ssti_removed_test_overlap_skeleton": 1
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "none: the generator writes the values as they are",
+  "notes": [
+    "Inert samples made by scripts/b6_samples.py (step B6): reserved hosts and documentation addresses only; harmless commands only (id, whoami, hostname, uname -a, echo, sleep; wget, curl, nslookup, dig, ping towards reserved hosts).",
+    "Categories from the error analysis of the main system; no value from a test set.",
+    "Labeling rules of docs/attack-values-review.md; values that are already attack values (overlap-v1, B4) are removed.",
+    "Test overlap: a value is removed when a field of a test set (any label) has the same text or the same skeleton (check_overlap.scan_test_sets).",
+    "meta.split: the keyed 80/10/10 skeleton split of build_training_set.py."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-08T23:40:40+00:00",
+  "args": {
+    "crlf": 3000,
+    "sqli_word": 4000,
+    "cmd_oob": 3000,
+    "ssti": 2000,
+    "seed": 2026,
+    "force": true
+  },
+  "generator_version": 1,
+  "test_overlap_kind_to_test_source": {
+    "sqli-word -> modsec-wp": 10,
+    "sqli-word -> srbh-2020": 1,
+    "ssti -> modsec-logs": 1
+  }
+}

@@ -232,7 +232,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("action", choices=["build", "info", "delete"])
     ap.add_argument("--set", default="training-set-v3", help="training set folder")
-    ap.add_argument("--norm-version", type=int, choices=[1, 2], default=mf.NORM_VERSION)
+    ap.add_argument("--norm-version", type=int, choices=list(mf.NORM_VERSIONS), default=mf.NORM_VERSION)
     ap.add_argument("--workers", type=int, default=4)
     args = ap.parse_args()
     folder = cache_dir(args.set, args.norm_version)

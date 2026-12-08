@@ -121,6 +121,8 @@ VERSIONS = {
 }
 VERSIONS["v5"] = dict(VERSIONS["v4"], name="training-set-v5", b5_ua=30000, b5_headers=30000,
                       b5_text=30000, b5_quote=30000)
+VERSIONS["v6"] = dict(VERSIONS["v5"], name="training-set-v6", b6_crlf=5000, b6_sqli=5000,
+                      b6_cmd=5000, b6_ssti=5000)
 VERSIONS["v5-val30"] = dict(VERSIONS["v5"], name="training-set-v5-val30", val_from_train=25,
                             test_from="training-set-v5", eval_normal=38000, eval_attack=19000,
                             eval_swap=19000)
@@ -129,6 +131,7 @@ LEGIT_FIELDS = cf.COMMON_DIR / "openappsec-legit-fields-v1" / "fields.jsonl.gz"
 VALUES = cf.COMMON_DIR / "overlap-v1" / "attack-values.jsonl"
 B4_VALUES = cf.COMMON_DIR / "b4-attack-values-v1" / "values.jsonl"
 B5_VALUES = cf.COMMON_DIR / "b5-normal-values-v1" / "values.jsonl"
+B6_VALUES = cf.COMMON_DIR / "b6-attack-values-v1" / "values.jsonl"
 
 SPLIT_KEY = b"lorica-split-v1"
 SPLITS = (("train", 80), ("val", 10), ("test", 10))
@@ -167,6 +170,15 @@ B5_ORIGINS = (("ua", "b5-ua", "b5_ua"), ("headers", "b5-headers", "b5_headers"),
 B5_LOCATIONS = {"ua": {"header": 1}, "headers": {"header": 1},
                 "text": {"query": 50, "body-form": 30, "cookie": 20},
                 "quote": {"query": 45, "body-form": 30, "cookie": 15, "body-json": 10}}
+# Step B6: (type in meta.b6_type, origin, switch) and the locations of each type.
+B6_ORIGINS = (("crlf", "b6-crlf", "b6_crlf"), ("sqli-word", "b6-sqli", "b6_sqli"),
+              ("cmd-oob", "b6-cmd", "b6_cmd"), ("ssti", "b6-ssti", "b6_ssti"))
+B6_LOCATIONS = {"crlf": {"query": 40, "header": 25, "cookie": 15, "body-form": 10, "path": 10},
+                "sqli-word": {"query": 45, "body-form": 20, "body-json": 10, "cookie": 10,
+                              "path": 10, "header": 5},
+                "cmd-oob": {"query": 45, "body-form": 20, "body-json": 10, "header": 15,
+                            "cookie": 5, "path": 5},
+                "ssti": {"query": 40, "body-form": 20, "body-json": 20, "path": 15, "cookie": 5}}
 
 
 def split_of(key: str) -> str:
@@ -286,6 +298,39 @@ def make_b5_check_set(carriers, b5_values, types, rng, counts):
                         "site": site, "attack_type": None, "b5_type": t,
                         "value_id": v["value_id"], "injected": info, "fields": new})
         counts[f"b5_check_requests:{t}"] = len(b5_values[t]["val"])
+    return out
+
+
+def load_b6_values(path, counts):
+    """B6 values with label 1 per type and split: {type: {split: [value records]}}."""
+    out = {t: {name: [] for name, _ in SPLITS} for t, _, _ in B6_ORIGINS}
+    for v in cf.read_jsonl(path):
+        t = v["meta"]["b6_type"]
+        if v["label"] != 1 or t not in out or len(v["value"]) > MAX_VALUE_CHARS:
+            counts[f"b6_values_skipped:{t}"] += 1
+            continue
+        out[t][v["meta"]["split"]].append(v)
+    for t in out:
+        for name, vals in out[t].items():
+            counts[f"b6_values_{name}:{t}"] = len(vals)
+    return out
+
+
+def make_b6_check_set(carriers, b6_values, types, rng, counts):
+    """One injected request per val-split B6 value, in a validation-site request (for
+    reporting only: the thresholds come from the normal validation requests)."""
+    out = []
+    for t in types:
+        for v in b6_values[t]["val"]:
+            sid, site, fields = rng.choice(carriers)
+            new, info = place(fields, weighted(rng, B6_LOCATIONS[t]), v["value"], rng,
+                              header_name=weighted(rng, HEADER_NAMES),
+                              new_name=rng.choice(NEW_NAMES))
+            counts[f"b6_check_location:{t}:{info['location']}"] += 1
+            out.append({"request_id": f"{sid}+{v['value_id']}", "kind": "attack", "label": 1,
+                        "site": site, "attack_type": t, "value_id": v["value_id"],
+                        "injected": info, "fields": new})
+        counts[f"b6_check_requests:{t}"] = len(b6_values[t]["val"])
     return out
 
 
@@ -568,19 +613,23 @@ def main():
     for _, origin, key in B5_ORIGINS:
         ap.add_argument(f"--{origin}", dest=key, type=int, default=0,
                         help=f"step B5: train-split {origin[3:]} values added as normal fields")
+    for _, origin, key in B6_ORIGINS:
+        ap.add_argument(f"--{origin}", dest=key, type=int, default=0,
+                        help=f"step B6: train-split {origin[3:]} values added as attack fields")
     ap.add_argument("--val-from-train", type=int, default=0,
                     help="move this share (%%) of the train-split sites to validation")
     ap.add_argument("--test-from", default=None,
                     help="take test-requests.jsonl.gz unchanged from this training set")
     ap.add_argument("--version", choices=sorted(VERSIONS), default="v3",
                     help="defaults of a version (v4: B1 fixes, B4 cmdi and log4shell; v5: v4 "
-                         "and B5; v5-val30: v5 with a bigger validation set)")
+                         "and B5; v6: v5 and B6; v5-val30: v5 with a bigger validation set)")
     ap.set_defaults(**VERSIONS[ap.parse_known_args()[0].version])
     args = ap.parse_args()
     b4_on = [(t, origin, getattr(args, key)) for t, origin, key in B4_ORIGINS if getattr(args, key)]
     b5_on = [(t, origin, getattr(args, key)) for t, origin, key in B5_ORIGINS if getattr(args, key)]
+    b6_on = [(t, origin, getattr(args, key)) for t, origin, key in B6_ORIGINS if getattr(args, key)]
     for p in (LEGIT_FIELDS, VALUES) + ((B4_VALUES,) if b4_on else ()) + \
-            ((B5_VALUES,) if b5_on else ()):
+            ((B5_VALUES,) if b5_on else ()) + ((B6_VALUES,) if b6_on else ()):
         if not p.exists():
             sys.exit(f"missing {cf.rel(p)}")
     out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
@@ -815,21 +864,51 @@ def main():
         new = [(b5, b5_occ, j) for j in range(len(b5))]
         irng.shuffle(new)
         rows = insert_rows(rows, new, irng)
+    # Step B6: new attack fields, one generator per origin, put in after all rows above are in
+    # their final order (with one more generator).
+    b6, b6_values, b6_locations = [], None, collections.Counter()
+    if b6_on:
+        b6_values = load_b6_values(B6_VALUES, counts)
+
+        def add_b6(loc, value, b6_type, origin, value_id):
+            key = hashlib.blake2b(f"{loc}\0{value}".encode("utf-8", "surrogatepass"),
+                                  digest_size=8).digest()
+            if key in index or len(value.strip()) < 3:  # never a normal training field
+                counts[f"{origin}_skipped_normal_or_short"] += 1
+                return
+            b6.append((loc, value, 1, b6_type, origin, value_id))
+            counts[f"{origin}_fields"] += 1
+            b6_locations[f"{origin}:{loc}"] += 1
+
+        for b6_type, origin, limit in b6_on:
+            grng = random.Random(f"{args.seed}-training-set-b6-{origin}")
+            chosen = b6_values[b6_type]["train"][:limit]
+            counts[f"{origin}_values"] = len(chosen)
+            for v in chosen:
+                for _ in range(args.copies):
+                    loc = weighted(grng, B6_LOCATIONS[b6_type])
+                    value = grng.choice(dirs) + v["value"] if loc == "path" else v["value"]
+                    add_b6(loc, value, b6_type, origin, v["value_id"])
+        irng = random.Random(f"{args.seed}-training-set-b6")
+        b6_occ = [1] * len(b6)
+        new = [(b6, b6_occ, j) for j in range(len(b6))]
+        irng.shuffle(new)
+        rows = insert_rows(rows, new, irng)
     del index
     labels = (collections.Counter(t[2] for t in train) + collections.Counter(t[2] for t in extra)
               + collections.Counter(t[2] for t in b1) + collections.Counter(t[2] for t in b4)
-              + collections.Counter(t[2] for t in b5))
+              + collections.Counter(t[2] for t in b5) + collections.Counter(t[2] for t in b6))
     types = (collections.Counter(t[3] for t in train if t[2] == 1)
-             + collections.Counter(t[3] for t in b4))
+             + collections.Counter(t[3] for t in b4) + collections.Counter(t[3] for t in b6))
     origins = (collections.Counter(t[4] for t in train) + collections.Counter(t[4] for t in extra)
                + collections.Counter(t[4] for t in b1) + collections.Counter(t[4] for t in b4)
-               + collections.Counter(t[4] for t in b5))
+               + collections.Counter(t[4] for t in b5) + collections.Counter(t[4] for t in b6))
     with cf.JsonlWriter(out_dir / "train-fields.jsonl.gz", lambda r: None) as w:
         for table, occ, i in rows:
             loc, value, label, attack_type, origin, value_id = table[i]
             w.write({"location": loc, "value": value, "label": label, "attack_type": attack_type,
                      "origin": origin, "value_id": value_id, "count": occ[i]})
-    del train, occurrences, extra, extra_occ, b1, b1_occ, b4, b5, rows
+    del train, occurrences, extra, extra_occ, b1, b1_occ, b4, b5, b6, rows
     print(f"train: {dict(labels)}")
 
     test_copy = None
@@ -858,6 +937,13 @@ def main():
             for r in reqs:
                 w.write(r)
         print(f"b5 check set: {len(reqs):,} requests")
+    if b6_on:  # step B6 check set: its own generator, after validation and test are final
+        reqs = make_b6_check_set(carriers["val"].items, b6_values, [t for t, _, _ in b6_on],
+                                 random.Random(f"{args.seed}-training-set-b6-check"), counts)
+        with cf.JsonlWriter(out_dir / "b6-check-requests.jsonl.gz", lambda r: None) as w:
+            for r in reqs:
+                w.write(r)
+        print(f"b6 check set: {len(reqs):,} requests")
     notes, extra_manifest = [], {}
     if b4_on:
         notes = ["Step B4 attack fields (origins b4-deser, b4-cmdi, b4-log4shell; off by "
@@ -880,6 +966,15 @@ def main():
                      "B5 value per normal validation-site request, for reporting only.")
         extra_manifest.update({"b5_locations": dict(b5_locations.most_common()),
                                "b5_location_tables": {t: B5_LOCATIONS[t] for t, _, _ in b5_on}})
+    if b6_on:
+        notes.append("Step B6 attack fields (origins b6-crlf, b6-sqli, b6-cmd, b6-ssti; off by "
+                     "default) come from the train split of the B6 values file, use one random "
+                     "generator per origin and are put in with one more generator after all other "
+                     "rows are in their final order; without them the rows are those of the build "
+                     "without B6. b6-check-requests.jsonl.gz: one injected val-split B6 value per "
+                     "validation-site request, for reporting only.")
+        extra_manifest.update({"b6_locations": dict(b6_locations.most_common()),
+                               "b6_location_tables": {t: B6_LOCATIONS[t] for t, _, _ in b6_on}})
     if args.val_from_train or args.test_from:
         notes.append(f"Bigger validation set: {args.val_from_train}% of the train-split sites "
                      f"(second keyed hash, key {VAL_MOVE_KEY.decode()}) are validation sites. "
@@ -896,7 +991,8 @@ def main():
     cf.write_manifest(
         out_dir, script=Path(__file__),
         inputs=[LEGIT_FIELDS, VALUES] + ([B4_VALUES] if b4_on else [])
-        + ([B5_VALUES] if b5_on else []), counts=dict(counts),
+        + ([B5_VALUES] if b5_on else []) + ([B6_VALUES] if b6_on else []),
+        counts=dict(counts),
         labels=dict(labels), attack_types=dict(types),
         decoding="values as in the inputs (one decoding pass); features decode more later",
         notes=["Sites and attack-value skeletons are split 80/10/10 by a keyed BLAKE2b hash.",

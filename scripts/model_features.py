@@ -61,6 +61,9 @@ FIXED_HEADERS = frozenset({
 })
 HEADER_OPTIONS = ("A", "B", "C")
 NORM_VERSION = 2  # 1: baseline-v1 (no "+" change); a model file stores its version
+# 3 (step B6): a run of white space with a line break (\r or \n) becomes one "\n" mark;
+# versions 1 and 2 change it to a space, so CRLF injection was invisible.
+NORM_VERSIONS = (1, 2, 3)
 FEATURE_VERSION = 2  # 1: baseline-v1 and v2; 2: baseline-v3 (decoding passes and length)
 EXTRA_COLUMNS = {1: 0, 2: EXTRA_DECODE_PASSES + 1 + 1}
 LENGTH_SCALE = 8.0
@@ -115,9 +118,16 @@ def _unquote_u(text: str) -> str:
     return re.sub(r"%u([0-9A-Fa-f]{4})", lambda m: chr(int(m.group(1), 16)), text)
 
 
+def _ws_mark(m) -> str:
+    """Normalization version 3: one "\n" for white space with a line break, else one space."""
+    w = m.group()
+    return "\n" if ("\n" in w or "\r" in w) else " "
+
+
 def normalize(value: str, version: int = NORM_VERSION) -> str:
     """Lower case, up to two more decoding passes, white space as one space, length limit.
-    Version 2 also changes "+" to a space."""
+    Version 2 also changes "+" to a space. Version 3 also keeps line breaks: a run of white
+    space with \r or \n in it becomes one "\n"."""
     return normalize_passes(value, version)[0]
 
 
@@ -137,7 +147,10 @@ def normalize_passes(value: str, version: int = NORM_VERSION):
     text = text.lower()
     if version >= 2:
         text = text.replace("+", " ")
-    text = _WS.sub(" ", text)
+    if version >= 3:
+        text = _WS.sub(_ws_mark, text)
+    else:
+        text = _WS.sub(" ", text)
     if _SURROGATE.search(text):  # lone surrogates (JSON "\ud8cf", %uD8CF) cannot be hashed
         text = _SURROGATE.sub("�", text)
     if len(text) > MAX_CHARS:
