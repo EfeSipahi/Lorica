@@ -103,13 +103,14 @@ def main(argv=None):
     parser.add_argument('--seed', type=int, default=2026)
     parser.add_argument('--extra-normal', help='SET[:FILE] whose normal values join training')
     parser.add_argument('--name', default=NAME, help='output folder under the root')
+    parser.add_argument('--injected', default='injected', help='injected splits folder')
     args = parser.parse_args(argv)
     from sklearn.linear_model import SGDClassifier
     from sklearn.metrics import roc_auc_score
     import numpy
 
-    train_path = os.path.join(args.root, 'injected', 'train', 'requests.jsonl.gz')
-    val_path = os.path.join(args.root, 'injected', 'val', 'requests.jsonl.gz')
+    train_path = os.path.join(args.root, args.injected, 'train', 'requests.jsonl.gz')
+    val_path = os.path.join(args.root, args.injected, 'val', 'requests.jsonl.gz')
     start = time.time()
     data, stats, per_loc = training_values(train_path, args.per_location, args.seed)
     inputs = [train_path, val_path]

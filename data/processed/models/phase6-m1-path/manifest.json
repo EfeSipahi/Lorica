@@ -1,0 +1,297 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/train_boost.py",
+  "script_sha256": "d481caa47eea2eee7533fdfdea9e63663854dd8e204d7e9153be9fe1b46f6e3b",
+  "inputs": [
+    {
+      "path": "data/processed/injected-path/train/requests.jsonl.gz",
+      "bytes": 97472207,
+      "sha256": "93c5c3e4e009b19c7fd0989fb0a4a9d50a8fa4b984e4a16c5ec166c979b5bed9"
+    },
+    {
+      "path": "data/processed/injected/val/requests.jsonl.gz",
+      "bytes": 22661835,
+      "sha256": "612c3c480526e6c13e48b8ce765165c6b1552ff655dcf9ade9538d9b03728db5"
+    },
+    {
+      "path": "data/processed/models/phase7/model.pkl",
+      "bytes": 4195418,
+      "sha256": "c0876ee0b33719b1c81f00e0a9251c912d30c0a404fad68d359068a7d757a0c6"
+    }
+  ],
+  "output": "val_scores.jsonl.gz",
+  "counts": {
+    "read": 44109,
+    "written": 44109
+  },
+  "skipped": {},
+  "labels": {
+    "0": 38111,
+    "1": 5998
+  },
+  "attack_types": {
+    "cmdi": 594,
+    "crlf": 8,
+    "ldapi": 4,
+    "log4shell": 44,
+    "open-redirect": 76,
+    "other": 18,
+    "path-traversal": 1714,
+    "sqli": 1714,
+    "ssi": 40,
+    "ssti": 34,
+    "xss": 1714,
+    "xxe": 38
+  },
+  "notes": [
+    "kind m1: HistGradientBoosting on hand features",
+    "training values as train_baseline.py: per location 30000, seed 2026",
+    "validation request scores leave out values shorter than 3 characters",
+    "chosen by detection at 0.1% false alarms on validation (ties: 1%, ROC AUC)"
+  ],
+  "created_at": "2026-12-07T18:43:41+00:00",
+  "kind": "m1",
+  "chosen": {
+    "learning_rate": 0.1,
+    "max_leaf_nodes": 31,
+    "l2_regularization": 1.0
+  },
+  "features": [
+    "length",
+    "norm_length",
+    "passes",
+    "location",
+    "count_'",
+    "count_\"",
+    "count_<",
+    "count_>",
+    "count_;",
+    "count_|",
+    "count_&",
+    "count_$",
+    "count_`",
+    "count_(",
+    "count_)",
+    "count_{",
+    "count_}",
+    "count_[",
+    "count_]",
+    "count_\\",
+    "count_/",
+    "count_%",
+    "count_#",
+    "count_=",
+    "count_*",
+    "count_!",
+    "count_~",
+    "count_^",
+    "count_,",
+    "count_@",
+    "count_:",
+    "count_?",
+    "count_+",
+    "count_--",
+    "count_/*",
+    "count_*/",
+    "count_../",
+    "count_..\\",
+    "count_${",
+    "count_{{",
+    "count_<%",
+    "count_#{",
+    "count_||",
+    "count_&&",
+    "count_0x",
+    "count_\\x",
+    "count_<!",
+    "count_newline",
+    "count_cr",
+    "count_tab",
+    "count_nul",
+    "count_other_control",
+    "special_share",
+    "letter_share",
+    "digit_share",
+    "upper_share",
+    "space_share",
+    "non_ascii_share",
+    "entropy",
+    "longest_non_alnum_run",
+    "tokens",
+    "longest_token",
+    "class_changes",
+    "is_digits",
+    "is_hex",
+    "is_base64",
+    "is_uuid",
+    "is_email",
+    "is_date",
+    "is_url",
+    "is_path",
+    "is_words",
+    "kw_sql",
+    "kw_html",
+    "kw_shell",
+    "kw_file",
+    "kw_template",
+    "kw_query_lang"
+  ],
+  "candidates": [
+    {
+      "params": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 0.0
+      },
+      "iterations": 741,
+      "validation": {
+        "detection_at_0.01": 0.9865,
+        "threshold_at_0.01": 1.886382032406407,
+        "detection_at_0.001": 0.9803,
+        "threshold_at_0.001": 2.9252811099580573,
+        "swap_gap": 0.0032,
+        "roc_auc": 0.9989
+      }
+    },
+    {
+      "params": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 1.0
+      },
+      "iterations": 666,
+      "validation": {
+        "detection_at_0.01": 0.9852,
+        "threshold_at_0.01": 1.5422420011247677,
+        "detection_at_0.001": 0.98,
+        "threshold_at_0.001": 2.341787116573001,
+        "swap_gap": 0.0055,
+        "roc_auc": 0.9988
+      }
+    },
+    {
+      "params": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 127,
+        "l2_regularization": 0.0
+      },
+      "iterations": 227,
+      "validation": {
+        "detection_at_0.01": 0.9777,
+        "threshold_at_0.01": 3.150380343131935,
+        "detection_at_0.001": 0.9692,
+        "threshold_at_0.001": 4.531170089941244,
+        "swap_gap": 0.0065,
+        "roc_auc": 0.9983
+      }
+    },
+    {
+      "params": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 127,
+        "l2_regularization": 1.0
+      },
+      "iterations": 322,
+      "validation": {
+        "detection_at_0.01": 0.984,
+        "threshold_at_0.01": 1.9261353187585577,
+        "detection_at_0.001": 0.9742,
+        "threshold_at_0.001": 3.763167836575933,
+        "swap_gap": 0.0077,
+        "roc_auc": 0.9985
+      }
+    },
+    {
+      "params": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 0.0
+      },
+      "iterations": 117,
+      "validation": {
+        "detection_at_0.01": 0.9802,
+        "threshold_at_0.01": 1.2780484581426497,
+        "detection_at_0.001": 0.967,
+        "threshold_at_0.001": 2.696208212129328,
+        "swap_gap": 0.0052,
+        "roc_auc": 0.9975
+      }
+    },
+    {
+      "params": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 31,
+        "l2_regularization": 1.0
+      },
+      "iterations": 401,
+      "validation": {
+        "detection_at_0.01": 0.9892,
+        "threshold_at_0.01": 0.9644394625805314,
+        "detection_at_0.001": 0.981,
+        "threshold_at_0.001": 2.6188928252982544,
+        "swap_gap": 0.0068,
+        "roc_auc": 0.9988
+      }
+    },
+    {
+      "params": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 127,
+        "l2_regularization": 0.0
+      },
+      "iterations": 101,
+      "validation": {
+        "detection_at_0.01": 0.0048,
+        "threshold_at_0.01": 58.761863309332796,
+        "detection_at_0.001": 0.0013,
+        "threshold_at_0.001": 121.23806853157515,
+        "swap_gap": 0.0021,
+        "roc_auc": 0.965
+      }
+    },
+    {
+      "params": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 127,
+        "l2_regularization": 1.0
+      },
+      "iterations": 157,
+      "validation": {
+        "detection_at_0.01": 0.9867,
+        "threshold_at_0.01": 1.3271754347816795,
+        "detection_at_0.001": 0.9735,
+        "threshold_at_0.001": 3.7140378568498664,
+        "swap_gap": 0.0065,
+        "roc_auc": 0.9986
+      }
+    }
+  ],
+  "linear_validation": {
+    "model": "models/phase7",
+    "detection_at_0.01": 0.986,
+    "threshold_at_0.01": -0.42077475786209106,
+    "detection_at_0.001": 0.9793,
+    "threshold_at_0.001": 0.353404700756073,
+    "swap_gap": 0.0075,
+    "roc_auc": 0.9988
+  },
+  "training": {
+    "other_values_seen": 8137977,
+    "attack_values": 28030,
+    "swap_values": 14012,
+    "other_values_kept": 200793,
+    "per_location": {
+      "body-form": 30000,
+      "body-json": 30000,
+      "body-multipart": 6809,
+      "body-raw": 4678,
+      "cookie": 30000,
+      "header": 30000,
+      "path": 30000,
+      "query": 30000,
+      "query-bare": 9306
+    },
+    "rows": 242835,
+    "attack_rows": 28030
+  },
+  "seconds": 231
+}

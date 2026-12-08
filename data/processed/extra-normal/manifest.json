@@ -1,0 +1,103 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/extra_normal_values.py",
+  "script_sha256": "8c266731ad73e5f23b4897a2e7784e2f1409b2779756eb94a2936339c6f26776",
+  "inputs": [
+    {
+      "path": "data/processed/openappsec-extra/requests.jsonl.gz",
+      "bytes": 163346443,
+      "sha256": "43acd941a97a4f6ee20f1470d12f7228f8c30b8ba0cfd906385bbdbe23080724"
+    },
+    {
+      "path": "data/processed/attack-values/values.jsonl.gz",
+      "bytes": 1606175,
+      "sha256": "a53c309fcbfa7f933a0456ea2f7a0f81064dff2d165ce32f0f5ca8966000f766"
+    },
+    {
+      "path": "data/processed/csic-2010/requests.jsonl.gz",
+      "bytes": 5260531,
+      "sha256": "4021490adcd22d275f4bd635eae63fb885b862cbb738f0d93c0bead23155924c"
+    },
+    {
+      "path": "data/processed/ecml-pkdd-2007/requests.jsonl.gz",
+      "bytes": 20233620,
+      "sha256": "d5247df544790e9548872444f172ba5837c034dc1d788001984b130a0b7d88e9"
+    },
+    {
+      "path": "data/processed/atrdf/requests.jsonl.gz",
+      "bytes": 141399896,
+      "sha256": "a8124390b35caffbe1eca5f92e7d868f9bc42fca47e051f0b180157efb04e83d"
+    },
+    {
+      "path": "data/processed/sr-bh-2020/requests.jsonl.gz",
+      "bytes": 6410316,
+      "sha256": "034264673a0d2c8f362f31d2d46a8061d7c56fb8964ea1ab87a9400506f1ca65"
+    },
+    {
+      "path": "data/processed/modsec-wp/requests.jsonl.gz",
+      "bytes": 814116,
+      "sha256": "0557483f707bb60d29e5546160275df0b56e25fb4fc2c582ad9dede19ecdb6fb"
+    },
+    {
+      "path": "data/processed/modsec-30day/requests.jsonl.gz",
+      "bytes": 1603329,
+      "sha256": "edaa206a30fec475e7f60b5c4260a0bfb564824ffa0bbd7e0d99a4325bf710d5"
+    }
+  ],
+  "output": "values.jsonl.gz",
+  "counts": {
+    "read": 10226392,
+    "written": 125155
+  },
+  "skipped": {
+    "dropped_attack_shape": 1208620,
+    "dropped_bad_unicode": 6,
+    "dropped_in_test_set": 1873203
+  },
+  "labels": {
+    "0": 125155
+  },
+  "attack_types": {},
+  "notes": [
+    "one value per shape and location, at most 20000 per location (seed 2026)",
+    "values that occur in any test set, or share an attack payload's shape, are dropped"
+  ],
+  "created_at": "2026-12-08T07:57:44+00:00",
+  "per_location": {
+    "body-form": {
+      "shapes": 16714,
+      "kept": 16714
+    },
+    "body-json": {
+      "shapes": 163755,
+      "kept": 20000
+    },
+    "body-multipart": {
+      "shapes": 1345,
+      "kept": 1345
+    },
+    "body-raw": {
+      "shapes": 5745,
+      "kept": 5745
+    },
+    "cookie": {
+      "shapes": 90361,
+      "kept": 20000
+    },
+    "header": {
+      "shapes": 37134,
+      "kept": 20000
+    },
+    "path": {
+      "shapes": 79342,
+      "kept": 20000
+    },
+    "query": {
+      "shapes": 84101,
+      "kept": 20000
+    },
+    "query-bare": {
+      "shapes": 1351,
+      "kept": 1351
+    }
+  }
+}

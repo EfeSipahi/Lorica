@@ -3,7 +3,11 @@
 Sites are sampled at random with a fixed seed from the site files under --max-mb
 megabytes, so each file can be parsed whole. Each request's group is its site.
 
+--rest converts the eligible sites the default sample left out (phase 6 idea 2: extra normal
+traffic), into --name, keeping at most --per-site requests per site (seeded sample).
+
 Usage: python scripts/convert_openappsec_legit.py [--sites 150] [--seed 2026] [--max-mb 50]
+       python scripts/convert_openappsec_legit.py --rest --name openappsec-extra --per-site 500
 """
 
 import argparse
@@ -31,7 +35,7 @@ def relative_target(url):
     return url, False
 
 
-def convert_record(record, site, index):
+def convert_record(record, site, index, name=NAME):
     target, was_absolute = relative_target(record.get('url') or '')
     body = record.get('data')
     if body is None:
@@ -41,7 +45,7 @@ def convert_record(record, site, index):
     headers = record.get('headers') or {}
     meta = {'original_target': record.get('url')} if was_absolute else {}
     return request_record(
-        sample_id=f'{NAME}:{site}:{index}', source=NAME, group=site,
+        sample_id=f'{name}:{site}:{index}', source=name, group=site,
         method=record.get('method'), request_target=target,
         headers=list(headers.items()), body=body, label=0, label_name='normal', meta=meta)
 
@@ -60,6 +64,10 @@ def main(argv=None):
     parser.add_argument('--max-mb', type=int, default=50)
     parser.add_argument('--zip', default=ZIP)
     parser.add_argument('--root', default='data/processed')
+    parser.add_argument('--rest', action='store_true',
+                        help='convert the eligible sites the --sites sample left out')
+    parser.add_argument('--name', default=NAME, help='output folder under the root')
+    parser.add_argument('--per-site', type=int, help='at most this many requests per site')
     args = parser.parse_args(argv)
     per_site = {}
     seen = set()
@@ -69,15 +77,25 @@ def main(argv=None):
         eligible, chosen = choose_sites(archive, args.sites, args.seed, args.max_mb * 1_000_000)
         notes = [f'{len(chosen)} of {len(eligible)} site files under {args.max_mb} MB, '
                  f'random.Random({args.seed}).sample; duplicates are counted, not removed']
-        with Output(NAME, 'requests.jsonl.gz', __file__, [args.zip], args.root, notes) as out:
+        if args.rest:
+            chosen = sorted(set(eligible) - set(chosen))
+            notes = [f'the {len(chosen)} site files under {args.max_mb} MB that the default '
+                     f'sample of {args.sites} (seed {args.seed}) left out']
+        if args.per_site:
+            notes.append(f'at most {args.per_site} requests per site, seeded sample')
+        with Output(args.name, 'requests.jsonl.gz', __file__, [args.zip], args.root, notes) as out:
             for filename in chosen:
                 site = os.path.basename(filename)[:-len('.json')]
                 records = json.loads(archive.read(filename).decode('utf-8'))
+                if args.per_site and len(records) > args.per_site:
+                    keep = set(random.Random(f'{args.seed}:{site}').sample(
+                        range(len(records)), args.per_site))
+                    records = [r for i, r in enumerate(records) if i in keep]
                 out.read(len(records))
                 per_site[site] = 0
                 for index, record in enumerate(records):
                     try:
-                        request = convert_record(record, site, index)
+                        request = convert_record(record, site, index, args.name)
                     except ValueError:
                         out.skip('malformed')
                         continue

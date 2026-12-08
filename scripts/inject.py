@@ -13,7 +13,10 @@ value 1 (attacks) and every other value 0.
 
 Output: data/processed/injected/<split>/requests.jsonl.gz and manifest.json.
 
-Usage: python scripts/inject.py [--seed 2026]
+--path-weight W sets the path's location weight to W for the --path-types attack types only
+(default sqli and xss; phase 6 variant), and --name writes to another folder.
+
+Usage: python scripts/inject.py [--seed 2026] [--path-weight 0.3 --name injected-path]
 """
 
 import argparse
@@ -294,7 +297,13 @@ def scan(legit_path, sites, dropped, rnd):
 
 # ---------- jobs ----------
 
-def payload_jobs(split, payloads, slots, rnd, stats):
+def location_weight(location, attack_type, path_weight=None, path_types=()):
+    if location == 'path' and path_weight is not None and attack_type in path_types:
+        return path_weight
+    return LOCATIONS[location][0]
+
+
+def payload_jobs(split, payloads, slots, rnd, stats, path_weight=None, path_types=()):
     cap = round(TRAIN_CAP * dict(SHARES)[split] / dict(SHARES)['train'])
     by_type = collections.defaultdict(list)
     for p in payloads:
@@ -313,7 +322,9 @@ def payload_jobs(split, payloads, slots, rnd, stats):
                 if not allowed:
                     stats['no_location_for_type'] += 1
                     continue
-                location = rnd.choices(allowed, [LOCATIONS[loc][0] for loc in allowed])[0]
+                location = rnd.choices(allowed, [location_weight(loc, attack_type, path_weight,
+                                                                 path_types)
+                                                 for loc in allowed])[0]
                 jobs.append(dict(kind='attack', location=location, value=p['value'],
                                  attack_type=attack_type, payload_id=p['value_id'],
                                  envelope=rnd.choice(slots[location])))
@@ -394,6 +405,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--seed', type=int, default=2026)
     parser.add_argument('--root', default='data/processed')
+    parser.add_argument('--name', default=NAME, help='output folder under the root')
+    parser.add_argument('--path-weight', type=float,
+                        help='path location weight for --path-types (default: unchanged)')
+    parser.add_argument('--path-types', nargs='+', default=['sqli', 'xss'])
     args = parser.parse_args(argv)
     rnd = random.Random(args.seed)
     legit_path = os.path.join(args.root, 'openappsec-legit', 'requests.jsonl.gz')
@@ -415,7 +430,8 @@ def main(argv=None):
     jobs = collections.defaultdict(list)
     plan = {}
     for split in SPLITS:
-        attacks = payload_jobs(split, payloads[split], slots[split], rnd, stats[split])
+        attacks = payload_jobs(split, payloads[split], slots[split], rnd, stats[split],
+                               args.path_weight, set(args.path_types))
         swaps = swap_jobs(split, attacks, slots[split], rnd)
         pool = SwapValues(bank[split], hard[split], [len(a['value']) for a in attacks], rnd)
         plan[split] = pool
@@ -432,8 +448,10 @@ def main(argv=None):
              f'hard values used at most {HARD_MAX_USES} times',
              'meta.injection.value_index points at the replaced value in '
              'extract_values.extract(request)']
+    if args.path_weight is not None:
+        notes.append(f'path weight {args.path_weight} for {", ".join(sorted(args.path_types))}')
     inputs = [legit_path, values_path, splits_path]
-    outputs = {s: Output(f'{NAME}/{s}', 'requests.jsonl.gz', __file__, inputs, args.root, notes)
+    outputs = {s: Output(f'{args.name}/{s}', 'requests.jsonl.gz', __file__, inputs, args.root, notes)
                for s in SPLITS}
     failures = {s: [] for s in SPLITS}
     per = {s: collections.defaultdict(collections.Counter) for s in SPLITS}

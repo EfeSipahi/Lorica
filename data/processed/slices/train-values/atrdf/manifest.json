@@ -1,0 +1,61 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/slice_sets.py",
+  "script_sha256": "470d0f9f625464565055654c38aef49f713247aec4bee48c65061b451044f5df",
+  "inputs": [
+    {
+      "path": "data/processed/atrdf/requests.jsonl.gz",
+      "bytes": 141399896,
+      "sha256": "a8124390b35caffbe1eca5f92e7d868f9bc42fca47e051f0b180157efb04e83d"
+    }
+  ],
+  "output": "values.jsonl.gz",
+  "counts": {
+    "read": 57729,
+    "written": 57729
+  },
+  "skipped": {},
+  "labels": {
+    "0": 49521,
+    "1": 8208
+  },
+  "attack_types": {
+    "cmdi": 3,
+    "crlf": 4408,
+    "log4shell": 45,
+    "path-traversal": 19,
+    "sqli": 3733
+  },
+  "notes": [
+    "parts {'train': 0.6, 'select': 0.2, 'test': 0.2} by seeded hash (seed 2026); normal requests by sample_id, resolved attack requests by payload group of the attack value",
+    "normal values sampled up to 15000 per location; normal values in held parts kept if in >= 3 train requests",
+    "free-form field: more than 50% distinct shapes"
+  ],
+  "created_at": "2026-12-07T20:56:04+00:00",
+  "resolution": {
+    "cmdi:single_new_value": 6977,
+    "crlf:single_new_value": 7142,
+    "log4shell:no_new_value": 5967,
+    "log4shell:several_new_values": 30,
+    "log4shell:single_new_value": 77,
+    "log4shell:single_new_value_plain": 788,
+    "other:several_new_values": 13921,
+    "other:single_new_value_plain": 33,
+    "path-traversal:single_new_value": 7041,
+    "sqli:several_new_values": 1727,
+    "sqli:single_new_value": 12247,
+    "xss:several_new_values": 5680,
+    "xss:single_new_value_plain": 5672
+  },
+  "dropped": {
+    "normal_in_held_parts": 30277,
+    "attack_in_held_parts": 1,
+    "attack_duplicates": 13691
+  },
+  "normal_per_location": {
+    "body-raw": 4521,
+    "header": 15000,
+    "path": 15000,
+    "query": 15000
+  },
+  "resolved_attack_requests": 33484
+}

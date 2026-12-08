@@ -1,0 +1,353 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/lodo.py",
+  "script_sha256": "b064bc49b41bd1164d596b06737dd98c22ff1861de4609179e0a11af8010aeb1",
+  "inputs": [
+    {
+      "path": "data/processed/injected/val/requests.jsonl.gz",
+      "bytes": 22661835,
+      "sha256": "612c3c480526e6c13e48b8ce765165c6b1552ff655dcf9ade9538d9b03728db5"
+    },
+    {
+      "path": "data/processed/slices/select/ecml-pkdd-2007/requests.jsonl.gz",
+      "bytes": 5354345,
+      "sha256": "bbf8ce79d1ce5c66aab580129f65f10015734705c0768125668aa186335fea91"
+    },
+    {
+      "path": "data/processed/slices/test/ecml-pkdd-2007/requests.jsonl.gz",
+      "bytes": 5342304,
+      "sha256": "7e4ee2e985d4e43210915950fd7e9e0492577ba70375071788e9bb623acd9e69"
+    },
+    {
+      "path": "data/processed/slices/select/csic-2010/requests.jsonl.gz",
+      "bytes": 1134209,
+      "sha256": "d91d815160edf5d03c803e30701fc0a457ccf0e1fe45ebb8a1f1ebfa2e0aa6c1"
+    },
+    {
+      "path": "data/processed/slices/test/csic-2010/requests.jsonl.gz",
+      "bytes": 1127323,
+      "sha256": "5f935e99c75ba3e53075e59fa136cb5e2079c3947de91b1961d320ea34314dcb"
+    },
+    {
+      "path": "data/processed/slices/select/atrdf/requests.jsonl.gz",
+      "bytes": 28118121,
+      "sha256": "c4e51925f21246f089d14811006ccfc1c3c0d60c00a986932ea378ec702baa08"
+    },
+    {
+      "path": "data/processed/slices/test/atrdf/requests.jsonl.gz",
+      "bytes": 27913868,
+      "sha256": "d99ec31090d4433cb2317480ac0b0f033828b66469572fa1a36052af4aba88e8"
+    },
+    {
+      "path": "data/processed/slices/train-values/ecml-pkdd-2007/values.jsonl.gz",
+      "bytes": 1745888,
+      "sha256": "cb8ee276102db70c6d93bd4dc4af78ed54a6cee71e4bcab67000a20a269bc2ee"
+    },
+    {
+      "path": "data/processed/slices/train-values/csic-2010/values.jsonl.gz",
+      "bytes": 615697,
+      "sha256": "4b02c3d82de3ac5011610b360e14c6519c063b6fb093936fe63e43cbb31d4354"
+    },
+    {
+      "path": "data/processed/slices/train-values/atrdf/values.jsonl.gz",
+      "bytes": 4992370,
+      "sha256": "9c314e514e96d76bd9636bcc6a2cb0ad7d48ee7e7a09e758342bb5aa3e69442b"
+    },
+    {
+      "path": "data/processed/extra-normal/values.jsonl.gz",
+      "bytes": 74127580,
+      "sha256": "7a3bac31b6b67be30afcfc7bb22bf3649981f731d0e0377a745b5699964e511b"
+    },
+    {
+      "path": "data/processed/hard-benign/values.jsonl.gz",
+      "bytes": 465870,
+      "sha256": "2ba6a0cd693d148366337e75c207168cc2c2b43152fe597ab0bbfc9f0c3c998f"
+    }
+  ],
+  "output": "folds.jsonl.gz",
+  "counts": {
+    "written": 24
+  },
+  "skipped": {},
+  "labels": {
+    "None": 24
+  },
+  "attack_types": {},
+  "notes": [
+    "selection: highest mean detection at 1% false alarms on the left-out sets' select parts, among settings whose swap gap passes in every fold",
+    "unseen-dataset numbers: the chosen setting's fold models on the left-out test part",
+    "values shorter than 3 characters left out of request scores"
+  ],
+  "created_at": "2026-12-08T08:26:50+00:00",
+  "chosen": {
+    "weight": 0.0,
+    "candidate": "combo a=1e-05 b1",
+    "mean_detection": 0.5519,
+    "mean_roc_auc": 0.7937,
+    "worst_detection": 0.2383,
+    "mean_transfer_false_alarms": 0.3331,
+    "swap_passed": true,
+    "per_fold": {
+      "ecml-pkdd-2007": 0.8546,
+      "csic-2010": 0.2383,
+      "atrdf": 0.5628
+    }
+  },
+  "selection_table": [
+    {
+      "weight": 0.0,
+      "candidate": "combo a=1e-05 b1",
+      "mean_detection": 0.5519,
+      "mean_roc_auc": 0.7937,
+      "worst_detection": 0.2383,
+      "mean_transfer_false_alarms": 0.3331,
+      "swap_passed": true,
+      "per_fold": {
+        "ecml-pkdd-2007": 0.8546,
+        "csic-2010": 0.2383,
+        "atrdf": 0.5628
+      }
+    },
+    {
+      "weight": 0.0,
+      "candidate": "combo a=1e-06 b0",
+      "mean_detection": 0.5484,
+      "mean_roc_auc": 0.7986,
+      "worst_detection": 0.2674,
+      "mean_transfer_false_alarms": 0.3331,
+      "swap_passed": true,
+      "per_fold": {
+        "ecml-pkdd-2007": 0.8624,
+        "csic-2010": 0.2674,
+        "atrdf": 0.5155
+      }
+    },
+    {
+      "weight": 0.0,
+      "candidate": "combo a=1e-05 b0",
+      "mean_detection": 0.5277,
+      "mean_roc_auc": 0.7987,
+      "worst_detection": 0.2523,
+      "mean_transfer_false_alarms": 0.2706,
+      "swap_passed": true,
+      "per_fold": {
+        "ecml-pkdd-2007": 0.852,
+        "csic-2010": 0.2523,
+        "atrdf": 0.4787
+      }
+    },
+    {
+      "weight": 0.0,
+      "candidate": "boost b0",
+      "mean_detection": 0.5221,
+      "mean_roc_auc": 0.801,
+      "worst_detection": 0.2446,
+      "mean_transfer_false_alarms": 0.0426,
+      "swap_passed": true,
+      "per_fold": {
+        "ecml-pkdd-2007": 0.7485,
+        "csic-2010": 0.2446,
+        "atrdf": 0.5732
+      }
+    },
+    {
+      "weight": 0.0,
+      "candidate": "combo a=1e-06 b1",
+      "mean_detection": 0.5174,
+      "mean_roc_auc": 0.7917,
+      "worst_detection": 0.2297,
+      "mean_transfer_false_alarms": 0.3331,
+      "swap_passed": true,
+      "per_fold": {
+        "ecml-pkdd-2007": 0.8569,
+        "csic-2010": 0.2297,
+        "atrdf": 0.4656
+      }
+    },
+    {
+      "weight": 0.0,
+      "candidate": "boost b1",
+      "mean_detection": 0.4986,
+      "mean_roc_auc": 0.7955,
+      "worst_detection": 0.2551,
+      "mean_transfer_false_alarms": 0.0891,
+      "swap_passed": true,
+      "per_fold": {
+        "ecml-pkdd-2007": 0.707,
+        "csic-2010": 0.2551,
+        "atrdf": 0.5338
+      }
+    },
+    {
+      "weight": 0.0,
+      "candidate": "linear a=1e-06",
+      "mean_detection": 0.4371,
+      "mean_roc_auc": 0.7691,
+      "worst_detection": 0.1684,
+      "mean_transfer_false_alarms": 0.0134,
+      "swap_passed": true,
+      "per_fold": {
+        "ecml-pkdd-2007": 0.7618,
+        "csic-2010": 0.1684,
+        "atrdf": 0.3812
+      }
+    },
+    {
+      "weight": 0.0,
+      "candidate": "linear a=1e-05",
+      "mean_detection": 0.4015,
+      "mean_roc_auc": 0.777,
+      "worst_detection": 0.1723,
+      "mean_transfer_false_alarms": 0.02,
+      "swap_passed": true,
+      "per_fold": {
+        "ecml-pkdd-2007": 0.7774,
+        "csic-2010": 0.1723,
+        "atrdf": 0.2547
+      }
+    }
+  ],
+  "unseen_dataset": {
+    "ecml-pkdd-2007": {
+      "detection": 0.8231,
+      "threshold": 1.4128756523132324,
+      "roc_auc": 0.9565,
+      "requests": {
+        "normal": 6969,
+        "attack": 3030
+      },
+      "transfer": {
+        "threshold": -2.6328587532043457,
+        "false_alarms": 0.9983,
+        "detection": 0.9904
+      },
+      "swap_gap": 0.0094
+    },
+    "csic-2010": {
+      "detection": 0.2562,
+      "threshold": -3.5844149589538574,
+      "roc_auc": 0.6257,
+      "requests": {
+        "normal": 14430,
+        "attack": 4954
+      },
+      "transfer": {
+        "threshold": 1.1886732578277588,
+        "false_alarms": 0.0,
+        "detection": 0.1716
+      },
+      "swap_gap": 0.0094
+    },
+    "atrdf": {
+      "detection": 0.5433,
+      "threshold": -5.445305824279785,
+      "roc_auc": 0.8019,
+      "requests": {
+        "normal": 78772,
+        "attack": 12228
+      },
+      "transfer": {
+        "threshold": 1.1886732578277588,
+        "false_alarms": 0.0,
+        "detection": 0.3525
+      },
+      "swap_gap": 0.0094
+    }
+  },
+  "unseen_dataset_w0_recipes": {
+    "linear a=1e-06": {
+      "ecml-pkdd-2007": {
+        "detection": 0.7257,
+        "threshold": 1.0232291221618652,
+        "roc_auc": 0.9292,
+        "requests": {
+          "normal": 6969,
+          "attack": 3030
+        },
+        "transfer": {
+          "threshold": -0.619999885559082,
+          "false_alarms": 0.0461,
+          "detection": 0.8426
+        }
+      },
+      "csic-2010": {
+        "detection": 0.2002,
+        "threshold": -0.619999885559082,
+        "roc_auc": 0.6206,
+        "requests": {
+          "normal": 14430,
+          "attack": 4954
+        },
+        "transfer": {
+          "threshold": 0.8443613052368164,
+          "false_alarms": 0.0,
+          "detection": 0.1694
+        }
+      },
+      "atrdf": {
+        "detection": 0.3678,
+        "threshold": -1.4813127517700195,
+        "roc_auc": 0.7532,
+        "requests": {
+          "normal": 78772,
+          "attack": 12228
+        },
+        "transfer": {
+          "threshold": 0.8443613052368164,
+          "false_alarms": 0.0,
+          "detection": 0.3525
+        }
+      }
+    },
+    "boost b0": {
+      "ecml-pkdd-2007": {
+        "detection": 0.7409,
+        "threshold": 3.943983554840088,
+        "roc_auc": 0.9466,
+        "requests": {
+          "normal": 6969,
+          "attack": 3030
+        },
+        "transfer": {
+          "threshold": -0.54781174659729,
+          "false_alarms": 0.1301,
+          "detection": 0.9218
+        }
+      },
+      "csic-2010": {
+        "detection": 0.264,
+        "threshold": -3.516803026199341,
+        "roc_auc": 0.6744,
+        "requests": {
+          "normal": 14430,
+          "attack": 4954
+        },
+        "transfer": {
+          "threshold": 3.697666883468628,
+          "false_alarms": 0.0,
+          "detection": 0.1486
+        }
+      },
+      "atrdf": {
+        "detection": 0.5563,
+        "threshold": -6.382322788238525,
+        "roc_auc": 0.7847,
+        "requests": {
+          "normal": 78772,
+          "attack": 12228
+        },
+        "transfer": {
+          "threshold": 3.697666883468628,
+          "false_alarms": 0.0,
+          "detection": 0.3525
+        }
+      }
+    }
+  },
+  "training_rows": {
+    "w=0 fold=None": {
+      "rows": 395503,
+      "attack": 28019
+    }
+  },
+  "seconds": 521
+}

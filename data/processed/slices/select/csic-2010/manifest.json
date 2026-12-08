@@ -1,0 +1,26 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/slice_sets.py",
+  "script_sha256": "470d0f9f625464565055654c38aef49f713247aec4bee48c65061b451044f5df",
+  "inputs": [
+    {
+      "path": "data/processed/csic-2010/requests.jsonl.gz",
+      "bytes": 5260531,
+      "sha256": "4021490adcd22d275f4bd635eae63fb885b862cbb738f0d93c0bead23155924c"
+    }
+  ],
+  "output": "requests.jsonl.gz",
+  "counts": {
+    "read": 19679,
+    "written": 19679
+  },
+  "skipped": {},
+  "labels": {
+    "0": 14630,
+    "1": 5049
+  },
+  "attack_types": {},
+  "notes": [
+    "parts {'train': 0.6, 'select': 0.2, 'test': 0.2} by seeded hash (seed 2026); normal requests by sample_id, resolved attack requests by payload group of the attack value"
+  ],
+  "created_at": "2026-12-07T20:54:54+00:00"
+}

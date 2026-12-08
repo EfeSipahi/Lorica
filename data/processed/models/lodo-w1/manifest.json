@@ -1,0 +1,39 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/lodo.py",
+  "script_sha256": "811cc1050840dc2305242d1a9ece5b00a937f1b88f309c173d58e3d8eb483c04",
+  "inputs": [
+    {
+      "path": "data/processed/slices/train-values/ecml-pkdd-2007/values.jsonl.gz",
+      "bytes": 1745888,
+      "sha256": "cb8ee276102db70c6d93bd4dc4af78ed54a6cee71e4bcab67000a20a269bc2ee"
+    },
+    {
+      "path": "data/processed/slices/train-values/csic-2010/values.jsonl.gz",
+      "bytes": 615697,
+      "sha256": "4b02c3d82de3ac5011610b360e14c6519c063b6fb093936fe63e43cbb31d4354"
+    },
+    {
+      "path": "data/processed/slices/train-values/atrdf/values.jsonl.gz",
+      "bytes": 4992370,
+      "sha256": "9c314e514e96d76bd9636bcc6a2cb0ad7d48ee7e7a09e758342bb5aa3e69442b"
+    }
+  ],
+  "output": "training_rows.jsonl.gz",
+  "counts": {
+    "written": 1
+  },
+  "skipped": {},
+  "labels": {
+    "None": 1
+  },
+  "attack_types": {},
+  "notes": [
+    "final model: weight 1, combo a=1e-06 b1, trained on injected training values + train parts of ecml-pkdd-2007, csic-2010, atrdf"
+  ],
+  "created_at": "2026-12-08T06:51:24+00:00",
+  "chosen": {
+    "weight": 1.0,
+    "candidate": "combo a=1e-06 b1",
+    "source": "--final"
+  }
+}

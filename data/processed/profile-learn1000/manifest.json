@@ -1,0 +1,214 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/profile_eval.py",
+  "script_sha256": "5061045f74977d1514b54b1f1b45996831c55387eef8b8fee28a966e124ac509",
+  "inputs": [
+    {
+      "path": "data/processed/models/lodo/model.pkl",
+      "bytes": 5626845,
+      "sha256": "858829a4de1111c9d2cf9e00e0aa7f12981c8b80a676caa7ed1ca3ed9e554a9e"
+    }
+  ],
+  "output": "settings.jsonl.gz",
+  "counts": {
+    "written": 15
+  },
+  "skipped": {},
+  "labels": {
+    "None": 15
+  },
+  "attack_types": {},
+  "notes": [
+    "profiles: parameters with at least 20 normal values; learning period 1000 normal requests per site",
+    "global threshold: 1% false alarms on injected validation (scored half)",
+    "choice: best mean detection at the global threshold on the select parts, false alarms <= 3% on each and swap gap passing"
+  ],
+  "created_at": "2026-12-08T09:13:09+00:00",
+  "chosen": {
+    "mode": "full",
+    "beta": 0.5,
+    "threshold": 3.4948,
+    "swap_gap": 0.0795,
+    "validation": {
+      "detection": 0.9973
+    },
+    "sets": {
+      "ecml-pkdd-2007:select": {
+        "requests": {
+          "normal": 6947,
+          "attack": 3082
+        },
+        "at_global": {
+          "false_alarms": 0.0119,
+          "detection": 0.8709
+        },
+        "own_threshold": {
+          "threshold": 3.7303,
+          "detection": 0.8628
+        },
+        "roc_auc": 0.9504
+      },
+      "ecml-pkdd-2007:test": {
+        "requests": {
+          "normal": 6969,
+          "attack": 3030
+        },
+        "at_global": {
+          "false_alarms": 0.0156,
+          "detection": 0.8644
+        },
+        "own_threshold": {
+          "threshold": 3.8495,
+          "detection": 0.8502
+        },
+        "roc_auc": 0.9633
+      },
+      "csic-2010:select": {
+        "requests": {
+          "normal": 14630,
+          "attack": 5049
+        },
+        "at_global": {
+          "false_alarms": 0.0008,
+          "detection": 0.2862
+        },
+        "own_threshold": {
+          "threshold": 0.2445,
+          "detection": 0.5134
+        },
+        "roc_auc": 0.7633
+      },
+      "csic-2010:test": {
+        "requests": {
+          "normal": 14430,
+          "attack": 4954
+        },
+        "at_global": {
+          "false_alarms": 0.0006,
+          "detection": 0.2979
+        },
+        "own_threshold": {
+          "threshold": 0.3422,
+          "detection": 0.5052
+        },
+        "roc_auc": 0.7666
+      },
+      "atrdf:select": {
+        "requests": {
+          "normal": 78718,
+          "attack": 12832
+        },
+        "at_global": {
+          "false_alarms": 0.0044,
+          "detection": 0.4481
+        },
+        "own_threshold": {
+          "threshold": 2.9354,
+          "detection": 0.4712
+        },
+        "roc_auc": 0.8392
+      },
+      "atrdf:test": {
+        "requests": {
+          "normal": 78772,
+          "attack": 12228
+        },
+        "at_global": {
+          "false_alarms": 0.0046,
+          "detection": 0.4392
+        },
+        "own_threshold": {
+          "threshold": 2.9631,
+          "detection": 0.4622
+        },
+        "roc_auc": 0.8338
+      },
+      "modsec-wp": {
+        "requests": {
+          "normal": 590,
+          "attack": 15444
+        },
+        "at_global": {
+          "false_alarms": 0.0017,
+          "detection": 0.9369
+        },
+        "own_threshold": {
+          "threshold": 2.154,
+          "detection": 0.9527
+        },
+        "roc_auc": 0.9925
+      },
+      "sr-bh-2020": {
+        "requests": {
+          "normal": 262383,
+          "attack": 382620
+        },
+        "at_global": {
+          "false_alarms": 0.1106,
+          "detection": 0.6669
+        },
+        "own_threshold": {
+          "threshold": 11.5117,
+          "detection": 0.1575
+        },
+        "roc_auc": 0.9119
+      },
+      "modsec-30day": {
+        "requests": {
+          "normal": 0,
+          "attack": 9972
+        },
+        "at_global": {
+          "false_alarms": null,
+          "detection": 0.3262
+        }
+      }
+    },
+    "select_mean_detection": 0.5351,
+    "select_worst_false_alarms": 0.0119
+  },
+  "learning_requests": {
+    "injected-val": {
+      "browsing_2024_bing": 1000,
+      "browsing_2024_eluniversal": 944,
+      "browsing_2024_epicurious": 1000,
+      "browsing_2024_facebook_hl": 535,
+      "browsing_2024_freshdirect": 918,
+      "browsing_2024_hotels_al": 900,
+      "browsing_2024_manomano_ni": 768,
+      "browsing_2024_marks_spencer": 1000,
+      "browsing_2024_nextdoor": 468,
+      "browsing_2024_prestashop_hl": 124,
+      "browsing_2024_revolve_hl": 624,
+      "browsing_2024_shopee_ni": 601,
+      "browsing_2024_sierratradingpost_az": 513,
+      "browsing_2024_travelocity": 623,
+      "browsing_2024_vrbo_al": 780,
+      "browsing_2024_zalando": 862,
+      "browsing_aminach": 382,
+      "browsing_att": 1000,
+      "browsing_azrielicom-_searching": 485,
+      "browsing_baidu": 399,
+      "browsing_burgerim_-_shopping": 161,
+      "browsing_lee_coren": 226,
+      "browsing_terminal_x_log_in_shopping": 365,
+      "browsing_trivago_-_log_up_and_searching": 345,
+      "browsing_zaful": 781
+    },
+    "ecml-pkdd-2007": {
+      "ecml-pkdd-2007": 1000
+    },
+    "csic-2010": {
+      "csic-2010": 1000
+    },
+    "atrdf": {
+      "atrdf": 1000
+    },
+    "modsec-wp": {
+      "modsec-wp": 558
+    },
+    "sr-bh-2020": {
+      "sr-bh-2020": 1000
+    }
+  },
+  "seconds": 386
+}

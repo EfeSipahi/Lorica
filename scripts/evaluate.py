@@ -26,6 +26,10 @@ traffic.
 
 Sets whose converted file is missing are skipped and listed in the manifest.
 
+The model can be a linear one (train_baseline.py) or a phase 6 boosted one (train_boost.py,
+model.pkl kind boost, scored on hand_features.BoostFeaturizer). Injected splits also report
+detection at 0.1% false alarms (own threshold), where validation still has room.
+
 --min-length N leaves values shorter than N characters out of every score (they count as
 -inf): a request's score is then its highest value of at least N characters. With N > 1 the
 validation split is scored again with the same rule, so the validation threshold matches.
@@ -111,6 +115,8 @@ def injected_report(rows, threshold=None):
     report = dict(
         threshold=used, requests=dict(normal=len(normal), attack=len(attacks), swap=len(swaps)),
         detection=r4(detection([r['score'] for r in attacks], used)),
+        detection_at_0_1pct=r4(detection([r['score'] for r in attacks],
+                                         threshold_at(normal, 0.001))),
         false_alarms=r4(normal_fpr),
         roc_auc=auc([1] * len(attacks) + [0] * len(normal),
                     [r['score'] for r in attacks] + normal),
@@ -363,6 +369,10 @@ def main(argv=None):
     parser.add_argument('--name', default=NAME, help='output folder under the root')
     parser.add_argument('--sets', nargs='+', choices=list(SETS), default=list(SETS))
     parser.add_argument('--skip-test', action='store_true', help='leave out the test split')
+    parser.add_argument('--sets-dir', help='folder holding the sets (default: the root); '
+                        'e.g. data/processed/slices/test for the test parts')
+    parser.add_argument('--injected', default='injected',
+                        help='injected splits folder for validation and test')
     parser.add_argument('--min-length', type=int, default=1,
                         help='leave values shorter than this out of request scores')
     args = parser.parse_args(argv)
@@ -370,14 +380,19 @@ def main(argv=None):
     model_dir = os.path.join(args.root, args.model)
     with open(os.path.join(model_dir, 'model.pkl'), 'rb') as f:
         saved = pickle.load(f)
-    scorer = RequestScorer([saved['model']])
+    if saved.get('kind') == 'boost':
+        from hand_features import BoostFeaturizer
+        scorer = RequestScorer([saved['model']], BoostFeaturizer(saved.get('linear')))
+    else:
+        scorer = RequestScorer([saved['model']])
     if args.min_length > 1:
         scorer = MinLengthScorer(scorer, args.min_length)
-        val_path = os.path.join(args.root, 'injected', 'val', 'requests.jsonl.gz')
+        val_path = os.path.join(args.root, args.injected, 'val', 'requests.jsonl.gz')
     else:
         val_path = os.path.join(model_dir, 'val_scores.jsonl.gz')
-    test_path = os.path.join(args.root, 'injected', 'test', 'requests.jsonl.gz')
-    paths = {s: os.path.join(args.root, s, 'requests.jsonl.gz') for s in args.sets}
+    test_path = os.path.join(args.root, args.injected, 'test', 'requests.jsonl.gz')
+    sets_dir = args.sets_dir or args.root
+    paths = {s: os.path.join(sets_dir, s, 'requests.jsonl.gz') for s in args.sets}
     missing = sorted(s for s, p in paths.items() if not os.path.exists(p))
     paths = {s: p for s, p in paths.items() if s not in missing}
     inputs = [os.path.join(model_dir, 'model.pkl'), val_path] + list(paths.values())

@@ -1,0 +1,90 @@
+{
+  "script": "/home/user/Repositores/Lorica/scripts/inject.py",
+  "script_sha256": "ff362ce26a53988be488a96454db4e59f80880b3ff5aef81ac1fe1c59931a036",
+  "inputs": [
+    {
+      "path": "data/processed/openappsec-legit/requests.jsonl.gz",
+      "bytes": 113817214,
+      "sha256": "44e25788d40b74cb481541d689e098e1897037a4f6c17895a64fbc09168a9f9f"
+    },
+    {
+      "path": "data/processed/attack-values/values.jsonl.gz",
+      "bytes": 1606175,
+      "sha256": "a53c309fcbfa7f933a0456ea2f7a0f81064dff2d165ce32f0f5ca8966000f766"
+    },
+    {
+      "path": "data/processed/splits/assignments.jsonl.gz",
+      "bytes": 1614413,
+      "sha256": "560fbb639633b6e10e779b1f2c728f5a2d76c4f468572ccac4e04a66f538c119"
+    }
+  ],
+  "output": "requests.jsonl.gz",
+  "counts": {
+    "read": 27461,
+    "written": 36520
+  },
+  "skipped": {
+    "swap_no_slot": 1
+  },
+  "labels": {
+    "0": 30480,
+    "1": 6040
+  },
+  "attack_types": {
+    "cmdi": 640,
+    "crlf": 4,
+    "ldapi": 2,
+    "log4shell": 34,
+    "nosqli": 8,
+    "open-redirect": 84,
+    "other": 26,
+    "path-traversal": 1714,
+    "sqli": 1714,
+    "ssi": 24,
+    "ssti": 38,
+    "xss": 1714,
+    "xxe": 38
+  },
+  "notes": [
+    "seed 2026; location mix {query: 0.39, body-form: 0.2, body-json: 0.1, path: 0.1, cookie: 0.08, header: 0.08, body-raw: 0.05}",
+    "types capped at 8000 payloads in train (scaled by share in val/test); types with fewer than 500 payloads in a split are used twice",
+    "swap requests: 0.5 per attack request; pools {'out-of-place': 0.45, 'length-matched': 0.45, 'hard': 0.1}; hard values used at most 10 times",
+    "meta.injection.value_index points at the replaced value in extract_values.extract(request)",
+    "path weight 0.3 for sqli, xss"
+  ],
+  "created_at": "2026-12-07T18:25:21+00:00",
+  "attack_locations": {
+    "body-json": 630,
+    "query": 2308,
+    "path": 1169,
+    "cookie": 426,
+    "header": 320,
+    "body-form": 1149,
+    "body-raw": 38
+  },
+  "swap_locations": {
+    "query": 1099,
+    "body-raw": 16,
+    "body-json": 324,
+    "path": 578,
+    "header": 163,
+    "cookie": 220,
+    "body-form": 619
+  },
+  "swap_pools": {
+    "out-of-place": 1579,
+    "hard": 90,
+    "length-matched": 1350
+  },
+  "slot_added": {
+    "attack": {
+      "False": 4703,
+      "True": 1337
+    },
+    "swap": {
+      "False": 2350,
+      "True": 669
+    }
+  },
+  "not_found_examples": []
+}
