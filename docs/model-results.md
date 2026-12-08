@@ -2117,6 +2117,77 @@ above compares the models alone, as in step 2.
 Time and memory (each job alone, limit 8 GB): validation analysis 111 s (3.8 GB), `cnn_final.py` a
 few seconds, `cnn_rules.py` 118 s (1.7 GB), open-appsec sample 88 s (0.2 GB).
 
+## Threshold key "shape" (digits as `0`)
+
+Script `scripts/threshold_shape.py`, output `threshold-shape-v1`. **Validation only**; no test set
+was read. Option C, the 10 linear seed models (`seeds-v5`: 15,000 normal validation requests;
+`seeds-v5-val30`: 38,000).
+
+The method "shape" is the method "distinct", but each run of digits in the key is one `0`. So
+`is{$b$6/optimized/360546_fpx.tif}` and `is{$b$6/optimized/12_fpx.tif}` are one value. The goal:
+near-copies of one site cannot fill the 1% line (the finding of the final CNN, above).
+
+Measures: the threshold spread over 200 resamples of the validation sites (bootstrap); the gap
+between the thresholds of two halves of the sites; the false alarms and detection on validation
+and on the other half.
+
+Rule, set before the run: keep "shape" when, in both seed runs, the bootstrap spread is lower than
+with "distinct" for at least 4 of 5 seeds, the mean half gap is lower, and the mean validation
+false alarms stay at most 2.5%.
+
+| Seed run | Seeds with lower spread | Mean half gap (distinct → shape) | Validation false alarms | Validation detection | Passes |
+|---|---|---|---|---|---|
+| `seeds-v5` | 1/5 | 0.35 → 0.32 | 0.92% → 0.92% | 98.79% → 98.76% | no |
+| `seeds-v5-val30` | 5/5 | 0.12 → 0.10 | 1.27% → 0.91% | 98.90% → 98.83% | yes |
+
+**Decision: not kept. The method "distinct" stays.** For the linear model the change is small: on
+the v5 split, 4 of 5 seeds have the same threshold with both keys (within 0.01), and the spread
+is lower for only one seed. On the val30 split it helps a little (lower spread in all seeds;
+seed 2028 has 0.96% validation false alarms instead of 2.01%), but the rule needs both splits. The near-copy effect was
+found with the CNN; the linear model scores these values lower, so they seldom reach its 1% line.
+The method "request" has the largest spread (bootstrap 0.26–0.50 against 0.09–0.25).
+
+Time: 17 s and 38 s of scoring (5 models each), 1–2 minutes in all.
+
+## Error analysis of the main system
+
+Script `scripts/error_analysis.py`, output `error-analysis-v5`. Main system: `baseline-v5`
+(option C, validation threshold 1.2875) OR path rule OR deserialization rule. The model scores
+come from the saved evaluation files; the deserialization rule runs again. The totals are the
+same as in the main table. Each set has a seeded sample of 15 misses and 15 false alarms, and
+each miss has a rough syntax group (a regex sort, not a detector).
+
+**Caution:** these are test sets. The findings may guide new generated training data by category
+only (as B5 did). A change is judged on validation with the seed rule, and the report must say
+that these sets were looked at.
+
+| Set | Detection | False alarms | Largest misses (missed / attacks) | What the samples show |
+|---|---|---|---|---|
+| CSIC | 24.6% | 0.05% | 18,901 / 25,065 (no attack types) | 17,560 misses (93%) have no attack syntax: wrong values, not injections |
+| SR-BH X-WAD | 44.0% | 0.40% | sqli 102,910 / 250,311; x-wad 90,626 / 126,003; other 70,668 / 76,653; crlf 17,200 / 19,738 | SQL probes in the path (`||sleep+15`, a single `(` or `;`); URLs inside paths; x-wad requests that look normal. Some "normal" requests have `sleep(15)` in the path (label noise both ways) |
+| ECML | 93.0% | 13.31% | cmdi 451 / 2,302 | False alarms: model 3,854, path rule 805; random synthetic values with attack words (`boot.ini`, `passwd`, `union`) and quotes or backslashes |
+| ModSec-WP | 93.2% | 0.55% | sqli 515 / 12,820; cmdi 480 / 1,257; xss 217 / 1,586 | Plugin-specific commands (`field:exec:sysinfo`); XSS fragments (`<a`, `<strike`); a long `UNION ALL SELECT 7844,7844,…` at −1.89; the sqlmap User-Agent |
+| ATRDF | 59.6% | 0.05% | crlf 7,127 / 7,142; sqli 6,000 / 13,974; xss 5,664 / 11,352; log4shell 4,645 / 6,862; cmdi 3,702 / 6,977 | CRLF log lines (`5416\nSIGNIN: user …`); tautologies with words (`x' or 'Name'='Name`); Jinja template payloads; log4shell added to `Accept-Encoding`; sampled XSS misses have no payload in the request (path `/forum`, empty body) |
+| ModSecurity logs | 91.3% | – | other 2,709 / 50,613; cmdi 1,922 / 5,018 | Config-file probes (`/.env.sample/`, `/config/parameters.yml`); backtick commands (`` `/bin/wget http://…` ``) |
+
+Causes, from most to least fixable:
+
+1. **Line breaks are invisible.** The normalization changes `\r` and `\n` to a space, and the
+   training set has only 12 CRLF attack values. About 24,300 misses are CRLF (ATRDF 7,127,
+   SR-BH 17,200). Fix: keep a visible line-break mark in a new normalization version, and
+   generate CRLF and log-injection values.
+2. **Training gaps by syntax:** SQL tautologies with words, sqlmap-style probes (`ELT(…)`,
+   `HAVING n=m`), command substitution (backticks, `$(…)`), template injection. Fix: generated
+   values (a step B6), with the same keep rule as B4 and B5.
+3. **A short payload in a long or repeated value** (log4shell in `Accept-Encoding`, a long
+   `UNION SELECT` with many numbers). Known since v3; the B3 parts were not kept.
+4. **Scanner marks and config-file probes** (sqlmap User-Agent, `.env.sample`). Rule
+   extensions are possible, but these test sets would then be seen.
+5. **Not fixable by the model:** CSIC wrong values (only a site profile can see them); requests
+   with no payload (ATRDF samples); label noise (SR-BH); ECML synthetic normal values.
+
+Time: 3 minutes in all (SR-BH 75 s, ATRDF 72 s).
+
 ## v3 findings
 
 1. **`http://` is the problem, not URLs.** 383 of 400 sampled SR-BH false alarms (X-WAD

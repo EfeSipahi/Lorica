@@ -458,3 +458,7 @@ SR-BH X-WAD 58.7%; ModSec-WP false alarms 3.5%). Details:
     open-appsec sample. Done: it fails the injected-test guard; linear v5 + rules stays main.
 13. Next: a threshold rule that near-copies of one site cannot set (for example digits as `0` in
     the distinct key), tested on validation; a more stable CNN training (the seeds differ).
+14. The threshold key "shape" (digits as `0`), on the 10 linear seed models, validation only.
+    Done: not kept (it passes on the val30 split, not on the v5 split); "distinct" stays.
+15. An error analysis of the main system on the test sets (`error_analysis.py`): misses and
+    false alarms per set, to choose the next generated training data by category.
