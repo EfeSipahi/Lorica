@@ -60,5 +60,47 @@ class ErrorAnalysisTest(unittest.TestCase):
         self.assertEqual(a.n, 50)
 
 
+
+class DeserStrictTest(unittest.TestCase):
+    @staticmethod
+    def stream(*names):
+        import base64
+        b = b"\xac\xed\x00\x05\x73"
+        for n in names:
+            b += b"\x72\x00" + bytes([len(n)]) + n.encode() + b"\x00" * 8 + b"\x02\x00\x00\x78"
+        return base64.b64encode(b + b"\x70").decode()
+
+    def test_class_names(self):
+        import base64
+        import deser_strict as dz
+        raw = base64.b64decode(self.stream("java.util.HashMap", "org.example.Gadget"))
+        self.assertEqual(dz.java_classes(raw), ["java.util.HashMap", "org.example.Gadget"])
+
+    def test_plain_data_clears_only_plain_streams(self):
+        import deser_strict as dz
+        self.assertEqual(dz.field_verdicts(self.stream("java.util.HashMap", "java.lang.String"))[:2],
+                         (True, False))
+        self.assertEqual(dz.field_verdicts(self.stream("java.util.HashMap", "java.net.URL"))[:2],
+                         (True, True))
+        self.assertEqual(dz.field_verdicts("hello world")[:2], (False, False))
+
+
+class SiteProfileTest(unittest.TestCase):
+    def test_stage2_lowers_only_known_shapes(self):
+        import collections
+        import site_profile as sp
+        prof = collections.Counter({("s", "query", "id=0"): 5, ("s", "cookie", "x"): 1})
+        alarm_sets = [None, {("s", "query", "id=0")}, {("s", "query", "id=0"), ("s", "cookie", "x")},
+                      {("t", "query", "id=0")}]
+        self.assertEqual(sp.stage2(alarm_sets, prof, 3), [False, False, True, True])
+        self.assertEqual(sp.stage2(alarm_sets, prof, 1), [False, False, False, True])
+
+    def test_learn_counts_requests(self):
+        import site_profile as sp
+        prof = sp.learn([{("s", "q", "a")}, {("s", "q", "a"), ("s", "q", "b")}])
+        self.assertEqual(prof[("s", "q", "a")], 2)
+        self.assertEqual(prof[("s", "q", "b")], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

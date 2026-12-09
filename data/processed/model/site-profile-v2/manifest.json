@@ -1,0 +1,114 @@
+{
+  "script": "scripts/site_profile.py",
+  "script_sha256": "7d1bf60ac351013e14df2b71355ead782cab093ab15df4edc5596c712a7f4113",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/openappsec-legit-fields-v1/fields.jsonl.gz",
+      "bytes": 3780794226,
+      "sha256": "7ec73b984e4202f2453b927f2b40b2586bb5910a14ba59886984e65bbf7d503d"
+    },
+    {
+      "path": "data/processed/common/overlap-v1/attack-values.jsonl",
+      "bytes": 52109549,
+      "sha256": "8c3ffd46668e48f0a0e9fb7f0185361ff71c10cddf3570d77baa2c9465471904"
+    },
+    {
+      "path": "data/processed/model/baseline-v6/model.joblib",
+      "bytes": 3883678,
+      "sha256": "9656e95e3c69aa37fa58b094dfa74fb2f7e6b5b107837fa3db54b023006c5874"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "sites": 80,
+    "learning_requests": 55011,
+    "normal_requests": 40000,
+    "attack_requests": 15000,
+    "poison_requests": 550,
+    "poisoned_attack_requests": 110,
+    "profile_keys": 104877
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Validation-split open-appsec sites only; per site the first half of its requests (file order) is the learning half, the second half the evaluation half.",
+    "Stage 2 lowers an alarm only when every field above the threshold has a shape (normalized value, digit runs as 0) seen in at least k learning requests of the same site and location.",
+    "Poisoning (targeted): each chosen evaluation attack request copied 5 times into the learning half of its own site (1% of the learning requests).",
+    "Decision rule set before the run (k = 3)."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-09T01:20:33+00:00",
+  "model": "baseline-v6",
+  "threshold_C": 1.2164098837086992,
+  "results": {
+    "model_alone": {
+      "false_alarms": 0.0207,
+      "detection": 0.9893
+    },
+    "k=2": {
+      "false_alarms": 0.0068,
+      "detection": 0.9893,
+      "detection_poisoned": 0.9817,
+      "poisoned_requests_hidden": 109
+    },
+    "k=3": {
+      "false_alarms": 0.0069,
+      "detection": 0.9893,
+      "detection_poisoned": 0.9817,
+      "poisoned_requests_hidden": 109
+    },
+    "k=5": {
+      "false_alarms": 0.0072,
+      "detection": 0.9893,
+      "detection_poisoned": 0.9817,
+      "poisoned_requests_hidden": 109
+    },
+    "k=10": {
+      "false_alarms": 0.0076,
+      "detection": 0.9893,
+      "detection_poisoned": 0.9893,
+      "poisoned_requests_hidden": 0
+    }
+  },
+  "decision": {
+    "false_alarms_fall_by_a_third": true,
+    "detection_loss_at_most_0.5_points": true,
+    "no_poisoned_attack_hidden": false,
+    "keep_as_option": false
+  },
+  "false_alarms_by_site": {
+    "browsing_2024_groceries_ni: cleared": 430,
+    "browsing_2024_farfetch_hl: kept": 164,
+    "browsing_2024_bananarepublic_hl: cleared": 74,
+    "browsing_fandom: cleared": 15,
+    "browsing_2024_apple: kept": 12,
+    "browsing_2024_wolframalpha: kept": 12,
+    "browsing_boohoo: kept": 11,
+    "browsing_fattal_-_searching: cleared": 9,
+    "browsing_2024_terminalx: cleared": 9,
+    "browsing_2024_fox_home: kept": 9,
+    "browsing_2024_elcorteingle_s: kept": 7,
+    "browsing_healthline: kept": 7,
+    "browsing_2024_cdw_ni: cleared": 6,
+    "browsing_2024_atlassian_ni: kept": 6,
+    "browsing_bershka-_log_up_shopping: kept": 5,
+    "browsing_2024_tommy_hl: kept": 5,
+    "browsing_2024_exce_lsior: kept": 5,
+    "browsing_2024_1800flowers_al: kept": 4,
+    "browsing_2024_nespresso: cleared": 3,
+    "browsing_2024_banggood: kept": 3,
+    "browsing_vans: kept": 3,
+    "browsing_2024_fishpond: kept": 3,
+    "browsing_2024_pandora: kept": 2,
+    "browsing_2024_stickermule_mu: kept": 2,
+    "browsing_2024_nespresso: kept": 2,
+    "browsing_2024_lightinthebox: cleared": 2,
+    "browsing_2024_lightinthebox: kept": 2,
+    "browsing_2024_levis: kept": 2,
+    "browsing_2024_wolt: kept": 2,
+    "browsing_2024_brooklinen_mu: cleared": 1
+  },
+  "seconds": 371
+}
