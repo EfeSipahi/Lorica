@@ -1,0 +1,443 @@
+{
+  "script": "scripts/site_profile_testsets.py",
+  "script_sha256": "8983389cf3abed6a1ef8dbcf5a1efb6dd5e451b71fdb80e4ca541c5115919560",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/baseline-v6/model.joblib",
+      "bytes": 3883678,
+      "sha256": "9656e95e3c69aa37fa58b094dfa74fb2f7e6b5b107837fa3db54b023006c5874"
+    },
+    {
+      "path": "data/processed/model/site-profile-eval-v1/manifest.json",
+      "bytes": 336665,
+      "sha256": "e389d209cae6e70fe81fb0d54431a01c5ded6fe6976aa72afa3c34ebb0f33632"
+    },
+    {
+      "path": "scripts/site_profile_lib.py",
+      "bytes": 12492,
+      "sha256": "29120a87e44b7be856f97f1bc710132feb596aa0f57d731fa41c2ac4295309a4"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "srbh-2020": 90782
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Reporting only, after the validation decision; no setting comes from here.",
+    "Each test set is one site; units are requests (no sources).",
+    "CSIC learns from normalTrafficTraining; the others from the first half in file order, attacks included, and (upper bound) from its normal-labeled requests."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-09T13:28:48+00:00",
+  "model": "baseline-v6",
+  "threshold_C": 1.2164098837086992,
+  "combination": "M3 k=1 cap=+2.0",
+  "is_candidate": false,
+  "results": {
+    "srbh-2020": {
+      "requests_total": 907813,
+      "kept_every": 5,
+      "learning_requests": 90781,
+      "evaluation_requests": 90782,
+      "attack_share_learning": 0.949,
+      "attack_share_evaluation": 0.1717,
+      "stage1": {
+        "detection": 0.7039,
+        "false_alarms": 0.0017,
+        "attacks": 15584,
+        "normal": 75198
+      },
+      "learn all": {
+        "detection": 0.5533,
+        "false_alarms": 0.0008,
+        "attacks": 15584,
+        "normal": 75198
+      },
+      "learn normal-labeled only": {
+        "detection": 0.5651,
+        "false_alarms": 0.0008,
+        "attacks": 15584,
+        "normal": 75198
+      },
+      "explain": {
+        "lowered_attacks": 2162,
+        "attack_types": {
+          "sqli": 1971,
+          "(none)": 29
+        },
+        "high_fields_by_location_name": {
+          "path None": 2162,
+          "cookie comment_author_1aefbe2f76edd740f8e362f39da3353b": 15
+        },
+        "high_fields": 2177,
+        "high_fields_exact_value_in_learning": 30,
+        "learning_requests": 4626,
+        "samples": [
+          {
+            "sample_id": "srbh-2020:data_capec_multilabel:453922",
+            "top_field_name": null,
+            "top_score": 1.934,
+            "fields": [
+              [
+                "path",
+                null,
+                "/blog/index.php/2020/03')+ORDER+BY+1--+-/23/fuga-aut-recusandae-sed-dolor-quia/embed"
+              ],
+              [
+                "header",
+                "User-Agent",
+                "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+              ],
+              [
+                "header",
+                "Host",
+                "test-site.com"
+              ],
+              [
+                "cookie",
+                "comment_author_url_1aefbe2f76edd740f8e362f39da3353b",
+                "http://www.example.com"
+              ],
+              [
+                "cookie",
+                "comment_author_email_1aefbe2f76edd740f8e362f39da3353b",
+                "foo-bar@example.com"
+              ],
+              [
+                "cookie",
+                "comment_author_1aefbe2f76edd740f8e362f39da3353b",
+                "series"
+              ],
+              [
+                "cookie",
+                "wordpress_test_cookie",
+                "WP+Cookie+check"
+              ],
+              [
+                "header",
+                "Connection",
+                "Close"
+              ]
+            ]
+          },
+          {
+            "sample_id": "srbh-2020:data_capec_multilabel:454007",
+            "top_field_name": null,
+            "top_score": 3.001,
+            "fields": [
+              [
+                "path",
+                null,
+                "/blog)+UNION+ALL+SELECT+NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL--+-/index.p"
+              ],
+              [
+                "header",
+                "User-Agent",
+                "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+              ],
+              [
+                "header",
+                "Host",
+                "test-site.com"
+              ],
+              [
+                "header",
+                "Connection",
+                "Close"
+              ]
+            ]
+          },
+          {
+            "sample_id": "srbh-2020:data_capec_multilabel:454047",
+            "top_field_name": null,
+            "top_score": 2.746,
+            "fields": [
+              [
+                "path",
+                null,
+                "/blog+UNION+ALL+SELECT+NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL--+-/index.ph"
+              ],
+              [
+                "header",
+                "User-Agent",
+                "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+              ],
+              [
+                "header",
+                "Host",
+                "test-site.com"
+              ],
+              [
+                "header",
+                "Connection",
+                "Close"
+              ]
+            ]
+          },
+          {
+            "sample_id": "srbh-2020:data_capec_multilabel:454067",
+            "top_field_name": null,
+            "top_score": 3.196,
+            "fields": [
+              [
+                "path",
+                null,
+                "/blog')+UNION+ALL+SELECT+NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL--+-/index."
+              ],
+              [
+                "header",
+                "User-Agent",
+                "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+              ],
+              [
+                "header",
+                "Host",
+                "test-site.com"
+              ],
+              [
+                "header",
+                "Connection",
+                "Close"
+              ]
+            ]
+          },
+          {
+            "sample_id": "srbh-2020:data_capec_multilabel:454092",
+            "top_field_name": null,
+            "top_score": 3.094,
+            "fields": [
+              [
+                "path",
+                null,
+                "/blog'))+UNION+ALL+SELECT+NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL"
+              ],
+              [
+                "header",
+                "User-Agent",
+                "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+              ],
+              [
+                "header",
+                "Host",
+                "test-site.com"
+              ],
+              [
+                "header",
+                "Connection",
+                "Close"
+              ]
+            ]
+          },
+          {
+            "sample_id": "srbh-2020:data_capec_multilabel:454102",
+            "top_field_name": null,
+            "top_score": 3.149,
+            "fields": [
+              [
+                "path",
+                null,
+                "/blog'+UNION+ALL+SELECT+NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL--+-/index.php/2020/03"
+              ],
+              [
+                "header",
+                "User-Agent",
+                "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+              ],
+              [
+                "header",
+                "Host",
+                "test-site.com"
+              ],
+              [
+                "header",
+                "Connection",
+                "Close"
+              ]
+            ]
+          },
+          {
+            "sample_id": "srbh-2020:data_capec_multilabel:454112",
+            "top_field_name": null,
+            "top_score": 2.638,
+            "fields": [
+              [
+                "path",
+                null,
+                "/blog'+UNION+ALL+SELECT+NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,N"
+              ],
+              [
+                "header",
+                "User-Agent",
+                "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+              ],
+              [
+                "header",
+                "Host",
+                "test-site.com"
+              ],
+              [
+                "header",
+                "Connection",
+                "Close"
+              ]
+            ]
+          },
+          {
+            "sample_id": "srbh-2020:data_capec_multilabel:454127",
+            "top_field_name": null,
+            "top_score": 2.976,
+            "fields": [
+              [
+                "path",
+                null,
+                "/blog')+UNION+ALL+SELECT+NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL-"
+              ],
+              [
+                "header",
+                "User-Agent",
+                "Mozilla/5.0 (X11; Linux x86_64; rv:70.0) Gecko/20100101 Firefox/70.0"
+              ],
+              [
+                "header",
+                "Host",
+                "test-site.com"
+              ],
+              [
+                "header",
+                "Connection",
+                "Close"
+              ]
+            ]
+          }
+        ],
+        "m3": {
+          "fields": 2177,
+          "score_q10_50_90": [
+            1.842,
+            2.814,
+            3.143
+          ],
+          "after_m3_q10_50_90": [
+            -6.009,
+            -0.399,
+            -0.051
+          ],
+          "removed_share_q10_50_90": [
+            0.381,
+            0.415,
+            0.753
+          ],
+          "pieces_known": 228676,
+          "pieces_unknown": 153368,
+          "top_known_pieces": [
+            [
+              "/",
+              1493.44
+            ],
+            [
+              " ",
+              781.52
+            ],
+            [
+              ")",
+              429.24
+            ],
+            [
+              "nul",
+              393.79
+            ],
+            [
+              "'",
+              351.39
+            ],
+            [
+              "null",
+              332.11
+            ],
+            [
+              "nu",
+              283.51
+            ],
+            [
+              "nd",
+              259.48
+            ],
+            [
+              "lo",
+              204.35
+            ],
+            [
+              "ull",
+              188.07
+            ],
+            [
+              ".",
+              168.59
+            ],
+            [
+              "x",
+              155.51
+            ],
+            [
+              " a",
+              152.28
+            ],
+            [
+              ") ",
+              142.02
+            ],
+            [
+              "se",
+              140.71
+            ],
+            [
+              "on",
+              131.15
+            ],
+            [
+              "og",
+              129.3
+            ],
+            [
+              "ec",
+              127.63
+            ],
+            [
+              "php",
+              121.04
+            ],
+            [
+              "or",
+              116.99
+            ],
+            [
+              "log",
+              104.08
+            ],
+            [
+              "ph",
+              93.03
+            ],
+            [
+              "l",
+              92.1
+            ],
+            [
+              "03",
+              89.89
+            ],
+            [
+              "hp",
+              87.31
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "seconds": 72
+}

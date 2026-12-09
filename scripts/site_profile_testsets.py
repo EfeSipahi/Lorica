@@ -20,6 +20,11 @@ templates, the parameter names of each template and the F3 type, length and punc
 parameter (query and body). A test request gets a new alarm when its template, a parameter name or
 a parameter value is not in the profile (seen in at least k training requests).
 
+--explain SET (one set, after the report): which attacks stage 2 lowers when it learns from the
+normal-labeled requests, and why: their attack types, the (location, name) of their fields above
+the threshold, the share of those fields whose exact value was in a learned request, and samples.
+Output then: site-profile-testsets-explain-v1.
+
 Output: data/processed/model/<name>/manifest.json (default site-profile-testsets-v1)
 
 Run from the repository root:
@@ -39,6 +44,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import scipy.sparse as sp
+from sklearn.utils import murmurhash3_32
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common_format as cf  # noqa: E402
@@ -135,6 +141,66 @@ def add_alarm_mode(rows, learn_idx, eval_idx, t, version, k):
     return out, why
 
 
+def explain_lowered(rows, lowered, table, high, keys, prof, es, t, learn_idx, contrib,
+                    version):
+    """Why stage 2 lowers these attack requests (request indexes)."""
+    types, locs = collections.Counter(), collections.Counter()
+    in_learn, total, samples = 0, 0, []
+    ent = high[np.isin(table.req[high], lowered)]
+    seen = sl.lookup(prof.exact, keys["exact"][ent]) >= 1
+    for j, e in enumerate(ent):
+        locs[f"{table.pairs[table.pid[e]][0]} {table.names[e]}"] += 1
+        total += 1
+        in_learn += bool(seen[j])
+    for i in lowered[:2000]:
+        sid, fields, _ = rows[i]
+        types.update(em_types(sid))
+    for i in lowered[:8]:
+        sid, fields, _ = rows[i]
+        e = ent[table.req[ent] == i]
+        top = e[np.argmax(es[e])] if len(e) else None
+        samples.append({"sample_id": sid, "top_field_name": table.names[top] if top is not None
+                        else None, "top_score": round(float(es[top]), 3) if top is not None
+                        else None, "fields": [[f[0], f[1], f[2][:120]] for f in fields][:12]})
+    return {"lowered_attacks": int(len(lowered)), "attack_types": dict(types.most_common(10)),
+            "high_fields_by_location_name": dict(locs.most_common(15)),
+            "high_fields": total, "high_fields_exact_value_in_learning": in_learn,
+            "learning_requests": int(len(learn_idx)), "samples": samples,
+            "m3": explain_m3(ent, table, keys, prof, es, contrib, version)}
+
+
+def explain_m3(ent, table, keys, prof, es, contrib, version):
+    """M3 on these high entries: the score before and after, the share of the positive
+    contribution that M3 removes, and the known n-grams with the largest removed contribution."""
+    after = prof.rescored(keys, ent, es, contrib)
+    pos, cols, vals = sl.piece_rows(contrib, keys["pid"][ent])
+    known = sl.lookup(prof.f4, keys["f45"][ent][pos] * mf.N_HASH + cols) >= prof.k
+    total = np.bincount(pos, weights=vals, minlength=len(ent))
+    removed = np.bincount(pos, weights=vals * known, minlength=len(ent))
+    by_col = collections.Counter()
+    for c, v in zip(cols[known].tolist(), vals[known].tolist()):
+        by_col[c] += v
+    analyzer = mf._COUNTER.build_analyzer()
+    names = collections.defaultdict(collections.Counter)
+    for e in ent[:300]:
+        text = mf.normalize_passes(table.pairs[table.pid[e]][1], version)[0]
+        for g in analyzer(text):
+            names[abs(murmurhash3_32(g, seed=0)) % mf.N_HASH][g] += 1
+    q = lambda a: [round(float(x), 3) for x in np.quantile(a, (0.1, 0.5, 0.9))]  # noqa: E731
+    return {"fields": int(len(ent)), "score_q10_50_90": q(es[ent]), "after_m3_q10_50_90": q(after),
+            "removed_share_q10_50_90": q(removed / np.maximum(total, 1e-12)),
+            "pieces_known": int(known.sum()), "pieces_unknown": int((~known).sum()),
+            "top_known_pieces": [[names[c].most_common(1)[0][0] if names[c] else f"col {c}",
+                                  round(v, 2)] for c, v in by_col.most_common(25)]}
+
+
+_INFO = {}
+
+
+def em_types(sid):
+    return _INFO.get(sid, ("(unknown)",))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--model", default="baseline-v6")
@@ -143,7 +209,10 @@ def main():
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--name", default="site-profile-testsets-v1", help="output folder")
     ap.add_argument("--force", action="store_true", help="replace an existing output folder")
+    ap.add_argument("--explain", choices=SETS, default=None)
     args = ap.parse_args()
+    if args.explain and args.name == "site-profile-testsets-v1":
+        args.name = "site-profile-testsets-explain-v1"
     model_path = mf.MODEL_DIR / args.model / "model.joblib"
     eval_path = mf.MODEL_DIR / args.eval / "manifest.json"
     for p in (model_path, eval_path):
@@ -161,8 +230,11 @@ def main():
     cap = t + cap_off
     w = bundle["model"].coef_.ravel()
     results = {}
-    for source in SETS:
+    explain = {}
+    for source in ([args.explain] if args.explain else SETS):
         rows, step, total = load_set(source, args.max_requests)
+        if args.explain:
+            _INFO.update({k: v[1] or ("(none)",) for k, v in em.load_request_info(source).items()})
         n = len(rows)
         if source == "csic-2010":
             learn = [i for i, (sid, _, _) in enumerate(rows) if ":normalTrafficTraining:" in sid]
@@ -214,6 +286,10 @@ def main():
             low = sl.lowered(prof, mech, keys, table.req, high, n, top, cap, es, contrib, t, ev)
             final = base & ~(low & ~rule[ev])
             res[vname] = rates(final, labels[ev])
+            if args.explain and vname == "learn normal-labeled only":
+                explain = explain_lowered(rows, ev[low & ~rule[ev] & (labels[ev] == 1)], table,
+                                          high, keys, prof, es, t, lr, contrib,
+                                          version)
         if source == "csic-2010":
             for kk in (1, 3):
                 add, why = add_alarm_mode(rows, learn, evals, t, version, kk)
@@ -223,6 +299,8 @@ def main():
         results[source] = res
         print(f"{source}: {json.dumps(res)} ({time.time() - t0:.0f} s)", flush=True)
         del rows, table, X, C, keys
+    if args.explain:
+        results = {args.explain: dict(results[args.explain], explain=explain)}
     cf.write_manifest(
         out_dir, script=Path(__file__), inputs=[model_path, eval_path, Path(sl.__file__)],
         counts={s: results[s]["evaluation_requests"] for s in results},
