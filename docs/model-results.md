@@ -25,8 +25,8 @@ comes from `data/processed/model/baseline-v4/`, `seeds-v4/` and the `v4-*` folde
 `error-analysis-v6/`; the [stricter deserialization rule](#a-stricter-deserialization-rule) from
 `deser-strict-v1/`, the [site profile](#site-profile-stage-2-prototype) from
 `site-profile-v1/` and `site-profile-v2/`, and [site profile v2](#site-profile-v2) from
-`site-profile-data-v1/`, `site-profile-eval-v1/`, `site-profile-sim-v1/` and
-`site-profile-testsets-v1/`.
+`site-profile-data-v1/`, `site-profile-eval-v1/`, `site-profile-sim-v1/`,
+`site-profile-testsets-v1/`, `site-profile-testsets-explain-v1/` and `site-profile-openappsec-v1/`.
 
 ## How to read the tables
 
@@ -2489,15 +2489,16 @@ run.
 
 On 9 December 2026 (approved plan "site profile v2"). Scripts `scripts/site_profile_data.py`,
 `scripts/site_profile_lib.py`, `scripts/site_profile_eval.py` and
-`scripts/site_profile_testsets.py`; the design, the features F0–F5 and the mechanisms M1–M5 are
+`scripts/site_profile_testsets.py` and `scripts/site_profile_openappsec.py`; the design, the features F0–F5 and the mechanisms M1–M5 are
 in [site profile](site-profile.md#version-2-which-features-and-which-mechanism). **Validation
 decides; the test sets are reported after the decision.**
 
 Data: 80 validation sites, learning half 55,011 and evaluation half 55,054 normal requests;
 15,000 injected attack requests, 15,000 "hard" attack requests (appended to an existing parameter
 value), 275 contaminated learning requests (0.5%). 5 seed models of v6. Seed 2026 without stage 2:
-false alarms 2.08% (the study script counts 2.07%), detection 98.85% (attack) and 80.80% (hard
-attack); the rules add no false alarm here.
+false alarms 2.08%, detection 98.85% (attack) and 80.80% (hard attack); the rules add no false
+alarm here. (The study script counts 2.07%: it reads the scores as stored in `table.npz` in
+float32, and this rounding moves 8 requests near the threshold, 1,137 against 1,145 alarms.)
 
 Seed 2026, a selection of the 400 combinations (detection losses in points; "without top 2" = the
 false-alarm cut after removing the 2 sites with the most lowered alarms, range over 5 seeds in
@@ -2537,6 +2538,35 @@ on every set: CSIC −2.1, ECML −0.5, ModSec-WP −2.0, ATRDF −5.0 (−1.5 w
 requests), SR-BH −15.1 points (−13.9). CSIC "add an alarm" mode (F0/F3 from
 `normalTrafficTraining`): detection 28.7% → 96.7%, false alarms 0.02% → 11.2%; optimistic
 (synthetic set) and too many false alarms for use.
+
+Why SR-BH loses 14 points (`site-profile-testsets-explain-v1`): stage 2 hides 2,162 attack
+requests, almost all SQL injection in the URL path; only 30 of the 2,177 high values were seen
+exactly in learning. The cause is M3: the known short n-grams of the site's paths (`/`, space, `)`,
+`'`, `null`, `php`) carry a median 41% of the positive score, and without them the median score
+falls from 2.81 to −0.40 (threshold 1.22), because M3 keeps the negative pieces of the normal part
+of the path. Details in [site profile](site-profile.md#test-sets-reporting-only).
+
+open-appsec learning on the same data (step 6, reporting only; `site-profile-openappsec-v1`): a
+fresh stack received the evaluation halves (55,054 normal) and 4,883 + 5,000 attack and hard attack
+requests (delivered in both phases), learned from the learning halves for 45 minutes (487,363
+requests, 12 simulated client ids per site, interval 5 minutes instead of 120, remote sync off),
+and received the same requests again. Stage 2 learned from the same halves with the same ids.
+
+| System | False alarms | Attack | Hard attack |
+|---|---|---|---|
+| open-appsec before learning, Medium+ / High+ | 96.9% / 26.5% | 99.9% / 93.8% | 99.9% / 89.1% |
+| open-appsec after learning, Medium+ / High+ | 18.8% / 14.0% | 94.4% / 92.2% | 88.7% / 87.3% |
+| Ours, stage 1 | 2.07% | 99.0% | 79.9% |
+| Ours, stage 2 M1 / M3 (k = 3, cap + 1) | 0.74% / 0.71% | 99.0% / 99.0% | 79.7% / 79.6% |
+
+The learning of open-appsec removes 47% of its High+ false alarms (81% at Medium+) and costs
+1.6–1.8 points of High+ detection (5.5–11.2 at Medium+). Its gain is spread over many sites, but
+14.0% false alarms stay at High+, 19 times stage 2. Stage 2 cuts 64–66% at a cost of about
+0.3 points on hard attacks. Hard attacks stay our weak point (79.9% against 87.3%). The simulated
+ids make the source counts easy for both systems. The automatic log check of the "after" replay
+said False by a fault in the check (a blank first line); all canaries were logged and no events
+were lost. Details in
+[site profile](site-profile.md#open-appsec-learning-on-the-same-data-step-6-reporting-only).
 
 ## v3 findings
 

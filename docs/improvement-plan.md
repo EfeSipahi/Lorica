@@ -2,8 +2,9 @@
 
 ## Site profile v2 summary (9 December 2026)
 
-The approved plan "site profile v2" ran steps 1 to 5, 7, 7b and 8 (the optional open-appsec
-replay, step 6, was not run). All jobs ran one at a time under the 8 GB limit (peak 4.1 GB).
+The approved plan "site profile v2" ran all steps, 1 to 8 (the optional open-appsec replay,
+step 6, ran last). All jobs ran one at a time under the 8 GB limit (peak 4.2 GB, the step 6
+report).
 Details: [site profile](site-profile.md#version-2-which-features-and-which-mechanism) and
 [model results](model-results.md#site-profile-v2).
 
@@ -13,6 +14,8 @@ Details: [site profile](site-profile.md#version-2-which-features-and-which-mecha
 | 3–5 | 400 combinations on validation; decision by the rule in the script | **No shadow-mode candidate**: the cut reaches 72%, but at most 24% without the 2 largest-gain sites (rule: 25%) | `2b3ecf2` |
 | 4 | Simulated clients (C = 20/50/200) and poisoning | Client counting works exactly for M1; M3 and M4 leak below k; the cap protects most attacks | `9b29620` |
 | 7, 7b | Test-set report (after the decision) | Detection falls on every set (up to −15 points on SR-BH); CSIC "add an alarm": 96.7% detection but 11.2% false alarms | `9b29620` |
+| 7 (cause) | Why SR-BH loses detection | M3 removes the known short n-grams of the path (median 41% of the positive score); the SQL pieces alone stay below the threshold. Not exact values: only 30 of 2,177 were seen in learning | `85b43a5` |
+| 6 | open-appsec learning on the same data (45 minutes, interval 5 minutes, 12 simulated ids per site) | open-appsec High+ false alarms 26.5% → 14.0%, detection −1.6/−1.8 points; ours 2.07% → 0.74% (M1), detection 99.0% / 79.7% (hard: open-appsec 87.3%) | `ac64931` |
 | 8 | Docs | – | the docs commit after `9b29620` |
 
 Check first: the profile remembers repeated values of one browser session; it does not

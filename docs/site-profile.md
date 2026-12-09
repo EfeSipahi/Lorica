@@ -75,8 +75,10 @@ Version 2 only reports it on CSIC ([step 7b](#test-sets-reporting-only)).
 Written on 9 December 2026 (approved plan "site profile v2"). Scripts:
 `scripts/site_profile_data.py` (data and study), `scripts/site_profile_lib.py` (features and
 mechanisms), `scripts/site_profile_eval.py` (evaluation, simulation, decision) and
-`scripts/site_profile_testsets.py` (test-set report). Outputs: `site-profile-data-v1`,
-`site-profile-eval-v1`, `site-profile-sim-v1`, `site-profile-testsets-v1`. All numbers are in
+`scripts/site_profile_testsets.py` (test-set report) and `scripts/site_profile_openappsec.py`
+(open-appsec learning). Outputs: `site-profile-data-v1`, `site-profile-eval-v1`,
+`site-profile-sim-v1`, `site-profile-testsets-v1`, `site-profile-testsets-explain-v1`,
+`site-profile-openappsec-v1`. All numbers are in
 [model results](model-results.md#site-profile-v2).
 
 ### Data
@@ -203,8 +205,23 @@ from `normalTrafficTraining`, the others from the first half in file order, with
 
 Stage 1 here is only the evaluation half, so it differs from the main table. The profile removes
 false alarms (ECML 20%, ATRDF all, the `/login/admin/password/<n>` paths) but loses detection on
-every set, up to 15 points on SR-BH even when it learns only from normal-labeled requests (the
-cause was not examined). This agrees with the validation decision.
+every set, up to 15 points on SR-BH even when it learns only from normal-labeled requests. This
+agrees with the validation decision.
+
+**Why SR-BH loses 14 points** (`--explain srbh-2020`, output `site-profile-testsets-explain-v1`,
+learning from the 4,626 normal-labeled requests of the first half). Stage 2 hides 2,162 attack
+requests. Their high fields are all in the URL path (2,162 of 2,177), and almost all are SQL
+injection (1,971 of the first 2,000), for example `/blog')+UNION+ALL+SELECT+NULL,NULL,…--+-/…`.
+Only 30 of the 2,177 path values were seen exactly in learning, and no normal-labeled learning
+path has SQL text. **The cause is M3, not exact values.** M3 subtracts the positive pieces whose
+n-gram is known for (site, path). Here these are short, common n-grams: `/`, space, `)`, `'`,
+`nul`, `null`, `log`, `php`. They carry 38–75% (median 41%) of the positive score of these paths.
+M3 keeps the negative pieces of the normal part of the path (`/blog/index.php/2020/03/…`), so the
+median score falls from 2.81 to −0.40, far below the threshold (1.22). The SQL pieces (`union`,
+`select`) stay, but alone they do not reach the threshold. With k = 1, one learning request with
+such an n-gram is enough, and the cap + 2 (3.22) is above most of these scores (median 2.81).
+This is one more reason to use exact values and M1: M1 cannot lower a value that it never saw.
+M1 was not run on the test sets.
 
 **Step 7b, CSIC "add an alarm" (mode 2, reporting only).** The profile learns from
 `normalTrafficTraining` the path templates (F0), the parameter names and the F3 type, length and
@@ -215,6 +232,75 @@ requests), a new length (6,730), a new parameter (6,414), a new page (5,508), ne
 (1,354). This confirms that most CSIC "attacks" are wrong values, not attack text. But 11% false
 alarms is far too many for use, and CSIC is synthetic (its normal test requests come from the same
 generator as its training requests), so this number is optimistic. CSIC stays "not a target".
+
+### open-appsec learning on the same data (step 6, reporting only)
+
+Question: how much does the learning of open-appsec help on the same sites, and how does it
+compare with stage 2? Script `scripts/site_profile_openappsec.py`, output
+`site-profile-openappsec-v1`.
+
+- **Before.** A fresh open-appsec stack (no learned state: the runtime folders were moved away)
+  received the evaluation set in a random order: the 55,054 normal requests of the evaluation
+  halves, 5,000 injected attack requests and 5,000 hard attack requests (appended to an existing
+  query, form or cookie value).
+- **Learning.** The 55,011 requests of the learning halves, sent again and again for 45 minutes
+  (9 rounds, 487,363 requests, all with status 200). Each request has a simulated client id in
+  `X-Lorica-Id` (12 per site, 960 in all; the policy uses this header as the source). The default
+  learning of open-appsec needs at least 5 intervals of 120 minutes (about 10 hours), so the
+  interval was set to 5 minutes and the remote sync was turned off (`waapParameters`
+  `learning.intervalDuration` = 5 and `remoteSync` = false). The saved learning files show the
+  5-minute saves.
+- **After.** The same evaluation set again. Then our stage 1 (`baseline-v6` OR the rules) and
+  stage 2 (M1 and M3, k = 3, cap = threshold + 1) on the same requests. Stage 2 learns from the
+  same learning halves and counts the same simulated client ids.
+
+Only requests that open-appsec delivered (status 200) in both phases count: 55,054 normal,
+4,883 attack and 5,000 hard attack requests (117 attack requests got status 400 in both phases).
+
+| System | False alarms (normal) | Detection, attack | Detection, hard attack |
+|---|---|---|---|
+| open-appsec before learning, Medium+ | 96.9% | 99.9% | 99.9% |
+| open-appsec before learning, High+ | 26.5% | 93.8% | 89.1% |
+| open-appsec after learning, Medium+ | 18.8% | 94.4% | 88.7% |
+| open-appsec after learning, High+ | 14.0% | 92.2% | 87.3% |
+| Ours, stage 1 (`baseline-v6` OR the rules) | 2.07% | 99.0% | 79.9% |
+| Ours, stage 2 M1 (k = 3, cap + 1) | 0.74% | 99.0% | 79.7% |
+| Ours, stage 2 M3 (k = 3, cap + 1) | 0.71% | 99.0% | 79.6% |
+
+1. **The learning of open-appsec works, but it costs detection.** It removes 81% of its Medium+
+   false alarms and 47% of its High+ false alarms. Detection falls by 5.5 points (attack) and
+   11.2 points (hard attack) at Medium+, and by 1.6 and 1.8 points at High+.
+2. **After learning, open-appsec still has 14.0% false alarms at High+.** This is 7 times stage 1
+   and 19 times stage 2. The stage 2 cut (64–66%) is larger than the High+ cut of open-appsec
+   (47%), and it costs 0 points on attacks and about 0.3 points on hard attacks.
+3. **Hard attacks are our weak point**: stage 1 finds 79.9%, open-appsec 87.3% at High+ after
+   learning. This is a model problem (a short payload after a long normal value), not a profile
+   problem.
+4. **The gain of open-appsec is spread over many sites.** The 2 sites with the most cleared High+
+   alarms give at most 16% of them (1,110 of at least 6,838). The stage 2 gain comes mostly from
+   the repeated cookies of a few sites (see the decision above). open-appsec learns which keywords
+   are normal in each parameter, not exact values, so it generalizes better. But the 14% that
+   stay are still far too many.
+5. The first and the second half of the evaluation set give the same rates (within 0.8 points),
+   so open-appsec did not change much during the "after" replay. In the "after" events, 567
+   normal, 9 attack and 55 hard attack requests have a `learnedIndicators` field.
+
+Limits:
+
+- **The client ids are simulated.** The values of each site come from one browsing session, and
+  12 ids make the source counts easy to reach (open-appsec needs 3 sources, stage 2 needs k = 3).
+  Both systems get the same advantage. On real traffic both cuts can be smaller.
+- **The interval is not the default.** The confidence of open-appsec grows per interval, so
+  9 intervals of 5 minutes must give a state similar to 9 intervals of 120 minutes. This was not
+  proven.
+- **The two systems do not work at the same false-alarm level**, so compare the changes, not one
+  row with another.
+- The automatic log check of the "after" replay said "the logs do not cover the replay". This was
+  a fault in the check: after the handler restarts, the log files start with a blank line, and the
+  check read only line 1. All 261 canaries were logged, and the oldest event in each log instance
+  (12:46–12:48 UTC) is before the start of the replay (13:10:40 UTC), so no events were lost.
+  `compare_openappsec.oldest_event_time` now reads the first line with an event (commit
+  `ac64931`).
 
 ### What a deployment would need
 
