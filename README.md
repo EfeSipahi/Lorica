@@ -26,12 +26,17 @@ chosen on validation (`cnn-final-val30`, seed 2026), has 1.53% injected-test fal
 **the main system stays linear v5 + deserialization rule + path rule**; the final CNN is an
 evaluated second model: more found on ATRDF and SR-BH, fewer on ModSec-WP and CSIC, more ModSec-WP
 and ECML false alarms ([final CNN](docs/model-results.md#final-cnn-cnn-final-val30)).
+Step B6 (9 December 2026: line breaks kept by normalization 3, generated CRLF, SQL-with-words,
+out-of-band command and template values) is kept by its validation rule, so **`baseline-v6` is now
+the linear model of the main system**. Warning: its validation false alarms rose in every seed
+(0.92% → 2.01%, the mean of 5 seeds); see [baseline v6](docs/model-results.md#baseline-v6). The
+course report still describes v5.
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
 - [Attack values review](docs/attack-values-review.md): the labeling rules for the payload lists.
 - [Model plan](docs/model-plan.md): injection, features, model, metric and the versions.
-- [Model results](docs/model-results.md): results of baseline v1 to v5 and the next steps.
+- [Model results](docs/model-results.md): results of baseline v1 to v6 and the next steps.
 - [open-appsec comparison](docs/openappsec-comparison.md): the open-appsec basic model against
   baselines v2, v3, v4 and v5 on samples of the six test sets. The WAF stack is in `tools/openappsec/`.
 - [Improvement plan](docs/improvement-plan.md): the known causes of missed attacks and false
@@ -40,6 +45,8 @@ and ECML false alarms ([final CNN](docs/model-results.md#final-cnn-cnn-final-val
 - [Course report](docs/course-report.md): the draft project report (BIL4107). Fill in the
   placeholders on the title page and the repository URL in Appendix A.
 - [Character CNN](docs/cnn-model.md): the first non-linear model (GPU), compared with v4.
+- [Site profile](docs/site-profile.md): the design of a per-site second stage after the model,
+  and why the first prototype was not kept (poisoning).
 
 To make the processed data again (from the project root, after the download):
 

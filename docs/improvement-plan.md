@@ -1,6 +1,34 @@
 # Improvement plan (after v3)
 
-Written on 4 December 2026, updated on 6 December 2026. This plan comes from the v3 results in
+## Morning summary (night of 8 to 9 December 2026)
+
+The approved night plan ran from 02:41 to about 04:20. All planned jobs ended without an error under the
+8 GB memory limit, one at a time. Nothing was pushed to main, no pull request was opened, and the
+course report did not change. The validation sets made every decision; the test sets are only
+reported.
+
+| Step | What ran | Decision | Commits |
+|---|---|---|---|
+| 1. B6 | Normalization 3 (line breaks stay visible); 11,986 new attack values (CRLF, SQL with words, out-of-band commands, template injection); `training-set-v6`, 5 seeds, check sets; the final `baseline-v6` with the test evaluation, both rules, the open-appsec sample and the error analysis | **Kept by the written rule**: v6 replaces v5 as the main linear model (main system: `baseline-v6` OR path rule OR deser rule). **Warning:** the validation false alarms rose in every seed (0.92% → 2.01%); the rule does not call it clear only because the v5 seeds spread widely | `e67fd60`, `27110a8`, `5fc22c0` |
+| 2. Stricter deser rule | `deser_strict.py` on 904,142 non-test normal requests and the B4 check set | **No change**: the normal traffic has no Java stream (no evidence), and the variant loses 4 of 160 check attacks | `d765817` |
+| 3. Site profile | Design document ([site profile](site-profile.md)) and a validation prototype | **Not kept**: false alarms 2.07% → 0.69% with no detection loss, but a targeted poisoning hides 109 of 110 attacks (the profile counts requests, not sources). My first poisoning check had a fault (it could not fail); v2 corrects it before the decision | `d35f0aa` |
+| 4. Docs | This summary, [model results](model-results.md#step-b6-line-breaks-and-syntax-gaps), [site profile](site-profile.md), a short v6 note in the README | – | the docs commit after `d35f0aa` |
+
+Check first:
+
+1. **The cost of v6.** About 1 point more validation false alarms (seed 2026: 1.51% → 1.85%).
+   Most new ones are normal text with SQL-like words (`… and (max-aspect-ratio: 1/1)`, `order
+   lookup`), not line breaks. On the test sets (reporting only): ATRDF false alarms 0.05% → 1.78%
+   (paths `/login/admin/password/<number>`), SR-BH 6.97% → 8.00%, ModSec-WP cmdi 61.8% → 48.3%.
+2. **The gains of v6** (test sets, optimistic because the kinds came from test-set misses): SR-BH
+   X-WAD 43.5% → 51.6%, ATRDF with the deser rule 59.6% → 66.8% (cmdi 100%), CSIC 19.6% → 23.7%,
+   ModSecurity logs (model alone) 30.1% → 58.3%. The B6 check set: 54.2% → 95.6%. ATRDF CRLF stays
+   low (12.7%): its log-injection lines look normal after the line break.
+3. **Your decision:** move the course report to v6, or keep v5 there because of the false alarms.
+   A possible next step: normal values with SQL-like words (as B5 did), tested on validation with
+   the same rule.
+
+Written on 4 December 2026, updated on 9 December 2026. This plan comes from the v3 results in
 [model results](model-results.md) and the [open-appsec comparison](openappsec-comparison.md). It
 lists the known causes of missed attacks and false alarms, and a fix for each cause.
 
@@ -14,7 +42,10 @@ v4.1 (see [threshold method](#threshold-method-and-ecml-false-alarms-done-6-dece
 error analysis of the ECML false alarms gives the next false-alarm fixes. Step B5 (more varied
 normal values) is kept by its rule: v5 replaces v4 as the main linear setting (see
 [step B5](#step-b5-more-varied-normal-values-done-6-december-2026)), and `baseline-v5` is the final
-model since 7 December 2026 ([baseline v5](model-results.md#baseline-v5)). Open: the other ECML
+model since 7 December 2026 ([baseline v5](model-results.md#baseline-v5)). Step B6 (line breaks
+and syntax gaps, 9 December 2026) is kept by its rule, with a warning about validation false
+alarms: `baseline-v6` is now the main linear model ([baseline v6](model-results.md#baseline-v6)).
+A stricter deserialization rule and a site profile were tested on validation and not kept. Open: the other ECML
 fixes and the CNN with more seeds. The character CNN and v4 + CNN (6 December 2026) do not replace v4: the mean of the two
 logits wins on validation, but gives many false alarms on other sites (CSIC, ECML), which
 validation cannot see ([v4 + CNN](model-results.md#v4--cnn)).
@@ -408,6 +439,33 @@ the main system**; the CNN is an evaluated second model (ATRDF 52.8%, 73.5% with
 SR-BH X-WAD 58.7%; ModSec-WP false alarms 3.5%). Details:
 [final CNN](model-results.md#final-cnn-cnn-final-val30).
 
+### Step B6 and baseline v6: done (9 December 2026)
+
+Normalization 3 keeps a line break as one `\n` mark, and 11,986 generated attack values fill the
+syntax gaps of the error analysis (CRLF and log lines, SQL with words, out-of-band commands,
+template injection; reserved hosts, harmless commands). By the rule set before the run, v6 is kept:
+the B6 check set rises from 54.2% to 95.6% (clear), and validation, the B4 and B5 check sets and
+the injected test have no clear loss. But the validation false alarms rose in all 5 seeds (0.92% →
+2.01%); the rule does not call it clear because the v5 spread is 1.29 points. `baseline-v6` (seed
+2026): validation 98.80 / 1.85 (v5 98.77 / 1.51); SR-BH X-WAD 43.49 → 51.55; ATRDF with the deser
+rule 59.64 / 0.05 → 66.80 / 1.78; CSIC 19.64 → 23.73. Details:
+[step B6](model-results.md#step-b6-line-breaks-and-syntax-gaps) and
+[baseline v6](model-results.md#baseline-v6).
+
+### Stricter deserialization rule: done (9 December 2026)
+
+A Java branch that alarms only for classes outside plain JDK data classes. No Java stream in
+904,142 non-test normal requests, so no evidence; the variant also loses 4 of 160 B4 check attacks.
+The rule does not change. Details:
+[stricter deserialization rule](model-results.md#a-stricter-deserialization-rule).
+
+### Site profile prototype: done (9 December 2026)
+
+A per-site profile after the model that only lowers alarms (the open-appsec idea), on validation
+sites. It removes two thirds of the false alarms, but a targeted poisoning hides almost every
+poisoned attack, because it counts requests and not sources. Not kept; the design of a safe
+profile (distinct sources, trusted sources) and of the CSIC mode is in [site profile](site-profile.md).
+
 ## Fewer false alarms
 
 | Problem (v3) | Where | Fix |
@@ -462,3 +520,12 @@ SR-BH X-WAD 58.7%; ModSec-WP false alarms 3.5%). Details:
     Done: not kept (it passes on the val30 split, not on the v5 split); "distinct" stays.
 15. An error analysis of the main system on the test sets (`error_analysis.py`): misses and
     false alarms per set, to choose the next generated training data by category.
+16. Step B6: normalization 3 and generated values for CRLF, SQL with words, out-of-band commands
+    and template injection. Done (9 December 2026): kept by its rule, with a warning about
+    validation false alarms.
+17. The final model `baseline-v6`: evaluation, both rules, the open-appsec sample and the error
+    analysis. Done.
+18. A stricter deserialization rule (validation evidence only). Done: no change.
+19. A site profile after the model (validation prototype and design). Done: not kept (poisoning).
+20. Next: normal values with SQL-like words, to remove the new v6 false alarms (validation, the
+    same rule); a site profile that counts distinct sources, when data with sources exists.
