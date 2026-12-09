@@ -1,0 +1,915 @@
+{
+  "script": "scripts/check_set_scores.py",
+  "script_sha256": "6449ac5bc88dfb9d1b70ce7ba0c8b66808fb4cbe45bd45e81a46856001bacadd",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/training-set-v6/b6-check-requests.jsonl.gz",
+      "bytes": 1997873,
+      "sha256": "d2064ce233b9162f03e103e7dbe4e27f206193bfbd13bc2065f3ae8c0a2d6071"
+    },
+    {
+      "path": "data/processed/model/seeds-v5/models.joblib",
+      "bytes": 19361505,
+      "sha256": "89e9f3787ba8311a414be594caf35503b353f04765327a75a5026a48e0c029f4"
+    },
+    {
+      "path": "data/processed/model/seeds-v6/models.joblib",
+      "bytes": 19415077,
+      "sha256": "8484b7789d6c7afed5e39c90332dcd5337d9e0be7ec770f1a7212b70b93c85e9"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "requests": 1180,
+    "requests:cmd-oob": 295,
+    "requests:crlf": 307,
+    "requests:sqli-word": 379,
+    "requests:ssti": 199
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Detection = share of the check requests with a score above the validation threshold of each seed (option and method as named). Reporting only. In a check set of normal requests (B5) this share is the false-alarm rate.",
+    "effects: run minus seeds-v5, paired by seed; verdict as in compare_ablations.py"
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-09T00:07:16+00:00",
+  "set": "training-set-v6",
+  "runs": [
+    "seeds-v5",
+    "seeds-v6"
+  ],
+  "base": "seeds-v5",
+  "seeds": {
+    "seeds-v5": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "seeds-v6": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ]
+  },
+  "seconds": {
+    "seeds-v5": 2,
+    "seeds-v6": 1
+  },
+  "results": {
+    "seeds-v5": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmd-oob": 0.4576,
+            "crlf": 0.0717,
+            "sqli-word": 0.8338,
+            "ssti": 0.593,
+            "all": 0.5008
+          },
+          "C": {
+            "cmd-oob": 0.4576,
+            "crlf": 0.0717,
+            "sqli-word": 0.8338,
+            "ssti": 0.593,
+            "all": 0.5008
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.6373,
+            "crlf": 0.2085,
+            "sqli-word": 0.9103,
+            "ssti": 0.6784,
+            "all": 0.6203
+          },
+          "C": {
+            "cmd-oob": 0.5288,
+            "crlf": 0.1075,
+            "sqli-word": 0.8522,
+            "ssti": 0.6281,
+            "all": 0.5398
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmd-oob": 0.4983,
+            "crlf": 0.0749,
+            "sqli-word": 0.8364,
+            "ssti": 0.6382,
+            "all": 0.5203
+          },
+          "C": {
+            "cmd-oob": 0.4983,
+            "crlf": 0.0749,
+            "sqli-word": 0.8364,
+            "ssti": 0.6382,
+            "all": 0.5203
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.6644,
+            "crlf": 0.2248,
+            "sqli-word": 0.9156,
+            "ssti": 0.7286,
+            "all": 0.6415
+          },
+          "C": {
+            "cmd-oob": 0.6034,
+            "crlf": 0.1629,
+            "sqli-word": 0.8734,
+            "ssti": 0.6985,
+            "all": 0.5915
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmd-oob": 0.522,
+            "crlf": 0.0228,
+            "sqli-word": 0.8707,
+            "ssti": 0.6935,
+            "all": 0.5331
+          },
+          "C": {
+            "cmd-oob": 0.522,
+            "crlf": 0.0228,
+            "sqli-word": 0.8707,
+            "ssti": 0.6935,
+            "all": 0.5331
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.6169,
+            "crlf": 0.0977,
+            "sqli-word": 0.9077,
+            "ssti": 0.7337,
+            "all": 0.5949
+          },
+          "C": {
+            "cmd-oob": 0.522,
+            "crlf": 0.0228,
+            "sqli-word": 0.8628,
+            "ssti": 0.6935,
+            "all": 0.5305
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmd-oob": 0.4983,
+            "crlf": 0.0195,
+            "sqli-word": 0.8443,
+            "ssti": 0.6432,
+            "all": 0.5093
+          },
+          "C": {
+            "cmd-oob": 0.4983,
+            "crlf": 0.0195,
+            "sqli-word": 0.8443,
+            "ssti": 0.6432,
+            "all": 0.5093
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.6102,
+            "crlf": 0.0977,
+            "sqli-word": 0.905,
+            "ssti": 0.7136,
+            "all": 0.589
+          },
+          "C": {
+            "cmd-oob": 0.4983,
+            "crlf": 0.0195,
+            "sqli-word": 0.8443,
+            "ssti": 0.6432,
+            "all": 0.5093
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmd-oob": 0.6305,
+            "crlf": 0.1107,
+            "sqli-word": 0.8865,
+            "ssti": 0.6683,
+            "all": 0.5839
+          },
+          "C": {
+            "cmd-oob": 0.6305,
+            "crlf": 0.1107,
+            "sqli-word": 0.8865,
+            "ssti": 0.6683,
+            "all": 0.5839
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.6576,
+            "crlf": 0.1303,
+            "sqli-word": 0.9024,
+            "ssti": 0.6784,
+            "all": 0.6025
+          },
+          "C": {
+            "cmd-oob": 0.5525,
+            "crlf": 0.0847,
+            "sqli-word": 0.8522,
+            "ssti": 0.6281,
+            "all": 0.5398
+          }
+        }
+      }
+    ],
+    "seeds-v6": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmd-oob": 0.9763,
+            "crlf": 0.9772,
+            "sqli-word": 0.9472,
+            "ssti": 0.9246,
+            "all": 0.9585
+          },
+          "C": {
+            "cmd-oob": 0.9763,
+            "crlf": 0.9772,
+            "sqli-word": 0.9472,
+            "ssti": 0.9246,
+            "all": 0.9585
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.9797,
+            "crlf": 0.9902,
+            "sqli-word": 0.9631,
+            "ssti": 0.9296,
+            "all": 0.9686
+          },
+          "C": {
+            "cmd-oob": 0.9763,
+            "crlf": 0.9837,
+            "sqli-word": 0.9525,
+            "ssti": 0.9246,
+            "all": 0.9619
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmd-oob": 0.9661,
+            "crlf": 0.9739,
+            "sqli-word": 0.942,
+            "ssti": 0.8894,
+            "all": 0.9475
+          },
+          "C": {
+            "cmd-oob": 0.9661,
+            "crlf": 0.9739,
+            "sqli-word": 0.942,
+            "ssti": 0.8894,
+            "all": 0.9475
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.9898,
+            "crlf": 0.9902,
+            "sqli-word": 0.9763,
+            "ssti": 0.9296,
+            "all": 0.9754
+          },
+          "C": {
+            "cmd-oob": 0.9797,
+            "crlf": 0.9837,
+            "sqli-word": 0.9604,
+            "ssti": 0.9095,
+            "all": 0.9627
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmd-oob": 0.9254,
+            "crlf": 0.9186,
+            "sqli-word": 0.9182,
+            "ssti": 0.8744,
+            "all": 0.9127
+          },
+          "C": {
+            "cmd-oob": 0.9254,
+            "crlf": 0.9186,
+            "sqli-word": 0.9182,
+            "ssti": 0.8744,
+            "all": 0.9127
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.9864,
+            "crlf": 0.987,
+            "sqli-word": 0.9683,
+            "ssti": 0.9347,
+            "all": 0.972
+          },
+          "C": {
+            "cmd-oob": 0.9661,
+            "crlf": 0.9772,
+            "sqli-word": 0.9499,
+            "ssti": 0.9146,
+            "all": 0.9551
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmd-oob": 0.9458,
+            "crlf": 0.9511,
+            "sqli-word": 0.9235,
+            "ssti": 0.8744,
+            "all": 0.928
+          },
+          "C": {
+            "cmd-oob": 0.9458,
+            "crlf": 0.9511,
+            "sqli-word": 0.9235,
+            "ssti": 0.8744,
+            "all": 0.928
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.9898,
+            "crlf": 0.987,
+            "sqli-word": 0.9551,
+            "ssti": 0.9196,
+            "all": 0.9661
+          },
+          "C": {
+            "cmd-oob": 0.9627,
+            "crlf": 0.9674,
+            "sqli-word": 0.9288,
+            "ssti": 0.8894,
+            "all": 0.9407
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmd-oob": 0.9458,
+            "crlf": 0.9283,
+            "sqli-word": 0.9235,
+            "ssti": 0.8844,
+            "all": 0.9237
+          },
+          "C": {
+            "cmd-oob": 0.9458,
+            "crlf": 0.9283,
+            "sqli-word": 0.9235,
+            "ssti": 0.8844,
+            "all": 0.9237
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmd-oob": 0.9763,
+            "crlf": 0.9837,
+            "sqli-word": 0.9657,
+            "ssti": 0.9146,
+            "all": 0.9644
+          },
+          "C": {
+            "cmd-oob": 0.9763,
+            "crlf": 0.9805,
+            "sqli-word": 0.9604,
+            "ssti": 0.9045,
+            "all": 0.9602
+          }
+        }
+      }
+    ]
+  },
+  "summary": {
+    "seeds-v5": {
+      "request": {
+        "B": {
+          "cmd-oob": {
+            "mean": 0.5213,
+            "min": 0.4576,
+            "max": 0.6305,
+            "range": 0.1729,
+            "std": 0.0653
+          },
+          "crlf": {
+            "mean": 0.0599,
+            "min": 0.0195,
+            "max": 0.1107,
+            "range": 0.0912,
+            "std": 0.0386
+          },
+          "sqli-word": {
+            "mean": 0.8543,
+            "min": 0.8338,
+            "max": 0.8865,
+            "range": 0.0527,
+            "std": 0.0232
+          },
+          "ssti": {
+            "mean": 0.6472,
+            "min": 0.593,
+            "max": 0.6935,
+            "range": 0.1005,
+            "std": 0.0375
+          },
+          "all": {
+            "mean": 0.5295,
+            "min": 0.5008,
+            "max": 0.5839,
+            "range": 0.0831,
+            "std": 0.0327
+          }
+        },
+        "C": {
+          "cmd-oob": {
+            "mean": 0.5213,
+            "min": 0.4576,
+            "max": 0.6305,
+            "range": 0.1729,
+            "std": 0.0653
+          },
+          "crlf": {
+            "mean": 0.0599,
+            "min": 0.0195,
+            "max": 0.1107,
+            "range": 0.0912,
+            "std": 0.0386
+          },
+          "sqli-word": {
+            "mean": 0.8543,
+            "min": 0.8338,
+            "max": 0.8865,
+            "range": 0.0527,
+            "std": 0.0232
+          },
+          "ssti": {
+            "mean": 0.6472,
+            "min": 0.593,
+            "max": 0.6935,
+            "range": 0.1005,
+            "std": 0.0375
+          },
+          "all": {
+            "mean": 0.5295,
+            "min": 0.5008,
+            "max": 0.5839,
+            "range": 0.0831,
+            "std": 0.0327
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmd-oob": {
+            "mean": 0.6373,
+            "min": 0.6102,
+            "max": 0.6644,
+            "range": 0.0542,
+            "std": 0.024
+          },
+          "crlf": {
+            "mean": 0.1518,
+            "min": 0.0977,
+            "max": 0.2248,
+            "range": 0.1271,
+            "std": 0.061
+          },
+          "sqli-word": {
+            "mean": 0.9082,
+            "min": 0.9024,
+            "max": 0.9156,
+            "range": 0.0132,
+            "std": 0.0051
+          },
+          "ssti": {
+            "mean": 0.7065,
+            "min": 0.6784,
+            "max": 0.7337,
+            "range": 0.0553,
+            "std": 0.0267
+          },
+          "all": {
+            "mean": 0.6096,
+            "min": 0.589,
+            "max": 0.6415,
+            "range": 0.0525,
+            "std": 0.0213
+          }
+        },
+        "C": {
+          "cmd-oob": {
+            "mean": 0.541,
+            "min": 0.4983,
+            "max": 0.6034,
+            "range": 0.1051,
+            "std": 0.0399
+          },
+          "crlf": {
+            "mean": 0.0795,
+            "min": 0.0195,
+            "max": 0.1629,
+            "range": 0.1434,
+            "std": 0.0604
+          },
+          "sqli-word": {
+            "mean": 0.857,
+            "min": 0.8443,
+            "max": 0.8734,
+            "range": 0.0291,
+            "std": 0.0113
+          },
+          "ssti": {
+            "mean": 0.6583,
+            "min": 0.6281,
+            "max": 0.6985,
+            "range": 0.0704,
+            "std": 0.035
+          },
+          "all": {
+            "mean": 0.5422,
+            "min": 0.5093,
+            "max": 0.5915,
+            "range": 0.0822,
+            "std": 0.0303
+          }
+        }
+      }
+    },
+    "seeds-v6": {
+      "request": {
+        "B": {
+          "cmd-oob": {
+            "mean": 0.9519,
+            "min": 0.9254,
+            "max": 0.9763,
+            "range": 0.0509,
+            "std": 0.0198
+          },
+          "crlf": {
+            "mean": 0.9498,
+            "min": 0.9186,
+            "max": 0.9772,
+            "range": 0.0586,
+            "std": 0.0263
+          },
+          "sqli-word": {
+            "mean": 0.9309,
+            "min": 0.9182,
+            "max": 0.9472,
+            "range": 0.029,
+            "std": 0.0128
+          },
+          "ssti": {
+            "mean": 0.8894,
+            "min": 0.8744,
+            "max": 0.9246,
+            "range": 0.0502,
+            "std": 0.0207
+          },
+          "all": {
+            "mean": 0.9341,
+            "min": 0.9127,
+            "max": 0.9585,
+            "range": 0.0458,
+            "std": 0.0186
+          }
+        },
+        "C": {
+          "cmd-oob": {
+            "mean": 0.9519,
+            "min": 0.9254,
+            "max": 0.9763,
+            "range": 0.0509,
+            "std": 0.0198
+          },
+          "crlf": {
+            "mean": 0.9498,
+            "min": 0.9186,
+            "max": 0.9772,
+            "range": 0.0586,
+            "std": 0.0263
+          },
+          "sqli-word": {
+            "mean": 0.9309,
+            "min": 0.9182,
+            "max": 0.9472,
+            "range": 0.029,
+            "std": 0.0128
+          },
+          "ssti": {
+            "mean": 0.8894,
+            "min": 0.8744,
+            "max": 0.9246,
+            "range": 0.0502,
+            "std": 0.0207
+          },
+          "all": {
+            "mean": 0.9341,
+            "min": 0.9127,
+            "max": 0.9585,
+            "range": 0.0458,
+            "std": 0.0186
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmd-oob": {
+            "mean": 0.9844,
+            "min": 0.9763,
+            "max": 0.9898,
+            "range": 0.0135,
+            "std": 0.0061
+          },
+          "crlf": {
+            "mean": 0.9876,
+            "min": 0.9837,
+            "max": 0.9902,
+            "range": 0.0065,
+            "std": 0.0027
+          },
+          "sqli-word": {
+            "mean": 0.9657,
+            "min": 0.9551,
+            "max": 0.9763,
+            "range": 0.0212,
+            "std": 0.0077
+          },
+          "ssti": {
+            "mean": 0.9256,
+            "min": 0.9146,
+            "max": 0.9347,
+            "range": 0.0201,
+            "std": 0.0082
+          },
+          "all": {
+            "mean": 0.9693,
+            "min": 0.9644,
+            "max": 0.9754,
+            "range": 0.011,
+            "std": 0.0045
+          }
+        },
+        "C": {
+          "cmd-oob": {
+            "mean": 0.9722,
+            "min": 0.9627,
+            "max": 0.9797,
+            "range": 0.017,
+            "std": 0.0074
+          },
+          "crlf": {
+            "mean": 0.9785,
+            "min": 0.9674,
+            "max": 0.9837,
+            "range": 0.0163,
+            "std": 0.0068
+          },
+          "sqli-word": {
+            "mean": 0.9504,
+            "min": 0.9288,
+            "max": 0.9604,
+            "range": 0.0316,
+            "std": 0.013
+          },
+          "ssti": {
+            "mean": 0.9085,
+            "min": 0.8894,
+            "max": 0.9246,
+            "range": 0.0352,
+            "std": 0.013
+          },
+          "all": {
+            "mean": 0.9561,
+            "min": 0.9407,
+            "max": 0.9627,
+            "range": 0.022,
+            "std": 0.0091
+          }
+        }
+      }
+    }
+  },
+  "effects": {
+    "seeds-v6": {
+      "request B cmd-oob": {
+        "seeds": 5,
+        "mean": 0.43054,
+        "min": 0.3153,
+        "max": 0.5186999999999999,
+        "same_sign": 5,
+        "base_spread": 0.17289999999999994,
+        "verdict": "clear"
+      },
+      "request B crlf": {
+        "seeds": 5,
+        "mean": 0.8898999999999999,
+        "min": 0.8176,
+        "max": 0.9316,
+        "same_sign": 5,
+        "base_spread": 0.0912,
+        "verdict": "clear"
+      },
+      "request B sqli-word": {
+        "seeds": 5,
+        "mean": 0.07653999999999998,
+        "min": 0.03700000000000003,
+        "max": 0.11340000000000006,
+        "same_sign": 5,
+        "base_spread": 0.05269999999999997,
+        "verdict": "clear"
+      },
+      "request B ssti": {
+        "seeds": 5,
+        "mean": 0.24219999999999997,
+        "min": 0.18089999999999995,
+        "max": 0.3316,
+        "same_sign": 5,
+        "base_spread": 0.10050000000000003,
+        "verdict": "clear"
+      },
+      "request B all": {
+        "seeds": 5,
+        "mean": 0.4046,
+        "min": 0.3398,
+        "max": 0.4577,
+        "same_sign": 5,
+        "base_spread": 0.08309999999999995,
+        "verdict": "clear"
+      },
+      "request C cmd-oob": {
+        "seeds": 5,
+        "mean": 0.43054,
+        "min": 0.3153,
+        "max": 0.5186999999999999,
+        "same_sign": 5,
+        "base_spread": 0.17289999999999994,
+        "verdict": "clear"
+      },
+      "request C crlf": {
+        "seeds": 5,
+        "mean": 0.8898999999999999,
+        "min": 0.8176,
+        "max": 0.9316,
+        "same_sign": 5,
+        "base_spread": 0.0912,
+        "verdict": "clear"
+      },
+      "request C sqli-word": {
+        "seeds": 5,
+        "mean": 0.07653999999999998,
+        "min": 0.03700000000000003,
+        "max": 0.11340000000000006,
+        "same_sign": 5,
+        "base_spread": 0.05269999999999997,
+        "verdict": "clear"
+      },
+      "request C ssti": {
+        "seeds": 5,
+        "mean": 0.24219999999999997,
+        "min": 0.18089999999999995,
+        "max": 0.3316,
+        "same_sign": 5,
+        "base_spread": 0.10050000000000003,
+        "verdict": "clear"
+      },
+      "request C all": {
+        "seeds": 5,
+        "mean": 0.4046,
+        "min": 0.3398,
+        "max": 0.4577,
+        "same_sign": 5,
+        "base_spread": 0.08309999999999995,
+        "verdict": "clear"
+      },
+      "distinct B cmd-oob": {
+        "seeds": 5,
+        "mean": 0.34712000000000004,
+        "min": 0.3187,
+        "max": 0.37960000000000005,
+        "same_sign": 5,
+        "base_spread": 0.054200000000000026,
+        "verdict": "clear"
+      },
+      "distinct B crlf": {
+        "seeds": 5,
+        "mean": 0.83582,
+        "min": 0.7654,
+        "max": 0.8893,
+        "same_sign": 5,
+        "base_spread": 0.1271,
+        "verdict": "clear"
+      },
+      "distinct B sqli-word": {
+        "seeds": 5,
+        "mean": 0.057499999999999996,
+        "min": 0.05009999999999992,
+        "max": 0.06330000000000002,
+        "same_sign": 5,
+        "base_spread": 0.01319999999999999,
+        "verdict": "clear"
+      },
+      "distinct B ssti": {
+        "seeds": 5,
+        "mean": 0.21907999999999994,
+        "min": 0.20099999999999996,
+        "max": 0.2512,
+        "same_sign": 5,
+        "base_spread": 0.055300000000000016,
+        "verdict": "clear"
+      },
+      "distinct B all": {
+        "seeds": 5,
+        "mean": 0.35966000000000004,
+        "min": 0.3339000000000001,
+        "max": 0.3771,
+        "same_sign": 5,
+        "base_spread": 0.05249999999999999,
+        "verdict": "clear"
+      },
+      "distinct C cmd-oob": {
+        "seeds": 5,
+        "mean": 0.43122,
+        "min": 0.37629999999999997,
+        "max": 0.4644,
+        "same_sign": 5,
+        "base_spread": 0.10510000000000003,
+        "verdict": "clear"
+      },
+      "distinct C crlf": {
+        "seeds": 5,
+        "mean": 0.8990199999999999,
+        "min": 0.8208,
+        "max": 0.9543999999999999,
+        "same_sign": 5,
+        "base_spread": 0.1434,
+        "verdict": "clear"
+      },
+      "distinct C sqli-word": {
+        "seeds": 5,
+        "mean": 0.09342000000000002,
+        "min": 0.08449999999999991,
+        "max": 0.10820000000000007,
+        "same_sign": 5,
+        "base_spread": 0.029099999999999904,
+        "verdict": "clear"
+      },
+      "distinct C ssti": {
+        "seeds": 5,
+        "mean": 0.25023999999999996,
+        "min": 0.21099999999999997,
+        "max": 0.2965,
+        "same_sign": 5,
+        "base_spread": 0.07040000000000002,
+        "verdict": "clear"
+      },
+      "distinct C all": {
+        "seeds": 5,
+        "mean": 0.41394000000000003,
+        "min": 0.3712,
+        "max": 0.4314,
+        "same_sign": 5,
+        "base_spread": 0.08220000000000005,
+        "verdict": "clear"
+      }
+    }
+  }
+}

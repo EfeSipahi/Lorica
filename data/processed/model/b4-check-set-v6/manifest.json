@@ -1,0 +1,649 @@
+{
+  "script": "scripts/check_set_scores.py",
+  "script_sha256": "6449ac5bc88dfb9d1b70ce7ba0c8b66808fb4cbe45bd45e81a46856001bacadd",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/training-set-v6/b4-check-requests.jsonl.gz",
+      "bytes": 1296782,
+      "sha256": "1f2b5c1bb9851706f6fa98198ad975f19d25522e2be569ea0a6597ca57439b5d"
+    },
+    {
+      "path": "data/processed/model/seeds-v5/models.joblib",
+      "bytes": 19361505,
+      "sha256": "89e9f3787ba8311a414be594caf35503b353f04765327a75a5026a48e0c029f4"
+    },
+    {
+      "path": "data/processed/model/seeds-v6/models.joblib",
+      "bytes": 19415077,
+      "sha256": "8484b7789d6c7afed5e39c90332dcd5337d9e0be7ec770f1a7212b70b93c85e9"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "requests": 705,
+    "requests:cmdi": 488,
+    "requests:log4shell": 217
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Detection = share of the check requests with a score above the validation threshold of each seed (option and method as named). Reporting only. In a check set of normal requests (B5) this share is the false-alarm rate.",
+    "effects: run minus seeds-v5, paired by seed; verdict as in compare_ablations.py"
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-09T00:07:21+00:00",
+  "set": "training-set-v6",
+  "runs": [
+    "seeds-v5",
+    "seeds-v6"
+  ],
+  "base": "seeds-v5",
+  "seeds": {
+    "seeds-v5": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "seeds-v6": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ]
+  },
+  "seconds": {
+    "seeds-v5": 2,
+    "seeds-v6": 1
+  },
+  "results": {
+    "seeds-v5": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmdi": 0.959,
+            "log4shell": 0.9585,
+            "all": 0.9589
+          },
+          "C": {
+            "cmdi": 0.959,
+            "log4shell": 0.9585,
+            "all": 0.9589
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9775,
+            "log4shell": 0.9816,
+            "all": 0.9787
+          },
+          "C": {
+            "cmdi": 0.9693,
+            "log4shell": 0.9677,
+            "all": 0.9688
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmdi": 0.959,
+            "log4shell": 0.9585,
+            "all": 0.9589
+          },
+          "C": {
+            "cmdi": 0.959,
+            "log4shell": 0.9585,
+            "all": 0.9589
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9775,
+            "log4shell": 0.9862,
+            "all": 0.9801
+          },
+          "C": {
+            "cmdi": 0.9734,
+            "log4shell": 0.9816,
+            "all": 0.9759
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmdi": 0.9652,
+            "log4shell": 0.9724,
+            "all": 0.9674
+          },
+          "C": {
+            "cmdi": 0.9652,
+            "log4shell": 0.9724,
+            "all": 0.9674
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9754,
+            "log4shell": 0.9816,
+            "all": 0.9773
+          },
+          "C": {
+            "cmdi": 0.9652,
+            "log4shell": 0.9724,
+            "all": 0.9674
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmdi": 0.9611,
+            "log4shell": 0.977,
+            "all": 0.966
+          },
+          "C": {
+            "cmdi": 0.9611,
+            "log4shell": 0.977,
+            "all": 0.966
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9734,
+            "log4shell": 0.9908,
+            "all": 0.9787
+          },
+          "C": {
+            "cmdi": 0.9611,
+            "log4shell": 0.977,
+            "all": 0.966
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmdi": 0.9754,
+            "log4shell": 0.9816,
+            "all": 0.9773
+          },
+          "C": {
+            "cmdi": 0.9754,
+            "log4shell": 0.9816,
+            "all": 0.9773
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9754,
+            "log4shell": 0.9816,
+            "all": 0.9773
+          },
+          "C": {
+            "cmdi": 0.9713,
+            "log4shell": 0.977,
+            "all": 0.973
+          }
+        }
+      }
+    ],
+    "seeds-v6": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "cmdi": 0.9652,
+            "log4shell": 0.9539,
+            "all": 0.9617
+          },
+          "C": {
+            "cmdi": 0.9652,
+            "log4shell": 0.9539,
+            "all": 0.9617
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9775,
+            "log4shell": 0.9677,
+            "all": 0.9745
+          },
+          "C": {
+            "cmdi": 0.9652,
+            "log4shell": 0.9631,
+            "all": 0.9645
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "cmdi": 0.959,
+            "log4shell": 0.9585,
+            "all": 0.9589
+          },
+          "C": {
+            "cmdi": 0.959,
+            "log4shell": 0.9585,
+            "all": 0.9589
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9734,
+            "log4shell": 0.9724,
+            "all": 0.973
+          },
+          "C": {
+            "cmdi": 0.9672,
+            "log4shell": 0.9631,
+            "all": 0.966
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "cmdi": 0.9447,
+            "log4shell": 0.9263,
+            "all": 0.939
+          },
+          "C": {
+            "cmdi": 0.9447,
+            "log4shell": 0.9263,
+            "all": 0.939
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9713,
+            "log4shell": 0.9724,
+            "all": 0.9716
+          },
+          "C": {
+            "cmdi": 0.9652,
+            "log4shell": 0.9539,
+            "all": 0.9617
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "cmdi": 0.9385,
+            "log4shell": 0.9539,
+            "all": 0.9433
+          },
+          "C": {
+            "cmdi": 0.9385,
+            "log4shell": 0.9539,
+            "all": 0.9433
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9672,
+            "log4shell": 0.977,
+            "all": 0.9702
+          },
+          "C": {
+            "cmdi": 0.9488,
+            "log4shell": 0.9539,
+            "all": 0.9504
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "cmdi": 0.9447,
+            "log4shell": 0.9447,
+            "all": 0.9447
+          },
+          "C": {
+            "cmdi": 0.9447,
+            "log4shell": 0.9447,
+            "all": 0.9447
+          }
+        },
+        "distinct": {
+          "B": {
+            "cmdi": 0.9734,
+            "log4shell": 0.9816,
+            "all": 0.9759
+          },
+          "C": {
+            "cmdi": 0.9693,
+            "log4shell": 0.977,
+            "all": 0.9716
+          }
+        }
+      }
+    ]
+  },
+  "summary": {
+    "seeds-v5": {
+      "request": {
+        "B": {
+          "cmdi": {
+            "mean": 0.9639,
+            "min": 0.959,
+            "max": 0.9754,
+            "range": 0.0164,
+            "std": 0.0069
+          },
+          "log4shell": {
+            "mean": 0.9696,
+            "min": 0.9585,
+            "max": 0.9816,
+            "range": 0.0231,
+            "std": 0.0106
+          },
+          "all": {
+            "mean": 0.9657,
+            "min": 0.9589,
+            "max": 0.9773,
+            "range": 0.0184,
+            "std": 0.0076
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.9639,
+            "min": 0.959,
+            "max": 0.9754,
+            "range": 0.0164,
+            "std": 0.0069
+          },
+          "log4shell": {
+            "mean": 0.9696,
+            "min": 0.9585,
+            "max": 0.9816,
+            "range": 0.0231,
+            "std": 0.0106
+          },
+          "all": {
+            "mean": 0.9657,
+            "min": 0.9589,
+            "max": 0.9773,
+            "range": 0.0184,
+            "std": 0.0076
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmdi": {
+            "mean": 0.9758,
+            "min": 0.9734,
+            "max": 0.9775,
+            "range": 0.0041,
+            "std": 0.0017
+          },
+          "log4shell": {
+            "mean": 0.9844,
+            "min": 0.9816,
+            "max": 0.9908,
+            "range": 0.0092,
+            "std": 0.0041
+          },
+          "all": {
+            "mean": 0.9784,
+            "min": 0.9773,
+            "max": 0.9801,
+            "range": 0.0028,
+            "std": 0.0012
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.9681,
+            "min": 0.9611,
+            "max": 0.9734,
+            "range": 0.0123,
+            "std": 0.0049
+          },
+          "log4shell": {
+            "mean": 0.9751,
+            "min": 0.9677,
+            "max": 0.9816,
+            "range": 0.0139,
+            "std": 0.0053
+          },
+          "all": {
+            "mean": 0.9702,
+            "min": 0.966,
+            "max": 0.9759,
+            "range": 0.0099,
+            "std": 0.0041
+          }
+        }
+      }
+    },
+    "seeds-v6": {
+      "request": {
+        "B": {
+          "cmdi": {
+            "mean": 0.9504,
+            "min": 0.9385,
+            "max": 0.9652,
+            "range": 0.0267,
+            "std": 0.0112
+          },
+          "log4shell": {
+            "mean": 0.9475,
+            "min": 0.9263,
+            "max": 0.9585,
+            "range": 0.0322,
+            "std": 0.0128
+          },
+          "all": {
+            "mean": 0.9495,
+            "min": 0.939,
+            "max": 0.9617,
+            "range": 0.0227,
+            "std": 0.0101
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.9504,
+            "min": 0.9385,
+            "max": 0.9652,
+            "range": 0.0267,
+            "std": 0.0112
+          },
+          "log4shell": {
+            "mean": 0.9475,
+            "min": 0.9263,
+            "max": 0.9585,
+            "range": 0.0322,
+            "std": 0.0128
+          },
+          "all": {
+            "mean": 0.9495,
+            "min": 0.939,
+            "max": 0.9617,
+            "range": 0.0227,
+            "std": 0.0101
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "cmdi": {
+            "mean": 0.9726,
+            "min": 0.9672,
+            "max": 0.9775,
+            "range": 0.0103,
+            "std": 0.0037
+          },
+          "log4shell": {
+            "mean": 0.9742,
+            "min": 0.9677,
+            "max": 0.9816,
+            "range": 0.0139,
+            "std": 0.0053
+          },
+          "all": {
+            "mean": 0.973,
+            "min": 0.9702,
+            "max": 0.9759,
+            "range": 0.0057,
+            "std": 0.0023
+          }
+        },
+        "C": {
+          "cmdi": {
+            "mean": 0.9631,
+            "min": 0.9488,
+            "max": 0.9693,
+            "range": 0.0205,
+            "std": 0.0082
+          },
+          "log4shell": {
+            "mean": 0.9622,
+            "min": 0.9539,
+            "max": 0.977,
+            "range": 0.0231,
+            "std": 0.0095
+          },
+          "all": {
+            "mean": 0.9628,
+            "min": 0.9504,
+            "max": 0.9716,
+            "range": 0.0212,
+            "std": 0.0078
+          }
+        }
+      }
+    }
+  },
+  "effects": {
+    "seeds-v6": {
+      "request B cmdi": {
+        "seeds": 5,
+        "mean": -0.013519999999999999,
+        "min": -0.03070000000000006,
+        "max": 0.006199999999999983,
+        "same_sign": 3,
+        "base_spread": 0.01640000000000008,
+        "verdict": "not measurable"
+      },
+      "request B log4shell": {
+        "seeds": 5,
+        "mean": -0.022140000000000028,
+        "min": -0.04610000000000003,
+        "max": 0.0,
+        "same_sign": 4,
+        "base_spread": 0.02310000000000001,
+        "verdict": "not measurable"
+      },
+      "request B all": {
+        "seeds": 5,
+        "mean": -0.016179999999999993,
+        "min": -0.03259999999999996,
+        "max": 0.0028000000000000247,
+        "same_sign": 3,
+        "base_spread": 0.018399999999999972,
+        "verdict": "not measurable"
+      },
+      "request C cmdi": {
+        "seeds": 5,
+        "mean": -0.013519999999999999,
+        "min": -0.03070000000000006,
+        "max": 0.006199999999999983,
+        "same_sign": 3,
+        "base_spread": 0.01640000000000008,
+        "verdict": "not measurable"
+      },
+      "request C log4shell": {
+        "seeds": 5,
+        "mean": -0.022140000000000028,
+        "min": -0.04610000000000003,
+        "max": 0.0,
+        "same_sign": 4,
+        "base_spread": 0.02310000000000001,
+        "verdict": "not measurable"
+      },
+      "request C all": {
+        "seeds": 5,
+        "mean": -0.016179999999999993,
+        "min": -0.03259999999999996,
+        "max": 0.0028000000000000247,
+        "same_sign": 3,
+        "base_spread": 0.018399999999999972,
+        "verdict": "not measurable"
+      },
+      "distinct B cmdi": {
+        "seeds": 5,
+        "mean": -0.0032800000000000164,
+        "min": -0.006200000000000094,
+        "max": 0.0,
+        "same_sign": 4,
+        "base_spread": 0.0040999999999999925,
+        "verdict": "not measurable"
+      },
+      "distinct B log4shell": {
+        "seeds": 5,
+        "mean": -0.010139999999999993,
+        "min": -0.013900000000000023,
+        "max": 0.0,
+        "same_sign": 4,
+        "base_spread": 0.009199999999999986,
+        "verdict": "clear"
+      },
+      "distinct B all": {
+        "seeds": 5,
+        "mean": -0.005379999999999985,
+        "min": -0.008500000000000063,
+        "max": -0.0013999999999999568,
+        "same_sign": 5,
+        "base_spread": 0.0028000000000000247,
+        "verdict": "clear"
+      },
+      "distinct C cmdi": {
+        "seeds": 5,
+        "mean": -0.0049200000000000355,
+        "min": -0.012299999999999978,
+        "max": 0.0,
+        "same_sign": 4,
+        "base_spread": 0.012300000000000089,
+        "verdict": "not measurable"
+      },
+      "distinct C log4shell": {
+        "seeds": 5,
+        "mean": -0.01294000000000004,
+        "min": -0.02310000000000001,
+        "max": 0.0,
+        "same_sign": 4,
+        "base_spread": 0.013900000000000023,
+        "verdict": "not measurable"
+      },
+      "distinct C all": {
+        "seeds": 5,
+        "mean": -0.007379999999999986,
+        "min": -0.015599999999999947,
+        "max": -0.0013999999999999568,
+        "same_sign": 5,
+        "base_spread": 0.00990000000000002,
+        "verdict": "not measurable"
+      }
+    }
+  }
+}

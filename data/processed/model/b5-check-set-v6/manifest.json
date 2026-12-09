@@ -1,0 +1,915 @@
+{
+  "script": "scripts/check_set_scores.py",
+  "script_sha256": "6449ac5bc88dfb9d1b70ce7ba0c8b66808fb4cbe45bd45e81a46856001bacadd",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/training-set-v6/b5-check-requests.jsonl.gz",
+      "bytes": 12402472,
+      "sha256": "40d2962f78ae4818c3b85a7622c5b7a26e0a93eab8e08c775b594386eab184c5"
+    },
+    {
+      "path": "data/processed/model/seeds-v5/models.joblib",
+      "bytes": 19361505,
+      "sha256": "89e9f3787ba8311a414be594caf35503b353f04765327a75a5026a48e0c029f4"
+    },
+    {
+      "path": "data/processed/model/seeds-v6/models.joblib",
+      "bytes": 19415077,
+      "sha256": "8484b7789d6c7afed5e39c90332dcd5337d9e0be7ec770f1a7212b70b93c85e9"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "requests": 6716,
+    "requests:headers": 1159,
+    "requests:quote": 1024,
+    "requests:text": 2431,
+    "requests:ua": 2102
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Detection = share of the check requests with a score above the validation threshold of each seed (option and method as named). Reporting only. In a check set of normal requests (B5) this share is the false-alarm rate.",
+    "effects: run minus seeds-v5, paired by seed; verdict as in compare_ablations.py"
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-09T00:07:36+00:00",
+  "set": "training-set-v6",
+  "runs": [
+    "seeds-v5",
+    "seeds-v6"
+  ],
+  "base": "seeds-v5",
+  "seeds": {
+    "seeds-v5": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ],
+    "seeds-v6": [
+      2026,
+      2027,
+      2028,
+      2029,
+      2030
+    ]
+  },
+  "seconds": {
+    "seeds-v5": 7,
+    "seeds-v6": 5
+  },
+  "results": {
+    "seeds-v5": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "headers": 0.0035,
+            "quote": 0.0088,
+            "text": 0.0049,
+            "ua": 0.0029,
+            "all": 0.0046
+          },
+          "C": {
+            "headers": 0.0035,
+            "quote": 0.0088,
+            "text": 0.0049,
+            "ua": 0.0029,
+            "all": 0.0046
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0207,
+            "quote": 0.0322,
+            "text": 0.0206,
+            "ua": 0.0157,
+            "all": 0.0208
+          },
+          "C": {
+            "headers": 0.0138,
+            "quote": 0.0186,
+            "text": 0.0169,
+            "ua": 0.0105,
+            "all": 0.0146
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "headers": 0.0035,
+            "quote": 0.0098,
+            "text": 0.0045,
+            "ua": 0.0029,
+            "all": 0.0046
+          },
+          "C": {
+            "headers": 0.0035,
+            "quote": 0.0098,
+            "text": 0.0045,
+            "ua": 0.0029,
+            "all": 0.0046
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0198,
+            "quote": 0.041,
+            "text": 0.0255,
+            "ua": 0.0186,
+            "all": 0.0247
+          },
+          "C": {
+            "headers": 0.0155,
+            "quote": 0.0225,
+            "text": 0.0173,
+            "ua": 0.0119,
+            "all": 0.0161
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "headers": 0.0069,
+            "quote": 0.0195,
+            "text": 0.0078,
+            "ua": 0.0048,
+            "all": 0.0085
+          },
+          "C": {
+            "headers": 0.0069,
+            "quote": 0.0195,
+            "text": 0.0078,
+            "ua": 0.0048,
+            "all": 0.0085
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0173,
+            "quote": 0.041,
+            "text": 0.021,
+            "ua": 0.0128,
+            "all": 0.0208
+          },
+          "C": {
+            "headers": 0.0052,
+            "quote": 0.0186,
+            "text": 0.0078,
+            "ua": 0.0043,
+            "all": 0.0079
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "headers": 0.0043,
+            "quote": 0.0107,
+            "text": 0.0045,
+            "ua": 0.0024,
+            "all": 0.0048
+          },
+          "C": {
+            "headers": 0.0043,
+            "quote": 0.0107,
+            "text": 0.0045,
+            "ua": 0.0024,
+            "all": 0.0048
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0173,
+            "quote": 0.0264,
+            "text": 0.0218,
+            "ua": 0.0138,
+            "all": 0.0192
+          },
+          "C": {
+            "headers": 0.0043,
+            "quote": 0.0107,
+            "text": 0.0045,
+            "ua": 0.0024,
+            "all": 0.0048
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "headers": 0.0086,
+            "quote": 0.0342,
+            "text": 0.0099,
+            "ua": 0.0057,
+            "all": 0.0121
+          },
+          "C": {
+            "headers": 0.0086,
+            "quote": 0.0342,
+            "text": 0.0099,
+            "ua": 0.0057,
+            "all": 0.0121
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0173,
+            "quote": 0.0449,
+            "text": 0.0214,
+            "ua": 0.0124,
+            "all": 0.0214
+          },
+          "C": {
+            "headers": 0.0043,
+            "quote": 0.0176,
+            "text": 0.0053,
+            "ua": 0.0029,
+            "all": 0.0063
+          }
+        }
+      }
+    ],
+    "seeds-v6": [
+      {
+        "seed": 2026,
+        "request": {
+          "B": {
+            "headers": 0.0086,
+            "quote": 0.0137,
+            "text": 0.0066,
+            "ua": 0.0048,
+            "all": 0.0074
+          },
+          "C": {
+            "headers": 0.0086,
+            "quote": 0.0137,
+            "text": 0.0066,
+            "ua": 0.0048,
+            "all": 0.0074
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0173,
+            "quote": 0.0322,
+            "text": 0.0218,
+            "ua": 0.0157,
+            "all": 0.0207
+          },
+          "C": {
+            "headers": 0.0155,
+            "quote": 0.0186,
+            "text": 0.0193,
+            "ua": 0.0133,
+            "all": 0.0167
+          }
+        }
+      },
+      {
+        "seed": 2027,
+        "request": {
+          "B": {
+            "headers": 0.006,
+            "quote": 0.0107,
+            "text": 0.0037,
+            "ua": 0.0038,
+            "all": 0.0052
+          },
+          "C": {
+            "headers": 0.006,
+            "quote": 0.0107,
+            "text": 0.0037,
+            "ua": 0.0038,
+            "all": 0.0052
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0216,
+            "quote": 0.0312,
+            "text": 0.0218,
+            "ua": 0.0157,
+            "all": 0.0213
+          },
+          "C": {
+            "headers": 0.0155,
+            "quote": 0.0215,
+            "text": 0.0185,
+            "ua": 0.0143,
+            "all": 0.0171
+          }
+        }
+      },
+      {
+        "seed": 2028,
+        "request": {
+          "B": {
+            "headers": 0.0043,
+            "quote": 0.0049,
+            "text": 0.0037,
+            "ua": 0.0024,
+            "all": 0.0036
+          },
+          "C": {
+            "headers": 0.0043,
+            "quote": 0.0049,
+            "text": 0.0037,
+            "ua": 0.0024,
+            "all": 0.0036
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0181,
+            "quote": 0.0371,
+            "text": 0.0218,
+            "ua": 0.0152,
+            "all": 0.0214
+          },
+          "C": {
+            "headers": 0.0164,
+            "quote": 0.0225,
+            "text": 0.0202,
+            "ua": 0.0147,
+            "all": 0.0182
+          }
+        }
+      },
+      {
+        "seed": 2029,
+        "request": {
+          "B": {
+            "headers": 0.0052,
+            "quote": 0.0088,
+            "text": 0.0066,
+            "ua": 0.0067,
+            "all": 0.0067
+          },
+          "C": {
+            "headers": 0.0052,
+            "quote": 0.0088,
+            "text": 0.0066,
+            "ua": 0.0067,
+            "all": 0.0067
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0181,
+            "quote": 0.0254,
+            "text": 0.0214,
+            "ua": 0.0157,
+            "all": 0.0197
+          },
+          "C": {
+            "headers": 0.0129,
+            "quote": 0.0137,
+            "text": 0.0181,
+            "ua": 0.0147,
+            "all": 0.0155
+          }
+        }
+      },
+      {
+        "seed": 2030,
+        "request": {
+          "B": {
+            "headers": 0.0043,
+            "quote": 0.0068,
+            "text": 0.0041,
+            "ua": 0.0038,
+            "all": 0.0045
+          },
+          "C": {
+            "headers": 0.0043,
+            "quote": 0.0068,
+            "text": 0.0041,
+            "ua": 0.0038,
+            "all": 0.0045
+          }
+        },
+        "distinct": {
+          "B": {
+            "headers": 0.0147,
+            "quote": 0.0303,
+            "text": 0.0197,
+            "ua": 0.0147,
+            "all": 0.0189
+          },
+          "C": {
+            "headers": 0.0147,
+            "quote": 0.0264,
+            "text": 0.0193,
+            "ua": 0.0147,
+            "all": 0.0182
+          }
+        }
+      }
+    ]
+  },
+  "summary": {
+    "seeds-v5": {
+      "request": {
+        "B": {
+          "headers": {
+            "mean": 0.0054,
+            "min": 0.0035,
+            "max": 0.0086,
+            "range": 0.0051,
+            "std": 0.0023
+          },
+          "quote": {
+            "mean": 0.0166,
+            "min": 0.0088,
+            "max": 0.0342,
+            "range": 0.0254,
+            "std": 0.0107
+          },
+          "text": {
+            "mean": 0.0063,
+            "min": 0.0045,
+            "max": 0.0099,
+            "range": 0.0054,
+            "std": 0.0024
+          },
+          "ua": {
+            "mean": 0.0037,
+            "min": 0.0024,
+            "max": 0.0057,
+            "range": 0.0033,
+            "std": 0.0014
+          },
+          "all": {
+            "mean": 0.0069,
+            "min": 0.0046,
+            "max": 0.0121,
+            "range": 0.0075,
+            "std": 0.0033
+          }
+        },
+        "C": {
+          "headers": {
+            "mean": 0.0054,
+            "min": 0.0035,
+            "max": 0.0086,
+            "range": 0.0051,
+            "std": 0.0023
+          },
+          "quote": {
+            "mean": 0.0166,
+            "min": 0.0088,
+            "max": 0.0342,
+            "range": 0.0254,
+            "std": 0.0107
+          },
+          "text": {
+            "mean": 0.0063,
+            "min": 0.0045,
+            "max": 0.0099,
+            "range": 0.0054,
+            "std": 0.0024
+          },
+          "ua": {
+            "mean": 0.0037,
+            "min": 0.0024,
+            "max": 0.0057,
+            "range": 0.0033,
+            "std": 0.0014
+          },
+          "all": {
+            "mean": 0.0069,
+            "min": 0.0046,
+            "max": 0.0121,
+            "range": 0.0075,
+            "std": 0.0033
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "headers": {
+            "mean": 0.0185,
+            "min": 0.0173,
+            "max": 0.0207,
+            "range": 0.0034,
+            "std": 0.0016
+          },
+          "quote": {
+            "mean": 0.0371,
+            "min": 0.0264,
+            "max": 0.0449,
+            "range": 0.0185,
+            "std": 0.0076
+          },
+          "text": {
+            "mean": 0.0221,
+            "min": 0.0206,
+            "max": 0.0255,
+            "range": 0.0049,
+            "std": 0.002
+          },
+          "ua": {
+            "mean": 0.0147,
+            "min": 0.0124,
+            "max": 0.0186,
+            "range": 0.0062,
+            "std": 0.0025
+          },
+          "all": {
+            "mean": 0.0214,
+            "min": 0.0192,
+            "max": 0.0247,
+            "range": 0.0055,
+            "std": 0.002
+          }
+        },
+        "C": {
+          "headers": {
+            "mean": 0.0086,
+            "min": 0.0043,
+            "max": 0.0155,
+            "range": 0.0112,
+            "std": 0.0055
+          },
+          "quote": {
+            "mean": 0.0176,
+            "min": 0.0107,
+            "max": 0.0225,
+            "range": 0.0118,
+            "std": 0.0043
+          },
+          "text": {
+            "mean": 0.0104,
+            "min": 0.0045,
+            "max": 0.0173,
+            "range": 0.0128,
+            "std": 0.0063
+          },
+          "ua": {
+            "mean": 0.0064,
+            "min": 0.0024,
+            "max": 0.0119,
+            "range": 0.0095,
+            "std": 0.0045
+          },
+          "all": {
+            "mean": 0.0099,
+            "min": 0.0048,
+            "max": 0.0161,
+            "range": 0.0113,
+            "std": 0.0051
+          }
+        }
+      }
+    },
+    "seeds-v6": {
+      "request": {
+        "B": {
+          "headers": {
+            "mean": 0.0057,
+            "min": 0.0043,
+            "max": 0.0086,
+            "range": 0.0043,
+            "std": 0.0018
+          },
+          "quote": {
+            "mean": 0.009,
+            "min": 0.0049,
+            "max": 0.0137,
+            "range": 0.0088,
+            "std": 0.0034
+          },
+          "text": {
+            "mean": 0.0049,
+            "min": 0.0037,
+            "max": 0.0066,
+            "range": 0.0029,
+            "std": 0.0015
+          },
+          "ua": {
+            "mean": 0.0043,
+            "min": 0.0024,
+            "max": 0.0067,
+            "range": 0.0043,
+            "std": 0.0016
+          },
+          "all": {
+            "mean": 0.0055,
+            "min": 0.0036,
+            "max": 0.0074,
+            "range": 0.0038,
+            "std": 0.0016
+          }
+        },
+        "C": {
+          "headers": {
+            "mean": 0.0057,
+            "min": 0.0043,
+            "max": 0.0086,
+            "range": 0.0043,
+            "std": 0.0018
+          },
+          "quote": {
+            "mean": 0.009,
+            "min": 0.0049,
+            "max": 0.0137,
+            "range": 0.0088,
+            "std": 0.0034
+          },
+          "text": {
+            "mean": 0.0049,
+            "min": 0.0037,
+            "max": 0.0066,
+            "range": 0.0029,
+            "std": 0.0015
+          },
+          "ua": {
+            "mean": 0.0043,
+            "min": 0.0024,
+            "max": 0.0067,
+            "range": 0.0043,
+            "std": 0.0016
+          },
+          "all": {
+            "mean": 0.0055,
+            "min": 0.0036,
+            "max": 0.0074,
+            "range": 0.0038,
+            "std": 0.0016
+          }
+        }
+      },
+      "distinct": {
+        "B": {
+          "headers": {
+            "mean": 0.018,
+            "min": 0.0147,
+            "max": 0.0216,
+            "range": 0.0069,
+            "std": 0.0025
+          },
+          "quote": {
+            "mean": 0.0312,
+            "min": 0.0254,
+            "max": 0.0371,
+            "range": 0.0117,
+            "std": 0.0042
+          },
+          "text": {
+            "mean": 0.0213,
+            "min": 0.0197,
+            "max": 0.0218,
+            "range": 0.0021,
+            "std": 0.0009
+          },
+          "ua": {
+            "mean": 0.0154,
+            "min": 0.0147,
+            "max": 0.0157,
+            "range": 0.001,
+            "std": 0.0004
+          },
+          "all": {
+            "mean": 0.0204,
+            "min": 0.0189,
+            "max": 0.0214,
+            "range": 0.0025,
+            "std": 0.0011
+          }
+        },
+        "C": {
+          "headers": {
+            "mean": 0.015,
+            "min": 0.0129,
+            "max": 0.0164,
+            "range": 0.0035,
+            "std": 0.0013
+          },
+          "quote": {
+            "mean": 0.0205,
+            "min": 0.0137,
+            "max": 0.0264,
+            "range": 0.0127,
+            "std": 0.0047
+          },
+          "text": {
+            "mean": 0.0191,
+            "min": 0.0181,
+            "max": 0.0202,
+            "range": 0.0021,
+            "std": 0.0008
+          },
+          "ua": {
+            "mean": 0.0143,
+            "min": 0.0133,
+            "max": 0.0147,
+            "range": 0.0014,
+            "std": 0.0006
+          },
+          "all": {
+            "mean": 0.0171,
+            "min": 0.0155,
+            "max": 0.0182,
+            "range": 0.0027,
+            "std": 0.0011
+          }
+        }
+      }
+    }
+  },
+  "effects": {
+    "seeds-v6": {
+      "request B headers": {
+        "seeds": 5,
+        "mean": 0.0003200000000000001,
+        "min": -0.0043,
+        "max": 0.0051,
+        "same_sign": 3,
+        "base_spread": 0.0051,
+        "verdict": "not measurable"
+      },
+      "request B quote": {
+        "seeds": 5,
+        "mean": -0.00762,
+        "min": -0.0274,
+        "max": 0.0049,
+        "same_sign": 3,
+        "base_spread": 0.0254,
+        "verdict": "not measurable"
+      },
+      "request B text": {
+        "seeds": 5,
+        "mean": -0.0013799999999999997,
+        "min": -0.0058000000000000005,
+        "max": 0.0021000000000000003,
+        "same_sign": 3,
+        "base_spread": 0.005400000000000001,
+        "verdict": "not measurable"
+      },
+      "request B ua": {
+        "seeds": 5,
+        "mean": 0.00056,
+        "min": -0.0024,
+        "max": 0.0043,
+        "same_sign": 3,
+        "base_spread": 0.0033000000000000004,
+        "verdict": "not measurable"
+      },
+      "request B all": {
+        "seeds": 5,
+        "mean": -0.0014399999999999999,
+        "min": -0.0076,
+        "max": 0.0028000000000000004,
+        "same_sign": 2,
+        "base_spread": 0.0075,
+        "verdict": "not measurable"
+      },
+      "request C headers": {
+        "seeds": 5,
+        "mean": 0.0003200000000000001,
+        "min": -0.0043,
+        "max": 0.0051,
+        "same_sign": 3,
+        "base_spread": 0.0051,
+        "verdict": "not measurable"
+      },
+      "request C quote": {
+        "seeds": 5,
+        "mean": -0.00762,
+        "min": -0.0274,
+        "max": 0.0049,
+        "same_sign": 3,
+        "base_spread": 0.0254,
+        "verdict": "not measurable"
+      },
+      "request C text": {
+        "seeds": 5,
+        "mean": -0.0013799999999999997,
+        "min": -0.0058000000000000005,
+        "max": 0.0021000000000000003,
+        "same_sign": 3,
+        "base_spread": 0.005400000000000001,
+        "verdict": "not measurable"
+      },
+      "request C ua": {
+        "seeds": 5,
+        "mean": 0.00056,
+        "min": -0.0024,
+        "max": 0.0043,
+        "same_sign": 3,
+        "base_spread": 0.0033000000000000004,
+        "verdict": "not measurable"
+      },
+      "request C all": {
+        "seeds": 5,
+        "mean": -0.0014399999999999999,
+        "min": -0.0076,
+        "max": 0.0028000000000000004,
+        "same_sign": 2,
+        "base_spread": 0.0075,
+        "verdict": "not measurable"
+      },
+      "distinct B headers": {
+        "seeds": 5,
+        "mean": -0.0005199999999999993,
+        "min": -0.0034000000000000002,
+        "max": 0.0017999999999999995,
+        "same_sign": 2,
+        "base_spread": 0.0034000000000000002,
+        "verdict": "not measurable"
+      },
+      "distinct B quote": {
+        "seeds": 5,
+        "mean": -0.0058600000000000015,
+        "min": -0.014600000000000002,
+        "max": 0.0,
+        "same_sign": 4,
+        "base_spread": 0.018500000000000003,
+        "verdict": "not measurable"
+      },
+      "distinct B text": {
+        "seeds": 5,
+        "mean": -0.0007600000000000003,
+        "min": -0.0036999999999999984,
+        "max": 0.0011999999999999997,
+        "same_sign": 3,
+        "base_spread": 0.004899999999999998,
+        "verdict": "not measurable"
+      },
+      "distinct B ua": {
+        "seeds": 5,
+        "mean": 0.0007399999999999997,
+        "min": -0.0029,
+        "max": 0.0023999999999999994,
+        "same_sign": 3,
+        "base_spread": 0.006199999999999999,
+        "verdict": "not measurable"
+      },
+      "distinct B all": {
+        "seeds": 5,
+        "mean": -0.0009799999999999995,
+        "min": -0.0034000000000000002,
+        "max": 0.0005999999999999998,
+        "same_sign": 3,
+        "base_spread": 0.005500000000000001,
+        "verdict": "not measurable"
+      },
+      "distinct C headers": {
+        "seeds": 5,
+        "mean": 0.006379999999999999,
+        "min": 0.0,
+        "max": 0.011200000000000002,
+        "same_sign": 4,
+        "base_spread": 0.0112,
+        "verdict": "not measurable"
+      },
+      "distinct C quote": {
+        "seeds": 5,
+        "mean": 0.00294,
+        "min": -0.0010000000000000009,
+        "max": 0.008799999999999999,
+        "same_sign": 3,
+        "base_spread": 0.0118,
+        "verdict": "not measurable"
+      },
+      "distinct C text": {
+        "seeds": 5,
+        "mean": 0.008720000000000002,
+        "min": 0.0011999999999999997,
+        "max": 0.014000000000000002,
+        "same_sign": 5,
+        "base_spread": 0.012799999999999999,
+        "verdict": "not measurable"
+      },
+      "distinct C ua": {
+        "seeds": 5,
+        "mean": 0.00794,
+        "min": 0.0023999999999999994,
+        "max": 0.0123,
+        "same_sign": 5,
+        "base_spread": 0.009500000000000001,
+        "verdict": "not measurable"
+      },
+      "distinct C all": {
+        "seeds": 5,
+        "mean": 0.007200000000000001,
+        "min": 0.0010000000000000009,
+        "max": 0.0119,
+        "same_sign": 5,
+        "base_spread": 0.011300000000000001,
+        "verdict": "not measurable"
+      }
+    }
+  }
+}
