@@ -1,0 +1,109 @@
+{
+  "script": "scripts/deser_strict.py",
+  "script_sha256": "fa81e4d624f6f7376580273385e8dc037360ab82870fd62dc718d4e4b1b2ba1e",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/openappsec-legit-fields-v1/fields.jsonl.gz",
+      "bytes": 3780794226,
+      "sha256": "7ec73b984e4202f2453b927f2b40b2586bb5910a14ba59886984e65bbf7d503d"
+    },
+    {
+      "path": "data/processed/model/training-set-v3-b4/b4-check-requests.jsonl.gz",
+      "bytes": 1521965,
+      "sha256": "9822f35c84f36ddbbd8b8273be5506371f2188427b44a9df432bca82aaeba316"
+    },
+    {
+      "path": "scripts/deser_rules.py",
+      "bytes": 18906,
+      "sha256": "f5972f293fabf9ab12d2376b81432b63690785fc6251da7712d7d74ab60f3644"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "requests_val": 110065,
+    "requests_train": 794077,
+    "rule_train": 3,
+    "plain_data_train": 3
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Normal traffic: all requests of the non-test open-appsec sites (train and validation split). The test-split sites are skipped.",
+    "plain-data: a Java stream gives an alarm only with a class name outside the plain JDK data list (or with no readable class name); other formats unchanged.",
+    "Decision rule set before the run; the test sets are not read."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-09T01:05:24+00:00",
+  "plain_data_classes": [
+    "[B",
+    "[C",
+    "[I",
+    "[J",
+    "[Ljava.lang.Object;",
+    "[Ljava.lang.String;",
+    "[Z",
+    "java.lang.Boolean",
+    "java.lang.Byte",
+    "java.lang.Character",
+    "java.lang.Double",
+    "java.lang.Enum",
+    "java.lang.Float",
+    "java.lang.Integer",
+    "java.lang.Long",
+    "java.lang.Number",
+    "java.lang.Short",
+    "java.lang.String",
+    "java.math.BigDecimal",
+    "java.math.BigInteger",
+    "java.util.ArrayList",
+    "java.util.Date",
+    "java.util.HashMap",
+    "java.util.HashSet",
+    "java.util.LinkedHashMap",
+    "java.util.LinkedHashSet",
+    "java.util.LinkedList",
+    "java.util.Locale",
+    "java.util.TreeMap",
+    "java.util.TreeSet",
+    "java.util.UUID"
+  ],
+  "normal_traffic": {
+    "train": {
+      "requests": 794077,
+      "rule_alarms": 3,
+      "plain_data_alarms": 3,
+      "rule_rate": 4e-06,
+      "plain_data_rate": 4e-06
+    },
+    "val": {
+      "requests": 110065,
+      "rule_alarms": 0,
+      "plain_data_alarms": 0,
+      "rule_rate": 0.0,
+      "plain_data_rate": 0.0
+    }
+  },
+  "alarms_by_site_field": {
+    "train: browsing_2024_ebay_hl / body-json [14].trackable.description / other": 2,
+    "train: browsing_2024_ebay_hl / body-json [13].trackable.description / other": 1
+  },
+  "class_names": {},
+  "class_examples": {
+    "train: browsing_2024_ebay_hl / body-json [14].trackable.description / other": [],
+    "train: browsing_2024_ebay_hl / body-json [13].trackable.description / other": []
+  },
+  "b4_deser_check_set": {
+    "requests": 160,
+    "rule_detection": 0.85,
+    "plain_data_detection": 0.825
+  },
+  "decision": {
+    "java_streams_in_normal_traffic": false,
+    "alarms_cleared": 0,
+    "check_set_detection_kept": false,
+    "keep_plain_data": false
+  },
+  "seconds": 847
+}
