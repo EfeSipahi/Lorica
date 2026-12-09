@@ -1,0 +1,401 @@
+{
+  "script": "scripts/site_profile_data.py",
+  "script_sha256": "53c2d892058091288d338ebe06d78e0c7cd6e9cabe6b7d8fcf14c2a95e53cd93",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/common/openappsec-legit-fields-v1/fields.jsonl.gz",
+      "bytes": 3780794226,
+      "sha256": "7ec73b984e4202f2453b927f2b40b2586bb5910a14ba59886984e65bbf7d503d"
+    },
+    {
+      "path": "data/processed/common/overlap-v1/attack-values.jsonl",
+      "bytes": 52109549,
+      "sha256": "8c3ffd46668e48f0a0e9fb7f0185361ff71c10cddf3570d77baa2c9465471904"
+    },
+    {
+      "path": "data/processed/model/seeds-v6/models.joblib",
+      "bytes": 19415077,
+      "sha256": "8484b7789d6c7afed5e39c90332dcd5337d9e0be7ec770f1a7212b70b93c85e9"
+    },
+    {
+      "path": "scripts/site_profile_lib.py",
+      "bytes": 12492,
+      "sha256": "29120a87e44b7be856f97f1bc710132feb596aa0f57d731fa41c2ac4295309a4"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "names.json",
+      "bytes": 5209415,
+      "sha256": "fa9082db31bbf52871e151c496ff4cd6dd1030405b153a5fc75bd700617969ec"
+    },
+    {
+      "path": "pairs.jsonl.gz",
+      "bytes": 40243928,
+      "sha256": "15cf5c1203fb66b3334c3554522846e4fcb3f18088bf52b0ae9310808dd31d3f",
+      "content_sha256": "2f9522fa1175b455fad30e4b60471cbbcab533a507ebd7bb1bb7e5967d6f3d5a"
+    },
+    {
+      "path": "requests.jsonl.gz",
+      "bytes": 127961582,
+      "sha256": "b8cdb308352f61b8eade2a19cdca2c1f4fde41aeae946df9c851fd399f304a7d",
+      "content_sha256": "8f24042c9425f50f2e57e9ef6b439e6c7a5c5d1d316ff3e203b2f53da060d143"
+    },
+    {
+      "path": "table.npz",
+      "bytes": 13139579,
+      "sha256": "a4cd99d59bd7195aaf04129628b1eebcf74c9addd9b56b7228c93efafe1a8a78"
+    },
+    {
+      "path": "xrows.npz",
+      "bytes": 22936177,
+      "sha256": "6eac05968871ffb55c3afe6f72bcd0aa3ed2442071ecc94d399a4edfbd4e1391"
+    }
+  ],
+  "counts": {
+    "values_skipped_label_null": 6484,
+    "values_skipped_longer_than_4096": 15,
+    "attack_values_train": 88885,
+    "attack_values_val": 11281,
+    "attack_values_test": 11168,
+    "benign_values": 230,
+    "requests_attack": 15000,
+    "requests_attack-hard": 15000,
+    "requests_contam": 275,
+    "requests_normal": 110065,
+    "requests_normal_learn": 55011,
+    "requests_normal_eval": 55054,
+    "requests_eval_with_parameter": 50721,
+    "attack_values_val_pool": 11281
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Validation-split open-appsec sites only; no test set is read. Per site: first half (file order) = learning half, second half = evaluation half.",
+    "attack: placed as in the model's validation set; attack-hard: appended to an existing parameter value; contam: learning requests with an attack value.",
+    "Scores: the 5 models of the seed run; seed 2026 is baseline-v6.",
+    "Big files (requests, table, pairs, n-gram rows) stay out of git."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-09T10:29:04+00:00",
+  "models": "seeds-v6",
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "thresholds": [
+    1.2164098837086992,
+    1.4570538984225965,
+    1.3347967153242677,
+    1.7416668060747496,
+    1.477031827629026
+  ],
+  "settings": {
+    "min_chars": 3,
+    "base64": true,
+    "norm_version": 3,
+    "feature_version": 2
+  },
+  "pairs": 296410,
+  "entries": 6270474,
+  "stored_rows": 24793,
+  "study": {
+    "sites": {
+      "count": 80,
+      "requests_min": 128,
+      "requests_median": 1244,
+      "requests_max": 4801,
+      "path_templates_median": 316,
+      "feature_keys": {
+        "exact": 350652,
+        "f1": 206507,
+        "f2": 1333464,
+        "f3": 1095689,
+        "f45": 193656
+      }
+    },
+    "coverage": {
+      "learn 10% of each site": {
+        "all fields, k=1": {
+          "exact value": 0.564,
+          "F1": 0.6777,
+          "F2": 0.3671,
+          "F3 fit": 0.4188
+        },
+        "all fields, k=3": {
+          "exact value": 0.5351,
+          "F1": 0.6304,
+          "F2": 0.2835,
+          "F3 fit": 0.3249
+        },
+        "false-alarm fields, k=1": {
+          "exact value": 0.6156,
+          "F1": 0.6165,
+          "F2": 0.5385,
+          "F3 fit": 0.5437
+        },
+        "false-alarm fields, k=3": {
+          "exact value": 0.6052,
+          "F1": 0.6061,
+          "F2": 0.4286,
+          "F3 fit": 0.4329
+        },
+        "F0 request, k=1": 0.3078,
+        "F0 request, k=3": 0.2081
+      },
+      "learn 25% of each site": {
+        "all fields, k=1": {
+          "exact value": 0.6676,
+          "F1": 0.7867,
+          "F2": 0.5467,
+          "F3 fit": 0.6247
+        },
+        "all fields, k=3": {
+          "exact value": 0.6398,
+          "F1": 0.7565,
+          "F2": 0.4548,
+          "F3 fit": 0.523
+        },
+        "false-alarm fields, k=1": {
+          "exact value": 0.6364,
+          "F1": 0.6372,
+          "F2": 0.5887,
+          "F3 fit": 0.6017
+        },
+        "false-alarm fields, k=3": {
+          "exact value": 0.6173,
+          "F1": 0.6182,
+          "F2": 0.5307,
+          "F3 fit": 0.5377
+        },
+        "F0 request, k=1": 0.521,
+        "F0 request, k=3": 0.3996
+      },
+      "learn 50% of each site": {
+        "all fields, k=1": {
+          "exact value": 0.7563,
+          "F1": 0.8627,
+          "F2": 0.6463,
+          "F3 fit": 0.7199
+        },
+        "all fields, k=3": {
+          "exact value": 0.7306,
+          "F1": 0.8438,
+          "F2": 0.5752,
+          "F3 fit": 0.6438
+        },
+        "false-alarm fields, k=1": {
+          "exact value": 0.6797,
+          "F1": 0.6805,
+          "F2": 0.6312,
+          "F3 fit": 0.6433
+        },
+        "false-alarm fields, k=3": {
+          "exact value": 0.6563,
+          "F1": 0.6571,
+          "F2": 0.5913,
+          "F3 fit": 0.6052
+        },
+        "F0 request, k=1": 0.6356,
+        "F0 request, k=3": 0.5202
+      }
+    },
+    "coverage_note": "share of evaluation-half normal fields (option C) whose key was seen in at least k learning requests; 'false-alarm fields' are those above the threshold of seed 2026",
+    "detection_by_seed": {
+      "2026": {
+        "normal": {
+          "model": 0.0207,
+          "model_or_rules": 0.0207
+        },
+        "attack": {
+          "model": 0.9885,
+          "model_or_rules": 0.9885
+        },
+        "attack-hard": {
+          "model": 0.808,
+          "model_or_rules": 0.808
+        }
+      },
+      "2027": {
+        "normal": {
+          "model": 0.0211,
+          "model_or_rules": 0.0211
+        },
+        "attack": {
+          "model": 0.9881,
+          "model_or_rules": 0.9881
+        },
+        "attack-hard": {
+          "model": 0.803,
+          "model_or_rules": 0.803
+        }
+      },
+      "2028": {
+        "normal": {
+          "model": 0.0218,
+          "model_or_rules": 0.0218
+        },
+        "attack": {
+          "model": 0.9874,
+          "model_or_rules": 0.9874
+        },
+        "attack-hard": {
+          "model": 0.8133,
+          "model_or_rules": 0.8133
+        }
+      },
+      "2029": {
+        "normal": {
+          "model": 0.0208,
+          "model_or_rules": 0.0208
+        },
+        "attack": {
+          "model": 0.9842,
+          "model_or_rules": 0.9842
+        },
+        "attack-hard": {
+          "model": 0.8045,
+          "model_or_rules": 0.8045
+        }
+      },
+      "2030": {
+        "normal": {
+          "model": 0.0222,
+          "model_or_rules": 0.0222
+        },
+        "attack": {
+          "model": 0.9887,
+          "model_or_rules": 0.9887
+        },
+        "attack-hard": {
+          "model": 0.8307,
+          "model_or_rules": 0.8307
+        }
+      }
+    },
+    "score_bins_seed_2026": {
+      "normal": {
+        "missed (<= t)": 0.9793,
+        "t to t+0.5": 0.0139,
+        "t+0.5 to t+1": 0.0013,
+        "t+1 to t+2": 0.0004,
+        "above t+2": 0.0051
+      },
+      "attack": {
+        "missed (<= t)": 0.0115,
+        "t to t+0.5": 0.0037,
+        "t+0.5 to t+1": 0.0043,
+        "t+1 to t+2": 0.0167,
+        "above t+2": 0.9638
+      },
+      "attack-hard": {
+        "missed (<= t)": 0.192,
+        "t to t+0.5": 0.0263,
+        "t+0.5 to t+1": 0.0277,
+        "t+1 to t+2": 0.0655,
+        "above t+2": 0.6886
+      }
+    },
+    "false_alarms_seed_2026": {
+      "requests": 1137,
+      "rate": 0.0207,
+      "sites": 40,
+      "top_sites": [
+        [
+          "browsing_2024_groceries_ni",
+          587
+        ],
+        [
+          "browsing_2024_farfetch_hl",
+          232
+        ],
+        [
+          "browsing_2024_bananarepublic_hl",
+          100
+        ],
+        [
+          "browsing_fandom",
+          22
+        ],
+        [
+          "browsing_2024_wolframalpha",
+          20
+        ]
+      ],
+      "top_field_locations": {
+        "cookie": 944,
+        "query": 60,
+        "body-json": 51,
+        "path": 47,
+        "body-form": 18,
+        "referer-query": 17
+      },
+      "top_fields": {
+        "cookie eupubconsent-v2": 587,
+        "cookie ckm-ctx-sf": 232,
+        "cookie fuiMatchMedia": 100,
+        "path None": 47,
+        "body-json task_server_data": 20,
+        "referer-query i": 17,
+        "cookie rtsid": 15,
+        "body-json query": 11,
+        "query pr1cd107": 10,
+        "query value": 8,
+        "query cd[buttonFeatures]": 8,
+        "cookie mage-messages": 6,
+        "query query": 5,
+        "body-json request.app[18].cohortname": 5,
+        "body-form el": 5,
+        "cookie gpv_pn": 4,
+        "query c": 4,
+        "query el": 4,
+        "body-form promoDetails": 4,
+        "query cd78": 4
+      },
+      "top_pieces": {
+        "'aaaaa'": 587,
+        "'aaaa'": 587,
+        "'aaa'": 587,
+        "'/'": 280,
+        "' '": 194,
+        "': '": 123,
+        "')'": 112,
+        "'{'": 45,
+        "'\\n'": 29,
+        "'<'": 29,
+        "'%'": 29,
+        "'}'": 28,
+        "';'": 20,
+        "'{{'": 20,
+        "'et'": 17,
+        "'/var'": 17,
+        "'va'": 17,
+        "'='": 16,
+        "\"'\"": 14,
+        "'/et'": 14,
+        "'c/'": 13,
+        "'c'": 13,
+        "'=\"'": 13,
+        "'\\\\'": 12,
+        "'.'": 12,
+        "' o'": 12,
+        "'e: '": 10,
+        "\"5'\"": 8,
+        "' u'": 7,
+        "'all '": 7
+      }
+    },
+    "rule_alarms": {
+      "normal": 0,
+      "attack": 27,
+      "attack-hard": 0,
+      "contam": 0
+    }
+  },
+  "seconds": 510
+}
