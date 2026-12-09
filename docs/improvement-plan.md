@@ -1,5 +1,24 @@
 # Improvement plan (after v3)
 
+## Site profile v2 summary (9 December 2026)
+
+The approved plan "site profile v2" ran steps 1 to 5, 7, 7b and 8 (the optional open-appsec
+replay, step 6, was not run). All jobs ran one at a time under the 8 GB limit (peak 4.1 GB).
+Details: [site profile](site-profile.md#version-2-which-features-and-which-mechanism) and
+[model results](model-results.md#site-profile-v2).
+
+| Step | What ran | Result | Commits |
+|---|---|---|---|
+| 1–2 | Data of the 80 validation sites (learning and evaluation halves, attack, hard attack and contamination), one scoring pass with 5 seeds; features F0–F5, mechanisms M1–M5, 11 tests | Three cookies give 81% of the validation false alarms; 68% of the false-alarm values were seen exactly in learning | `9d0933b` |
+| 3–5 | 400 combinations on validation; decision by the rule in the script | **No shadow-mode candidate**: the cut reaches 72%, but at most 24% without the 2 largest-gain sites (rule: 25%) | `2b3ecf2` |
+| 4 | Simulated clients (C = 20/50/200) and poisoning | Client counting works exactly for M1; M3 and M4 leak below k; the cap protects most attacks | `9b29620` |
+| 7, 7b | Test-set report (after the decision) | Detection falls on every set (up to −15 points on SR-BH); CSIC "add an alarm": 96.7% detection but 11.2% false alarms | `9b29620` |
+| 8 | Docs | – | the docs commit after `9b29620` |
+
+Check first: the profile remembers repeated values of one browser session; it does not
+generalize. A useful test needs real traffic of many users with a client identity. Until then, no
+stage 2 goes into the main system.
+
 ## Morning summary (night of 8 to 9 December 2026)
 
 The approved night plan ran from 02:41 to about 04:20. All planned jobs ended without an error under the
@@ -45,7 +64,8 @@ normal values) is kept by its rule: v5 replaces v4 as the main linear setting (s
 model since 7 December 2026 ([baseline v5](model-results.md#baseline-v5)). Step B6 (line breaks
 and syntax gaps, 9 December 2026) is kept by its rule, with a warning about validation false
 alarms: `baseline-v6` is now the main linear model ([baseline v6](model-results.md#baseline-v6)).
-A stricter deserialization rule and a site profile were tested on validation and not kept. Open: the other ECML
+A stricter deserialization rule and a site profile (two versions) were tested on validation and
+not kept. Open: the other ECML
 fixes and the CNN with more seeds. The character CNN and v4 + CNN (6 December 2026) do not replace v4: the mean of the two
 logits wins on validation, but gives many false alarms on other sites (CSIC, ECML), which
 validation cannot see ([v4 + CNN](model-results.md#v4--cnn)).
@@ -529,3 +549,7 @@ profile (distinct sources, trusted sources) and of the CSIC mode is in [site pro
 19. A site profile after the model (validation prototype and design). Done: not kept (poisoning).
 20. Next: normal values with SQL-like words, to remove the new v6 false alarms (validation, the
     same rule); a site profile that counts distinct sources, when data with sources exists.
+21. Site profile v2: six features, five mechanisms, simulated sources and poisoning, a test-set
+    report and the CSIC "add an alarm" mode. Done (9 December 2026): no shadow-mode candidate (the
+    gain is one site's repeated cookies). Next only with real multi-user traffic: exact values,
+    M1, distinct clients and a cap.

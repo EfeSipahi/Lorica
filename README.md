@@ -46,7 +46,8 @@ course report still describes v5.
   placeholders on the title page and the repository URL in Appendix A.
 - [Character CNN](docs/cnn-model.md): the first non-linear model (GPU), compared with v4.
 - [Site profile](docs/site-profile.md): the design of a per-site second stage after the model,
-  and why the first prototype was not kept (poisoning).
+  why the first prototype was not kept (poisoning), and version 2 (five mechanisms, simulated
+  sources; no candidate).
 
 To make the processed data again (from the project root, after the download):
 

@@ -23,8 +23,10 @@ comes from `data/processed/model/baseline-v4/`, `seeds-v4/` and the `v4-*` folde
 `training-set-v6/`, `seeds-v6/`, `v6-vs-v5*/`, `b6-check-set/`, `b4-check-set-v6/`,
 `b5-check-set-v6/`, `baseline-v6/`, `deser-rule-v1-v6/`, `openappsec-compare-v6-rules/` and
 `error-analysis-v6/`; the [stricter deserialization rule](#a-stricter-deserialization-rule) from
-`deser-strict-v1/`, and the [site profile](#site-profile-stage-2-prototype) from
-`site-profile-v1/` and `site-profile-v2/`.
+`deser-strict-v1/`, the [site profile](#site-profile-stage-2-prototype) from
+`site-profile-v1/` and `site-profile-v2/`, and [site profile v2](#site-profile-v2) from
+`site-profile-data-v1/`, `site-profile-eval-v1/`, `site-profile-sim-v1/` and
+`site-profile-testsets-v1/`.
 
 ## How to read the tables
 
@@ -2482,6 +2484,59 @@ they almost never reached the attacked site, and its rule ("detection falls by a
 could not fail with 0.7% poisoned attacks. That run said "keep". v2 fixes the check (same site,
 same request) and uses the rule of the approved plan ("must not be hidden"). Time: 6.5 minutes per
 run.
+
+## Site profile v2
+
+On 9 December 2026 (approved plan "site profile v2"). Scripts `scripts/site_profile_data.py`,
+`scripts/site_profile_lib.py`, `scripts/site_profile_eval.py` and
+`scripts/site_profile_testsets.py`; the design, the features F0–F5 and the mechanisms M1–M5 are
+in [site profile](site-profile.md#version-2-which-features-and-which-mechanism). **Validation
+decides; the test sets are reported after the decision.**
+
+Data: 80 validation sites, learning half 55,011 and evaluation half 55,054 normal requests;
+15,000 injected attack requests, 15,000 "hard" attack requests (appended to an existing parameter
+value), 275 contaminated learning requests (0.5%). 5 seed models of v6. Seed 2026 without stage 2:
+false alarms 2.08% (the study script counts 2.07%), detection 98.85% (attack) and 80.80% (hard
+attack); the rules add no false alarm here.
+
+Seed 2026, a selection of the 400 combinations (detection losses in points; "without top 2" = the
+false-alarm cut after removing the 2 sites with the most lowered alarms, range over 5 seeds in
+brackets; the last column counts the seeds that pass conditions 2 and 3):
+
+| Combination | False alarms | Cut | Cut without top 2 | Loss, attack | Loss, hard | Loss, contaminated | Seeds 2+3 |
+|---|---|---|---|---|---|---|---|
+| M1 k=1 cap +1 | 0.70% | 67% | 16% (7–16%) | 0.02 | 0.29 | 0.02 | 5/5 |
+| M1 k=3 cap +1 | 0.74% | 65% | 12% (5–12%) | 0.02 | 0.28 | 0.02 | 5/5 |
+| M1 k=10 cap +1 | 0.78% | 63% | 7% (0–7%) | 0.02 | 0.28 | 0.02 | 5/5 |
+| M1 k=3 cap +0.5 | 0.80% | 61% | 3% (1–6%) | 0.02 | 0.27 | 0.02 | 5/5 |
+| M2 k=3 cap +1 | 0.87% | 58% | 10% (5–10%) | 0.01 | 0.26 | 0.01 | 5/5 |
+| M3 k=3 cap +1 | 0.70% | 66% | 15% (7–15%) | 0.06 | 0.37 | 0.06 | 5/5 |
+| M3 k=1 cap +2 | 0.65% | 69% | 22% (10–22%) | 0.17 | 0.53 | 0.17 | 5/5 |
+| M4 k=3 cap +1 | 0.72% | 65% | 13% (5–13%) | 0.03 | 0.29 | 0.03 | 5/5 |
+| M5 k=3 cap +1 | 0.84% | 60% | 13% (5–13%) | 0.01 | 0.28 | 0.01 | 5/5 |
+| M3 k=1 no cap | 0.63% | 70% | 24% (13–24%) | 0.34 | 0.65 | 3.45 | 0/5 |
+| M4 k=1 no cap | 0.63% | 70% | 24% (12–24%) | 0.17 | 0.31 | 9.79 | 0/5 |
+
+**Decision: no shadow-mode candidate.** No combination passes condition 1 (a cut of at least 1/3,
+and at least 1/4 without the 2 largest-gain sites): the cut without the top 2 sites is at most
+24%. About half of all false alarms are one consent cookie (`eupubconsent-v2`) of one site, and
+only 0–4% of the lowered alarms (seed 2026) had a value not seen exactly in learning: the profile
+remembers repeated values, it does not generalize. Time: 25 minutes for the grid, 9 minutes for
+the data.
+
+Simulation (seed 2026, cap +1, C = 20/50/200 simulated clients per site, `site-profile-sim-v1`):
+the cut stays 60–65% with client counting. Poisoning (111–117 targets, attacks that score at or
+below the cap): M1 hides no target with fewer than k attacker clients and all targets with k or
+more; M3 (k = 3) hides 2 and 6 of 111 with 1 and 2 attacker clients, M4 (k = 3) 1 of 115 with 2,
+because they add the attacker's n-grams or scores to those of normal clients. Details in
+[site profile](site-profile.md#simulated-sources-and-poisoning).
+
+Test sets (reporting only, M3 k = 1 cap +2, not a candidate; `site-profile-testsets-v1`):
+stage 2 removes false alarms on ECML (12.0% → 9.6%) and ATRDF (0.51% → 0%), but loses detection
+on every set: CSIC −2.1, ECML −0.5, ModSec-WP −2.0, ATRDF −5.0 (−1.5 when it learns only normal
+requests), SR-BH −15.1 points (−13.9). CSIC "add an alarm" mode (F0/F3 from
+`normalTrafficTraining`): detection 28.7% → 96.7%, false alarms 0.02% → 11.2%; optimistic
+(synthetic set) and too many false alarms for use.
 
 ## v3 findings
 
