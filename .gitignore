@@ -1,34 +1,38 @@
-# Python ortamı ve önbellekler
-.venv/
+# Datasets and captures (never commit)
+/data/raw/*
+!/data/raw/datasets.txt
+/data/processed/
+*.csv
+!/reports/**/*.csv
+*.parquet
+*.pcap
+*.pcapng
+*.zip
+*.7z
+*.tar.gz
+
+# Models and run outputs
+/models/
+/runs/
+/experiments/
+*.joblib
+*.pkl
+*.onnx
+
+# Python
 __pycache__/
 *.py[cod]
+.venv/
+venv/
 .pytest_cache/
-
-# Jupyter
 .ipynb_checkpoints/
 
-# Kişisel notlar: yalnız kendi bilgisayarında kalır, repoya girmez.
-/local/
-
-# Kişisel araç / editör ayarları
-.agents/
-.codex/
-.claude/
-.vscode/
-.idea/
-*.swp
-.DS_Store
-
-# Gizli bilgiler
+# Secrets, editor and OS files
 .env
 .env.*
-
-# İndirilen özgün veri büyüktür (yüzlerce MB); README'deki talimatla indirilir.
-/data/raw/*
-!/data/raw/.gitkeep
-!/data/raw/download_datasets.sh
-!/data/raw/DATASETS.md
-
-# Tekrar eğitim denemeleri; paylaşılacak deney bilinçli olarak eklenir.
-/archive/models/*-repeat/
-/archive/reports/*-repeat/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+pytest-of-*/
+.pytest_tmp/
