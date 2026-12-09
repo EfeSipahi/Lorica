@@ -142,6 +142,14 @@ class LogFilesTest(unittest.TestCase):
             _, info = co.collect_events(d, {1}, "2026-12-04T10:03:00.000")
             self.assertTrue(info["logs_cover_replay"])
 
+    def test_coverage_skips_a_blank_first_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            self.write_logs(d)
+            name = "cp-nano-http-transaction-handler.log"
+            (d / f"{name}2").write_text("\n" + event(3, "High", time="2026-12-04T10:02:00.000") + "\n")
+            self.assertEqual(co.oldest_event_time(d), "2026-12-04T10:02:00.000")
+
 
 class SamplingTest(unittest.TestCase):
     def test_sample_is_fixed_and_sorted(self):

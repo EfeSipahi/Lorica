@@ -64,6 +64,7 @@ import argparse
 import collections
 import concurrent.futures
 import gzip
+import itertools
 import json
 import random
 import re
@@ -311,7 +312,9 @@ def oldest_event_time(logs_dir: Path) -> str:
         instance = HANDLER_LOG.match(path.name).group(1)
         opener = gzip.open if path.suffix == ".gz" else open
         with opener(path, "rt", encoding="utf-8", errors="replace") as fh:
-            m = re.search(r'"eventTime": "([^"]+)"', fh.readline())
+            # The first event line: after a handler restart a file can start with a blank line.
+            m = next((m for m in (re.search(r'"eventTime": "([^"]+)"', line)
+                                  for line in itertools.islice(fh, 50)) if m), None)
         if m:
             oldest[instance] = min(oldest.get(instance, m.group(1)), m.group(1))
     return max(oldest.values()) if oldest else ""
