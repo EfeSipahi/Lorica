@@ -105,15 +105,18 @@ request score is the highest field score. The bundle is an SGD linear model.
 
 Only the days with both arms are shown.
 
-| Day | Flow recall / FPR | Text recall / FPR | Fused OR recall / FPR | Fused OR F1 |
-|---|---:|---:|---:|---:|
-| Monday | 0.000 / 5.92% | 0.000 / 0.60% | 0.000 / 6.51% | 0.000 |
-| Thursday | 0.015 / 5.84% | **0.522 / 0.71%** | **0.530 / 6.54%** | 0.159 |
-| Friday | **0.984 / 6.20%** | 0.000 / 0.76% | **0.985 / 6.96%** | **0.976** |
+| Day | Flow recall / FPR | Flow F1 | Text recall / FPR | Fused OR recall / FPR | Fused OR F1 |
+|---|---:|---:|---:|---:|---:|
+| Monday | 0.000 / 5.92% | 0.000 | 0.000 / 0.60% | 0.000 / 6.51% | 0.000 |
+| Tuesday | 0.000 / 0.60% | 0.000 | — | — | — |
+| Wednesday | 0.142 / 0.77% | 0.246 | — | — | — |
+| Thursday | 0.015 / 5.84% | 0.005 | **0.522 / 0.71%** | **0.530 / 6.54%** | 0.159 |
+| Friday | **0.984 / 6.20%** | **0.977** | 0.000 / 0.76% | **0.985 / 6.96%** | **0.976** |
 
 Flow is the five-model union at saved thresholds; text is the EFE margin;
-fused is OR-of-alarms. Tuesday (brute force) and Wednesday (DoS) are flow-only
-and are summarized in the findings.
+fused is OR-of-alarms. Tuesday (brute force) and Wednesday (DoS) have no HTTP
+requests, so text and fusion do not apply there; their flow F1 is reported in
+the Flow F1 column.
 
 On Thursday the text model detects 141 of 189 web attacks (74.6%) at 0.71%
 benign FPR; 108 of those flows are missed by every flow specialist.
