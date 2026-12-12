@@ -356,7 +356,50 @@ direction. Anti-generalisation is therefore not a property of the Random Forest
 alone: neither model transfers across environments, and the forest is simply
 more consistently below 0.5.
 
-### 4.4 Adversarial validation
+### 4.4 Per-attack-type 2018 → 2017 transfer
+
+The LODO folds use different universities. A stronger same-testbed test trains
+one model per attack type on the 2018 day(s) where that type occurs and applies
+it to the corresponding 2017 family. This is the protocol closest to D'hooge et
+al. (2023), and it is deliberately deployment-honest: exact source dedup, a
+stratified 20% validation slice, and a threshold frozen before seeing 2017.
+
+| Type | Matching ROC-AUC | All-attacks ROC-AUC | F1 | Recall | FPR | Recall @ 1% target FPR (oracle) |
+|---|---:|---:|---:|---:|---:|---:|
+| `brute_force` | 0.4997 | 0.4998 | 0.000 | 0.000 | 0.06% | 0.000 |
+| `dos` | 0.9369 | 0.7486 | 0.461 | 0.316 | 0.70% | 0.461 |
+| `ddos` | 0.4998 | 0.4998 | 0.000 | 0.000 | 0.03% | 0.000 |
+| `web` | 0.5000 | 0.5000 | 0.000 | 0.000 | 0.00% | 0.000 |
+| `infiltration` | 0.9795 | 0.9169 | 0.027 | 0.014 | 0.00% | 0.840 |
+| `botnet` | 0.7559 | 0.5009 | 0.365 | 0.511 | 0.16% | 0.513 |
+
+DoS and infiltration rank their 2017 families well; botnet is intermediate;
+brute force, DDoS and web collapse. The per-family matrix is essential: the DoS
+model ranks GoldenEye 0.9867 and Hulk 0.9498 but DDoS only 0.4371, while the
+infiltration model ranks Portscan 0.9796 and also catches Hulk, DDoS, botnet and
+web attacks at 0.90–0.96.
+
+The collapse is a training-volume effect, not a property of the features. At
+5,000 positives instead of 250,000, DDoS matching AUC rises from 0.4998 to
+0.9787 and SSH-Patator from 0.4997 to 0.9651; the frozen threshold still fails
+to transport. This matches the paper's finding that the best generalized
+tree-based models use 0.1–1% of the source. The full results are in
+[`reports/transfer-by-attack-type/summary.md`](../reports/transfer-by-attack-type/summary.md)
+and the volume diagnostic in
+[`reports/transfer-by-attack-type/training-volume-diagnostic.md`](../reports/transfer-by-attack-type/training-volume-diagnostic.md).
+A controlled sweep with a fixed positive:negative ratio, three model families
+and a no-dedup brute-force arm is in
+[`reports/transfer-by-attack-type/volume-sweep.md`](../reports/transfer-by-attack-type/volume-sweep.md).
+It shows the collapse is RF-specific: DDoS HistGB stays at AUC 0.9996 at 250k
+positives while RF drops to 0.4998, and without source dedup RF/HistGB remain
+at chance on brute force while LogisticRegression still recovers SSH
+(0.89–0.98). The response is not uniform across types: RF declines only
+slightly on DoS (0.978 → 0.937) and improves on botnet/infiltration, HistGB
+collapses on DoS at 250k (0.948 → 0.722), and web is at chance at every volume
+because the source has only 438 attacks. The best deployable-looking point is
+DDoS HistGB at 5,000 positives (frozen F1 0.997, FPR 0.02%).
+
+### 4.5 Adversarial validation
 
 A Random Forest was trained on 200,000 flows (100,000 per dataset) to predict
 dataset origin from the same 77 features.
@@ -380,7 +423,7 @@ This also means that a random train/test split within the combined data would
 overstate generalisation. The temporal and LODO protocols are essential, and the
 combined model should be recalibrated on local traffic before deployment.
 
-### 4.5 Figures
+### 4.6 Figures
 
 Each run directory contains ROC, precision-recall, calibration and confusion
 matrix plots, plus a top-25 feature-importance chart. The most important
@@ -388,7 +431,7 @@ features in the headline model are initial forward window size, backward
 packet-length statistics, packet-length variance and backward segment size —
 flow-shape signals rather than raw byte counts.
 
-### 4.6 Energy-based Flow Classifier (separate experiment)
+### 4.7 Energy-based Flow Classifier (separate experiment)
 
 The EFC is a single-class, benign-only model: it learns an energy over
 discretised flow features and flags flows whose energy is above a threshold set

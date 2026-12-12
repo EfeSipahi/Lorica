@@ -4,6 +4,20 @@ Plan for a single-direction transfer experiment (RF-11 / RF-12 in
 `docs/EXPERIMENTS.md`). This document is the design; the results tables stay
 empty until the runs exist.
 
+> **Implemented variant.** The per-attack-type experiment described in
+> `reports/transfer-by-attack-type/summary.md` is the first runnable version.
+> It trains one model per attack type on that type's 2018 capture day(s), using
+> the raw day CSVs under `data/raw/cse-cic-ids-2018/`, and evaluates on 2017.
+> Build and run it with:
+>
+> ```powershell
+> python -m src.flowclassifier.cli --config configs/transfer.yaml transfer --build-source --types all
+> python -m src.flowclassifier.cli --config configs/transfer.yaml transfer --types all
+> python scripts/run_transfer_suite.py
+> ```
+>
+> The full-source 2018 model below remains the next (much slower) step.
+
 ## 1. The question
 
 Can a binary flow classifier trained only on **CSE-CIC-IDS2018** detect attacks

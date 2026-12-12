@@ -1028,3 +1028,161 @@ cross-dataset ablation helpers, and the decision-policy benchmark.
   transfer only. A small labelled target budget is the natural next experiment.
 - **Completed flows only.** CICFlowMeter rows are aggregated flow records; the
   model does not inspect packets or raw payloads.
+
+## 8. Per-attack-type 2018 → 2017 transfer
+
+This experiment trains one model per attack type on the 2018 capture day(s)
+where that type occurs, using the raw day CSVs under
+`data/raw/cse-cic-ids-2018/`. Positives are that type's attack rows; negatives
+are benign rows from the same day(s). Every other family on those days is
+dropped. The model is calibrated and thresholded on a stratified 20% validation
+slice of the same days, then applied unchanged to CIC-IDS2017.
+
+| Type | 2018 CSV(s) | Raw rows | Rows after family filter + dedup | Attacks kept | Benign kept |
+|---|---|---:|---:|---:|---:|
+| `brute_force` | 14 Feb | 5,898,350 | 4,249,723 | 94,243 | 4,155,480 |
+| `dos` | 15–16 Feb | 12,800,368 | 9,642,899 | 1,839,623 | 7,803,276 |
+| `ddos` | 20–21 Feb | 13,017,295 | 9,909,542 | 1,374,371 | 8,535,171 |
+| `web` | 22–23 Feb | 12,047,634 | 8,924,483 | 438 | 8,924,045 |
+| `infiltration` | 28 Feb, 1 Mar | 13,120,127 | 10,011,919 | 14,685 | 9,997,234 |
+| `botnet` | 2 Mar | 6,311,390 | 5,093,181 | 143,129 | 4,950,052 |
+
+Exact dedup is aggressive on some families: the 2018 FTP brute-force flows
+collapse to 46 unique feature vectors (SSH brute force keeps 94,197), and NMAP
+portscan keeps 14,369 of 89,374. The web model is trained on only 438 attacks
+and is reported as indicative, not stable.
+
+Training uses at most 1,000,000 rows per type, keeping up to 250,000 positives
+and filling with same-day benign. The 150-tree Random Forest and isotonic
+calibration match `configs/default.yaml`. Evaluation has three views: the
+matching 2017 family vs 2017 benign, all 2017 attacks vs benign, and a
+cross-family ROC-AUC matrix. 2017 rows whose 77-feature hash appears in that
+type's source cache are removed before scoring.
+
+```powershell
+python -m src.flowclassifier.cli --config configs/transfer.yaml transfer --build-source --types all
+python -m src.flowclassifier.cli --config configs/transfer.yaml transfer --types all --n-jobs 1
+python scripts/run_transfer_suite.py --n-jobs 1
+```
+
+`configs/transfer.yaml` defaults to `n_jobs: 1` because some sandboxes block
+joblib worker pools; raise it on a full machine.
+
+The generated report is
+[`reports/transfer-by-attack-type/summary.md`](../reports/transfer-by-attack-type/summary.md).
+
+### 8.1 Results
+
+Frozen 2018 best-F1 threshold, 1,000,000-row training cap:
+
+| Type | Matching ROC-AUC | All-attacks ROC-AUC | F1 | Recall | FPR | Recall @ 1% target FPR (oracle) |
+|---|---:|---:|---:|---:|---:|---:|
+| `brute_force` | 0.4997 | 0.4998 | 0.000 | 0.000 | 0.06% | 0.000 |
+| `dos` | 0.9369 | 0.7486 | 0.461 | 0.316 | 0.70% | 0.461 |
+| `ddos` | 0.4998 | 0.4998 | 0.000 | 0.000 | 0.03% | 0.000 |
+| `web` | 0.5000 | 0.5000 | 0.000 | 0.000 | 0.00% | 0.000 |
+| `infiltration` | 0.9795 | 0.9169 | 0.027 | 0.014 | 0.00% | 0.840 |
+| `botnet` | 0.7559 | 0.5009 | 0.365 | 0.511 | 0.16% | 0.513 |
+
+Per-family AUCs show the conditional structure. The DoS model ranks DoS
+GoldenEye 0.9867 and DoS Hulk 0.9498 but DDoS 0.4371. The infiltration model
+ranks its own Portscan family 0.9796 and also generalises to DoS Hulk 0.9302,
+DDoS 0.9315, botnet 0.9555 and web attacks 0.90–0.93, while the SSH-Patator
+AUC is 0.4355. The brute-force model is effectively SSH-only: exact dedup
+collapses the 2018 FTP family to 46 unique vectors. The infiltration match is
+dominated by `Infiltration - Portscan` (4,697 of 4,778 target attacks); the pure
+`Infiltration` family has only 81 target attacks, so its per-family numbers are
+noisy.
+
+### 8.2 Training-volume diagnostic
+
+The full-size tree models overfit the 2018 environment. Re-running the two
+degenerate types at 5,000 positives (20,000 total rows) gives:
+
+| Type | Positives | Matching AUC | Key family AUC | All-attacks AUC | Frozen F1 (recall) | Oracle recall @ 1% FPR |
+|---|---:|---:|---|---:|---:|---:|
+| `brute_force` | 75,394 | 0.4997 | SSH 0.4997; FTP 0.4997 | 0.4998 | 0.000 (0.000) | 0.000 |
+| `brute_force` | 5,000 | 0.6864 | SSH 0.9651; FTP 0.4773 | 0.4830 | 0.000 (0.000) | 0.000 |
+| `ddos` | 250,000 | 0.4998 | DDoS 0.4998 | 0.4998 | 0.000 (0.000) | 0.000 |
+| `ddos` | 5,000 | 0.9787 | DDoS 0.9787 | 0.6856 | 0.002 (0.001) | 0.247 |
+
+This matches the pattern in D'hooge et al. (2023): the best generalizing
+tree-based models are often trained on 0.1–1% of the source, and larger
+training volumes produce sharp cross-dataset drops. It is also consistent with
+the paper's core warning that in-dataset performance overestimates generalized
+performance. The full diagnostic is in
+[`reports/transfer-by-attack-type/training-volume-diagnostic.md`](../reports/transfer-by-attack-type/training-volume-diagnostic.md).
+
+A controlled sweep fixes the positive:negative ratio at 1:3 and varies only the
+positive budget (1k–250k) across Random Forest, HistGradientBoosting and
+LogisticRegression, with a no-dedup brute-force arm. It is implemented in
+`scripts/run_transfer_volume_sweep.py`; the generated table is
+[`reports/transfer-by-attack-type/volume-sweep.md`](../reports/transfer-by-attack-type/volume-sweep.md)
+and the interpretation is in
+[`reports/transfer-by-attack-type/volume-sweep-findings.md`](../reports/transfer-by-attack-type/volume-sweep-findings.md).
+
+### 8.3 Controlled volume sweep results
+
+All six types, matching AUC at the smallest and largest volume for that type:
+
+| Type | RF | HistGB | LogReg |
+|---|---|---|---|
+| `brute_force` | 0.692 → **0.500** | 0.655 → **0.707** | 0.516 → 0.675 |
+| `dos` | 0.978 → 0.937 | 0.948 → **0.722** | 0.927 → 0.852 |
+| `ddos` | 0.993 → **0.500** | 0.744 → **0.9996** | 0.986 → 0.861 |
+| `web` | 0.523 → 0.504 | 0.500 → 0.500 | 0.516 → 0.512 |
+| `infiltration` | 0.978 → 0.986 | 0.980 → 0.900 | 0.957 → 0.937 |
+| `botnet` | 0.721 → 0.755 | 0.757 → 0.754 | 0.749 → 0.897 |
+
+DDoS (deduped source), matching AUC:
+
+| Positives | RF | HistGB | LogReg | Best frozen F1 |
+|---:|---:|---:|---:|---:|
+| 1,000 | 0.9933 | 0.7443 | 0.9860 | 0.667 (LogReg) |
+| 5,000 | 0.9787 | **0.9998** | 0.9316 | **0.997 (HistGB)** |
+| 25,000 | 0.9806 | 0.9998 | 0.9813 | 0.994 (HistGB) |
+| 75,000 | **0.4998** | 0.9993 | 0.9765 | 0.956 (HistGB) |
+| 250,000 | **0.4998** | 0.9996 | 0.8609 | 0.321 (HistGB) |
+
+Brute force (deduped source), matching AUC / SSH-Patator AUC:
+
+| Positives | RF | HistGB | LogReg |
+|---:|---:|---:|---:|
+| 1,000 | 0.692 / 0.991 | 0.655 / 0.940 | 0.516 / 0.467 |
+| 5,000 | 0.686 / 0.965 | 0.492 / 0.494 | 0.682 / 0.961 |
+| 25,000 | **0.706 / 0.987** | 0.500 / 0.500 | 0.674 / 0.957 |
+| 75,000 | **0.500 / 0.500** | **0.707 / 0.987** | 0.675 / 0.945 |
+
+The no-dedup arm is decisive for tree models: RF and HistGB stay at chance on
+brute force at every volume (AUC 0.493–0.500), while LogReg still recovers SSH
+(0.89–0.98). Dedup helps RF/HistGB enormously and remains slightly better for
+LogReg at 75k (SSH 0.945 versus 0.889 raw).
+
+Conclusions:
+
+1. **There is no universal "too much data" law.** The response is type- and
+   model-specific. RF collapses at 75k for DDoS and brute force, declines only
+   slightly for DoS, and improves for botnet and infiltration. HistGB is
+   near-perfect on DDoS to 250k but collapses on DoS at 250k. LogReg is the
+   most stable ranker.
+2. **RF is the most volume-sensitive family here.** The 25k → 75k drops on
+   DDoS (0.981 → 0.500) and brute force (0.706 → 0.500) are the cleanest
+   overfitting signals.
+3. **Dedup is essential for tree models.** Raw duplicates keep RF/HistGB at
+   chance on brute force at every volume; LogReg survives but is worse than
+   dedup at high volume (SSH 0.945 deduped versus 0.889 raw at 75k).
+4. **Threshold transport is a separate failure.** DDoS HistGB at 250k has
+   AUC 0.9996 but frozen F1 0.321; at a target-fitted best-F1 threshold it
+   reaches 0.992, and at target 1% FPR it recalls 100%. Similar gaps appear for
+   infiltration RF at 11k (AUC 0.986, frozen F1 0.028) and botnet LogReg at
+   75k (AUC 0.897, frozen F1 0.000).
+5. **Web is data-limited, not volume-limited.** With 438 source attacks (350
+   training positives), every model is at chance at every volume.
+
+Best deployable-looking points: DDoS HistGB at 5k positives (frozen F1 0.997,
+FPR 0.02%, target 1% FPR recall 1.000); DoS RF at 250k (frozen F1 0.461, FPR
+0.70%); infiltration HistGB at 1k (frozen F1 0.325, target best-F1 0.829);
+botnet HistGB at 100k (frozen F1 0.643); brute force HistGB at 75k (SSH AUC
+0.987, frozen F1 0.330). No brute-force configuration is strong on both FTP and
+SSH because FTP is limited to 46 unique deduped vectors.
+

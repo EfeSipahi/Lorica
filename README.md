@@ -90,6 +90,14 @@ python scripts/run_cross_dataset_ablation.py
 
 # 12. Decision-policy benchmark across the four transfer folds
 python scripts/diagnose_decision_policy.py
+
+# 13. Per-attack-type 2018 -> 2017 transfer (raw day CSVs)
+python -m src.flowclassifier.cli --config configs/transfer.yaml transfer --build-source --types all
+python -m src.flowclassifier.cli --config configs/transfer.yaml transfer --types all --n-jobs 1
+python scripts/run_transfer_suite.py --n-jobs 1
+
+# 14. Controlled training-volume sweep (fixed 1:3 ratio, three model families)
+python scripts/run_transfer_volume_sweep.py
 ```
 
 Useful options:
@@ -287,6 +295,86 @@ fourth fold is genuinely ranking-limited, where no policy reaches 4%.
 A conditional rule is not a point on the global ROC curve, so "recall at 1%
 target FPR" quoted from one threshold describes the threshold, not the model.
 
+## Per-attack-type 2018 → 2017 transfer
+
+The cross-dataset table above scores one model trained on a whole capture. A
+separate experiment trains **one detector per attack type**, using only the
+2018 day(s) where that type occurs and same-day benign traffic as negatives.
+This is the most favourable cross-year setting: the same CIC testbed, the same
+sensor, and overlapping families, but the model has never seen 2017.
+
+| Type | 2018 day(s) | 2017 counterpart |
+|---|---|---|
+| `brute_force` | 14 Feb | FTP/SSH-Patator |
+| `dos` | 15–16 Feb | Hulk, GoldenEye, Slowloris, Slowhttptest |
+| `ddos` | 20–21 Feb | DDoS |
+| `web` | 22–23 Feb | Web brute force, XSS, SQLi |
+| `infiltration` | 28 Feb, 1 Mar | Infiltration, Infiltration-Portscan |
+| `botnet` | 2 Mar | Botnet |
+
+Each model is calibrated and thresholded on a stratified 20% validation slice
+of its own day(s) and then applied unchanged to CIC-IDS2017. The report includes
+the matching-family view, all-attacks view, and a cross-family ROC-AUC matrix:
+
+[`reports/transfer-by-attack-type/summary.md`](reports/transfer-by-attack-type/summary.md)
+
+Headline results (frozen 2018 best-F1 threshold; 1M-row cap):
+
+| Type | Matching-family ROC-AUC | All-attacks ROC-AUC | F1 | Recall | FPR | Recall @ 1% target FPR (oracle) |
+|---|---:|---:|---:|---:|---:|---:|
+| `brute_force` | 0.4997 | 0.4998 | 0.000 | 0.000 | 0.06% | 0.000 |
+| `dos` | **0.9369** | 0.7486 | 0.461 | 0.316 | 0.70% | 0.461 |
+| `ddos` | 0.4998 | 0.4998 | 0.000 | 0.000 | 0.03% | 0.000 |
+| `web` | 0.5000 | 0.5000 | 0.000 | 0.000 | 0.00% | 0.000 |
+| `infiltration` | **0.9795** | 0.9169 | 0.027 | 0.014 | 0.00% | 0.840 |
+| `botnet` | 0.7559 | 0.5009 | 0.365 | 0.511 | 0.16% | 0.513 |
+
+DoS and infiltration rank their 2017 families well; botnet is intermediate;
+brute force, DDoS and web collapse at the full training volume. A training-volume
+diagnostic in
+[`reports/transfer-by-attack-type/training-volume-diagnostic.md`](reports/transfer-by-attack-type/training-volume-diagnostic.md)
+shows the overfitting effect directly: with 5,000 positives instead of 250,000,
+DDoS matching AUC rises from 0.4998 to 0.9787 and SSH-Patator from 0.4997 to
+0.9651. The frozen threshold still fails to transport in both cases.
+
+A controlled sweep in
+[`reports/transfer-by-attack-type/volume-sweep.md`](reports/transfer-by-attack-type/volume-sweep.md)
+fixes the positive:negative ratio and varies only the positive budget across
+Random Forest, HistGradientBoosting and LogisticRegression, with a no-dedup arm
+for brute force:
+
+```powershell
+python scripts/run_transfer_volume_sweep.py
+```
+
+The sweep changes the earlier "too much data" reading into a model-specific
+one. Across all six types the response is not uniform:
+
+- RF collapses at 75k positives for DDoS and brute force, but only declines
+  slightly for DoS (0.978 → 0.937) and improves for botnet and infiltration.
+- DDoS HistGB stays at AUC 0.9996 through 250k, while DoS HistGB collapses at
+  250k (0.948 → 0.722).
+- LogReg is the most stable ranker (DoS 0.85–0.94, DDoS 0.86–0.99, botnet
+  0.75–0.90) but is often badly calibrated at the frozen threshold.
+- Without source dedup, RF and HistGB stay at chance on brute force, while
+  LogReg still recovers SSH (0.89–0.98).
+- Web is at chance at every volume because the 2018 web days contain only 438
+  attacks (350 training positives).
+
+The best deployable-looking point is DDoS HistGB at 5,000 positives: matching
+AUC 0.9998, frozen F1 0.997, FPR 0.02%, target 1% FPR recall 1.000. Threshold
+transport remains a separate failure across the other types. Interpretation:
+[`reports/transfer-by-attack-type/volume-sweep-findings.md`](reports/transfer-by-attack-type/volume-sweep-findings.md).
+
+```powershell
+python -m src.flowclassifier.cli --config configs/transfer.yaml transfer --build-source --types all
+python -m src.flowclassifier.cli --config configs/transfer.yaml transfer --types all --n-jobs 1
+python scripts/run_transfer_suite.py --n-jobs 1
+```
+
+`configs/transfer.yaml` defaults to `n_jobs: 1` because some sandboxes block
+joblib worker pools; raise it on a full machine.
+
 ## External check: CSE-CIC-IDS2018
 
 A 4,000,000-row sample (400,000 reservoir-sampled rows per file, 5.54% attack)
@@ -434,6 +522,7 @@ model on truncated windows; the public datasets do not provide those windows.
 
 ```
 configs/default.yaml              datasets, splits, RF hyperparameters
+configs/transfer.yaml             per-attack-type 2018 -> 2017 transfer config
 docs/REPORT.md                    narrative report
 docs/EXPERIMENTS.md               full experiment log with all result tables
 docs/SUNUM_TR.pdf                 short Turkish class summary
@@ -452,6 +541,7 @@ src/flowclassifier/efc_experiment.py  isolated benign-only EFC experiment
 src/flowclassifier/feature_label.py   feature-to-label correlation diagnostics
 src/flowclassifier/cross_dataset.py   cross-dataset dedup, split and feature-selection helpers
 src/flowclassifier/decision_policy.py decision rules, segmenters and budget allocation
+src/flowclassifier/transfer.py    per-attack-type 2018 -> 2017 transfer experiment
 src/flowclassifier/report.py      run summary generation
 src/flowclassifier/cli.py         command line entry point
 scripts/build_efc_summary.py      aggregate EFC runs into reports/efc/summary.md
@@ -462,6 +552,9 @@ scripts/plot_attack_type_correlation.py    per-attack-family correlation figures
 scripts/run_lodo_feature_ablation.py       2017 -> UNSW feature-subset ablation
 scripts/run_cross_dataset_ablation.py      2018 -> 2017 feature-subset ablation
 scripts/diagnose_decision_policy.py        decision-policy benchmark across the four transfer folds
+scripts/run_transfer_suite.py             build and run the per-attack-type 2018 -> 2017 transfer
+scripts/run_transfer_volume_sweep.py      controlled volume/model sweep for the transfer experiment
+scripts/merge_transfer_volume_sweep.py    merge volume-sweep batches and regenerate the report
 requirements.txt                  pinned runtime and test dependencies
 requirements-efc.txt              optional EFC dependency (needs C++ build tools)
 tests/                            schema, pipeline, split-leakage, scorer tests

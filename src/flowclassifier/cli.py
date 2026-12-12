@@ -37,6 +37,7 @@ from .train import (
     lodo_command,
     train_command,
 )
+from .transfer import build_sources, resolve_types, run_suite
 
 
 def _config(args: argparse.Namespace) -> dict:
@@ -185,6 +186,26 @@ def cmd_efc(args: argparse.Namespace) -> None:
     print(json.dumps(results["test"]["at_threshold"], indent=2, default=str))
 
 
+def cmd_transfer(args: argparse.Namespace) -> None:
+    cfg = _config(args)
+    types = resolve_types(cfg, args.types)
+    if args.build_source:
+        build_sources(cfg, types, force=args.force)
+        return
+    run_suite(
+        cfg,
+        types,
+        trees=args.trees,
+        max_train_rows=args.max_train_rows,
+        max_positive_rows=args.max_positive_rows,
+        val_frac=args.val_frac,
+        seed=args.seed,
+        n_jobs=args.n_jobs,
+        report_path=None if args.no_report else args.report,
+        write_report=not args.no_report,
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--config", default=str(DEFAULT_CONFIG), help="YAML config path")
@@ -331,6 +352,42 @@ def build_parser() -> argparse.ArgumentParser:
         help="Add attack rows from the train dates to the test set",
     )
     p.set_defaults(func=cmd_efc)
+
+    p = sub.add_parser(
+        "transfer",
+        help="Per-attack-type 2018 -> 2017 transfer (uses raw day CSVs)",
+    )
+    p.add_argument(
+        "--build-source",
+        action="store_true",
+        help="Build the per-type source caches and exit",
+    )
+    p.add_argument("--force", action="store_true", help="Rebuild source caches")
+    p.add_argument(
+        "--types",
+        nargs="+",
+        default=["all"],
+        help="Attack types to run, or 'all'",
+    )
+    p.add_argument("--trees", type=int, default=None, help="Override n_estimators")
+    p.add_argument(
+        "--max-train-rows",
+        type=int,
+        default=None,
+        help="Cap on sampled training rows per type (0 = unlimited)",
+    )
+    p.add_argument(
+        "--max-positive-rows",
+        type=int,
+        default=None,
+        help="Cap on training attack rows per type (0 = unlimited)",
+    )
+    p.add_argument("--val-frac", type=float, default=None)
+    p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--n-jobs", type=int, default=None, help="Random Forest n_jobs")
+    p.add_argument("--report", default=None, help="Override the summary Markdown path")
+    p.add_argument("--no-report", action="store_true", help="Skip the summary report")
+    p.set_defaults(func=cmd_transfer)
 
     return parser
 
