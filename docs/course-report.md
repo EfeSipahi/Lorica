@@ -7,7 +7,7 @@
 | Group members | [Group members] |
 | Instructor | [Instructor] |
 | Date | [Date] |
-| Status | Draft |
+| Status | Final (12 December 2026) |
 
 ## Abstract
 
@@ -16,16 +16,18 @@ defensive intrusion detection model. It scores each input of a request (the path
 cookie and header value) and marks the request as an attack when its highest field score is above a
 threshold. We converted 13 public datasets into one common format. The training data has real normal
 traffic from 692 websites (open-appsec, 1.04 million requests) and about 111,000 public attack
-values, which we inject into single fields of these requests. The model is a logistic regression on
-hashed character 1–5-grams. Thresholds come from normal validation requests; six public test sets
-never set a threshold or a choice. A paired test over 5 training seeds decides whether a change
-helps. Over the seeds, the final model (baseline v5: v4 with more varied normal training values)
-finds 99.1% of the injected attacks with 0.28% false alarms and 91.6% of the ModSec-WP attacks, but
-only 19.4% on CSIC 2010 and 39.5% on ATRDF. The
-paired tests also found a dataset shortcut: about half of the v3 detection on SR-BH 2020 came from a
-normal WordPress cookie. Without it, v4 finds 43.6% there, with 0.35% false alarms instead of 3.90%.
-A static deserialization rule beside the model raises the ATRDF detection of the final model from
-39.0% to 59.6%, with no false alarm of the rule on validation or on ATRDF.
+values, which we inject into single fields of these requests, plus generated inert samples for rare
+attack forms. The model is a logistic regression on hashed character 1–5-grams. Thresholds come from
+normal validation requests; six public test sets never set a threshold or a choice. A paired test
+over 5 training seeds decides whether a change helps. The final system (baseline v6 with a
+sensitive-path rule and a static deserialization rule) finds 99.2% of the injected attacks, 92.7% of
+the ModSec-WP attacks with 0.47% false alarms and 66.8% of ATRDF, but only 28.7% on CSIC 2010, and it
+has 1.85% false alarms on validation. The paired tests also found a dataset shortcut: about half of
+the v3 detection on SR-BH 2020 came from a normal WordPress cookie. A byte-level CNN finds more on
+ATRDF and SR-BH but fails our false-alarm guard, so it is a second model. A site profile, a learning
+stage after the model, lowers the validation false alarms from 2.08% to 0.87% with almost no
+detection loss and resists poisoning by fewer than 3 clients, but most of its gain comes from one
+site, so it stays experimental.
 
 ## 1. Introduction
 
@@ -71,6 +73,11 @@ Lorica sets its thresholds per request.
 4. A paired 5-seed test method with a fixed "clear" rule, and a series of measured changes. One of
    them found a dataset shortcut in SR-BH 2020.
 5. A comparison with the open-appsec WAF.
+6. An error analysis of the misses of the main system, which led to step B6 (visible line breaks and
+   new generated attack forms) and baseline v6.
+7. A byte-level CNN on the GPU, compared on the same splits, thresholds and rules.
+8. A site profile (a learning stage after the model, the open-appsec idea) with a cap,
+   distinct-client counting and poisoning tests, as a tested component and a demo.
 
 ## 2. Background and related work
 
@@ -471,7 +478,7 @@ the test traffic (we kept this small), and "at open-appsec's false alarms" sets 
 test set, which favours us. The two models find different attacks: with v2, either model finds 91.4%
 on ECML.
 
-## 7. Baseline v4
+## 7. Baseline v4 and the later steps
 
 ### 7.1 What v4 contains
 
@@ -488,7 +495,7 @@ and v4 compare directly. Its new training rows:
 
 v4 has no deserialization samples, no threshold for each location (B2) and no scoring in parts (B3).
 Its 5 seeds are also the confirmation run of cmdi and log4shell together, and seed 2026 gives
-exactly the final model `baseline-v4`. Build, training and evaluation take about 30 minutes; the
+exactly the model `baseline-v4`. Build, training and evaluation take about 30 minutes; the
 largest process uses at most 4.9 GB.
 
 ### 7.2 Seed runs: v3, `b1-both` and v4
@@ -531,11 +538,12 @@ The test results are not a fair estimate of the gain, because test-set errors ch
 attacks: one v3 seed (2026), two `b1-both` seeds and no v4 seed have 74.1%. So the drop of the final
 model (`baseline-v3` 74.1% → `baseline-v4` 46.9%) is not a measured effect.
 
-### 7.4 The final model
+### 7.4 The final models v4 and v5
 
 `baseline-v4` (seed 2026), option C, whole test sets, against the single `baseline-v3` model. Read
 it with the seed table above. Since 7 December 2026 the final model is `baseline-v5` (seed 2026 of
-the v5 seeds, Section 7.9); its columns are on the right.
+the v5 seeds, Section 7.9); its columns are on the right. Since 9 December 2026 the final model is
+`baseline-v6` (Section 7.12).
 
 | Test set | v3 C | v4 C | v4 AUC | v4 det. at 1% on the set | v4 C OR rule | v5 C | v5 AUC | v5 C OR rule |
 |---|---|---|---|---|---|---|---|---|
@@ -569,7 +577,7 @@ The same 55,000 sampled requests and open-appsec events (Section 6.7); one model
 | CSIC 2010 | 20.8 / 2.6 | 19.6 / 0.02 | 19.6 / 0.10 | 19.6 / 0.10 | 25.0 / 0.10 | 22.6 → 21.8 → 27.2 | 19.8 / 0.08 | 25.1 / 0.08 | 22.9 → 28.2 |
 | ModSecurity logs | 87.4 | 28.8 | 32.8 | 32.9 | 92.8 | – | 29.1 | 92.2 | – |
 
-The v5 columns (the final model since 7 December 2026, `openappsec-compare-v5-rules`): at
+The v5 columns (the final model from 7 to 9 December 2026, `openappsec-compare-v5-rules`): at
 open-appsec's false alarms, v5 OR both rules finds 82.4% of the ATRDF sample (v4 70.5%,
 open-appsec 63.9%).
 
@@ -676,6 +684,156 @@ linear model on the same split, so by the rule set before the choice the main sy
 v5 with the two rules. The final CNN is a second model: with the deserialization rule it finds
 73.5% of ATRDF (v5 with the rules 59.6%), but it has 3.5% false alarms on ModSec-WP.
 
+### 7.11 Error analysis of the main system and the shape threshold
+
+On 9 December 2026 we read the misses of the main system (v5 OR both rules) on every test set
+(`scripts/error_analysis.py`, output `error-analysis-v5`). It runs the deserialization rule again
+on each missed request, groups the misses by attack syntax and scores the top fields again.
+
+- **CRLF injection was invisible.** Normalization 2 changes every run of white space, line breaks
+  included, into one space, so `%0d%0aSet-Cookie:` looked like normal text (about 24,300 misses).
+- **Syntax gaps.** SQL injection with words (`x' or 'a'='a`), out-of-band commands (backticks,
+  `$(…)` with network tools) and template injection were rare in the attack values.
+- **CSIC: 93% of the misses have no attack syntax.** They are wrong values (type, length or
+  characters), not attack text.
+- **ATRDF XSS** samples have no payload in the logged fields, and some SR-BH labels are noisy.
+
+**The shape threshold.** One more threshold key was tested: digit runs as `0` in the distinct key,
+so that near-copies of one value (image names that differ only in digits) count once. It passed the
+rule on the val30 split (5 of 5 seeds) but not on the v5 split (1 of 5), so it was not kept
+(`threshold-shape-v1`).
+
+### 7.12 Step B6 and baseline v6
+
+Step B6 fixes the first two causes with general changes:
+
+- **Normalization version 3:** a run of white space that has `\r` or `\n` becomes one `\n` mark; other
+  runs become one space. Old models score as before.
+- **11,986 generated attack values** (`scripts/b6_samples.py`, from public knowledge of the forms,
+  reserved hosts only, harmless network tools only): CRLF (3,000), SQL injection with words (3,990),
+  out-of-band commands (3,000) and template injection (1,996). Values with the same skeleton as a
+  test-set field were removed. Their validation part is the B6 check set (1,180 requests).
+
+The forms came from test-set misses, so the test-set gains are optimistic. The rule, written before
+the run: the B6 check set rises clearly, and validation, the B4/B5 check sets and the injected-test
+false alarms (at most 1.0%) do not get clearly worse.
+
+| Option C, mean of 5 seeds | v5 | v6 |
+|---|---|---|
+| Validation | 98.79 / 0.92 | 98.74 / 2.01 |
+| Injected test | 99.06 / 0.28 | 99.09 / 0.41 |
+| CSIC 2010 | 19.36 / 0.04 | **23.11** / 0.03 |
+| SR-BH 2020, X-WAD | 43.51 / 0.33 | 49.77 / 0.39 |
+| ECML/PKDD 2007 | 92.27 / 11.72 | 91.91 / 10.84 |
+| ModSec-WP | 91.57 / 0.40 | 92.82 / 0.36 |
+| ATRDF | 39.50 / 0.04 | **45.60** / **1.37** |
+| ModSecurity logs (body logged) | 31.47 | **44.69** |
+| B6 check set (detection) | 54.2 | **95.6** |
+
+Bold: a clear effect. **B6 is kept by the rule, and `baseline-v6` (seed 2026) is the main linear
+model.** ATRDF cmdi rises by 53 points and CRLF by 9 points. **Warning:** the validation false alarms
+rose in every seed (all five v6 seeds, 1.85–2.10%, are above all five v5 seeds, 0.38–1.67%); the rule
+does not call it clear only because two v5 seeds are high. The ATRDF false alarms rise from 0.05% to
+1.78% (path values). Most new validation false alarms are normal text with SQL-like words, for
+example a cookie that holds a CSS media query `(min-width: 1024px) and (max-aspect-ratio: 1/1)`; only
+4 of 66 new ones have a line break. So v6 buys the new detection with about 1 point more validation
+false alarms.
+
+`baseline-v6` on validation: threshold 1.216, detection 98.80%, false alarms 1.85% (v5: 98.77%,
+1.51%). With both rules it finds 66.8% of ATRDF (v5 59.6%), 28.7% of CSIC (v5 24.6%) and 52.1% of
+SR-BH X-WAD (v5 44.0%). All final numbers are in [final results](final-results.md).
+
+### 7.13 A stricter deserialization rule
+
+On the injected test, most rule false alarms come from one site's real Java cookie. A stricter
+variant ("plain-data") alarms on a Java stream only when a class name is outside a short list of
+plain JDK data classes. It was judged without the test sets: on all 904,142 requests of the training
+and validation sites the rule has no Java alarm (3 alarms in total, none Java), so there is no
+evidence for the variant, and it loses 4 of the 160 B4 deserialization check attacks (85.0% →
+82.5%). The rule does not change (`deser-strict-v1`); the real Java cookie is seen only in a test
+set, so it must not set the rule.
+
+### 7.14 The site profile: a learning stage after the model
+
+Most false alarms on validation are the same normal values of one site again and again (in v6,
+three cookies give 81% of the false alarms of the evaluation half). The open-appsec WAF learns the
+traffic of each protected site. Our site profile tests this idea as a **second stage after the
+model**: it learns the normal values of each site and **lowers** a model alarm (to "low priority",
+not deleted) when the values that caused it are known. It never lowers a rule alarm, and never an
+alarm above a **cap** (threshold + 1), so a strong attack cannot be learned away. Full text:
+[site profile](site-profile.md).
+
+**Data.** Each open-appsec site file is one recorded browser session. On the 80 validation sites,
+the first half of each site is the learning half and the second half the evaluation half (110,065
+normal requests), with 15,000 injected attack requests, 15,000 "hard" attack requests (the attack
+value appended to an existing parameter) and a contaminated learning half (0.5% attack requests).
+The test sets are only reported, after the decision.
+
+**v1 (not kept).** A first prototype counted known value shapes per site. A poisoning test hid 109
+of 110 attacks: a learning stage needs a cap and counting of different clients.
+
+**v2.** Six features (page parameters, value shapes, value types, model n-grams, score levels) and
+five mechanisms, with k = 1–10 units and four caps, over 5 seeds, plus simulated clients and
+poisoning. The rule, written before the run, asked for a false-alarm cut of at least 1/3, and of at
+least 1/4 without the 2 sites with the most lowered alarms. The cut reached 72%, but at most 24%
+without the 2 sites: **no shadow-mode candidate**. The profile remembers exact values and does not
+generalize, and the n-gram mechanism lost up to 15 points of detection on SR-BH, because it
+subtracts short common n-grams such as `'`, `)` and `null` from SQL injection paths.
+
+**Final configuration** (fixed before its run from the v2 design rules; `site_profile_final.py`):
+a model alarm is lowered only when every field above the threshold has a known **exact** value for
+its (site, page template, location, name), sent by at least **k = 3 different clients**; cap =
+threshold + 1; a client with any learning request above the cap or with a rule alarm is not
+learned. The script has a component (`SiteProfile`, with `learn` and `review`) and a demo.
+
+| Final configuration, 5 seeds of v6 | Result |
+|---|---|
+| Validation false alarms (model OR rules) | 2.13% → 0.88% (cut 54–61%) |
+| Cut without the 2 sites with the most lowered alarms | 5–10% |
+| Detection loss: attacks / hard attacks / contaminated learning | 0.01 / 0.27 / 0.01 points |
+| Simulated clients (C = 20, 50, 200; seed 2026) | cut 57–58% |
+| Poisoning: attacks hidden by m attacker clients (of 118) | m = 1, 2: 0; m ≥ 5: all |
+| Test sets (reporting only) | detection loss at most 0.19 points; almost no false alarm removed |
+
+The client counting works exactly (fewer than k attacker clients hide nothing), and the cap keeps
+most attacks out of reach (96.4% of the injected attacks score above threshold + 2). Without
+poisoning, an attack value is never known, so a lowered attack request is one whose attack value
+was already below the threshold; its alarm came only from a known normal value. **But the gain is
+one site's repeated cookies** (one site gives 565 of the 708 lowered false alarms of seed 2026), and
+our data has one session per site, so the client counting is simulated. The final configuration is
+a tested component, **not part of the main system**; its next step is shadow mode on real
+multi-user traffic.
+
+**open-appsec's own learning** on the same validation data (reporting only) lowers its High+ false
+alarms from 26.5% to 14.0%. Its gain is spread over many sites, because it learns which keywords
+are normal in each parameter, not exact values.
+
+### 7.15 The final system
+
+| Part | Final version | Role |
+|---|---|---|
+| Linear model | `baseline-v6` (option C, distinct threshold 1.216) | Main model |
+| Sensitive-path rule | version 1 | Main system (OR) |
+| Deserialization rule | version 1 | Main system (OR) |
+| Byte CNN | `cnn-final-val30` (seed 2026) | Second model (fails the injected-test guard) |
+| Site profile | `M2x k=3 cap=+1.0` (`site-profile-final-v1`) | Experimental stage 2, not in the main system |
+
+| Set | Main system: v6 OR both rules | CNN final OR both rules | open-appsec High (sample) |
+|---|---|---|---|
+| Validation | 98.8 / 1.85 | 99.7 / 0.31 (val30 set, path rule only) | – |
+| Injected test | 99.2 / 1.65 | 99.7 / 1.53 (path rule only) | – |
+| CSIC 2010 | 28.7 / 0.03 | 23.5 / 0.05 | 20.8 / 2.62 |
+| SR-BH 2020, X-WAD | 52.1 / 0.55 | 59.2 / 0.80 | 63.2 / 1.10 |
+| ECML/PKDD 2007 | 92.6 / 12.18 | 93.4 / 17.49 | 20.2 / 0.32 |
+| ModSec-WP | 92.7 / 0.47 | 87.6 / 3.50 | 86.7 / 4.44 |
+| ATRDF | 66.8 / 1.78 | 73.5 / 0.00 | 63.9 / 12.74 |
+| ModSecurity logs | 92.5 | 92.2 | 87.4 |
+
+The open-appsec column is on the 5,000 + 5,000 sample of each set, not the whole set. On the
+injected test, the deserialization rule marks 1.27% of the normal requests (a real Java object in a
+cookie of one injected-test site), so the main system has 1.65% there (model alone 0.39%). The table
+is generated from the manifests in [final results](final-results.md).
+
 ## 8. Discussion
 
 ### 8.1 False alarms against detection
@@ -692,7 +850,14 @@ between seeds (v3 0.45–1.61%, v4 0.46–2.15%). One frequent but unusual norma
 as a real Java object in a cookie, can give many false alarms, and the validation sites cannot show
 every such value.
 
+v6 shows the trade-off again: the B6 forms raised the detection on four test sets, and the
+validation false alarms rose from 1.51% to 1.85% (seed 2026; 5-seed means 0.92% → 2.01%). The site
+profile (Section 7.14) is a second way to lower false alarms after the model, without retraining.
+
 ### 8.2 Where the model is weak
+
+With the final system (v6 OR both rules) the numbers are higher than below (ATRDF 66.8%, CSIC
+28.7%, ECML false alarms 12.2%), but the causes stay the same.
 
 - **ATRDF** (39.0% with v4). Many of its attacks are outside what a value model sees: pickle objects
   in base64 cookies (the deserialization rule finds them: 59.7% with v4 OR rule), log4shell inside
@@ -733,40 +898,47 @@ the same generator, so its high results (v4: cmdi 96.5%, log4shell 98.1%) show t
 learned these forms, not that the forms are general, and the test sets chose the three types. Also,
 validation has few rare attack types (6 log4shell requests), so it cannot choose settings for them;
 some test labels come from CRS and can be wrong; and test-set errors guided which problems we fixed.
+The same holds for the B6 samples (Section 7.12): their check set comes from the B6 generator.
+
+### 8.6 A learning stage needs real traffic
+
+The site profile works on our data, but the data limits what it can show. Each open-appsec site file
+is one recorded browser session with no client address, so the client counting is simulated, and
+the profile mostly remembers the repeated cookies of that session. Most of its gain comes from one
+site's consent cookie. On real traffic, many users have different consent strings and session
+values, so an exact profile would know fewer of them. This is why the profile stays experimental
+and why its next step is shadow mode on real multi-user traffic, not a change of the main system.
 
 ## 9. Conclusion and future work
 
 Lorica shows that a simple field-level model, trained only on real normal traffic and injected
-public payloads, can transfer to other datasets: on the open-appsec sample, the final model (v5)
-finds more ModSec-WP attacks than the open-appsec basic model (93.1% against 86.7%) with fewer false
-alarms (0.54% against 4.4%), and with the two rules it finds more ATRDF attacks at open-appsec's
-false-alarm level (82.4% against 63.9%). It also shows the limits of the approach: attacks without attack text
-(CSIC), payloads inside long normal values (ATRDF log4shell) and synthetic normal data (ECML). The
-most useful part of the project was the method around the model: one common format, an exact overlap
-check, thresholds from validation only, and a paired 5-seed test. This method found a dataset
-shortcut that a single run had hidden, and it showed that the ATRDF cmdi drop of `baseline-v4` is
-a seed effect.
+public payloads, can transfer to other datasets: on the open-appsec sample, the final system (v6
+with both rules) finds more ModSec-WP attacks than the open-appsec basic model (92.6% against 86.7%)
+with fewer false alarms (0.52% against 4.4%), and at open-appsec's false-alarm level it finds more
+ATRDF attacks (80.7% against 63.9%). It also shows the limits of the approach: attacks without
+attack text (CSIC), payloads inside long normal values (ATRDF log4shell) and synthetic normal data
+(ECML). The most useful part of the project was the method around the model: one common format, an
+exact overlap check, thresholds from validation only, and a paired 5-seed test with rules written
+before each run. This method found a dataset shortcut that a single run had hidden, showed that the
+ATRDF cmdi drop of `baseline-v4` is a seed effect, kept the CNN as a second model, and kept the site
+profile out of the main system until real traffic can measure it.
 
 Future work:
 
-1. **The threshold method for `${` parts:** split scoring of values with `${` finds 69% of the ATRDF
-   log4shell requests, but raises the distinct threshold, and with the request method it adds
-   injected-test false alarms (Section 7.8). A score for `${` parts that normal template values do
-   not lift, tested on validation, could still make a v4.1.
+1. **B7, normal values with SQL-like words** (as in B5), to lower the v6 false alarms (Section
+   7.12), tested on validation with the same rule.
 2. **The ECML false-alarm fixes** of Section 7.8, each tested on validation.
-3. **An allow-list per site** for real serialized objects in normal traffic, learned from that
-   site's normal requests, for the deserialization rule.
-4. **A non-linear model.** A first character CNN on the GPU (cnn-v1, `docs/cnn-model.md`)
-   finds clearly more on ATRDF (38.9% → 56.4%) and SR-BH X-WAD (44.9% → 59.2%), but each
-   seed marks some frequent unseen normal values as attacks, so its test-set false alarms
-   rise (ModSec-WP 0.5% → 19.3%). With the B5 normal values (Section 7.9) these false
-   alarms are low in every seed. With a bigger validation set (Section 7.10) the 5 seeds pass
-   the injected-test rule, but the final CNN chosen on validation does not. Next: a threshold
-   that near-copies of one site cannot set, and a more stable training (the seeds differ).
-5. **Better data:** more varied normal header values in validation, normal profiles per parameter
-   (CSIC), parameter names as inputs (NoSQL `$ne`), and real traffic from Biblio-US17.
-6. **Combine with a rule WAF:** open-appsec and Lorica find different attacks; an alarm when either
-   flags could be tested, with its false alarms measured on validation.
+3. **An allow-list per site** for real serialized objects in normal traffic, for the
+   deserialization rule (the injected-test Java cookie).
+4. **The site profile on real multi-user traffic**, in shadow mode first, with real distinct-client
+   counting (Section 7.14).
+5. **The CNN:** a threshold that near-copies of one site cannot set, and a more stable training
+   (Section 7.10).
+6. **Better data:** normal profiles per parameter (CSIC), parameter names as inputs (NoSQL `$ne`),
+   and real traffic from Biblio-US17.
+7. **Combine with other detectors:** open-appsec and Lorica find different attacks, and a
+   flow-based model (network features) sees other attacks again; an alarm when either flags, joined
+   by connection and time, could be tested, with its false alarms measured on validation.
 
 ## 10. References
 
@@ -833,7 +1005,7 @@ the six test sets:
 To check a rebuild, compare the `outputs` of your manifests with the committed ones
 (`content_sha256` for `.gz` files, `sha256` for other files).
 
-**v4, the final model** (about 30 minutes: build 10, training 11, evaluation 7; the largest process
+**v4** (about 30 minutes: build 10, training 11, evaluation 7; the largest process
 needs about 4.9 GB). `attack_samples.py` makes the B4 values file:
 
 ```bash
@@ -882,6 +1054,36 @@ commands of each step.
 ```bash
 .venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v4 \
   --results-name openappsec-compare-v4
+```
+
+**v6, the final model** (`b6_samples.py` makes the B6 values; training 25 minutes with 1 worker,
+evaluation about 9 minutes):
+
+```bash
+.venv/bin/python -I scripts/b6_samples.py
+.venv/bin/python -I scripts/build_training_set.py --version v6
+.venv/bin/python -I scripts/train_model.py --version v6 --workers 1
+.venv/bin/python -I scripts/evaluate_model.py --model baseline-v6 --workers 2
+.venv/bin/python -I scripts/deser_rules.py --model baseline-v6 --name deser-rule-v1-v6 --workers 2
+.venv/bin/python -I scripts/compare_openappsec.py --analyze-only --model baseline-v6 --deser-rule \
+  --results-name openappsec-compare-v6-rules
+```
+
+**Site profile, final configuration** (needs `seeds-v6`; `docs/site-profile.md` gives the v2
+commands):
+
+```bash
+.venv/bin/python -I scripts/site_profile_data.py
+.venv/bin/python -I scripts/site_profile_final.py
+.venv/bin/python -I scripts/site_profile_testsets.py --combo "M2x k=3 cap=+1.0" \
+  --name site-profile-final-testsets-v1
+.venv/bin/python -I scripts/demo_profile.py
+```
+
+**All final numbers** in one file, from the manifests:
+
+```bash
+.venv/bin/python -I scripts/final_results.py
 ```
 
 Tests:

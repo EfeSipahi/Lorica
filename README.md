@@ -3,34 +3,25 @@
 An HTTP intrusion detection model. The model examines each value in an HTTP request (query and
 body values, path, some headers) and gives it a label: normal or attack.
 
-## Status (7 December 2026)
+## Status (12 December 2026, final)
 
-Data preparation is complete (9 of 9 steps). All datasets are in one common format, and each
-request is split into fields. The model (baseline v5) is trained on open-appsec normal traffic
-with injected attack values and scored on the six test sets. A sensitive-path rule is reported
-beside the model, and a deserialization rule since 6 December 2026. v4 is v3 with the fixes of the
-improvement plan that were kept: `http://` URLs and standard header values as normal training
-values (step B1), and inert cmdi and log4shell samples as attack values (step B4). Each version is also trained with 5 seeds, so versions are
-compared by the mean and the range over the seeds. v4 keeps the threshold method "distinct": the
-method "request", also with `${` values scored in parts, gave no v4.1 (more injected-test false
-alarms). An error analysis of the 13% ECML false alarms lists fixes to test on validation.
-Step B5 adds more varied normal values (old and rare User-Agents, `Pragma` and `Cache-Control`
-directives, accented text, short values with `'` or `\`); it is kept by its rule, so v5 (v4 + B5)
-is now the main linear model: `baseline-v5` (seed 2026 of the 5 v5 seeds), evaluated on the six
-test sets, with the deserialization and path rules and on the open-appsec sample. The value kinds
-came from test-set error analysis, so the test-set gains are optimistic.
-With a bigger validation set (`training-set-v5-val30`: 203 instead of 80 validation sites, the
-same injected test), the 5 seeds of the character CNN have about the same injected-test results as
-the linear model on the same split (99.18% / 0.51% against 99.16% / 0.43%). The one final CNN,
-chosen on validation (`cnn-final-val30`, seed 2026), has 1.53% injected-test false alarms, so
-**the main system stays linear v5 + deserialization rule + path rule**; the final CNN is an
-evaluated second model: more found on ATRDF and SR-BH, fewer on ModSec-WP and CSIC, more ModSec-WP
-and ECML false alarms ([final CNN](docs/model-results.md#final-cnn-cnn-final-val30)).
-Step B6 (9 December 2026: line breaks kept by normalization 3, generated CRLF, SQL-with-words,
-out-of-band command and template values) is kept by its validation rule, so **`baseline-v6` is now
-the linear model of the main system**. Warning: its validation false alarms rose in every seed
-(0.92% → 2.01%, the mean of 5 seeds); see [baseline v6](docs/model-results.md#baseline-v6). The
-course report still describes v5.
+All models are finished and evaluated; all final numbers are in
+[final results](docs/final-results.md) (generated from the manifests).
+
+- **Main system:** `baseline-v6` (field-level logistic regression on character n-grams, option C,
+  "distinct" threshold) OR the sensitive-path rule OR the deserialization rule. Warning: v6 has more
+  validation false alarms than v5 (0.92% → 2.01%, the mean of 5 seeds), and it finds clearly more
+  on ATRDF, CSIC and the ModSecurity logs ([baseline v6](docs/model-results.md#baseline-v6)).
+- **Second model:** the byte CNN `cnn-final-val30` (GPU). It finds more on ATRDF and SR-BH, but it
+  fails the injected-test false-alarm guard (1.53%) ([final CNN](docs/model-results.md#final-cnn-cnn-final-val30)).
+- **Site profile (experimental stage 2):** a learning stage after the model (the open-appsec idea),
+  final configuration `M2x k=3 cap=+1.0` with a component, tests and a demo
+  (`scripts/demo_profile.py`). Validation false alarms 2.13% → 0.88% with almost no detection
+  loss, and 1–2 attacker clients cannot poison it; but most of the gain is one site's cookies, so it
+  is not in the main system ([site profile](docs/site-profile.md#final-configuration)).
+- **Reports:** the [course report](docs/course-report.md) (final state) and the
+  [development report](docs/project-development-report.md) (how the project was developed, with
+  presenter notes).
 
 - [Common format](docs/common-format.md): the request, value and field records.
 - [Data preparation plan](docs/data-preparation-plan.md): the 9 steps, the decisions and the results.
@@ -42,12 +33,16 @@ course report still describes v5.
 - [Improvement plan](docs/improvement-plan.md): the known causes of missed attacks and false
   alarms after v3, the fix for each cause, the test method (step 1), and which fixes went into
   v4.
-- [Course report](docs/course-report.md): the draft project report (BIL4107). Fill in the
+- [Course report](docs/course-report.md): the project report (BIL4107). Fill in the
   placeholders on the title page and the repository URL in Appendix A.
+- [Development report](docs/project-development-report.md): the phases of the project (problem,
+  attempt, result, decision), the design choices, and presenter notes with likely questions.
+- [Final results](docs/final-results.md): all final numbers in one file, made by
+  `scripts/final_results.py`.
 - [Character CNN](docs/cnn-model.md): the first non-linear model (GPU), compared with v4.
 - [Site profile](docs/site-profile.md): the design of a per-site second stage after the model,
-  why the first prototype was not kept (poisoning), and version 2 (five mechanisms, simulated
-  sources; no candidate).
+  why the first prototype was not kept (poisoning), version 2 (five mechanisms, simulated
+  sources; no candidate), and the final configuration (component and demo).
 
 To make the processed data again (from the project root, after the download):
 
