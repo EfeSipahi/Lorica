@@ -127,23 +127,31 @@ boundary.
 | Day | Flow recall / FPR | Flow F1 | Text recall / FPR | Fused OR recall / FPR | Fused OR F1 |
 |---|---:|---:|---:|---:|---:|
 | Monday | 0.000 / 2.31% | 0.000 | 0.000 / 0.04% | 0.000 / 2.35% | 0.000 |
-| Tuesday | 0.416 / 2.27% | 0.352 | — | — | — |
-| Wednesday | 0.631 / 2.72% | 0.754 | — | — | — |
+| Tuesday | 0.416 / 2.27% | 0.352 | — | 0.416 / 2.27% | 0.352 |
+| Wednesday | 0.631 / 2.72% | 0.754 | — | 0.631 / 2.72% | 0.754 |
 | Thursday | 0.635 / 2.80% | 0.476 | 0.021 / 0.06% | **0.654 / 2.86%** | **0.483** |
 | Friday | **0.996 / 2.55%** | **0.967** | 0.000 / 0.07% | 0.966 / 2.62% | 0.966 |
 
 Flow is the five-model union at raw score 0.5; text is the EFE margin; fused is
-OR-of-alarms. Tuesday and Wednesday have no HTTP requests, so text and fusion do
-not apply there.
+OR-of-alarms. Tuesday and Wednesday have no HTTP requests, so text does not
+apply and the fused value equals flow.
 
 Where the detections come from:
 
-- Thursday flow union catches **89.8% of portscan** (4,255/4,738) and **77–89%
-  of the Infiltration flows**. Text adds the web attacks: 98.6% of brute force,
-  100% of XSS, 84.6% of SQL injection in the fused view.
-- Friday flow union catches **99.98% of DDoS** (95,123/95,144), **99.2% of
-  portscan** and **76.4% of botnet**.
-- Tuesday's flow recall is SSH-Patator; FTP-Patator remains at 0%.
+| Day | Label | Flows | Detected | Recall |
+|---|---|---:|---:|---:|
+| Tuesday | SSH-Patator | 2,961 | 2,862 | 96.7% |
+| Tuesday | FTP-Patator | 3,972 | 5 | 0.1% |
+| Wednesday | DoS Slowloris | 3,592 | 3,372 | 93.9% |
+| Wednesday | DoS GoldenEye | 7,567 | 6,826 | 90.2% |
+| Wednesday | DoS Slowhttptest | 1,730 | 1,525 | 88.2% |
+| Wednesday | DoS Hulk | 158,449 | 97,489 | 61.5% |
+| Thursday | Infiltration - Portscan | 4,738 | 4,255 | 89.8% |
+| Thursday | Infiltration | 36 | 28 | 77.8% |
+| Thursday | Web attacks (fused) | 2,051 | — | brute 98.6, XSS 100, SQLi 84.6% |
+| Friday | DDoS | 95,144 | 95,123 | 99.98% |
+| Friday | Portscan | 1,572 | 1,560 | 99.2% |
+| Friday | Botnet | 736 | 562 | 76.4% |
 
 ## Findings
 

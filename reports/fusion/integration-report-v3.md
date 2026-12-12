@@ -44,6 +44,27 @@ were attached by exact `(flow_id, timestamp)` match.
 
 ## Where the detections come from
 
+Tuesday flow union:
+
+| Label | Flows | Alarms | Recall |
+|---|---:|---:|---:|
+| SSH-Patator | 2,961 | 2,862 | 96.7% |
+| SSH-Patator - Attempted | 27 | 19 | 70.4% |
+| FTP-Patator | 3,972 | 5 | 0.1% |
+| FTP-Patator - Attempted | 12 | 11 | 91.7% |
+
+Wednesday flow union:
+
+| Label | Flows | Alarms | Recall |
+|---|---:|---:|---:|
+| DoS Slowloris | 3,592 | 3,372 | 93.9% |
+| DoS GoldenEye | 7,567 | 6,826 | 90.2% |
+| DoS Slowhttptest | 1,730 | 1,525 | 88.2% |
+| DoS Hulk | 158,449 | 97,489 | 61.5% |
+| DoS Slowloris - Attempted | 1,705 | 1,697 | 99.5% |
+| DoS Slowhttptest - Attempted | 3,361 | 568 | 16.9% |
+| DoS Hulk - Attempted | 575 | 148 | 25.7% |
+
 Thursday flow union:
 
 | Label | Flows | Alarms | Recall |
