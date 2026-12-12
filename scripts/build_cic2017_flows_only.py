@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -34,6 +35,11 @@ def main() -> int:
     parser.add_argument("--source-file", required=True)
     parser.add_argument("--day", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument(
+        "--paired-dir",
+        default=None,
+        help="Existing paired day whose request_ids are attached by (flow_id, timestamp)",
+    )
     args = parser.parse_args()
 
     out_dir = Path(args.out)
@@ -53,8 +59,18 @@ def main() -> int:
         raise SystemExit(f"No rows for {args.source_file} in {args.parquet}")
 
     frame = frame.where(pd.notnull(frame), None)
+    paired_map: dict[tuple[str, str], list[str]] = {}
+    if args.paired_dir:
+        paired_dir = Path(args.paired_dir)
+        with gzip.open(paired_dir / "flows.jsonl.gz", "rt", encoding="utf-8") as handle:
+            for line in handle:
+                record = json.loads(line)
+                paired_map[(record["flow_id"], record["timestamp"])] = record.get(
+                    "request_ids", []
+                )
     labels: dict[str, int] = {}
     attacks = 0
+    with_http = 0
     with gzip.open(out_dir / "flows.jsonl.gz", "wt", encoding="utf-8") as handle:
         for index, row in frame.iterrows():
             label = int(row["binary_label"])
@@ -62,29 +78,44 @@ def main() -> int:
             labels[name] = labels.get(name, 0) + 1
             attacks += label
             timestamp = row["timestamp"]
+            timestamp_text = timestamp.isoformat() if timestamp is not None else None
+            flow_id = row["flow_id"] or f"{args.source_file}:{index}"
+            request_ids = paired_map.get((flow_id, timestamp_text), [])
+            if request_ids:
+                with_http += 1
             record = {
-                "flow_id": row["flow_id"] or f"{args.source_file}:{index}",
-                "timestamp": timestamp.isoformat() if timestamp is not None else None,
+                "flow_id": flow_id,
+                "timestamp": timestamp_text,
                 "label": label,
                 "label_name": name,
                 "features": {
                     name_: (None if row[name_] is None else float(row[name_]))
                     for name_ in FEATURE_COLUMNS
                 },
-                "request_ids": [],
+                "request_ids": request_ids,
             }
             handle.write(json.dumps(record) + "\n")
 
-    with gzip.open(out_dir / "requests.jsonl.gz", "wt", encoding="utf-8") as handle:
-        handle.write("")
+    if args.paired_dir:
+        shutil.copyfile(
+            Path(args.paired_dir) / "requests.jsonl.gz",
+            out_dir / "requests.jsonl.gz",
+        )
+    else:
+        with gzip.open(out_dir / "requests.jsonl.gz", "wt", encoding="utf-8") as handle:
+            handle.write("")
 
     report = {
         "day": args.day,
         "source_file": args.source_file,
-        "mode": "flow-only (official labelled CSV, no PCAP)",
+        "mode": "full-day flows from the official labelled CSV",
         "flows": int(len(frame)),
         "attacks": int(attacks),
-        "requests": 0,
+        "flows_with_http": int(with_http),
+        "requests": (
+            sum(len(ids) for ids in paired_map.values()) if args.paired_dir else 0
+        ),
+        "paired_dir": args.paired_dir,
         "label_counts": dict(sorted(labels.items(), key=lambda item: -item[1])),
     }
     (out_dir / "join_report.json").write_text(

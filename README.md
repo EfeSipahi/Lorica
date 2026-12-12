@@ -63,17 +63,17 @@ CSV rows. PCAPs are used only to obtain HTTP requests.
 
 Two populations are evaluated, and they are not interchangeable:
 
-| Day | Date | Full-day flows | Evaluated flows | Attacks | Population | Arms |
-|---|---|---:|---:|---:|---|---|
-| Monday | 2017-07-03 | 350,405 | 25,265 | 0 | HTTP subset | flow + text |
-| Tuesday | 2017-07-04 | 296,842 | 296,842 | 6,972 | full day | flow only |
-| Wednesday | 2017-07-05 | 459,363 | 459,363 | 177,067 | full day | flow only |
-| Thursday | 2017-07-06 | 259,882 | 21,435 | 270 | HTTP subset | flow + text |
-| Friday | 2017-07-07 | 346,315 | 67,696 | 45,549 | HTTP subset | flow + text |
+| Day | Date | Flows | Attacks | Flows with HTTP | Arms |
+|---|---|---:|---:|---:|---|
+| Monday | 2017-07-03 | 350,405 | 0 | 25,265 | flow + text |
+| Tuesday | 2017-07-04 | 296,842 | 6,972 | 0 | flow only |
+| Wednesday | 2017-07-05 | 459,363 | 177,067 | 0 | flow only |
+| Thursday | 2017-07-06 | 259,882 | 6,875 | 21,435 | flow + text |
+| Friday | 2017-07-07 | 346,315 | 98,635 | 67,696 | flow + text |
 
-"HTTP subset" means only flows that carried at least one Zeek-matched HTTP
-request. Tuesday and Wednesday have no relevant HTTP content, so they are
-evaluated flow-only over every flow.
+Every day is evaluated on **all flows** from its corrected CSV. Monday,
+Thursday and Friday attach the HTTP requests where they exist; flows without
+HTTP get text 0. This is the full-day population, not the HTTP subset.
 
 ### Attack content
 
@@ -82,8 +82,8 @@ evaluated flow-only over every flow.
 | Monday | none (benign only) | 0 |
 | Tuesday | FTP-Patator 3,972; SSH-Patator 2,961; attempted 39 | 6,972 |
 | Wednesday | DoS Hulk 158,449; GoldenEye 7,567; Slowloris 3,592; Slowhttptest 1,730; attempted 5,718; Heartbleed 11 | 177,067 |
-| Thursday | Web Attack - Brute Force 72; XSS 18; SQL Injection 13; attempted 86; Infiltration - Portscan 81 | 270 |
-| Friday | DDoS 44,724; Botnet 722; Portscan 103 | 45,549 |
+| Thursday | Infiltration - Portscan 4,738; Web Attack - Brute Force 73; XSS 18; SQL Injection 13; attempted 2,052; Infiltration 36; attempted 45 | 6,875 |
+| Friday | DDoS 95,144; Portscan 1,572; Botnet 736; Botnet - Attempted 1,183 | 98,635 |
 
 Note the two different brute-force classes: Tuesday is FTP/SSH-Patator, a
 network-protocol attack with no HTTP requests, while Thursday's "Web Attack -
@@ -102,54 +102,68 @@ model.
 
 All flow artifacts are in `runs/20261212-integration-scorers/`. They were
 trained on the deduplicated 2018 source with a fixed 1:3 positive:negative
-ratio. The thresholds are the 2018 validation best-F1 values.
+ratio. The stored thresholds are the 2018 validation best-F1 values; they are
+kept for reference. The reported evaluation uses **raw scores at 0.5**.
 
 Text: EFE `baseline-v6`, header option C, alarm when `margin > 1.2164`. A
 request score is the highest field score. The bundle is an SGD linear model.
 
 ## Protocol
 
-- Zero-shot: flow thresholds are the saved 2018 values; text uses EFE's own
-  margin threshold. No 2017 tuning.
-- Metrics are computed at the flow level. `FPR` is over benign flows only.
+- Zero-shot: flow decisions use the model's raw probability at 0.5 (the
+  classifier's default boundary); text uses EFE's own margin threshold. No 2017
+  tuning.
+- Metrics are computed at the flow level over all flows of the day. `FPR` is
+  over benign flows only.
 - AUC is reported against the day's full attack mix, so a specialist's
   cross-type AUC is not a measure of its own class.
 - Monday has no attacks, so only FPR is meaningful there.
 
 ## Results
 
-Only the days with both arms are shown.
+All five days, full-day flows, raw flow scores at the model's natural 0.5
+boundary.
 
 | Day | Flow recall / FPR | Flow F1 | Text recall / FPR | Fused OR recall / FPR | Fused OR F1 |
 |---|---:|---:|---:|---:|---:|
-| Monday | 0.000 / 5.92% | 0.000 | 0.000 / 0.60% | 0.000 / 6.51% | 0.000 |
-| Tuesday | 0.000 / 0.60% | 0.000 | — | — | — |
-| Wednesday | 0.142 / 0.77% | 0.246 | — | — | — |
-| Thursday | 0.015 / 5.84% | 0.005 | **0.522 / 0.71%** | **0.530 / 6.54%** | 0.159 |
-| Friday | **0.984 / 6.20%** | **0.977** | 0.000 / 0.76% | **0.985 / 6.96%** | **0.976** |
+| Monday | 0.000 / 2.31% | 0.000 | 0.000 / 0.04% | 0.000 / 2.35% | 0.000 |
+| Tuesday | 0.416 / 2.27% | 0.352 | — | — | — |
+| Wednesday | 0.631 / 2.72% | 0.754 | — | — | — |
+| Thursday | 0.635 / 2.80% | 0.476 | 0.021 / 0.06% | **0.654 / 2.86%** | **0.483** |
+| Friday | **0.996 / 2.55%** | **0.967** | 0.000 / 0.07% | 0.966 / 2.62% | 0.966 |
 
-Flow is the five-model union at saved thresholds; text is the EFE margin;
-fused is OR-of-alarms. Tuesday (brute force) and Wednesday (DoS) have no HTTP
-requests, so text and fusion do not apply there; their flow F1 is reported in
-the Flow F1 column.
+Flow is the five-model union at raw score 0.5; text is the EFE margin; fused is
+OR-of-alarms. Tuesday and Wednesday have no HTTP requests, so text and fusion do
+not apply there.
 
-On Thursday the text model detects 141 of 189 web attacks (74.6%) at 0.71%
-benign FPR; 108 of those flows are missed by every flow specialist.
+Where the detections come from:
+
+- Thursday flow union catches **89.8% of portscan** (4,255/4,738) and **77–89%
+  of the Infiltration flows**. Text adds the web attacks: 98.6% of brute force,
+  100% of XSS, 84.6% of SQL injection in the fused view.
+- Friday flow union catches **99.98% of DDoS** (95,123/95,144), **99.2% of
+  portscan** and **76.4% of botnet**.
+- Tuesday's flow recall is SSH-Patator; FTP-Patator remains at 0%.
 
 ## Findings
 
-1. **DDoS transfers cleanly.** 44,724/44,724 at zero benign false alarms.
-2. **DoS ranks well but its threshold does not transport.** AUC 0.975; 13.6%
-   recall at the saved threshold, 0.52% FPR.
-3. **SSH brute force is strong but silenced by its threshold.** AUC 0.995; the
-   saved threshold is exactly 1.0, so it raises no alarms. FTP brute force is
-   not learned from the 2018 source (0% recall at any FPR up to 10%).
-4. **Text is the only effective web detector.** 74.6% of web attacks at 0.71%
-   FPR, and most are missed by the flow models.
-5. **Botnet and infiltration are population-limited.** They show no detections
-   on the HTTP-subset days; their full-day ranking is healthy (0.95/0.98), but
-   the calibrated probabilities collapse and the HTTP subsets are small.
-6. **The ensemble FPR on HTTP days is set by DoS HistGB** (5.9–6.2%).
+1. **The raw 0.5 boundary is the turning point.** Dropping the 2018 isotonic
+   calibrator and using the classifier's own probability restores the DoS and
+   brute-force detections. It is not a 2017-tuned value.
+2. **DDoS transfers cleanly.** 99.98% of Friday's DDoS flows detected.
+3. **DoS reaches 63.1% recall at 2.72% union FPR** on Wednesday.
+4. **SSH brute force reaches 41.6% recall at 2.27%** on Tuesday. FTP brute
+   force remains at 0%: the 2018 source does not teach it.
+5. **Botnet and portscan only work on full-day traffic.** Botnet is 76.4% on
+   Friday once the non-HTTP C2 flows are included, versus ~4% on the HTTP
+   subset. Portscan is 89.8% on Thursday and 99.2% on Friday. The earlier zeros
+   were a population effect.
+6. **Text supplies the web detections.** In the fused view, 98.6% of web brute
+   force, 100% of XSS and 84.6% of SQL injection are caught, at 0.06–0.07% text
+   FPR.
+7. **The union false-alarm rate is the main limitation.** It is 2.3–2.8% on
+   every day because each specialist is scored against all traffic, not only
+   its own attack class. Routing by protocol/port is the obvious next step.
 
 ### Consistency with the literature
 
@@ -168,9 +182,9 @@ CIC-IDS2017:
 - Web attacks degrade severely at flow level, which is why the HTTP model
   carries that class here.
 
-Diagnostic ceilings, computed with thresholds fitted at 1% FPR on 2017 benign
-and therefore **not** part of the zero-shot results: DoS 65% (0.52% FPR),
-SSH brute 98.9%, botnet 61.8% and infiltration 89.4% on full-day traffic.
+The reported operating point is the model's own probability at 0.5. The earlier
+calibrated thresholds and 2017-fitted oracle thresholds are diagnostics only and
+are not used in the tables above.
 
 ## Reproduce
 
@@ -181,14 +195,21 @@ python scripts/build_cic2017_fusion.py `
   --csv data/raw/cic-ids-2017/Infiltration-Webattacks-Thursday.csv `
   --day 2017-07-06 --out data/processed/fusion/cic-ids-2017-thursday
 
+# Full-day flows, with request ids attached from the paired day
+python scripts/build_cic2017_flows_only.py `
+  --source-file Infiltration-Webattacks-Thursday.csv --day 2017-07-06 `
+  --paired-dir data/processed/fusion/cic-ids-2017-thursday `
+  --out data/processed/fusion/cic-ids-2017-thursday-full
+
 # Full-day flow-only (example: Wednesday)
 python scripts/build_cic2017_flows_only.py `
   --source-file DoS-Wednesday.csv --day 2017-07-05 `
   --out data/processed/fusion/cic-ids-2017-wednesday
 
-# Score a day
+# Score a day (raw scores at 0.5)
 python scripts/run_fusion_eval.py `
-  --pair-dir data/processed/fusion/cic-ids-2017-thursday `
+  --pair-dir data/processed/fusion/cic-ids-2017-thursday-full `
+  --score-space raw --raw-threshold 0.5 `
   --flow-model `
     runs/20261212-integration-scorers/ddos-dtree-dedup-pos1374/model.joblib `
     runs/20261212-integration-scorers/dos-histgb-dedup-pos1840/model.joblib `
@@ -197,7 +218,7 @@ python scripts/run_fusion_eval.py `
     runs/20261212-integration-scorers/infiltration-histgb-dedup-pos147/model.joblib `
   --text-model data/processed/model/baseline-v6/model.joblib `
   --calib-self-folds 5 `
-  --out reports/fusion/cic-ids-2017-thursday
+  --out reports/fusion/cic-ids-2017-thursday-full-raw05
 ```
 
 Tests:

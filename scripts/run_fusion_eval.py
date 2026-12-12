@@ -36,6 +36,7 @@ from typing import Any, Iterable, Sequence
 
 import numpy as np
 import pandas as pd
+import joblib
 from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
@@ -47,6 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.flowclassifier.predict import FlowScorer  # noqa: E402
+from src.flowclassifier.schema import prepare_features  # noqa: E402
 from src.fusion.text_scorer import EFETextScorer, _efe, fit_isotonic  # noqa: E402
 
 BENIGN = "BENIGN"
@@ -342,6 +344,18 @@ def main() -> int:
         choices=["val-fpr-1pct", "val-f1", "default"],
         help="Per-model threshold used for the union alarm",
     )
+    parser.add_argument(
+        "--score-space",
+        default="calibrated",
+        choices=["calibrated", "raw"],
+        help="Flow score space: isotonic-calibrated probability or raw model score",
+    )
+    parser.add_argument(
+        "--raw-threshold",
+        type=float,
+        default=0.5,
+        help="Threshold applied to raw flow scores when --score-space raw",
+    )
     parser.add_argument("--text-model", default=None)
     parser.add_argument("--val-scores", default=None)
     parser.add_argument("--calibrator", default=None)
@@ -441,18 +455,37 @@ def main() -> int:
     scorer_rows: list[dict[str, Any]] = []
     probability_columns: list[np.ndarray] = []
     alarm_columns: list[np.ndarray] = []
+    raw_matrix = None
     for path in args.flow_model:
-        scorer = FlowScorer(path)
-        scored = scorer.score_frame(flow_frame)
-        p = scored["attack_probability"].to_numpy(dtype=np.float64)
-        threshold = resolve_flow_threshold(scorer, args.flow_threshold_source)
+        if args.score_space == "raw":
+            artifact = joblib.load(path)
+            model = artifact["model"]
+            version = artifact.get("model_version", Path(path).parent.name)
+            if raw_matrix is None:
+                raw_matrix = prepare_features(
+                    flow_frame,
+                    sentinel=float(artifact.get("sentinel", -999.0)),
+                )
+            if not hasattr(model, "predict_proba"):
+                raise SystemExit(f"Artifact {path} has no predict_proba")
+            p = model.predict_proba(raw_matrix)[:, 1].astype(np.float64)
+            threshold = float(args.raw_threshold)
+            threshold_source = "raw"
+        else:
+            scorer = FlowScorer(path)
+            scored = scorer.score_frame(flow_frame)
+            p = scored["attack_probability"].to_numpy(dtype=np.float64)
+            version = scorer.model_version
+            threshold = resolve_flow_threshold(scorer, args.flow_threshold_source)
+            threshold_source = args.flow_threshold_source
         alarm = (p >= threshold).astype(np.int8)
         scorer_rows.append(
             {
-                "model": scorer.model_version,
+                "model": version,
                 "path": str(path),
                 "threshold": threshold,
-                "threshold_source": args.flow_threshold_source,
+                "threshold_source": threshold_source,
+                "score_space": args.score_space,
                 "alarm_rate": float(alarm.mean()),
                 "alarms": int(alarm.sum()),
                 "roc_auc": auc_or_none(y, p[available]),
@@ -545,6 +578,8 @@ def main() -> int:
         "flows_with_http": int(np.isfinite(margin_array).sum()),
         "flow_models": scorer_rows,
         "flow_threshold_source": args.flow_threshold_source,
+        "score_space": args.score_space,
+        "raw_threshold": float(args.raw_threshold) if args.score_space == "raw" else None,
         "flow": {
             "ranking_auc": auc_or_none(y, p_flow[available]),
             "max_probability_best_f1": best_f1(y, p_flow[available]),
@@ -556,8 +591,10 @@ def main() -> int:
         result["text_model"] = str(args.text_model)
         result["text_threshold"] = float(text_scorer.threshold)
         result["text_calibration"] = calibration_info
+        finite_margin = np.isfinite(margin_array)
+        text_only = available & finite_margin
         result["text"] = {
-            "fixed_margin_auc": auc_or_none(y, margin_array[available]),
+            "fixed_margin_auc": auc_or_none(y[text_only], margin_array[text_only]),
             "fixed_margin": binary_metrics(y, text_fixed_alarm[available]),
             "calibrated_at_0_5": metrics_at(y, text_probability[available], 0.5),
             "calibrated_best_f1": best_f1(y, text_probability[available]),
@@ -584,6 +621,8 @@ def main() -> int:
         f"- HTTP requests: {len(requests):,}",
         f"- Flows with HTTP text: {int(np.isfinite(margin_array).sum()):,}",
         f"- Flow threshold source: `{args.flow_threshold_source}`",
+        f"- Flow score space: `{args.score_space}`"
+        + (f" (raw threshold {args.raw_threshold})" if args.score_space == "raw" else ""),
         "",
         "## Flow models",
         "",
