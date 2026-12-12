@@ -103,58 +103,20 @@ request score is the highest field score. The bundle is an SGD linear model.
 
 ## Results
 
-### Ensemble (max probability, union alarm)
+Only the days with both arms are shown.
 
-| Day | Ranking AUC | Recall | Precision | FPR | F1 | Alarms |
-|---|---:|---:|---:|---:|---:|---:|
-| Monday | – | 0.000 | 0.000 | 5.921% | 0.000 | 1,496 |
-| Tuesday | 0.9115 | 0.000 | 0.001 | 0.600% | 0.000 | 1,742 |
-| Wednesday | 0.9767 | 0.142 | 0.920 | 0.773% | 0.246 | 27,381 |
-| Thursday | 0.7024 | 0.015 | 0.003 | 5.835% | 0.005 | 1,239 |
-| Friday | 0.9938 | 0.984 | 0.970 | 6.199% | 0.977 | 46,207 |
+| Day | Flow recall / FPR | Text recall / FPR | Fused OR recall / FPR | Fused OR F1 |
+|---|---:|---:|---:|---:|
+| Monday | 0.000 / 5.92% | 0.000 / 0.60% | 0.000 / 6.51% | 0.000 |
+| Thursday | 0.015 / 5.84% | **0.522 / 0.71%** | **0.530 / 6.54%** | 0.159 |
+| Friday | **0.984 / 6.20%** | 0.000 / 0.76% | **0.985 / 6.96%** | **0.976** |
 
-### Per model
-
-| Day | Model | AUC | Recall | Precision | FPR | F1 |
-|---|---|---:|---:|---:|---:|---:|
-| Monday | DDoS | – | 0.000 | 0.000 | 0.000% | 0.000 |
-| Monday | DoS | – | 0.000 | 0.000 | 5.921% | 0.000 |
-| Monday | Brute | – | 0.000 | 0.000 | 0.000% | 0.000 |
-| Monday | Botnet | – | 0.000 | 0.000 | 0.000% | 0.000 |
-| Monday | Infiltration | – | 0.000 | 0.000 | 0.000% | 0.000 |
-| Tuesday | DDoS | 0.4998 | 0.000 | 0.000 | 0.036% | 0.000 |
-| Tuesday | DoS | 0.9085 | 0.000 | 0.000 | 0.452% | 0.000 |
-| Tuesday | Brute | 0.9518 | 0.000 | 0.000 | 0.000% | 0.000 |
-| Tuesday | Botnet | 0.4995 | 0.000 | 0.003 | 0.109% | 0.000 |
-| Tuesday | Infiltration | 0.6163 | 0.000 | 0.091 | 0.003% | 0.000 |
-| Wednesday | DDoS | 0.5028 | 0.006 | 0.863 | 0.063% | 0.012 |
-| Wednesday | DoS | 0.9751 | 0.136 | 0.942 | 0.521% | 0.238 |
-| Wednesday | Brute | 0.6687 | 0.000 | 0.000 | 0.000% | 0.000 |
-| Wednesday | Botnet | 0.4991 | 0.000 | 0.019 | 0.188% | 0.000 |
-| Wednesday | Infiltration | 0.7790 | 0.000 | 0.000 | 0.002% | 0.000 |
-| Thursday | DDoS | 0.4998 | 0.000 | 0.000 | 0.038% | 0.000 |
-| Thursday | DoS | 0.7027 | 0.015 | 0.003 | 5.797% | 0.005 |
-| Thursday | Brute | 0.6673 | 0.000 | 0.000 | 0.000% | 0.000 |
-| Thursday | Botnet | 0.5000 | 0.000 | 0.000 | 0.000% | 0.000 |
-| Thursday | Infiltration | 0.4693 | 0.000 | 0.000 | 0.000% | 0.000 |
-| Friday | DDoS | 0.9916 | 0.983 | 1.000 | 0.000% | 0.991 |
-| Friday | DoS | 0.5503 | 0.001 | 0.028 | 6.199% | 0.002 |
-| Friday | Brute | 0.3162 | 0.000 | 0.000 | 0.000% | 0.000 |
-| Friday | Botnet | 0.5004 | 0.001 | 1.000 | 0.000% | 0.001 |
-| Friday | Infiltration | 0.6258 | 0.000 | 0.000 | 0.000% | 0.000 |
-
-### Text and fusion (HTTP days)
-
-| Day | Text recall | Text precision | Text FPR | Text F1 | Fused OR FPR | Fused OR F1 |
-|---|---:|---:|---:|---:|---:|---:|
-| Monday | 0.000 | 0.000 | 0.602% | 0.000 | 6.51% | 0.000 |
-| Thursday | 0.522 | 0.485 | 0.709% | 0.503 | 6.54% | 0.159 |
-| Friday | 0.000 | 0.087 | 0.759% | 0.001 | 6.96% | 0.976 |
+Flow is the five-model union at saved thresholds; text is the EFE margin;
+fused is OR-of-alarms. Tuesday (brute force) and Wednesday (DoS) are flow-only
+and are summarized in the findings.
 
 On Thursday the text model detects 141 of 189 web attacks (74.6%) at 0.71%
-benign FPR; 108 of those flows are missed by every flow specialist. The fused
-OR raises Thursday recall to 53% at 6.5% FPR, where the extra FPR comes from the
-DoS model firing on benign HTTP traffic.
+benign FPR; 108 of those flows are missed by every flow specialist.
 
 ## Findings
 
