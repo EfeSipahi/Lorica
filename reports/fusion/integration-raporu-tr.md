@@ -1,10 +1,10 @@
 # Akış + HTTP Füzyonu: CIC-IDS2017 Tam Gün Değerlendirmesi
 
-**Tarih:** 2026-12-13
+> **Tarih:** 2026-12-13 · **Protokol:** Sıfır atış (zero-shot). Akış kararları
+> modelin ham olasılığında 0.5 eşiğiyle verilir; metin kararları EFE'nin kendi
+> marj eşiğini kullanır. 2017 verisi üzerinde hiçbir eşik ayarlanmamıştır.
 
-**Protokol:** Sıfır atış (zero-shot). Akış kararları modelin ham olasılığında 0.5
-eşiğiyle verilir; metin kararları EFE'nin kendi marj eşiğini kullanır. 2017
-verisi üzerinde hiçbir eşik ayarlanmamıştır.
+<!-- pagebreak -->
 
 ## 1. Özet
 

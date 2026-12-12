@@ -139,6 +139,27 @@ code {
   border-radius: 2pt;
 }
 
+pre {
+  background: #f7f7f7;
+  border: 0.5pt solid #dddddd;
+  border-radius: 3pt;
+  padding: 6pt 8pt;
+  margin: 5pt 0 8pt 0;
+  font-size: 8.4pt;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -294,6 +315,7 @@ def _is_block_start(lines: list[str], index: int) -> bool:
     return (
         not line.strip()
         or line.startswith("#")
+        or line.startswith("```")
         or line.startswith("<!--")
         or line.startswith("> ")
         or line.startswith("|")
@@ -347,6 +369,21 @@ def markdown_to_html(markdown: str, source_dir: Path) -> str:
         if stripped in {"<!-- pagebreak -->", "<!--pagebreak-->"}:
             parts.append('<div class="pagebreak"></div>')
             index += 1
+            continue
+
+        if stripped.startswith("```"):
+            index += 1
+            code_lines: list[str] = []
+            while index < len(lines) and not lines[index].strip().startswith("```"):
+                code_lines.append(lines[index])
+                index += 1
+            if index < len(lines):
+                index += 1
+            parts.append(
+                "<pre><code>"
+                + html.escape("\n".join(code_lines))
+                + "</code></pre>"
+            )
             continue
 
         if stripped.startswith("# "):
