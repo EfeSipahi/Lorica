@@ -1,0 +1,96 @@
+{
+  "fixed": {
+    "threshold": 0.5,
+    "metrics": {
+      "threshold": 0.5,
+      "rows": 849945,
+      "positives": 18849,
+      "negatives": 831096,
+      "tp": 18840,
+      "fp": 0,
+      "tn": 831096,
+      "fn": 9,
+      "precision": 1.0,
+      "recall": 0.9995225210886519,
+      "f1": 0.9997612035341876,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "accuracy": 0.9999894110795404,
+      "roc_auc": 0.9999959775181232,
+      "pr_auc": 0.9997964853515359,
+      "brier": 1.08690067903088e-05
+    },
+    "evaluated_on": "validation"
+  },
+  "f1": {
+    "threshold": 1.0,
+    "metrics": {
+      "threshold": 1.0,
+      "rows": 849945,
+      "positives": 18849,
+      "negatives": 831096,
+      "tp": 18840,
+      "fp": 0,
+      "tn": 831096,
+      "fn": 9,
+      "precision": 1.0,
+      "recall": 0.9995225210886519,
+      "f1": 0.9997612035341876,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "accuracy": 0.9999894110795404,
+      "roc_auc": 0.9999959775181232,
+      "pr_auc": 0.9997964853515359,
+      "brier": 1.08690067903088e-05
+    },
+    "evaluated_on": "validation"
+  },
+  "fpr_0.01": {
+    "threshold": 1.0,
+    "target_fpr": 0.01,
+    "metrics": {
+      "threshold": 1.0,
+      "rows": 849945,
+      "positives": 18849,
+      "negatives": 831096,
+      "tp": 18840,
+      "fp": 0,
+      "tn": 831096,
+      "fn": 9,
+      "precision": 1.0,
+      "recall": 0.9995225210886519,
+      "f1": 0.9997612035341876,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "accuracy": 0.9999894110795404,
+      "roc_auc": 0.9999959775181232,
+      "pr_auc": 0.9997964853515359,
+      "brier": 1.08690067903088e-05
+    },
+    "evaluated_on": "validation"
+  },
+  "fpr_0.001": {
+    "threshold": 1.0,
+    "target_fpr": 0.001,
+    "metrics": {
+      "threshold": 1.0,
+      "rows": 849945,
+      "positives": 18849,
+      "negatives": 831096,
+      "tp": 18840,
+      "fp": 0,
+      "tn": 831096,
+      "fn": 9,
+      "precision": 1.0,
+      "recall": 0.9995225210886519,
+      "f1": 0.9997612035341876,
+      "specificity": 1.0,
+      "fpr": 0.0,
+      "accuracy": 0.9999894110795404,
+      "roc_auc": 0.9999959775181232,
+      "pr_auc": 0.9997964853515359,
+      "brier": 1.08690067903088e-05
+    },
+    "evaluated_on": "validation"
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "pair_dir": "data\\processed\\fusion\\cic-ids-2017-wednesday",
+  "flows": 459363,
+  "requests": 0,
+  "labeled_flows": 459363,
+  "positives": 177067,
+  "flows_with_http": 0,
+  "flow_models": [
+    {
+      "model": "ddos-dtree-dedup-pos1374",
+      "path": "runs\\20261212-integration-scorers\\ddos-dtree-dedup-pos1374\\model.joblib",
+      "threshold": 0.9990985143516515,
+      "threshold_source": "val-f1",
+      "alarm_rate": 0.002803882768094078,
+      "alarms": 1288,
+      "roc_auc": 0.5028237298172065
+    },
+    {
+      "model": "dos-rf-dedup-pos18396",
+      "path": "runs\\20261212-integration-scorers\\dos-rf-dedup-pos18396\\model.joblib",
+      "threshold": 0.7333333333333333,
+      "threshold_source": "val-f1",
+      "alarm_rate": 0.1653528908510263,
+      "alarms": 75957,
+      "roc_auc": 0.9456613633788921
+    },
+    {
+      "model": "brute_force-gb-dedup-pos942",
+      "path": "runs\\20261212-integration-scorers\\brute_force-gb-dedup-pos942\\model.joblib",
+      "threshold": 1.0,
+      "threshold_source": "val-f1",
+      "alarm_rate": 0.0,
+      "alarms": 0,
+      "roc_auc": 0.6686625265700145
+    },
+    {
+      "model": "botnet-histgb-dedup-pos1431",
+      "path": "runs\\20261212-integration-scorers\\botnet-histgb-dedup-pos1431\\model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "val-f1",
+      "alarm_rate": 0.0011755409120891322,
+      "alarms": 540,
+      "roc_auc": 0.49908950772147004
+    },
+    {
+      "model": "infiltration-histgb-dedup-pos147",
+      "path": "runs\\20261212-integration-scorers\\infiltration-histgb-dedup-pos147\\model.joblib",
+      "threshold": 0.32786047426224796,
+      "threshold_source": "val-f1",
+      "alarm_rate": 1.523849330485912e-05,
+      "alarms": 7,
+      "roc_auc": 0.7790122915897337
+    }
+  ],
+  "flow_threshold_source": "val-f1",
+  "flow": {
+    "ranking_auc": 0.9470485195610117,
+    "max_probability_best_f1": {
+      "rows": 459363,
+      "positives": 177067,
+      "negatives": 282296,
+      "tp": 176466,
+      "fp": 49632,
+      "tn": 232664,
+      "fn": 601,
+      "precision": 0.780484568638378,
+      "recall": 0.9966058045824462,
+      "f1": 0.8754033708283208,
+      "fpr": 0.1758154561169836,
+      "threshold": 0.005067567567567568,
+      "roc_auc": 0.9470485195610117,
+      "pr_auc": 0.8751818338697219
+    },
+    "union": {
+      "rows": 459363,
+      "positives": 177067,
+      "negatives": 282296,
+      "tp": 74546,
+      "fp": 3009,
+      "tn": 279287,
+      "fn": 102521,
+      "precision": 0.9612017278060732,
+      "recall": 0.42100447853072565,
+      "f1": 0.5855424904368044,
+      "fpr": 0.01065902456995494
+    }
+  },
+  "flow_alarms_by_label": {
+    "BENIGN": {
+      "flows": 282296,
+      "alarms": 3009,
+      "rate": 0.01065902456995494
+    },
+    "DoS Hulk": {
+      "flows": 158449,
+      "alarms": 64346,
+      "rate": 0.4060991233772381
+    },
+    "DoS GoldenEye": {
+      "flows": 7567,
+      "alarms": 4926,
+      "rate": 0.6509845381260737
+    },
+    "DoS Slowloris": {
+      "flows": 3592,
+      "alarms": 3164,
+      "rate": 0.8808463251670379
+    },
+    "DoS Slowhttptest - Attempted": {
+      "flows": 3361,
+      "alarms": 553,
+      "rate": 0.16453436477238917
+    },
+    "DoS Slowhttptest": {
+      "flows": 1730,
+      "alarms": 1485,
+      "rate": 0.8583815028901735
+    },
+    "DoS Slowloris - Attempted": {
+      "flows": 1705,
+      "alarms": 70,
+      "rate": 0.04105571847507331
+    },
+    "DoS Hulk - Attempted": {
+      "flows": 575,
+      "alarms": 2,
+      "rate": 0.0034782608695652175
+    },
+    "DoS GoldenEye - Attempted": {
+      "flows": 77,
+      "alarms": 0,
+      "rate": 0.0
+    },
+    "Heartbleed": {
+      "flows": 11,
+      "alarms": 0,
+      "rate": 0.0
+    }
+  }
+}

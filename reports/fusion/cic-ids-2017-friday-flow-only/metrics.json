@@ -1,0 +1,58 @@
+{
+  "pair_dir": "data\\processed\\fusion\\cic-ids-2017-friday",
+  "flows": 67696,
+  "requests": 145137,
+  "labeled_flows": 67696,
+  "flows_with_http": 0,
+  "flow_model": "runs\\20261205-233503_rf_day\\model.joblib",
+  "text_model": null,
+  "text_threshold": null,
+  "flow_threshold": 0.3356005054537731,
+  "flow": {
+    "at_frozen": {
+      "threshold": 0.3356005054537731,
+      "rows": 67696,
+      "positives": 45549,
+      "roc_auc": 0.9757083556727093,
+      "pr_auc": 0.9774382358564591,
+      "f1": 0.9813731173504545,
+      "precision": 0.9778543092549806,
+      "recall": 0.9849173417638148,
+      "fpr": 0.04587528784937012,
+      "tp": 44862,
+      "fp": 1016,
+      "tn": 21131,
+      "fn": 687
+    },
+    "at_0_5": {
+      "threshold": 0.5,
+      "rows": 67696,
+      "positives": 45549,
+      "roc_auc": 0.9757083556727093,
+      "pr_auc": 0.9774382358564591,
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "fpr": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 22147,
+      "fn": 45549
+    },
+    "best_f1": {
+      "threshold": 0.36096777892443527,
+      "rows": 67696,
+      "positives": 45549,
+      "roc_auc": 0.9757083556727093,
+      "pr_auc": 0.9774382358564591,
+      "f1": 0.9815126785831493,
+      "precision": 0.9781314728006105,
+      "recall": 0.9849173417638148,
+      "fpr": 0.045288300898541564,
+      "tp": 44862,
+      "fp": 1003,
+      "tn": 21144,
+      "fn": 687
+    }
+  }
+}

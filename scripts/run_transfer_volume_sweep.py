@@ -25,20 +25,30 @@ import time
 from pathlib import Path
 from typing import Any
 
+import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.ensemble import (
+    AdaBoostClassifier,
+    GradientBoostingClassifier,
+    HistGradientBoostingClassifier,
+    RandomForestClassifier,
+)
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
+from sklearn.neighbors import KNeighborsClassifier, NearestCentroid
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MinMaxScaler
+from sklearn.svm import LinearSVC
+from sklearn.tree import DecisionTreeClassifier
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.flowclassifier.config import load_config  # noqa: E402
 from src.flowclassifier.cross_dataset import stratified_train_val_split  # noqa: E402
-from src.flowclassifier.schema import prepare_features  # noqa: E402
+from src.flowclassifier.schema import FEATURE_COLUMNS, prepare_features  # noqa: E402
 from src.flowclassifier.train import (  # noqa: E402
     _apply_calibration,
     _best_f1_threshold,
@@ -89,6 +99,18 @@ def _model_kwargs(cfg: dict[str, Any], seed: int) -> dict[str, Any]:
     }
 
 
+def _score_model(model: Any, X: np.ndarray, kind: str) -> np.ndarray:
+    """Return a monotone attack score for a fitted model."""
+    if kind == "ncentroid":
+        classes = list(model.classes_)
+        attack = model.centroids_[classes.index(1)]
+        benign = model.centroids_[classes.index(0)]
+        return np.linalg.norm(X - benign, axis=1) - np.linalg.norm(X - attack, axis=1)
+    if hasattr(model, "predict_proba"):
+        return model.predict_proba(X)[:, 1]
+    return model.decision_function(X)
+
+
 def fit_model(
     kind: str,
     cfg: dict[str, Any],
@@ -99,13 +121,18 @@ def fit_model(
     y_val: np.ndarray,
     X_target: np.ndarray,
     seed: int,
-) -> tuple[dict[str, Any], np.ndarray]:
-    """Fit one model, calibrate it on validation and score the target."""
+) -> tuple[dict[str, Any], np.ndarray, dict[str, Any]]:
+    """Fit one model, calibrate it on validation and score the target.
+
+    Returns the threshold table, the calibrated target probabilities and a
+    bundle ``{"model": ..., "calibrator": ...}`` that scores raw features
+    through the same calibration path as :class:`FlowScorer`.
+    """
     if kind == "rf":
         model = RandomForestClassifier(**_model_kwargs(cfg, seed))
         model.fit(X_train, y_train)
-        p_val_raw = model.predict_proba(X_val)[:, 1]
-        p_target_raw = model.predict_proba(X_target)[:, 1]
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
     elif kind == "histgb":
         kwargs = dict(
             max_iter=200,
@@ -121,16 +148,68 @@ def fit_model(
         except TypeError:
             model = HistGradientBoostingClassifier(**kwargs)
         model.fit(X_train, y_train)
-        p_val_raw = model.predict_proba(X_val)[:, 1]
-        p_target_raw = model.predict_proba(X_target)[:, 1]
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
     elif kind == "logreg":
         scaler = MinMaxScaler().fit(X_train)
-        model = LogisticRegression(
+        classifier = LogisticRegression(
             max_iter=1000, class_weight="balanced", random_state=seed
         )
-        model.fit(scaler.transform(X_train), y_train)
-        p_val_raw = model.predict_proba(scaler.transform(X_val))[:, 1]
-        p_target_raw = model.predict_proba(scaler.transform(X_target))[:, 1]
+        classifier.fit(scaler.transform(X_train), y_train)
+        model = Pipeline([("scaler", scaler), ("clf", classifier)])
+        p_val_raw = model.predict_proba(X_val)[:, 1]
+        p_target_raw = model.predict_proba(X_target)[:, 1]
+    elif kind == "gb":
+        model = GradientBoostingClassifier(
+            n_estimators=200, learning_rate=0.1, max_depth=3, random_state=seed
+        )
+        model.fit(X_train, y_train)
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
+    elif kind == "xgb":
+        from xgboost import XGBClassifier
+
+        model = XGBClassifier(
+            n_estimators=200,
+            max_depth=6,
+            learning_rate=0.1,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            tree_method="hist",
+            n_jobs=1,
+            random_state=seed,
+            eval_metric="logloss",
+        )
+        model.fit(X_train, y_train)
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
+    elif kind == "dtree":
+        model = DecisionTreeClassifier(class_weight="balanced", random_state=seed)
+        model.fit(X_train, y_train)
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
+    elif kind == "ada":
+        model = AdaBoostClassifier(n_estimators=200, random_state=seed)
+        model.fit(X_train, y_train)
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
+    elif kind == "svm":
+        model = LinearSVC(
+            class_weight="balanced", max_iter=5000, random_state=seed
+        )
+        model.fit(X_train, y_train)
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
+    elif kind == "knn":
+        model = KNeighborsClassifier(n_neighbors=5, n_jobs=1)
+        model.fit(X_train, y_train)
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
+    elif kind == "ncentroid":
+        model = NearestCentroid()
+        model.fit(X_train, y_train)
+        p_val_raw = _score_model(model, X_val, kind)
+        p_target_raw = _score_model(model, X_target, kind)
     else:
         raise ValueError(f"Unknown model kind: {kind}")
 
@@ -147,7 +226,7 @@ def fit_model(
     p_val = _apply_calibration(p_val_raw, calibrator)
     p_target = _apply_calibration(p_target_raw, calibrator)
     thresholds = _threshold_table(y_val, p_val, cfg.get("threshold", {}))
-    return thresholds, p_target
+    return thresholds, p_target, {"model": model, "calibrator": calibrator}
 
 
 def evaluate(
@@ -167,6 +246,7 @@ def evaluate(
         yv = y[mask]
         pv = probabilities[mask]
         frozen = _metrics_at(yv, pv, float(thresholds["f1"]["threshold"]))
+        frozen_fpr = _metrics_at(yv, pv, float(thresholds["fpr_0.01"]["threshold"]))
         fixed = _metrics_at(yv, pv, 0.5)
         oracle = None
         oracle_best_f1 = None
@@ -181,6 +261,7 @@ def evaluate(
             "rows": int(mask.sum()),
             "attacks": int(yv.sum()),
             "at_frozen_f1": frozen,
+            "at_frozen_fpr_1pct": frozen_fpr,
             "at_fixed_0_5": fixed,
             "at_target_best_f1_oracle": oracle_best_f1,
             "at_target_fpr_1pct_oracle": oracle,
@@ -231,7 +312,8 @@ def write_report(results: list[dict[str, Any]], output: Path) -> None:
         "Fixed positive:negative ratio; only the positive budget changes. Each",
         "model is calibrated on the same stratified 20% validation slice and",
         "scored on the full 2017 target. `frozen` is the 2018 best-F1 threshold;",
-        "`target` rows are oracle diagnostics fitted on 2017 labels.",
+        "`val 1% FPR` is the validation 1% FPR threshold. `target` rows are",
+        "oracle diagnostics fitted on 2017 labels.",
         "",
     ]
     for type_name in sorted({row["type"] for row in results}):
@@ -246,10 +328,11 @@ def write_report(results: list[dict[str, Any]], output: Path) -> None:
                 f"## {type_name} — {arm} source",
                 "",
                 "| Requested positives | Actual pos | Actual neg | Model | Match AUC "
-                "| Match F1 (frozen) | Match recall | Match FPR | Match target best-F1 "
+                "| Match F1 (frozen) | Match recall | Match FPR | Match F1 @ val 1% FPR "
+                "| Match R @ val 1% FPR | Match target best-F1 "
                 "| Match target R @ 1% FPR | Key-family AUC | All AUC | All target "
                 "best-F1 |",
-                "|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+                "|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
             ]
             for row in sorted(
                 subset, key=lambda item: (item["positives"], item["model"])
@@ -257,6 +340,7 @@ def write_report(results: list[dict[str, Any]], output: Path) -> None:
                 m = row["views"]["matching_family"]
                 a = row["views"]["all_attacks"]
                 frozen = m["at_frozen_f1"]
+                frozen_fpr = m["at_frozen_fpr_1pct"]
                 best = m["at_target_best_f1_oracle"]
                 oracle = m["at_target_fpr_1pct_oracle"]
                 lines.append(
@@ -271,6 +355,8 @@ def write_report(results: list[dict[str, Any]], output: Path) -> None:
                             _fmt(frozen["f1"], 3),
                             _fmt(frozen["recall"], 3),
                             _pct(frozen["fpr"]),
+                            _fmt(frozen_fpr["f1"], 3),
+                            _fmt(frozen_fpr["recall"], 3),
                             _fmt(best["f1"], 3) if best else "—",
                             _fmt(oracle["recall"], 3) if oracle else "—",
                             _fmt(row["key_family_auc"]),
@@ -305,6 +391,94 @@ def write_report(results: list[dict[str, Any]], output: Path) -> None:
     print(f"[sweep] wrote {output}")
 
 
+def save_artifact(
+    *,
+    fitted: dict[str, Any],
+    type_name: str,
+    arm: str,
+    kind: str,
+    positives: int,
+    negatives: int,
+    neg_ratio: int,
+    seed: int,
+    thresholds: dict[str, Any],
+    views: dict[str, Any],
+    sentinel: float,
+    output_root: Path,
+) -> Path:
+    """Persist one fitted model as a ``FlowScorer``-compatible artifact."""
+    model = fitted["model"]
+    if not hasattr(model, "predict_proba"):
+        raise ValueError(
+            f"model {kind!r} cannot be saved as a FlowScorer artifact: "
+            "it has no predict_proba"
+        )
+    version = f"{type_name}-{kind}-{arm}-pos{positives}"
+    run_dir = output_root / version
+    run_dir.mkdir(parents=True, exist_ok=True)
+    artifact = {
+        "model": model,
+        "calibrator": fitted["calibrator"],
+        "features": FEATURE_COLUMNS,
+        "sentinel": float(sentinel),
+        "thresholds": thresholds,
+        "default_threshold": float(thresholds["f1"]["threshold"]),
+        "model_version": version,
+        "train_rows": int(positives + negatives),
+        "type": type_name,
+        "arm": arm,
+        "model_family": kind,
+        "positives": int(positives),
+        "negatives": int(negatives),
+        "neg_ratio": int(neg_ratio),
+        "seed": int(seed),
+        "metrics": views,
+    }
+    joblib.dump(artifact, run_dir / "model.joblib", compress=3)
+    (run_dir / "thresholds.json").write_text(
+        json.dumps(thresholds, indent=2, default=_json_default) + "\n",
+        encoding="utf-8",
+    )
+    meta = {
+        "run_dir": str(run_dir),
+        "model_version": version,
+        "type": type_name,
+        "arm": arm,
+        "model_family": kind,
+        "positives": int(positives),
+        "negatives": int(negatives),
+        "neg_ratio": int(neg_ratio),
+        "seed": int(seed),
+        "default_threshold": float(thresholds["f1"]["threshold"]),
+        "metrics": views,
+        "artifact": str(run_dir / "model.joblib"),
+    }
+    (run_dir / "run.json").write_text(
+        json.dumps(meta, indent=2, default=_json_default) + "\n",
+        encoding="utf-8",
+    )
+    return run_dir
+
+
+def verify_artifact(
+    run_dir: Path,
+    target_frame: pd.DataFrame,
+    expected: np.ndarray,
+    *,
+    rows: int = 4_000,
+) -> float:
+    """Reload a saved artifact through FlowScorer and compare its scores."""
+    from src.flowclassifier.predict import FlowScorer
+
+    count = min(rows, len(expected))
+    sample = target_frame.iloc[:count]
+    scored = FlowScorer(run_dir / "model.joblib").score_frame(sample)
+    got = scored["attack_probability"].to_numpy()
+    diff = float(np.max(np.abs(got - expected[:count])))
+    print(f"[sweep] verified {run_dir.name}: rows={count:,} max|dp|={diff:.3e}")
+    return diff
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default=str(ROOT / "configs" / "transfer.yaml"))
@@ -314,7 +488,20 @@ def main() -> int:
         default=["brute_force", "dos", "ddos", "web", "infiltration", "botnet"],
     )
     parser.add_argument("--models", nargs="+", default=["rf", "histgb", "logreg"])
+    parser.add_argument(
+        "--arm",
+        choices=["both", "dedup", "raw"],
+        default="both",
+        help="Brute-force source arm; ignored for other types",
+    )
     parser.add_argument("--positives", type=int, nargs="+", default=None)
+    parser.add_argument(
+        "--positive-fractions",
+        type=float,
+        nargs="+",
+        default=None,
+        help="Positive budgets as fractions of each type's deduped positives",
+    )
     parser.add_argument("--neg-ratio", type=int, default=3)
     parser.add_argument("--val-frac", type=float, default=0.2)
     parser.add_argument("--seed", type=int, default=42)
@@ -323,6 +510,11 @@ def main() -> int:
     )
     parser.add_argument(
         "--report", default="reports/transfer-by-attack-type/volume-sweep.md"
+    )
+    parser.add_argument(
+        "--save-models",
+        default=None,
+        help="Directory where every fitted model is saved as a FlowScorer artifact",
     )
     args = parser.parse_args()
 
@@ -337,18 +529,29 @@ def main() -> int:
             canonical_family(value)
             for value in cfg["transfer"]["types"][type_name]["families"]
         }
-        positives_list = (
-            list(args.positives)
-            if args.positives
-            else DEFAULT_POSITIVES.get(type_name, [1_000, 5_000, 25_000, 75_000])
-        )
         arms = ["dedup", "raw"] if type_name == "brute_force" else ["dedup"]
+        if args.arm != "both":
+            arms = [arm for arm in arms if arm == args.arm]
+        if not arms:
+            continue
         for arm in arms:
             dedup = arm == "dedup"
             cache = source_cache_path(cfg, type_name, dedup=dedup)
             if not cache.exists():
                 build_type_source(cfg, type_name, dedup=dedup)
             frame = load_type_frame(cfg, type_name, dedup=dedup)
+            total_positives = int(frame["binary_label"].sum())
+            if args.positive_fractions:
+                positives_list = [
+                    max(1, int(round(fraction * total_positives)))
+                    for fraction in args.positive_fractions
+                ]
+            elif args.positives:
+                positives_list = list(args.positives)
+            else:
+                positives_list = DEFAULT_POSITIVES.get(
+                    type_name, [1_000, 5_000, 25_000, 75_000]
+                )
             train_frame, val_frame = stratified_train_val_split(
                 frame, val_frac=args.val_frac, seed=args.seed
             )
@@ -390,7 +593,7 @@ def main() -> int:
                 y_train = sample["binary_label"].to_numpy(dtype=np.int8)
                 for kind in models:
                     fit_start = time.time()
-                    thresholds, probabilities = fit_model(
+                    thresholds, probabilities, fitted = fit_model(
                         kind,
                         cfg,
                         X_train=X_train,
@@ -433,6 +636,24 @@ def main() -> int:
                         f"allAUC={views['all_attacks']['at_frozen_f1']['roc_auc']:.4f} "
                         f"({result['seconds']:.0f}s)"
                     )
+                    if args.save_models:
+                        run_dir = save_artifact(
+                            fitted=fitted,
+                            type_name=type_name,
+                            arm=arm,
+                            kind=kind,
+                            positives=actual_pos,
+                            negatives=actual_neg,
+                            neg_ratio=args.neg_ratio,
+                            seed=args.seed,
+                            thresholds=thresholds,
+                            views=views,
+                            sentinel=float(cfg["model"].get("sentinel", -999.0)),
+                            output_root=Path(args.save_models),
+                        )
+                        result["artifact"] = str(run_dir)
+                        verify_artifact(run_dir, target, probabilities)
+                        del fitted
                 del X_train, sample
             del train_frame, val_frame, X_val, target, X_target
             print(
