@@ -41,6 +41,9 @@ __pycache__/
 /data/processed/model/**
 !/data/processed/model/**/
 !/data/processed/model/**/manifest.json
+# İstisna: ana sistemin modeli (baseline-v6, 3,9 MB) paylaşım için repoda; SHA-256 değeri
+# baseline-v6/manifest.json içinde. Diğer model dosyaları girmez.
+!/data/processed/model/baseline-v6/model.joblib
 # Özellik önbelleği (scripts/feature_cache.py): birkaç GB'dir, hiçbir dosyası repoya girmez; her zaman silinebilir.
 /data/processed/model/cache/
 # open-appsec karşılaştırması: çalışma zamanı klasörleri (loglar, öğrenme verisi, veritabanı) repoya girmez.

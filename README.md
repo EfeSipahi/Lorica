@@ -19,6 +19,9 @@ All models are finished and evaluated; all final numbers are in
   (`scripts/demo_profile.py`). Validation false alarms 2.13% → 0.88% with almost no detection
   loss, and 1–2 attacker clients cannot poison it; but most of the gain is one site's cookies, so it
   is not in the main system ([site profile](docs/site-profile.md#final-configuration)).
+- **Model file in git:** only `data/processed/model/baseline-v6/model.joblib` (3.9 MB) is in the
+  repository; check it with the SHA-256 in `baseline-v6/manifest.json` before you load it. All
+  other model files are made again by the scripts.
 - **Reports:** the [course report](docs/course-report.md) (final state) and the
   [development report](docs/project-development-report.md) (how the project was developed, with
   presenter notes).
