@@ -2568,6 +2568,33 @@ said False by a fault in the check (a blank first line); all canaries were logge
 were lost. Details in
 [site profile](site-profile.md#open-appsec-learning-on-the-same-data-step-6-reporting-only).
 
+## Site profile, final configuration
+
+On 12 December 2026. Script `scripts/site_profile_final.py`, output `site-profile-final-v1`; full
+text in [site profile](site-profile.md#final-configuration). Configuration fixed before the run
+(v2 design rules): `M2x k=3 cap=+1.0` = exact values per (site, path template, location, name),
+known from at least 3 different clients, cap = threshold + 1, rule alarms never lowered. Units =
+requests, 5 seed models of v6, the 80 validation sites.
+
+| | Mean of 5 seeds (lowest–highest) |
+|---|---|
+| False alarms before | 2.13% (2.08–2.22) |
+| False alarms after | 0.88% (0.81–1.02) |
+| Cut | 58.8% (54.0–61.1) |
+| Cut without the 2 top sites | 7.5% (4.5–10.4) |
+| Attack detection loss | 0.01 points |
+| Hard-attack detection loss | 0.27 points (0.23–0.30) |
+| Loss with contaminated learning | 0.01 points |
+
+Simulated clients (seed 2026): cut 57–58% for C = 20, 50, 200. Poisoning: 0 of 118 attacks
+hidden by 1 or 2 attacker clients, all 118 by 5 or more. The component `SiteProfile` gives the
+same result as the vectorized code (708 lowered of 85,054, 0 differences). Not part of the main
+system (the gain is one site's cookies; see the site profile document). Time: 10.5 minutes.
+
+Test sets (reporting only, `site-profile-final-testsets-v1`): no change on CSIC, ECML and ATRDF;
+ModSec-WP 89.2% / 0.45% → 89.0% / 0.39%; SR-BH X-WAD 70.4% / 0.17% → 70.2% / 0.16% when it learns
+from all requests (no change from normal-labeled requests only). M3 in v2 lost up to 15 points;
+exact values lose at most 0.19, but they also remove almost no test-set false alarm.
 ## v3 findings
 
 1. **`http://` is the problem, not URLs.** 383 of 400 sampled SR-BH false alarms (X-WAD

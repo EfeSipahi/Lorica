@@ -102,5 +102,66 @@ class SiteProfileTest(unittest.TestCase):
         self.assertEqual(prof[("s", "q", "b")], 1)
 
 
+class SiteProfileFinalTest(unittest.TestCase):
+    """The final site profile component (site_profile_final.py) and the M2x mechanism."""
+
+    T = 1.0
+
+    def req(self, value="abc", score=1.5, rule=False, name="id", template="/p"):
+        import site_profile_final as spf
+        f = spf.Field("query", name, value, score)
+        return spf.ScoredRequest(template, rule, score, (f,))
+
+    def test_needs_k_distinct_clients(self):
+        import site_profile_final as spf
+        prof = spf.SiteProfile(self.T, k=3, cap_offset=1.0)
+        for _ in range(5):
+            prof.learn("s", "c1", self.req())
+        self.assertEqual(prof.review("s", self.req()), spf.ALARM)
+        prof.learn("s", "c2", self.req())
+        prof.learn("s", "c3", self.req())
+        self.assertEqual(prof.review("s", self.req()), spf.LOW)
+        self.assertEqual(prof.review("other-site", self.req()), spf.ALARM)
+
+    def test_cap_rule_and_unknown_values_are_never_lowered(self):
+        import site_profile_final as spf
+        prof = spf.SiteProfile(self.T, k=1, cap_offset=1.0)
+        prof.learn("s", "c1", self.req())
+        self.assertEqual(prof.review("s", self.req(score=2.5)), spf.ALARM)   # above the cap
+        self.assertEqual(prof.review("s", self.req(rule=True)), spf.ALARM)
+        self.assertEqual(prof.review("s", self.req(value="abd")), spf.ALARM)
+        self.assertEqual(prof.review("s", self.req(name="other")), spf.ALARM)
+        self.assertEqual(prof.review("s", self.req(score=0.5, value="new")), spf.NONE)
+
+    def test_bad_client_is_forgotten(self):
+        import site_profile_final as spf
+        prof = spf.SiteProfile(self.T, k=1, cap_offset=1.0)
+        prof.learn("s", "c1", self.req())
+        self.assertEqual(prof.review("s", self.req()), spf.LOW)
+        self.assertFalse(prof.learn("s", "c1", self.req(value="x", score=3.0)))   # above the cap
+        self.assertEqual(prof.review("s", self.req()), spf.ALARM)
+        self.assertFalse(prof.learn("s", "c1", self.req()))
+        self.assertFalse(prof.learn("s", "c2", self.req(rule=True)))
+        self.assertEqual(prof.review("s", self.req()), spf.ALARM)
+
+    def test_m2x_needs_the_exact_value(self):
+        import scipy.sparse as sparse
+        import model_features as mf
+        import site_profile_lib as sl
+        import train_model as tm
+        reqs = [[["query", "id", "item17"]] for _ in range(3)] + [[["query", "id", "item42"]]]
+        table = tm.FieldTable(reqs, keep_names=True)
+        keys = sl.entry_keys(table, ["s"] * 4, ["/p"] * 4, 3)
+        contrib = (np.full(len(table.pairs), -1), sparse.csr_matrix((0, mf.N_HASH)))
+        scores = np.zeros(len(table.req))
+        learn = np.nonzero(table.req < 3)[0]
+        prof = sl.Profile(keys, learn, table.req[learn], scores, contrib, 3)
+        last = np.nonzero(table.req == 3)[0]
+        first = np.nonzero(table.req == 0)[0]
+        self.assertTrue(prof.entry_ok("M2", keys, last, scores, contrib, 0.0).all())
+        self.assertFalse(prof.entry_ok("M2x", keys, last, scores, contrib, 0.0).any())
+        self.assertTrue(prof.entry_ok("M2x", keys, first, scores, contrib, 0.0).all())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,213 @@
+{
+  "script": "scripts/site_profile_testsets.py",
+  "script_sha256": "ec85a698f1f8486db09e73423c88d23f70fcea5672153ad2529d395a4ddada9c",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/baseline-v6/model.joblib",
+      "bytes": 3883678,
+      "sha256": "9656e95e3c69aa37fa58b094dfa74fb2f7e6b5b107837fa3db54b023006c5874"
+    },
+    {
+      "path": "data/processed/model/site-profile-eval-v1/manifest.json",
+      "bytes": 336665,
+      "sha256": "e389d209cae6e70fe81fb0d54431a01c5ded6fe6976aa72afa3c34ebb0f33632"
+    },
+    {
+      "path": "scripts/site_profile_lib.py",
+      "bytes": 13008,
+      "sha256": "764c23f32504ea1d9bf627d149f2ac54bc91b743056ac7d8d6b41f9a72fe7194"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "csic-2010": 61065,
+    "ecml-pkdd-2007": 25058,
+    "modsec-wp": 13843,
+    "atrdf": 76509,
+    "srbh-2020": 90782
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Reporting only, after the validation decision; no setting comes from here.",
+    "Each test set is one site; units are requests (no sources).",
+    "CSIC learns from normalTrafficTraining; the others from the first half in file order, attacks included, and (upper bound) from its normal-labeled requests."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-12T15:56:27+00:00",
+  "model": "baseline-v6",
+  "threshold_C": 1.2164098837086992,
+  "combination": "M2x k=3 cap=+1.0",
+  "is_candidate": false,
+  "results": {
+    "csic-2010": {
+      "requests_total": 97065,
+      "kept_every": 1,
+      "learning_requests": 36000,
+      "evaluation_requests": 61065,
+      "attack_share_learning": 0.0,
+      "attack_share_evaluation": 0.4105,
+      "stage1": {
+        "detection": 0.2869,
+        "false_alarms": 0.0002,
+        "attacks": 25065,
+        "normal": 36000
+      },
+      "learn all": {
+        "detection": 0.2869,
+        "false_alarms": 0.0002,
+        "attacks": 25065,
+        "normal": 36000
+      },
+      "7b add-alarm k=1": {
+        "mode alone": {
+          "detection": 0.967,
+          "false_alarms": 0.1119,
+          "attacks": 25065,
+          "normal": 36000
+        },
+        "stage 1 OR mode": {
+          "detection": 0.9674,
+          "false_alarms": 0.1121,
+          "attacks": 25065,
+          "normal": 36000
+        },
+        "reasons": {
+          "new value type": 8260,
+          "new length": 6730,
+          "new parameter": 6414,
+          "new page": 5508,
+          "new punctuation": 1354
+        }
+      },
+      "7b add-alarm k=3": {
+        "mode alone": {
+          "detection": 0.9684,
+          "false_alarms": 0.1129,
+          "attacks": 25065,
+          "normal": 36000
+        },
+        "stage 1 OR mode": {
+          "detection": 0.9684,
+          "false_alarms": 0.1131,
+          "attacks": 25065,
+          "normal": 36000
+        },
+        "reasons": {
+          "new value type": 8274,
+          "new length": 6830,
+          "new parameter": 6410,
+          "new page": 5508,
+          "new punctuation": 1314
+        }
+      }
+    },
+    "ecml-pkdd-2007": {
+      "requests_total": 50116,
+      "kept_every": 1,
+      "learning_requests": 25058,
+      "evaluation_requests": 25058,
+      "attack_share_learning": 0.0,
+      "attack_share_evaluation": 0.603,
+      "stage1": {
+        "detection": 0.9259,
+        "false_alarms": 0.1204,
+        "attacks": 15110,
+        "normal": 9948
+      },
+      "learn all": {
+        "detection": 0.9259,
+        "false_alarms": 0.1204,
+        "attacks": 15110,
+        "normal": 9948
+      },
+      "learn normal-labeled only": {
+        "detection": 0.9259,
+        "false_alarms": 0.1204,
+        "attacks": 15110,
+        "normal": 9948
+      }
+    },
+    "modsec-wp": {
+      "requests_total": 27686,
+      "kept_every": 1,
+      "learning_requests": 13843,
+      "evaluation_requests": 13843,
+      "attack_share_learning": 0.8203,
+      "attack_share_evaluation": 0.5205,
+      "stage1": {
+        "detection": 0.8923,
+        "false_alarms": 0.0045,
+        "attacks": 7205,
+        "normal": 6638
+      },
+      "learn all": {
+        "detection": 0.8904,
+        "false_alarms": 0.0039,
+        "attacks": 7205,
+        "normal": 6638
+      },
+      "learn normal-labeled only": {
+        "detection": 0.8904,
+        "false_alarms": 0.0039,
+        "attacks": 7205,
+        "normal": 6638
+      }
+    },
+    "atrdf": {
+      "requests_total": 459049,
+      "kept_every": 3,
+      "learning_requests": 76508,
+      "evaluation_requests": 76509,
+      "attack_share_learning": 0.0995,
+      "attack_share_evaluation": 0.1952,
+      "stage1": {
+        "detection": 0.6369,
+        "false_alarms": 0.0051,
+        "attacks": 14937,
+        "normal": 61572
+      },
+      "learn all": {
+        "detection": 0.6369,
+        "false_alarms": 0.0051,
+        "attacks": 14937,
+        "normal": 61572
+      },
+      "learn normal-labeled only": {
+        "detection": 0.6369,
+        "false_alarms": 0.0051,
+        "attacks": 14937,
+        "normal": 61572
+      }
+    },
+    "srbh-2020": {
+      "requests_total": 907813,
+      "kept_every": 5,
+      "learning_requests": 90781,
+      "evaluation_requests": 90782,
+      "attack_share_learning": 0.949,
+      "attack_share_evaluation": 0.1717,
+      "stage1": {
+        "detection": 0.7039,
+        "false_alarms": 0.0017,
+        "attacks": 15584,
+        "normal": 75198
+      },
+      "learn all": {
+        "detection": 0.702,
+        "false_alarms": 0.0016,
+        "attacks": 15584,
+        "normal": 75198
+      },
+      "learn normal-labeled only": {
+        "detection": 0.7039,
+        "false_alarms": 0.0017,
+        "attacks": 15584,
+        "normal": 75198
+      }
+    }
+  },
+  "seconds": 300
+}

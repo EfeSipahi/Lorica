@@ -315,3 +315,122 @@ Version 2 does not change the design rules above; it makes them sharper:
    one session's repeated cookies.
 4. Mode 2 needs a separate, low-priority alarm channel and a long learning time; on a real site its
    false alarms must be measured first.
+
+## Final configuration
+
+Written on 12 December 2026 (approved plan "finish all models"). Script
+`scripts/site_profile_final.py`, output `site-profile-final-v1`; demo `scripts/demo_profile.py`.
+The configuration follows the design rules above and was fixed in the script **before the run**;
+no test set and no new search chose it:
+
+| Setting | Value |
+|---|---|
+| Key (F2x) | (site, path template, location, name, **exact** normalized value) |
+| Mechanism (M2x) | a **model** alarm is lowered only when every field above the threshold has a known key |
+| Known | sent by at least **k = 3 different clients** |
+| Cap | threshold + 1: an alarm above it is never lowered |
+| Rule alarms | never lowered |
+| Learning | a client with any learning request that has a rule alarm or a score above the cap is not learned at all |
+| Result | "low priority", not a deleted alarm |
+
+M2x is M2 with the exact value in place of the shape: it cannot lower a value that it never saw.
+
+**The component.** `SiteProfile` (in `site_profile_final.py`) has `learn(site, client, request)`
+and `review(site, request)`, which returns "alarm", "low priority" or "no alarm".
+`score_request()` scores a raw request with `baseline-v6` and both rules, so it also works on new
+requests. Tests: `SiteProfileFinalTest` in `tests/test_improve_steps.py` (k different clients,
+the cap, rule alarms, unknown values and names, a bad client is forgotten, M2x needs the exact
+value).
+
+**Rule written before the run:** the numbers are reported as they are; they do not change the main
+system. If attackers with fewer than k clients hide an attack, or the component differs from the
+vectorized code, the run is a bug and stops.
+
+### Results on validation
+
+80 validation sites, the 5 seed models of v6, units = requests (one recorded session per site).
+False alarms = model OR rules, then stage 2.
+
+| Seed | False alarms before → after | Cut | Cut without the 2 top sites | Attack detection before → after | Hard attacks before → after | Attacks, contaminated learning |
+|---|---|---|---|---|---|---|
+| 2026 | 2.08% → 0.87% | 58% | 9% | 98.85% → 98.83% | 80.80% → 80.54% | 98.83% |
+| 2027 | 2.11% → 0.84% | 60% | 5% | 98.81% → 98.81% | 80.30% → 80.01% | 98.81% |
+| 2028 | 2.18% → 0.86% | 60% | 10% | 98.74% → 98.73% | 81.33% → 81.03% | 98.73% |
+| 2029 | 2.08% → 0.81% | 61% | 5% | 98.42% → 98.41% | 80.45% → 80.17% | 98.41% |
+| 2030 | 2.22% → 1.02% | 54% | 8% | 98.87% → 98.87% | 83.07% → 82.84% | 98.87% |
+
+- **Stable over seeds:** the false alarms fall from 2.13% to 0.88% (mean; cut 54–61%), and the
+  detection falls by 0.01 points (attacks) and 0.23–0.30 points (hard attacks). Contamination of
+  the learning half changes nothing.
+- **The same limit as v2:** without the 2 sites with the most lowered alarms, the cut is only
+  5–10%. One site (`browsing_2024_groceries_ni`) gives 565 of the 708 lowered false alarms of seed
+  2026. The v2 shadow-mode condition (1) still fails; conditions (2) and (3) pass.
+- **Which attacks lose their alarm.** Without poisoning, an attack value is never a known value
+  (it would need 3 learning clients). So a lowered attack request is one where every field above
+  the threshold is a known normal value: the attack value itself scored at or below the threshold,
+  and the alarm came only from a normal value such as the consent cookie. The detection loss is of
+  this kind (the demo shows 34 such requests on the site with the most false alarms).
+- **Exact values cost almost nothing** against shapes: with the same k and cap, M2 (shapes) gives
+  0.87% and M1 (shapes, no page and name) 0.74% (seed 2026), with a slightly larger detection loss
+  for M1 (0.02 points).
+
+**Component check:** `SiteProfile`, run request by request on the seed 2026 data, lowered 708 of
+85,054 requests (evaluation normals and both attack sets), with **0 differences** from the
+vectorized code.
+
+### Simulated clients and poisoning
+
+Seed 2026, each learning request is given to one of C simulated clients of its site.
+
+| Clients | C = 20 | C = 50 | C = 200 |
+|---|---|---|---|
+| Cut, uniform / heavy users | 58% / 57% | 58% / 58% | 58% / 58% |
+
+Poisoning: 118 detected attacks score at or below the cap and are not lowered by the clean profile.
+Each one is sent during learning by m new attacker clients.
+
+| Attacker clients m | 1 | 2 | 5 | 10 | 20 | 50 |
+|---|---|---|---|---|---|---|
+| Attacks hidden (of 118) | 0 | 0 | 118 | 118 | 118 | 118 |
+
+The client counting works exactly: below k = 3 clients nothing is hidden; with k clients every
+target is hidden. So k must come from the expected number of attacker clients, and the clients
+must be real (an address or a session, not a header that the attacker writes). The cap protects
+the rest: 96.4% of the injected attacks score above threshold + 2 (v2 study), and no number of
+attacker clients can lower an alarm above the cap.
+
+### Test sets (reporting only)
+
+`site-profile-final-testsets-v1` (`site_profile_testsets.py --combo "M2x k=3 cap=+1.0"`), after the
+validation run; nothing here changes a setting. Each test set is one site, units = requests, the
+same learning and evaluation halves as in v2.
+
+| Set | Attacks in the learning half | Stage 1 | Stage 2, learn all | Stage 2, learn normal-labeled only |
+|---|---|---|---|---|
+| CSIC 2010 | 0% (normalTrafficTraining) | 28.7% / 0.02% | 28.7% / 0.02% | – |
+| ECML/PKDD 2007 | 0% | 92.6% / 12.0% | 92.6% / 12.0% | 92.6% / 12.0% |
+| ModSec-WP | 82% | 89.2% / 0.45% | 89.0% / 0.39% | 89.0% / 0.39% |
+| ATRDF | 10% | 63.7% / 0.51% | 63.7% / 0.51% | 63.7% / 0.51% |
+| SR-BH 2020 (X-WAD labels) | 95% | 70.4% / 0.17% | 70.2% / 0.16% | 70.4% / 0.17% |
+
+**Safe, but almost no gain here.** The largest detection loss is 0.19 points (ModSec-WP, and SR-BH
+when it learns from all requests), against up to 15 points for M3 in v2: exact values cannot lower
+an attack value that was never seen, and an attack value would need 3 learning requests. But it
+also removes almost no false alarm: the test-set false alarms are not exact repeats of learned
+values (ECML values are random strings). This agrees with the validation result: the profile
+helps where one site repeats the same normal values, and only there.
+
+### Status
+
+The final configuration is a finished, tested component with a demo, and it is safe by design
+(exact values, k clients, cap, rule alarms never lowered). It is **not part of the main system**,
+because its validation gain is the repeated cookies of a few sites in one recorded session each.
+The next step is shadow mode on real multi-user traffic: log what it would lower, and measure the
+gain and the missed attacks there.
+
+```bash
+.venv/bin/python -I scripts/site_profile_final.py                       # about 11 minutes
+.venv/bin/python -I scripts/site_profile_testsets.py --combo "M2x k=3 cap=+1.0" \
+  --name site-profile-final-testsets-v1
+.venv/bin/python -I scripts/demo_profile.py                             # live demo, one site
+```

@@ -1,0 +1,652 @@
+{
+  "script": "scripts/site_profile_final.py",
+  "script_sha256": "da0efd7a3f3ed6da424b7023b335eccfb747e2d120ce85b57f2a74690f3df7c4",
+  "helper_sha256": "7b6280971036b10ff206e9e39675c2b74d4dfbb3e5324810592d6d6cca92c116",
+  "inputs": [
+    {
+      "path": "data/processed/model/site-profile-data-v1/manifest.json",
+      "bytes": 10397,
+      "sha256": "ea6c6173b5cff71540deb850b093688713e462e28c2c56e3eaae82f49f6fa3ed"
+    },
+    {
+      "path": "scripts/site_profile_lib.py",
+      "bytes": 13008,
+      "sha256": "764c23f32504ea1d9bf627d149f2ac54bc91b743056ac7d8d6b41f9a72fe7194"
+    },
+    {
+      "path": "scripts/site_profile_eval.py",
+      "bytes": 18888,
+      "sha256": "bb245b9cfc306d57c1781e90af21b306746feef017b57bcdc54ac8fd55de9169"
+    }
+  ],
+  "outputs": [],
+  "counts": {
+    "requests": 140340,
+    "eval_normal": 55054,
+    "attack": 15000,
+    "attack_hard": 15000,
+    "learn": 55011,
+    "learn_contaminated": 55011
+  },
+  "labels": {},
+  "attack_types": {},
+  "decoding": "",
+  "notes": [
+    "Final configuration, fixed in the script before the run (v2 design rules); validation sites only. It does not change the main system.",
+    "Units = requests in by_seed; simulated clients in simulation.",
+    "fa = model OR rules, then stage 2; rule alarms are never lowered.",
+    "v2_c1..c3: the v2 shadow-mode conditions, for information only."
+  ],
+  "python": "3.14.3",
+  "created_at": "2026-12-12T15:51:15+00:00",
+  "data": "site-profile-data-v1",
+  "configuration": {
+    "mechanism": "M2x",
+    "key": "F2x",
+    "k": 3,
+    "cap_offset": 1.0,
+    "combo": "M2x k=3 cap=+1.0"
+  },
+  "seeds": [
+    2026,
+    2027,
+    2028,
+    2029,
+    2030
+  ],
+  "thresholds": [
+    1.2164098837086992,
+    1.4570538984225965,
+    1.3347967153242677,
+    1.7416668060747496,
+    1.477031827629026
+  ],
+  "by_seed": {
+    "2026": {
+      "M2x k=3 cap=+1.0": {
+        "fa_base": 0.0208,
+        "fa": 0.0087,
+        "fa_cut": 0.5825,
+        "fa_cut_without_top2": 0.0939,
+        "sites_with_lowered": 9,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            59
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9885,
+        "det_attack": 0.9883,
+        "det_base_attack-hard": 0.808,
+        "det_attack-hard": 0.8054,
+        "det_contam_attack": 0.9883,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0026,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M1 k=3 cap=+1.0": {
+        "fa_base": 0.0208,
+        "fa": 0.0074,
+        "fa_cut": 0.6463,
+        "fa_cut_without_top2": 0.1157,
+        "sites_with_lowered": 10,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            587
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            100
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0108,
+        "det_base_attack": 0.9885,
+        "det_attack": 0.9883,
+        "det_base_attack-hard": 0.808,
+        "det_attack-hard": 0.8052,
+        "det_contam_attack": 0.9883,
+        "loss_attack": 0.0002,
+        "loss_hard": 0.0028,
+        "loss_contam": 0.0002,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M2 k=3 cap=+1.0": {
+        "fa_base": 0.0208,
+        "fa": 0.0087,
+        "fa_cut": 0.5834,
+        "fa_cut_without_top2": 0.0961,
+        "sites_with_lowered": 10,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            59
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0015,
+        "det_base_attack": 0.9885,
+        "det_attack": 0.9883,
+        "det_base_attack-hard": 0.808,
+        "det_attack-hard": 0.8054,
+        "det_contam_attack": 0.9883,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0026,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      }
+    },
+    "2027": {
+      "M2x k=3 cap=+1.0": {
+        "fa_base": 0.0211,
+        "fa": 0.0084,
+        "fa_cut": 0.6033,
+        "fa_cut_without_top2": 0.0483,
+        "sites_with_lowered": 6,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            117
+          ],
+          [
+            "browsing_fattal_-_searching",
+            12
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9881,
+        "det_attack": 0.9881,
+        "det_base_attack-hard": 0.803,
+        "det_attack-hard": 0.8001,
+        "det_contam_attack": 0.9881,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0029,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M1 k=3 cap=+1.0": {
+        "fa_base": 0.0211,
+        "fa": 0.0067,
+        "fa_cut": 0.6807,
+        "fa_cut_without_top2": 0.056,
+        "sites_with_lowered": 8,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            587
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            182
+          ],
+          [
+            "browsing_fattal_-_searching",
+            12
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9881,
+        "det_attack": 0.988,
+        "det_base_attack-hard": 0.803,
+        "det_attack-hard": 0.7998,
+        "det_contam_attack": 0.988,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0032,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M2 k=3 cap=+1.0": {
+        "fa_base": 0.0211,
+        "fa": 0.0084,
+        "fa_cut": 0.6033,
+        "fa_cut_without_top2": 0.0483,
+        "sites_with_lowered": 6,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            117
+          ],
+          [
+            "browsing_fattal_-_searching",
+            12
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9881,
+        "det_attack": 0.9881,
+        "det_base_attack-hard": 0.803,
+        "det_attack-hard": 0.8001,
+        "det_contam_attack": 0.9881,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0029,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      }
+    },
+    "2028": {
+      "M2x k=3 cap=+1.0": {
+        "fa_base": 0.0218,
+        "fa": 0.0086,
+        "fa_cut": 0.6048,
+        "fa_cut_without_top2": 0.1039,
+        "sites_with_lowered": 9,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            117
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9874,
+        "det_attack": 0.9873,
+        "det_base_attack-hard": 0.8133,
+        "det_attack-hard": 0.8103,
+        "det_contam_attack": 0.9873,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.003,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M1 k=3 cap=+1.0": {
+        "fa_base": 0.0218,
+        "fa": 0.007,
+        "fa_cut": 0.6772,
+        "fa_cut_without_top2": 0.1039,
+        "sites_with_lowered": 9,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            587
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            182
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9874,
+        "det_attack": 0.9873,
+        "det_base_attack-hard": 0.8133,
+        "det_attack-hard": 0.8099,
+        "det_contam_attack": 0.9873,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0033,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M2 k=3 cap=+1.0": {
+        "fa_base": 0.0218,
+        "fa": 0.0086,
+        "fa_cut": 0.6048,
+        "fa_cut_without_top2": 0.1039,
+        "sites_with_lowered": 9,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            117
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9874,
+        "det_attack": 0.9873,
+        "det_base_attack-hard": 0.8133,
+        "det_attack-hard": 0.8103,
+        "det_contam_attack": 0.9873,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.003,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      }
+    },
+    "2029": {
+      "M2x k=3 cap=+1.0": {
+        "fa_base": 0.0208,
+        "fa": 0.0081,
+        "fa_cut": 0.611,
+        "fa_cut_without_top2": 0.0453,
+        "sites_with_lowered": 5,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            117
+          ],
+          [
+            "browsing_fattal_-_searching",
+            12
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9842,
+        "det_attack": 0.9841,
+        "det_base_attack-hard": 0.8045,
+        "det_attack-hard": 0.8017,
+        "det_contam_attack": 0.9841,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0029,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M1 k=3 cap=+1.0": {
+        "fa_base": 0.0208,
+        "fa": 0.0065,
+        "fa_cut": 0.6879,
+        "fa_cut_without_top2": 0.048,
+        "sites_with_lowered": 6,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            587
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            182
+          ],
+          [
+            "browsing_fattal_-_searching",
+            12
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9842,
+        "det_attack": 0.984,
+        "det_base_attack-hard": 0.8045,
+        "det_attack-hard": 0.8013,
+        "det_contam_attack": 0.984,
+        "loss_attack": 0.0002,
+        "loss_hard": 0.0032,
+        "loss_contam": 0.0002,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M2 k=3 cap=+1.0": {
+        "fa_base": 0.0208,
+        "fa": 0.0081,
+        "fa_cut": 0.611,
+        "fa_cut_without_top2": 0.0453,
+        "sites_with_lowered": 5,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            117
+          ],
+          [
+            "browsing_fattal_-_searching",
+            12
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9842,
+        "det_attack": 0.9841,
+        "det_base_attack-hard": 0.8045,
+        "det_attack-hard": 0.8017,
+        "det_contam_attack": 0.9841,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0029,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      }
+    },
+    "2030": {
+      "M2x k=3 cap=+1.0": {
+        "fa_base": 0.0222,
+        "fa": 0.0102,
+        "fa_cut": 0.5397,
+        "fa_cut_without_top2": 0.0815,
+        "sites_with_lowered": 6,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            58
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0,
+        "det_base_attack": 0.9887,
+        "det_attack": 0.9887,
+        "det_base_attack-hard": 0.8307,
+        "det_attack-hard": 0.8284,
+        "det_contam_attack": 0.9887,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0023,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M1 k=3 cap=+1.0": {
+        "fa_base": 0.0222,
+        "fa": 0.0092,
+        "fa_cut": 0.5871,
+        "fa_cut_without_top2": 0.1079,
+        "sites_with_lowered": 7,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            587
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            82
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0111,
+        "det_base_attack": 0.9887,
+        "det_attack": 0.9886,
+        "det_base_attack-hard": 0.8307,
+        "det_attack-hard": 0.8283,
+        "det_contam_attack": 0.9886,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0025,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      },
+      "M2 k=3 cap=+1.0": {
+        "fa_base": 0.0222,
+        "fa": 0.0102,
+        "fa_cut": 0.5405,
+        "fa_cut_without_top2": 0.0837,
+        "sites_with_lowered": 7,
+        "top_sites": [
+          [
+            "browsing_2024_groceries_ni",
+            565
+          ],
+          [
+            "browsing_2024_bananarepublic_hl",
+            58
+          ],
+          [
+            "browsing_fandom",
+            20
+          ]
+        ],
+        "lowered_new_value_share": 0.0015,
+        "det_base_attack": 0.9887,
+        "det_attack": 0.9887,
+        "det_base_attack-hard": 0.8307,
+        "det_attack-hard": 0.8284,
+        "det_contam_attack": 0.9887,
+        "loss_attack": 0.0001,
+        "loss_hard": 0.0023,
+        "loss_contam": 0.0001,
+        "v2_c1": false,
+        "v2_c2": true,
+        "v2_c3": true
+      }
+    }
+  },
+  "seed_summary": {
+    "fa_base": {
+      "mean": 0.0213,
+      "min": 0.0208,
+      "max": 0.0222
+    },
+    "fa": {
+      "mean": 0.0088,
+      "min": 0.0081,
+      "max": 0.0102
+    },
+    "fa_cut": {
+      "mean": 0.5883,
+      "min": 0.5397,
+      "max": 0.611
+    },
+    "fa_cut_without_top2": {
+      "mean": 0.0746,
+      "min": 0.0453,
+      "max": 0.1039
+    },
+    "loss_attack": {
+      "mean": 0.0001,
+      "min": 0.0001,
+      "max": 0.0001
+    },
+    "loss_hard": {
+      "mean": 0.0027,
+      "min": 0.0023,
+      "max": 0.003
+    },
+    "loss_contam": {
+      "mean": 0.0001,
+      "min": 0.0001,
+      "max": 0.0001
+    }
+  },
+  "component_check": {
+    "requests": 85054,
+    "differences": 0,
+    "lowered": 708
+  },
+  "simulation": {
+    "fa_cut_by_clients": {
+      "C=20 uniform": {
+        "fa_cut": 0.579,
+        "loss_attack": 0.0001
+      },
+      "C=20 heavy": {
+        "fa_cut": 0.5721,
+        "loss_attack": 0.0001
+      },
+      "C=50 uniform": {
+        "fa_cut": 0.579,
+        "loss_attack": 0.0001
+      },
+      "C=50 heavy": {
+        "fa_cut": 0.5808,
+        "loss_attack": 0.0001
+      },
+      "C=200 uniform": {
+        "fa_cut": 0.5825,
+        "loss_attack": 0.0001
+      },
+      "C=200 heavy": {
+        "fa_cut": 0.5808,
+        "loss_attack": 0.0001
+      }
+    },
+    "poison_targets": 118,
+    "hidden_by_attacker_clients": {
+      "1": 0,
+      "2": 0,
+      "5": 118,
+      "10": 118,
+      "20": 118,
+      "50": 118
+    },
+    "c4": true
+  },
+  "seconds": 630
+}

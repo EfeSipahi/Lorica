@@ -9,6 +9,7 @@ Features (keys of the scored fields; shape = normalized value with each digit ru
     F0  (site, path template) and (site, path template, parameter name)        request level
     F1  (site, location, shape)                                                the v1 prototype
     F2  (site, path template, location, name, shape)
+    F2x (site, path template, location, name, exact normalized value): the final configuration
     F3  (site, path template, location, name) -> value type, length bucket, punctuation
     F4  (site, location, name, model piece): the n-gram columns that raise a field's score
     F5  (site, location, name) -> score level that at least k units reached
@@ -19,6 +20,8 @@ Mechanisms (each one only LOWERS a model alarm, never a rule alarm, never above 
     M3  score again without the known F4 pieces; every field is then at or below the threshold
     M4  every field above the threshold is at or below its F5 level
     M5  M3, and every field above the threshold fits its F3 type, length and punctuation
+    M2x every field above the threshold has a known F2x key (M2 with exact values; the final
+        configuration of site_profile_final.py, not part of the v2 grid in MECHANISMS)
 """
 
 from __future__ import annotations
@@ -134,7 +137,7 @@ def entry_keys(table, site_of_req, template_of_req, version):
     ptype = np.fromiter((value_type(t) for t in norm), dtype=np.int8, count=len(norm))
     pbucket = np.fromiter((length_bucket(t) for t in norm), dtype=np.int8, count=len(norm))
     ppunct = np.fromiter((punct_mask(t) for t in norm), dtype=np.int64, count=len(norm))
-    ids = {k: Ids() for k in ("exact", "f1", "f2", "f3", "f45")}
+    ids = {k: Ids() for k in ("exact", "f1", "f2", "f2x", "f3", "f45")}
     out = {k: np.empty(n, dtype=np.int64) for k in ids}
     for j in range(n):
         r, p = table.req[j], table.pid[j]
@@ -144,6 +147,7 @@ def entry_keys(table, site_of_req, template_of_req, version):
         out["exact"][j] = ids["exact"]((site, loc, norm[p]))
         out["f1"][j] = ids["f1"]((site, loc, shape[p]))
         out["f2"][j] = ids["f2"]((site, tmpl, loc, name, shape[p]))
+        out["f2x"][j] = ids["f2x"]((site, tmpl, loc, name, norm[p]))
         out["f3"][j] = ids["f3"]((site, tmpl, loc, name))
         out["f45"][j] = ids["f45"]((site, loc, name))
     out["type"] = ptype[table.pid].astype(np.int64)
@@ -246,6 +250,7 @@ class Profile:
         self.exact = unit_counts(keys["exact"][e], u)
         self.f1 = unit_counts(keys["f1"][e], u)
         self.f2 = unit_counts(keys["f2"][e], u)
+        self.f2x = unit_counts(keys["f2x"][e], u) if "f2x" in keys else None
         f3 = keys["f3"][e]
         self.f3 = unit_counts(f3, u)
         self.f3type = unit_counts(f3 * 16 + keys["type"][e], u)
@@ -296,6 +301,8 @@ class Profile:
             return lookup(self.f1, keys["f1"][e]) >= k
         if mechanism == "M2":
             return lookup(self.f2, keys["f2"][e]) >= k
+        if mechanism == "M2x":
+            return lookup(self.f2x, keys["f2x"][e]) >= k
         if mechanism == "M4":
             lv = np.array([self.f5.get(int(x), -np.inf) for x in keys["f45"][e]])
             return scores[e] <= lv

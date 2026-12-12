@@ -25,6 +25,10 @@ normal-labeled requests, and why: their attack types, the (location, name) of th
 the threshold, the share of those fields whose exact value was in a learned request, and samples.
 Output then: site-profile-testsets-explain-v1.
 
+--combo "MECH k=K cap=+OFF": report this combination in place of the one from site-profile-eval
+(used by the final configuration, fixed in site_profile_final.py before any run; reported as
+"not a candidate").
+
 Output: data/processed/model/<name>/manifest.json (default site-profile-testsets-v1)
 
 Run from the repository root:
@@ -210,6 +214,7 @@ def main():
     ap.add_argument("--name", default="site-profile-testsets-v1", help="output folder")
     ap.add_argument("--force", action="store_true", help="replace an existing output folder")
     ap.add_argument("--explain", choices=SETS, default=None)
+    ap.add_argument("--combo", default=None, help='e.g. "M2x k=3 cap=+1.0"')
     args = ap.parse_args()
     if args.explain and args.name == "site-profile-testsets-v1":
         args.name = "site-profile-testsets-explain-v1"
@@ -221,7 +226,7 @@ def main():
     out_dir = mf.prepare_model_dir(mf.MODEL_DIR / args.name, args.force)
     t0 = time.time()
     eval_man = json.loads(eval_path.read_text(encoding="utf-8"))
-    combo, is_candidate = choose(eval_man)
+    combo, is_candidate = (args.combo, False) if args.combo else choose(eval_man)
     mech, k_s, cap_s = combo.split()
     k, cap_off = int(k_s[2:]), float(cap_s[5:])
     bundle = joblib.load(model_path)  # made in this repository by train_model.py
