@@ -98,6 +98,11 @@ python scripts/run_transfer_suite.py --n-jobs 1
 
 # 14. Controlled training-volume sweep (fixed 1:3 ratio, three model families)
 python scripts/run_transfer_volume_sweep.py
+
+# 15. Flow + HTTP fusion on CIC-IDS2017 (see "Flow + HTTP fusion" below)
+python scripts/build_cic2017_fusion.py --pcap <day.pcap> --csv <day.csv> --day <YYYY-MM-DD> --out data/processed/fusion/<day>
+python scripts/build_cic2017_flows_only.py --source-file DoS-Wednesday.csv --day 2017-07-05 --out data/processed/fusion/cic-ids-2017-wednesday
+python scripts/run_fusion_eval.py --pair-dir data/processed/fusion/cic-ids-2017-thursday --flow-model <flow artifacts...> --text-model data/processed/model/baseline-v6/model.joblib --out reports/fusion/cic-ids-2017-thursday
 ```
 
 Useful options:
@@ -501,15 +506,8 @@ below. The corresponding event contract for fusion with the text model is:
 }
 ```
 
-The text classifier should expose `text_attack_probability` in the same event.
-A reasonable first fusion is noisy-OR:
-
-```python
-p_fused = 1 - (1 - p_flow) * (1 - p_text)
-```
-
-Calibrate both models first. Collect joint labelled predictions if you want to
-fit a logistic stacker later.
+The text classifier returns its score in the same event. The fusion layer is
+implemented in `src/fusion/` and described in the next section.
 
 **Latency caveat.** Features such as `Flow Duration`, IAT statistics and
 active/idle times are only final once a flow ends or times out. This model is
@@ -518,11 +516,101 @@ after a 120 s flow timeout), not per-packet scoring. If per-packet alerts are
 required, buffer packets until the flow closes or train a separate early-flow
 model on truncated windows; the public datasets do not provide those windows.
 
+## Flow + HTTP fusion (EFE baseline-v6)
+
+The fusion layer scores one completed flow together with the HTTP requests that
+belong to it, and combines the two decisions. Implementation: `src/fusion/`;
+evaluation: `scripts/run_fusion_eval.py`.
+
+- **Flow side:** any saved `FlowScorer` artifact. With several artifacts the
+  ensemble probability is the maximum and the ensemble alarm is the union of the
+  individual alarms.
+- **Text side:** `src/fusion/text_scorer.py` adapts EFE's HTTP value model. A
+  request score is the highest field score; a request alarms when the margin
+  exceeds the bundle's threshold (`1.2164` for header option C). A flow's text
+  score is the maximum over its requests.
+- **Fusion:** noisy-OR of the two probabilities, plus an uncalibrated
+  OR-of-alarms view.
+
+```text
+p_fused = 1 - (1 - p_flow) * (1 - p_text)
+fused_label = p_fused >= 0.5
+```
+
+### Data builders
+
+`scripts/build_cic2017_fusion.py` runs Zeek HTTP in Docker on a PCAP and joins
+the requests to the labelled CSV flows by 5-tuple and time. The 77 flow features
+come from the CSV; the PCAP only supplies HTTP. This is how Monday, Thursday and
+Friday are built, and only flows that carried HTTP are kept.
+
+`scripts/build_cic2017_flows_only.py` writes every flow of a day from the
+labelled CSV with an empty request list. This is used for Tuesday (FTP/SSH
+brute force) and Wednesday (DoS), whose attacks have no useful HTTP component.
+
+### Evaluation
+
+`scripts/run_fusion_eval.py` scores one day, applies each artifact's saved
+threshold, and optionally fits text calibration on other days. All thresholds
+are the saved 2018 values; nothing is tuned on 2017.
+
+| Day | Population | Text | Flow ensemble F1 | Text F1 | Note |
+|---|---|---|---:|---:|---|
+| Monday | HTTP subset, benign | yes | – | – | 5.92% flow FPR, 0.60% text FPR |
+| Tuesday | full day, brute force | no | 0.000 | – | brute AUC 0.952; threshold 1.0 raises no alarms |
+| Wednesday | full day, DoS | no | 0.246 | – | DoS AUC 0.975; 13.6% recall at saved threshold |
+| Thursday | HTTP subset, web | yes | 0.005 | 0.503 | text 74.6% web recall at 0.71% FPR |
+| Friday | HTTP subset, DDoS | yes | 0.977 | 0.001 | DDoS 100% at 0% benign FPR |
+
+Full tables, findings and limitations: `reports/fusion/integration-report-v2.md`.
+
+### Reproduce
+
+```powershell
+# Paired day with HTTP (example: Thursday)
+python scripts/build_cic2017_fusion.py `
+  --pcap data/raw/cic-ids-2017/Thursday-WorkingHours.pcap `
+  --csv data/raw/cic-ids-2017/Infiltration-Webattacks-Thursday.csv `
+  --day 2017-07-06 --out data/processed/fusion/cic-ids-2017-thursday
+
+# Full-day flow-only (example: Wednesday)
+python scripts/build_cic2017_flows_only.py `
+  --source-file DoS-Wednesday.csv --day 2017-07-05 `
+  --out data/processed/fusion/cic-ids-2017-wednesday
+
+# Score a day
+python scripts/run_fusion_eval.py `
+  --pair-dir data/processed/fusion/cic-ids-2017-thursday `
+  --flow-model `
+    runs/20261212-integration-scorers/ddos-dtree-dedup-pos1374/model.joblib `
+    runs/20261212-integration-scorers/dos-histgb-dedup-pos1840/model.joblib `
+    runs/20261212-integration-scorers/brute_force-gb-dedup-pos942/model.joblib `
+    runs/20261212-integration-scorers/botnet-histgb-dedup-pos1431/model.joblib `
+    runs/20261212-integration-scorers/infiltration-histgb-dedup-pos147/model.joblib `
+  --text-model data/processed/model/baseline-v6/model.joblib `
+  --calib-self-folds 5 `
+  --out reports/fusion/cic-ids-2017-thursday
+```
+
+### Caveats
+
+- Monday/Thursday/Friday contain only flows that carried HTTP; Tuesday and
+  Wednesday are full-day. Flow-only metrics are not comparable across the two
+  groups.
+- The EFE `baseline-v6` weights are not stored on this branch; they are tracked
+  on `origin/EFE` at `data/processed/model/baseline-v6/model.joblib`.
+- EFE's `val-scores.jsonl.gz` is not available, so text probabilities are not
+  calibrated on EFE's validation distribution. The report uses the native margin
+  and OR-of-alarms; noisy-OR is reported with that caveat.
+- FTP brute force and portscan/infiltration are known gaps: the 2018 source does
+  not teach them.
+
 ## Repository layout
 
 ```
 configs/default.yaml              datasets, splits, RF hyperparameters
 configs/transfer.yaml             per-attack-type 2018 -> 2017 transfer config
+configs/fusion.yaml               flow + HTTP fusion settings
 docs/REPORT.md                    narrative report
 docs/EXPERIMENTS.md               full experiment log with all result tables
 docs/SUNUM_TR.pdf                 short Turkish class summary
@@ -535,6 +623,10 @@ src/flowclassifier/config.py      config loading and path handling
 src/flowclassifier/ingest.py      audit, CSV->parquet, dedup, splits, verification
 src/flowclassifier/train.py       RF training, calibration, metrics, curves
 src/flowclassifier/predict.py     FlowScorer and chunked CSV scoring
+src/fusion/text_scorer.py         adapter for the EFE HTTP value model
+src/fusion/fusion_scorer.py       noisy-OR fusion and event contract
+src/fusion/cic2017.py             PCAP + CSV -> paired flow/request records
+src/fusion/cicflowmeter.py        optional CICFlowMeter runner for new PCAPs
 src/flowclassifier/adversarial.py dataset-origin classifier (domain shift)
 src/flowclassifier/baselines.py   logistic-regression LODO baseline
 src/flowclassifier/efc_experiment.py  isolated benign-only EFC experiment
@@ -555,6 +647,10 @@ scripts/diagnose_decision_policy.py        decision-policy benchmark across the 
 scripts/run_transfer_suite.py             build and run the per-attack-type 2018 -> 2017 transfer
 scripts/run_transfer_volume_sweep.py      controlled volume/model sweep for the transfer experiment
 scripts/merge_transfer_volume_sweep.py    merge volume-sweep batches and regenerate the report
+scripts/build_cic2017_fusion.py           build a paired flow + HTTP day from a PCAP and its labelled CSV
+scripts/build_cic2017_flows_only.py       build a full-day flow-only evaluation set from a labelled CSV
+scripts/run_fusion_eval.py                evaluate flow, text and fusion on one paired day
+reports/fusion/                            fusion evaluation outputs and reports
 requirements.txt                  pinned runtime and test dependencies
 requirements-efc.txt              optional EFC dependency (needs C++ build tools)
 tests/                            schema, pipeline, split-leakage, scorer tests
