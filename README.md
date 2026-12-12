@@ -75,6 +75,21 @@ Two populations are evaluated, and they are not interchangeable:
 request. Tuesday and Wednesday have no relevant HTTP content, so they are
 evaluated flow-only over every flow.
 
+### Attack content
+
+| Day | Attack classes present | Flows |
+|---|---|---:|
+| Monday | none (benign only) | 0 |
+| Tuesday | FTP-Patator 3,972; SSH-Patator 2,961; attempted 39 | 6,972 |
+| Wednesday | DoS Hulk 158,449; GoldenEye 7,567; Slowloris 3,592; Slowhttptest 1,730; attempted 5,718; Heartbleed 11 | 177,067 |
+| Thursday | Web Attack - Brute Force 72; XSS 18; SQL Injection 13; attempted 86; Infiltration - Portscan 81 | 270 |
+| Friday | DDoS 44,724; Botnet 722; Portscan 103 | 45,549 |
+
+Note the two different brute-force classes: Tuesday is FTP/SSH-Patator, a
+network-protocol attack with no HTTP requests, while Thursday's "Web Attack -
+Brute Force" is HTTP form brute force. Only the latter can be scored by the text
+model.
+
 ## Models
 
 | Type | Artifact | Positives | Negatives | Threshold |
