@@ -82,23 +82,114 @@ Bu ayrımın nedeni, iki tür saldırının farklı izler bırakmasıdır. DDoS 
 
 ## 3.2. Veri Tasarımı
 
-HTTP katmanı için 13 açık veri kümesi kullandık. Normal eğitim trafiği, open-appsec WAF karşılaştırma projesinin 692 gerçek web sitesinde tarama yapılarak kaydedilmiş 1.040.242 isteğidir [2]. Siteleri eğitim, doğrulama ve test olarak üçe ayırdık (531 / 80 / 81). Böylece hiçbir site iki tarafta birden bulunmaz. Saldırı tarafında modsec-learn, HttpParams, GoTestWAF, SecLists ve PayloadsAllTheThings listelerinden yaklaşık 112.000 saldırı değeri topladık [5]-[9]. Bu değerleri altı test kümesiyle karşılaştırdık ve testte de geçen 1.723 değeri çıkardık. Bunların 1.467'si ModSec-WP kümesinden geliyordu. Bu kontrol olmasaydı test sonucunun bir kısmı tespit değil ezber olurdu.
+Projede iki tür veri var. HTTP katmanı isteklerin metnini okur. Akış katmanı ise her ağ akışı için önceden hesaplanmış sayısal özelliklerden oluşan tabloları kullanır. HTTP tarafı için 13, akış tarafı için 4 açık veri kümesi indirdik. HTTP tarafında 12, akış tarafında 3 kümeyi kullandık. Kullanmadığımız iki kümeyi neden dışarıda bıraktığımızı aşağıda yazdık. Bölüm 3.2.1 HTTP katmanının verisini, Bölüm 3.2.2 akış katmanının verisini anlatır.
+
+### 3.2.1. HTTP katmanının veri kümeleri
+
+Çizelge 3.1, HTTP katmanı için indirdiğimiz bütün kümeleri gösterir. Her küme üç rolden birini üstlenir: gerçek normal trafik, saldırı değeri kaynağı ya da test kümesi. Test kümelerinin hiçbiri eğitimde, eşik seçiminde veya model seçiminde kullanılmadı.
+
+Çizelge: HTTP katmanı için indirilen bütün veri kümeleri {cols=2.6,2.2,4.8,3.4,2.6}
+| Veri kümesi | Yayımlayan, yıl | İçerik | Rolü | Kullanılan miktar |
+|---|---|---|---|---|
+| open-appsec WAF Comparison Project [2] | open-appsec | 692 gerçek sitede gezinme, üyelik, arama ve sepet işlemleri sırasında kaydedilmiş istekler; ayrıca 73.924 saldırı isteği | Normal eğitim trafiği; saldırı isteklerinden yalnızca değerler | 1.040.242 normal istek; 36.962 saldırı değeri |
+| modsec-learn [5] | PRALab | Kaggle SQLi kümesinden ve sqlmap'ten SQL enjeksiyonu sorguları | Saldırı değeri | 19.623 değer |
+| HttpParams [6] | Morzeux | Etiketli parametre değerleri | Saldırı değeri (normal tarafı CSIC'ten kopyalandığı için yalnızca saldırı satırları) | 31.067 satırın 11.763'ü |
+| GoTestWAF [7] | Wallarm | WAF test senaryoları; SSTI ve SSRF gibi yeni türler; saldırıya benzeyen zararsız metinler | Saldırı değeri ve zor normal örnek | 208 değer |
+| SecLists, Fuzzing klasörü [8] | D. Miessler | SQLi, LFI ve XSS listeleri ile 17 tek liste | Saldırı değeri | 60.624 değer |
+| PayloadsAllTheThings [9] | Swissky | 28 saldırı türü klasörü ve Intruder listeleri | Saldırı değeri | 36.395 değer |
+| CSIC 2010 [3] | İspanya Ulusal Araştırma Konseyi, 2010 | Bir e-ticaret uygulamasına üretilmiş istekler | Test | 97.065 istek |
+| SR-BH 2020 ve X-WAD düzeltmeleri [4] | 2020; düzeltmeler X-WAD | Bir WordPress sitesine 12 gün boyunca gelen gerçek İnternet trafiği, ModSecurity uyarılarıyla etiketli | Test (ana sonuç X-WAD etiketleriyle) | 907.813 istek |
+| ECML/PKDD 2007 [14] | Discovery Challenge, 2007 | XML biçiminde istekler; saldırının bulunduğu yer işaretli | Test | 50.116 istek |
+| ModSec-WP [15] | Zenodo, 2026 | Bir WordPress sunucusunun ModSecurity denetim kayıtları | Test | 27.686 istek |
+| ATRDF [16] | Cisco ve Ariel Üniversitesi | Yerel bir JSON API'ye gönderilmiş yapay istekler | Test (API saldırıları) | 459.049 istek |
+| 30 günlük ModSecurity kayıtları [15] | Zenodo, 2025 | Gerçek bir sunucunun 27 Temmuz-25 Ağustos 2025 arasındaki kayıtları | Test (yalnızca saldırı) | 151.845 işlemin 61.036'sı |
+| Fwaf [20] | 2017 | Normal ve saldırı sorgu dizgileri | Kullanılmadı: güvenilirliği düşük | - |
+
+Kümelerin lisansları farklıdır. open-appsec Apache-2.0 ve MIT, HttpParams, GoTestWAF, SecLists ve PayloadsAllTheThings MIT lisanslıdır. SR-BH CC0, X-WAD düzeltmeleri Apache-2.0, ModSec-WP ve 30 günlük kayıtlar CC-BY-4.0 lisanslıdır. ATRDF yalnızca yerel kullanım içindir. modsec-learn, CSIC 2010, ECML/PKDD 2007 ve Fwaf için bir lisans belirtilmemiştir. Bu yüzden git deposunda verinin kendisi değil, yalnızca dönüştürülmüş verinin manifest dosyaları bulunur.
+
+Normal eğitim trafiğinin tamamı open-appsec kümesinden gelir [2]. Bu kayıtlar gerçek sitelerde gezinilirken, üye olunurken, arama yapılırken ve sepete ürün eklenirken Chrome tarayıcısıyla alınmıştır. İsteklerin 741.100'ü GET, 295.304'ü POST isteğidir. 186.528 isteğin gövdesi JSON, 24.432 isteğinki form verisidir. İstekleri alanlara ayıran kodumuz 1.040.242 istekten 56.876.593 alan çıkarır. İstek başına ortalama 55 alan düşer, çünkü gezinme trafiğinde çok sayıda çerez vardır. Siteleri anahtarlı bir BLAKE2b özetiyle %80 / %10 / %10 oranında eğitim, doğrulama ve test olarak üçe ayırdık (531 / 80 / 81 site). Böylece hiçbir site iki tarafta birden bulunmaz.
+
+open-appsec'in saldırı isteklerini olduğu gibi kullanmadık. Her saldırı isteği yalnızca iki başlığı olan bir `GET /?p=<saldırı>` isteğidir. Normal istekler ise 10-20 gerçek tarayıcı başlığı taşır. Bu ikisiyle eğitilen bir model saldırıyı değil başlık sayısını öğrenirdi. Bu yüzden saldırı isteklerinden yalnızca `p` parametresinin değerini aldık.
+
+Saldırı değerleri Çizelge 3.1'in ilk altı satırındaki kaynaklardan gelir [5]-[9]. Bu kaynaklardan 165.575 değer okuduk. Aynı değerler birleşince 119.786 farklı değer kaldı ve etiketi çelişen 4 değer atıldı. Sonra her değeri altı test kümesinin alanlarıyla karşılaştırdık ve testte de geçen 1.723 değeri çıkardık. Bunların 1.467'si ModSec-WP kümesinden geliyordu. Bu kontrol olmasaydı test sonucunun bir kısmı tespit değil ezber olurdu. Kalan değerlerin 111.349'u saldırı, 230'u saldırıya benzeyen zararsız değerdir. Zararsız olanlar eğitimde normal sınıfa girer. Etiketi belirsiz kalan 6.484 değeri kullanmadık. En kalabalık türler yol geçişi (44.800 değer), SQL enjeksiyonu (32.669), XSS (24.465) ve komut enjeksiyonudur (9.624). Log4shell, SSTI, XXE, CRLF ve LDAP enjeksiyonu gibi türlerde ise yalnızca birkaç düzine ile birkaç yüz arasında değer var. Saldırı değerleri de %80 / %10 / %10 oranında bölünür. Bölme, değerin iskeletine göre yapılır: değer küçük harfe çevrilir, rakam dizileri 0 olur ve boşluklar teke iner. Böylece aynı saldırının yalnızca bir sayısı değişmiş bir kopyası hem eğitimde hem testte bulunamaz.
+
+Bazı türler için açık kaynaklarda yeterli örnek yoktu ve bu değerleri kendimiz ürettik. Üretilen saldırı değerleri çalışmaz örneklerdir: yalnızca ayrılmış alan adlarını ve belgeleme adreslerini kullanırlar, komutları da `id`, `whoami` ve `sleep` gibi zararsız komutlardır. B4 adımında 5.000 komut enjeksiyonu ve 2.000 log4shell değeri, B6 adımında CRLF enjeksiyonu, sözcüklü SQL enjeksiyonu, dış adrese bağlanan komutlar ve SSTI olmak üzere 11.986 değer ürettik. B4'te üretilen 1.500 seri nesne örneğini eğitime almadık (Bölüm 4.3). Normal tarafta B5 adımında 66.480 değer ürettik: eski ve nadir User-Agent dizgileri, Pragma ve Cache-Control yönergeleri, aksanlı adlar ve adresler, kesme işareti ya da ters bölü içeren kısa değerler. Bu türleri test kümelerindeki yanlış alarmları inceleyerek seçtik. Bu yüzden v5 ve v6'nın test kümelerindeki kazancı biraz iyimserdir. Üretilen her değeri de test kümelerinin alanlarıyla karşılaştırdık ve aynı metne ya da aynı iskelete sahip olanları attık.
 
 ![Veri hattı: ortak biçim, site ayrımı, enjeksiyon ve takas kontrolü](sekiller/sekil-3-2-veri-hatti.png){width=12}
 
-Saldırı içeren eğitim isteklerini enjeksiyonla ürettik: gerçek bir normal isteği alıp alanlarından birine bir saldırı değeri koyduk (Şekil 3.2). Aynı yolla "takas" istekleri de ürettik. Bunlarda alana saldırı değeri yerine başka bir sitenin normal değeri konur. Model yalnızca "bir değer değiştirilmiş" bilgisini öğrenseydi takas isteklerinde de alarm verirdi. Takas isteklerindeki yanlış alarm oranı normal isteklerdekiyle aynı düzeyde kaldı, yani model saldırı metnini öğrendi. Çizelge 3.1, eğitimde hiç kullanılmayan altı test kümesini gösterir.
+Saldırı örneklerini enjeksiyonla ürettik: gerçek bir normal isteği alıp alanlarından birine bir saldırı değeri koyduk (Şekil 3.2). Aynı yolla "takas" istekleri de ürettik. Bunlarda alana saldırı değeri yerine başka bir sitenin normal değeri konur. Model yalnızca "bir değer değiştirilmiş" bilgisini öğrenseydi takas isteklerinde de alarm verirdi. Takas isteklerindeki yanlış alarm oranı normal isteklerdekiyle aynı düzeyde kaldı, yani model saldırı metnini öğrendi. Enjekte doğrulama kümesi 80 doğrulama sitesinden, enjekte test kümesi 81 test sitesinden gelir ve her biri 30.000 istektir: 15.000 normal, 7.500 saldırı ve 7.500 takas isteği. Çizelge 3.2, v6'nın eğitim verisini kaynaklarına göre gösterir.
+
+Çizelge: v6 eğitim verisinin bileşimi (alan sayısı)
+| Kaynak | Sınıf | Alan | Açıklama |
+|---|---|---|---|
+| open-appsec, 531 eğitim sitesi | Normal | 1.280.556 | 794.077 istekten çıkan 21,9 milyon alanın farklı olanları |
+| Takas değerleri | Normal | 88.885 | Başka bir sitenin normal değeri |
+| URL değerleri ve base64 çözülmüş alanlar (v3) | Normal | 79.189 | Eğitim sitelerinin değerlerinden türetildi |
+| http:// adresleri ve standart başlık değerleri (B1) | Normal | 99.962 | Bölüm 4.3'teki kısa yolu kapatmak için |
+| Üretilmiş normal değerler (B5) | Normal | 52.862 | User-Agent, başlıklar, aksanlı metin, tırnaklı değerler |
+| Saldırıya benzeyen zararsız değerler | Normal | 230 | Saldırı kaynaklarında etiketi 0 olanlar |
+| Altı kaynaktan saldırı değerleri | Saldırı | 177.770 | 88.885 değer, her biri iki alan olarak |
+| Üretilmiş komut ve log4shell değerleri (B4) | Saldırı | 11.196 | 5.598 değer |
+| Üretilmiş CRLF, SQL, komut ve SSTI değerleri (B6) | Saldırı | 19.176 | 9.588 değer |
+| Toplam | | 1.809.826 | 1.601.684 normal, 208.142 saldırı |
+
+Çizelge 3.3, eğitimde hiç kullanılmayan altı test kümesini gösterir. Kümelerin çoğunda yalnızca isteğin etiketi vardır ve saldırının hangi alanda olduğu bilinmez. Bu yüzden test sonuçlarını istek düzeyinde veriyoruz.
 
 Çizelge: Test kümeleri
-| Test kümesi | İstek | Normal | Saldırı | Not |
-|---|---|---|---|---|
-| CSIC 2010 [3] | 97.065 | 72.000 | 25.065 | Saldırıların çoğu yanlış değer (ör. telefon numarasında harf) |
-| SR-BH 2020 [4] | 907.813 | 525.193 | 382.620 | Ana sonuç X-WAD etiket düzeltmeleriyle verilir |
-| ECML/PKDD 2007 [14] | 50.116 | 35.006 | 15.110 | Normal değerleri sembol dolu rastgele dizgiler |
-| ModSec-WP [15] | 27.686 | 9.125 | 18.561 | WordPress denetim kayıtları |
-| ATRDF [16] | 459.049 | 391.747 | 67.302 | Başlıklarda log4shell, çerezlerde seri nesneler |
-| ModSecurity kayıtları (30 gün) [15] | 61.036 | 0 | 61.036 | Yalnızca saldırı; 50.613'ü dosya yoklaması |
+| Test kümesi | İstek | Normal | Saldırı | Alan | Not |
+|---|---|---|---|---|---|
+| CSIC 2010 [3] | 97.065 | 72.000 | 25.065 | 1.401.775 | Saldırıların çoğu yanlış değer (ör. telefon numarasında harf) |
+| SR-BH 2020 [4] | 907.813 | 525.193 | 382.620 | 6.515.476 | X-WAD, normal etiketli 126.003 satırı saldırı yapar; ana sonuç bu etiketlerle |
+| ECML/PKDD 2007 [14] | 50.116 | 35.006 | 15.110 | 2.627.862 | Normal değerler sembol dolu rastgele dizgiler |
+| ModSec-WP [15] | 27.686 | 9.125 | 18.561 | 136.776 | 108.883 kural iletisi isteklere göre birleştirildi |
+| ATRDF [16] | 459.049 | 391.747 | 67.302 | 6.511.295 | Başlıklarda log4shell, çerezlerde seri nesneler |
+| ModSecurity kayıtları (30 gün) [15] | 61.036 | 0 | 61.036 | 435.974 | Yalnızca saldırı; 50.613'ü dosya yoklaması |
 
-Akış katmanı için Yiğit, modelleri CSE-CIC-IDS2018 üzerinde eğitti ve CIC-IDS2017 üzerinde yeniden eğitim yapmadan test etti [10], [11]. CIC-IDS2017 için etiketleri düzeltilmiş sürümü kullandı [11]. Bu kümede HTTP trafiği yalnızca Pazartesi, Perşembe ve Cuma günlerinde vardır ve web saldırıları yalnızca Perşembe günündedir.
+30 günlük kayıtlarda 151.845 işlemden yalnızca CRS kurallarının bir enjeksiyon etiketiyle işaretlediği 61.036'sını saldırı olarak tuttuk. Saldırısı kaydın saklamadığı bir gövdede olan 1.541 istek değerlendirmeye girmedi. Bu kümede normal istek olmadığı için yalnızca tespit oranı ölçülür.
+
+### 3.2.2. Akış katmanının veri kümeleri
+
+Akış katmanının verisi bir istek metni değil, bir tablodur. CICFlowMeter aracı ağdan kaydedilen paketleri, kaynak ve hedef adresi, kaynak ve hedef portu ve protokolü aynı olan çift yönlü akışlara toplar ve her akış için bir satır yazar. Satırda süre, iki yöndeki paket ve bayt sayıları, paket boyu istatistikleri, paketler arası süreler ve TCP bayrak sayıları gibi 76 istatistik ile akışın etiketi bulunur. Yiğit'in kullandığı kümelerin hepsi bu aracın şemasıyla yayımlanmıştır. Bu yüzden 76 istatistik ve taşıma protokolünden oluşan 77 özellik her kümede vardır. Çizelge 3.4 indirdiğimiz dört kümeyi gösterir.
+
+Çizelge: Akış katmanı için indirilen bütün veri kümeleri {cols=2.4,2.6,4.6,2.6,2.8}
+| Veri kümesi | Yayımlayan, kayıt tarihi | İçerik | Rolü | Boyut |
+|---|---|---|---|---|
+| CIC-IDS2017, düzeltilmiş sürüm [10], [11] | CIC, 3-7 Temmuz 2017; düzeltme DistriNet (KU Leuven), 2021 | Laboratuvar ağında 5 günlük trafik; DoS, DDoS, FTP ve SSH kaba kuvvet, web saldırıları, sızma, port taraması, botnet, Heartbleed | 1. adımda eğitim ve test; sonraki adımlarda ve birleşik sistemde yalnızca test | 2.099.976 akış; tekilleştirmeden sonra 1.712.807 (289.549 saldırı, %16,9) |
+| CSE-CIC-IDS2018 [21], [22] | CSE ve CIC, 14 Şubat-2 Mart 2018 | AWS üzerinde kurulan bir ağda 10 günlük trafik; 2017 ile büyük ölçüde aynı saldırı aileleri | Beş akış uzmanının eğitim kaynağı | 10 CSV dosyası, yaklaşık 37 GB, yaklaşık 63 milyon akış |
+| CIC-UNSW-NB15 [23], [24] | UNSW Canberra, 2015; akışları CICFlowMeter ile yeniden çıkarılmış sürüm | Başka bir laboratuvarda 22 Ocak ve 17-18 Şubat 2015 trafiği; Exploits, Fuzzers, DoS, Reconnaissance, Generic, Shellcode, Backdoor, Analysis ve Worms aileleri | 1. ve 2. adımda ortamlar arası deney | 3.540.241 akış; tekilleştirmeden sonra 1.903.290 (80.047 saldırı, %4,2) |
+| CIC-DDoS2019 [25] | CIC, 2019 | Neredeyse tamamı DDoS olan trafik | Kullanılmadı | Yaklaşık 70 milyon akış |
+
+CIC-IDS2017 için Engelen ve arkadaşlarının düzelttiği sürümü kullandık [11]. Bu ekip özgün kümedeki akış çıkarma hatalarını düzeltilmiş bir CICFlowMeter ile giderdi ve akışları yeniden etiketledi. Saldırı aracının çalıştığı ama saldırının gerçekleşmediği akışlar bu sürümde "Attempted" (denenmiş) etiketi taşır. Yiğit'in deneylerinde denenmiş akışlar da saldırı sayılır. Çizelge 3.5, kümenin günlerini gösterir. Pazartesi günü yalnızca normal trafik vardır, bu yüzden bu gün yalnızca yanlış alarmı ölçer. Salı günü FTP ve SSH kaba kuvvet, Çarşamba günü DoS saldırıları vardır. Web saldırıları yalnızca Perşembe günündedir.
+
+Çizelge: CIC-IDS2017 günleri (tekilleştirilmiş akışlar)
+| Gün | Akış | Saldırı | Saldırı türleri | HTTP içeren akış | HTTP isteği |
+|---|---|---|---|---|---|
+| Pazartesi, 3 Temmuz | 350.405 | 0 | Yok, yalnızca normal trafik | 25.265 | 50.380 |
+| Salı, 4 Temmuz | 296.842 | 6.972 | FTP-Patator 3.972, SSH-Patator 2.961, denenmiş 39 | - | - |
+| Çarşamba, 5 Temmuz | 459.363 | 177.067 | DoS Hulk 158.449, GoldenEye 7.567, Slowloris 3.592, Slowhttptest 1.730, Heartbleed 11, denenmiş 5.718 | - | - |
+| Perşembe, 6 Temmuz | 259.882 | 6.875 | Sızma ve port taraması 4.738, web kaba kuvvet 73, XSS 18, SQL enjeksiyonu 13, denenmiş web saldırısı 1.952, sızma 81 | 21.435 | 53.339 |
+| Cuma, 7 Temmuz | 346.315 | 98.635 | DDoS 95.144, port taraması 1.572, botnet 736, denenmiş botnet 1.183 | 67.696 | 145.137 |
+| Toplam | 1.712.807 | 289.549 | | 114.396 | 248.856 |
+
+Akış tablosunda isteklerin metni yoktur. Bütün sistemi denemek için Yiğit, Pazartesi, Perşembe ve Cuma günlerinin paket kayıtlarını (PCAP) Zeek ile işledi [26]. Zeek her HTTP isteğinin yöntemini, hedefini, başlıklarını ve gövdesini yazar. Bu istekler, iki adres, iki port, protokol ve zaman üzerinden CSV dosyasındaki akışlarla eşleştirildi ve HTTP modellerinin okuduğu ortak biçime çevrildi. Akış özellikleri her zaman kümenin CSV dosyasından gelir. Paket kaydı yalnızca HTTP isteklerini çıkarmak için kullanılır. Salı ve Çarşamba günleri yalnızca akış modelleriyle değerlendirildi. Bölüm 5.4'teki sonuçlar bu eşleştirilmiş veriden gelir.
+
+CSE-CIC-IDS2018, CIC-IDS2017'yi hazırlayan laboratuvarın bir yıl sonra aynı araçla ve büyük ölçüde aynı saldırı araçlarıyla kaydettiği kümedir [21]. Yiğit, akışları düzeltilmiş CICFlowMeter ile yeniden üretilmiş sürümü kullandı [22]. Kümede her gün bir ya da iki saldırı ailesine ayrılmıştır. Yiğit her saldırı türünün modelini yalnızca o türün günlerinden eğitti. Pozitifler o türün saldırı akışları, negatifler aynı günlerin normal akışlarıdır. Aynı günlerdeki öteki saldırı aileleri atıldı. Çizelge 3.6 her türün kaynak verisini gösterir.
+
+Çizelge: CSE-CIC-IDS2018: saldırı türlerine göre eğitim kaynağı
+| Tür | 2018 günleri | Ham akış | Tekilleştirilmiş akış | Saldırı | Normal |
+|---|---|---|---|---|---|
+| Kaba kuvvet (FTP, SSH) | 14 Şubat | 5.898.350 | 4.249.723 | 94.243 | 4.155.480 |
+| DoS (GoldenEye, Slowloris, Hulk, Slowhttptest) | 15-16 Şubat | 12.800.368 | 9.642.899 | 1.839.623 | 7.803.276 |
+| DDoS (LOIC HTTP ve UDP, HOIC) | 20-21 Şubat | 13.017.295 | 9.909.542 | 1.374.371 | 8.535.171 |
+| Web saldırıları | 22-23 Şubat | 12.047.634 | 8.924.483 | 438 | 8.924.045 |
+| Sızma | 28 Şubat, 1 Mart | 13.120.127 | 10.011.919 | 14.685 | 9.997.234 |
+| Botnet | 2 Mart | 6.311.390 | 5.093.181 | 143.129 | 4.950.052 |
+
+Tekilleştirme bazı ailelerde çok şey sildi. FTP kaba kuvvet akışları yalnızca 46 farklı özellik vektörüne indi, SSH kaba kuvvet ise 94.197 vektör korudu. Web saldırılarından yalnızca 438 akış kaldığı için web modeli kararlı değildir ve son sisteme alınmadı. Son beş uzman bu kaynaktan küçük örneklerle eğitildi: her türde bir pozitife üç negatif düşer (Bölüm 4.5).
+
+CIC-UNSW-NB15'i yalnızca ilk iki adımda kullandık. Özgün UNSW-NB15 kümesi UNSW Canberra'nın siber laboratuvarında kaydedilmiştir [23]. Kullandığımız sürümde akışlar CICFlowMeter ile yeniden çıkarılmıştır [24], bu yüzden sütunları CIC-IDS2017 ile aynıdır. Aynı sütunlar aynı ölçüm anlamına gelmiyor. Bölüm 4.5, iki kümenin özellik dağılımlarının ne kadar farklı olduğunu gösterir. CIC-DDoS2019'u indirdik ama kullanmadık [25]. Yaklaşık 70 milyon akışının neredeyse hepsi DDoS olduğu için normal trafiğe ve öteki saldırı ailelerine katkısı çok küçük olurdu.
+
+Akış verisini her deneyden önce aynı yoldan geçirdik. Önce IP adreslerini, portları, zaman damgasını ve akış kimliğini özelliklerden çıkardık. Bu sütunları yalnızca bölme ve HTTP eşleştirmesi için tuttuk, çünkü model saldırganın adresini değil davranışını öğrenmelidir. Etiketleri iki sınıfa indirdik: "BENIGN" normaldir, denenmiş olanlar dahil öteki her etiket saldırıdır. Sonra aynı 77 özellik vektörüne sahip satırları tek satıra indirdik ve etiketi çelişen grupları attık (CIC-IDS2017'de 757, UNSW'de 708 grup). CIC-IDS2017 satırlarının %18,4'ü, UNSW satırlarının %46,2'si kopyaydı. Sonsuz değerleri eksik saydık ve eksik değerleri −999 ile doldurduk, çünkü −1 bazı özelliklerde gerçek bir değerdir. 2018'den 2017'ye aktarımda, 2017 satırlarından özellik özeti 2018 kaynağında da geçenleri çıkardık. Örneğin 4 milyon akışlık bir 2018 örneklemi ile 2017 arasında 2.217 ortak özet vardı. Bunlar çıkarılmasaydı hedef verinin küçük bir parçası eğitimde de bulunurdu. Büyük tabloları DuckDB ile okuduk ve Parquet dosyalarına yazdık.
 
 ## 3.3. Model Tasarımı
 
@@ -166,7 +257,7 @@ Katmanda her saldırı ailesi için ayrı bir ikili sınıflandırıcı (uzman m
 
 $$ p(birleşik) = 1 − (1 − p(akış)) · (1 − p(metin)) (3.4)
 
-Burada p(akış) uzmanların verdiği en büyük olasılık, p(metin) ise akıştaki HTTP isteklerinin en büyük olasılığıdır. Formül iki kaynağın bağımsız kanıt verdiğini varsayar. Metin olasılıkları CIC-IDS2017'de kalibre edilmediği için ana sonuç alarm birleşimidir. Uzmanların nasıl seçildiği Bölüm 4.5'te anlatılır. Çizelge 3.2 projedeki modelleri özetler.
+Burada p(akış) uzmanların verdiği en büyük olasılık, p(metin) ise akıştaki HTTP isteklerinin en büyük olasılığıdır. Formül iki kaynağın bağımsız kanıt verdiğini varsayar. Metin olasılıkları CIC-IDS2017'de kalibre edilmediği için ana sonuç alarm birleşimidir. Uzmanların nasıl seçildiği Bölüm 4.5'te anlatılır. Çizelge 3.7 projedeki modelleri özetler.
 
 Çizelge: Projedeki modeller
 | Model | Üye | Girdi | Yöntem | Rolü |
@@ -311,7 +402,7 @@ Tuna'nın dalındaki son model aşama 6d'dir. Birleşik dalda biz Tuna'nın 78 �
 
 Yiğit'in sorusu baştan beri şuydu: bir ağ ortamında eğitilen bir akış modeli, etiketini hiç görmediği başka bir ortamda güvenilir midir? Çalışma bu soruyu beş adımda yanıtladı ve her adım bir sonrakinin tasarımını değiştirdi.
 
-İlk adımda CIC-IDS2017 ve CIC-UNSW-NB15 aynı CICFlowMeter şemasıyla birleştirildi ve 150 ağaçlı bir rastgele orman (random forest) eğitildi. Ayarlar en çok 25 derinlik, yaprak başına en az 50 örnek ve dengeli sınıf ağırlığıydı (balanced_subsample). Eğitimden önce tekilleştirme yapıldı: aynı 77 özellik vektörüne sahip satırlar tek satıra indirildi ve etiketi çelişen gruplar atıldı. CIC-IDS2017'den 387.169, UNSW'den 1.636.951 satır çıktı. Bu yapılmasaydı neredeyse aynı satırlar hem eğitimde hem testte bulunur ve bütün sonuçlar iyimser çıkardı. Ön işlemede sonsuz değerler eksik sayıldı ve eksik değerler −999 ile dolduruldu, çünkü −1 bazı özelliklerde gerçek bir değerdir. Olasılıklar doğrulama kümesinde isotonic regresyonla kalibre edildi ve eşik doğrulamada en iyi F1'e göre seçildi.
+İlk adımda CIC-IDS2017 ve CIC-UNSW-NB15 aynı CICFlowMeter şemasıyla birleştirildi ve 150 ağaçlı bir rastgele orman (random forest) eğitildi. Ayarlar en çok 25 derinlik, yaprak başına en az 50 örnek ve dengeli sınıf ağırlığıydı (balanced_subsample). Eğitimden önce tekilleştirme yapıldı: aynı 77 özellik vektörüne sahip satırlar tek satıra indirildi ve etiketi çelişen gruplar atıldı. CIC-IDS2017'den 387.169, UNSW'den 1.636.951 satır çıkarıldı. Bu yapılmasaydı neredeyse aynı satırlar hem eğitimde hem testte bulunur ve bütün sonuçlar iyimser çıkardı. Ön işlemede sonsuz değerler eksik sayıldı ve eksik değerler −999 ile dolduruldu, çünkü −1 bazı özelliklerde gerçek bir değerdir. Olasılıklar doğrulama kümesinde isotonic regresyonla kalibre edildi ve eşik doğrulamada en iyi F1'e göre seçildi.
 
 Aynı dağılım içinde sonuç güçlüydü (Çizelge 4.5). Ama model bir veri kümesinde eğitilip ötekinde test edildiğinde (LODO) ROC AUC 0,5'in altına düştü. Model hedef ortamdaki saldırıları rastgeleden kötü sıralıyordu.
 
@@ -431,7 +522,7 @@ Gerçek trafikte bu farkın anlamını bir örnekle gösterelim. Enjekte test or
 
 ## 5.4. CIC-IDS2017 Üzerinde Bütün Sistem
 
-Son olarak üç çalışmayı CIC-IDS2017'nin HTTP trafiği olan üç gününde birlikte çalıştırdık. Akış tarafında Yiğit'in beş modeli vardır. HTTP tarafında dört seçenek denedik: yalnız v6 (Yiğit'in özgün denemesi), v6 ve kurallar, yalnız Tuna'nın modeli ve ortak model ile kurallar. Akış modellerinin kendi sonuçları şöyledir: DDoS akışlarının %99,98'i, SSH kaba kuvvetin %96,7'si, port taramasının %89,8 ile %99,2'si, botnetin %76,4'ü ve DoS akışlarının %63,1'i bulundu. FTP kaba kuvvet ise neredeyse hiç bulunamadı (%0,1). Çizelge 5.4, HTTP tarafının normal HTTP akışlarındaki yanlış alarmlarını gösterir.
+Son olarak üç çalışmayı CIC-IDS2017'nin HTTP isteklerini çıkardığımız üç gününde birlikte çalıştırdık (Çizelge 3.5). Akış tarafında Yiğit'in beş modeli vardır. HTTP tarafında dört seçenek denedik: yalnız v6 (Yiğit'in özgün denemesi), v6 ve kurallar, yalnız Tuna'nın modeli ve ortak model ile kurallar. Akış modellerinin kendi sonuçları şöyledir: DDoS akışlarının %99,98'i, SSH kaba kuvvetin %96,7'si, port taramasının %89,8 ile %99,2'si, botnetin %76,4'ü ve DoS akışlarının %63,1'i bulundu. FTP kaba kuvvet ise neredeyse hiç bulunamadı (%0,1). Çizelge 5.4, HTTP tarafının normal HTTP akışlarındaki yanlış alarmlarını gösterir.
 
 Çizelge: HTTP tarafının yanlış alarmları (HTTP içeren normal akışlar)
 | HTTP tarafı | Pazartesi (25.265) | Perşembe (21.165) | Cuma (22.147) |
@@ -511,3 +602,17 @@ ECML/PKDD 2007'deki yanlış alarm oranı (%12,18) engelleme yapan bir sistem i�
 [18] J. VanderPlas et al., "Altair: Interactive statistical visualizations for Python," Journal of Open Source Software, vol. 3, no. 32, p. 1057, 2018.
 
 [19] K. Weinberger, A. Dasgupta, J. Langford, A. Smola, and J. Attenberg, "Feature hashing for large scale multitask learning," in Proc. 26th International Conference on Machine Learning (ICML), 2009, pp. 1113-1120.
+
+[20] faizann24, "Fwaf: Machine learning driven web application firewall," GitHub. Available: https://github.com/faizann24/Fwaf-Machine-Learning-driven-Web-Application-Firewall. [Erişim tarihi: 14-Aralık-2026].
+
+[21] Communications Security Establishment ve Canadian Institute for Cybersecurity, "CSE-CIC-IDS2018 on AWS," 2018. Available: https://www.unb.ca/cic/datasets/ids-2018.html. [Erişim tarihi: 14-Aralık-2026].
+
+[22] L. Liu, G. Engelen, T. Lynar, D. Essam, and W. Joosen, "Error prevalence in NIDS datasets: A case study on CIC-IDS-2017 and CSE-CIC-IDS-2018," in Proc. IEEE Conference on Communications and Network Security (CNS), 2022, pp. 254-262.
+
+[23] N. Moustafa and J. Slay, "UNSW-NB15: a comprehensive data set for network intrusion detection systems (UNSW-NB15 network data set)," in Proc. Military Communications and Information Systems Conference (MilCIS), 2015, pp. 1-6.
+
+[24] "CIC-UNSW-NB15 augmented dataset," Kaggle. Available: https://www.kaggle.com/datasets/yasserhessein/cic-unsw-nb15-augmented-dataset. [Erişim tarihi: 14-Aralık-2026].
+
+[25] I. Sharafaldin, A. H. Lashkari, S. Hakak, and A. A. Ghorbani, "Developing realistic distributed denial of service (DDoS) attack dataset and taxonomy," in Proc. International Carnahan Conference on Security Technology (ICCST), 2019, pp. 1-8.
+
+[26] The Zeek Project, "Zeek network security monitor." Available: https://zeek.org/. [Erişim tarihi: 14-Aralık-2026].

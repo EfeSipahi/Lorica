@@ -5,7 +5,8 @@
 // build_report.sh from a first PDF pass). Needs the npm package "docx" (9.x).
 //
 // Markdown subset: "# " chapter (new page), "## " section, "### " subsection, paragraphs,
-// Chapters continue on the same page (keeps the report short); "Çizelge: <caption>" followed by a pipe table, "![caption](file){width=<cm>}" figures,
+// Chapters continue on the same page (keeps the report short); "Çizelge: <caption>" (optional
+// "{cols=3,2,5}" column weights at the end) followed by a pipe table, "![caption](file){width=<cm>}" figures,
 // "[n] ..." reference lines, inline `code` and **bold**.
 "use strict";
 const fs = require("fs");
@@ -13,7 +14,7 @@ const path = require("path");
 const {
   AlignmentType, BorderStyle, Document, Footer, HeadingLevel, ImageRun, LeaderType, Packer,
   PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TabStopType, TextRun,
-  VerticalAlign, WidthType,
+  VerticalAlign, WidthType, TableLayoutType,
 } = require("docx");
 
 const HERE = __dirname;
@@ -56,16 +57,35 @@ const NUMERIC = /^[%\d.,\s/()+\-]+$/;
 const thin = { style: BorderStyle.SINGLE, size: 4, color: "7A8CA0" };
 const BORDERS = { top: thin, bottom: thin, left: thin, right: thin };
 
-function table(rows) {
+function table(rows, hint) {
   const n = rows[0].length;
   const weight = [];
   for (let c = 0; c < n; c++) {
+    if (hint) { weight.push(hint[c]); continue; }
     const longest = Math.max(...rows.map((r) => (r[c] || "").replace(/[`*]/g, "").length));
     const headWord = Math.max(...(rows[0][c] || "").trim().split(/\s+/).map((w) => w.length));
     weight.push(Math.min(Math.max(longest, 7, headWord + 3), 48));
   }
-  const total = weight.reduce((a, b) => a + b, 0);
-  const widths = weight.map((w) => Math.max(1000, Math.floor((TEXT_W * w) / total)));
+  // Smallest width of a column: its longest word on one line (about 100 DXA a character at
+  // 10 pt, plus the cell margins), at least 1000 and at most 2400 DXA.
+  const minW = [];
+  for (let c = 0; c < n; c++) {
+    const word = Math.max(...rows.map((r) => Math.max(...(r[c] || "").replace(/[`*]/g, "")
+      .trim().split(/\s+/).map((w) => w.length))));
+    minW.push(Math.min(Math.max(1000, word * 100 + 220), 2400));
+  }
+  // Share the width by weight; a column under its minimum gets the minimum and the rest is
+  // shared again among the other columns, until no column is under its minimum.
+  const fixed = new Array(n).fill(false);
+  let widths;
+  for (;;) {
+    const free = TEXT_W - minW.reduce((a, m, c) => a + (fixed[c] ? m : 0), 0);
+    const freeWeight = weight.reduce((a, w, c) => a + (fixed[c] ? 0 : w), 0);
+    widths = weight.map((w, c) => (fixed[c] ? minW[c] : Math.floor((free * w) / freeWeight)));
+    const under = widths.map((w, c) => !fixed[c] && w < minW[c]);
+    if (!under.some(Boolean)) break;
+    under.forEach((u, c) => { if (u) fixed[c] = true; });
+  }
   widths[widths.length - 1] += TEXT_W - widths.reduce((a, b) => a + b, 0);
   const center = [];
   for (let c = 0; c < n; c++) {
@@ -85,7 +105,9 @@ function table(rows) {
       })],
     })),
   }));
-  return new Table({ width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: widths, rows: trs });
+  // A table with given column weights keeps them (fixed layout); others fit their content.
+  return new Table({ width: { size: TEXT_W, type: WidthType.DXA }, columnWidths: widths, rows: trs,
+    layout: hint ? TableLayoutType.FIXED : undefined });
 }
 
 function caption(kind, number, text, keepNext) {
@@ -139,7 +161,7 @@ function parse() {
       }));
       i++; continue;
     }
-    if ((m = line.match(/^Çizelge: (.*)$/))) {
+    if ((m = line.match(/^Çizelge: (.*?)(?:\s*\{cols=([\d.,]+)\})?$/))) {
       flush();
       blocks.push(caption("Çizelge", `${chapter}.${++nTable}`, m[1].trim(), true));
       i++;
@@ -149,7 +171,7 @@ function parse() {
         if (!cells.every((c) => /^\s*:?-+:?\s*$/.test(c))) rows.push(cells);
         i++;
       }
-      blocks.push(table(rows));
+      blocks.push(table(rows, m[2] ? m[2].split(",").map(Number) : undefined));
       blocks.push(new Paragraph({ spacing: { before: 0, after: 120 }, children: [] }));
       continue;
     }
