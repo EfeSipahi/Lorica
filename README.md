@@ -3,10 +3,10 @@
 An HTTP intrusion detection model. The model examines each value in an HTTP request (query and
 body values, path, some headers) and gives it a label: normal or attack.
 
-## This branch: EFE+YİĞİT
+## This branch: EFE+YİĞİT+TUNA
 
-This branch joins two parts of Lorica. The `EFE` and `YİĞİT` branches stay as they are; this branch
-only brings them together.
+This branch joins the work of the three group members. The `EFE`, `YİĞİT` and `TUNA` branches stay
+as they are; this branch only brings the parts together.
 
 - HTTP layer (EFE branch, described in the rest of this README): the request-value model
   `baseline-v6` and its two rules. It reads the text of each HTTP request.
@@ -18,6 +18,13 @@ only brings them together.
   `src/fusion/`, `scripts/run_fusion_eval.py`; flow models: `runs/20261212-integration-scorers/`;
   results: `reports/fusion/`. Yiğit's full README is in
   [docs/yigit-fusion-readme.md](docs/yigit-fusion-readme.md).
+
+- Tuna's part (from the TUNA branch, by Tuna): the hand-feature model, 78 features per value with
+  gradient boosting, ported in `scripts/hand_features_tuna.py` (TUNA branch, commit `a51f9d7`), and
+  the joint HTTP model of plan B, the average of the `baseline-v6` score and the score of Tuna's
+  model (`scripts/tuna_combo.py`, retrained on the v6 training data). Results: [model
+  results](docs/model-results.md#plan-b-the-tuna-hand-feature-model-joined-with-v6). The rest of the
+  TUNA branch (its own data pipeline) is not in this branch.
 
 The flow side needs a few more packages: `.venv/bin/python -m pip install -r requirements-flow.txt`.
 The CIC-IDS2017 fusion files (`data/processed/fusion/cic-ids-2017-<day>-full/`) are not in git.
