@@ -40,6 +40,8 @@ All models are finished and evaluated; all final numbers are in
   placeholders on the title page and the repository URL in Appendix A.
 - [Development report](docs/project-development-report.md): the phases of the project (problem,
   attempt, result, decision), the design choices, and presenter notes with likely questions.
+- [Development summary](docs/development-summary.md): a short, plain-language story of the
+  project: what we changed step by step, the problems we met, and how we solved them.
 - [Final results](docs/final-results.md): all final numbers in one file, made by
   `scripts/final_results.py`.
 - [Character CNN](docs/cnn-model.md): the first non-linear model (GPU), compared with v4.
