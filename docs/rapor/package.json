@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Builder of the Turkish project report (build_report.sh)",
+  "dependencies": { "docx": "9.16.2" }
+}

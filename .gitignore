@@ -80,3 +80,6 @@ pytest-of-*/
 .pytest_tmp/
 # Yukarıdaki *.joblib kuralından sonra: ana sistemin modeli yine repoda kalır.
 !/data/processed/model/baseline-v6/model.joblib
+
+# Turkish report builder (npm install in docs/rapor)
+/docs/rapor/node_modules/

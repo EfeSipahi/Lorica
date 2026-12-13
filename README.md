@@ -30,6 +30,10 @@ All three parts together on CIC-IDS2017 (v6, v6 + rules, Tuna's model and the jo
 with Yiğit's flow models): [fusion results](docs/fusion-lorica-results.md), made with
 `scripts/run_fusion_eval.py --text-mode ...` (`src/fusion/lorica_text.py`).
 
+The group's Turkish project report (20 pages, in the layout of the course example):
+[docs/rapor/Lorica-Proje-Raporu.pdf](docs/rapor/Lorica-Proje-Raporu.pdf), with an editable `.docx`
+next to it. `docs/rapor/build_report.sh` builds both from `docs/rapor/lorica-rapor.md`.
+
 The flow side needs a few more packages: `.venv/bin/python -m pip install -r requirements-flow.txt`.
 The CIC-IDS2017 fusion files (`data/processed/fusion/cic-ids-2017-<day>-full/`) are not in git.
 
