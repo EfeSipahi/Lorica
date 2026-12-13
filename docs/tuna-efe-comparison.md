@@ -81,6 +81,16 @@ The third reason is safety. A learning period can be poisoned. When attack reque
 
 The choice has a cost, and we should say so. With a learning period, and on CSIC-style wrong values, TUNA 6d is better than our system, and our ECML false alarms (12.18%) are too high for blocking.
 
-## What we can take from TUNA
+## Joining the two models (plan B)
 
-Three TUNA ideas are worth testing under the EFE rules. The boosted hand-feature model could be a second score next to v6, since it gained 10 to 14 points on CSIC and ATRDF. The novelty idea could go into our site profile for CSIC-style wrong values, if it keeps the poisoning guard. And the TUNA hand check of SR-BH tells us not to trust the X-WAD numbers too much either.
+To make the HTTP layer a group result, we joined the two models the way Tuna did in phase 6b: each value's score is the average of the v6 score and the score of Tuna's hand-feature model, trained again with Tuna's settings on the EFE training data. The thresholds come from validation, 5 seeds were trained, and the keep rule was written before the run (details in `docs/model-results.md`, "Plan B").
+
+| Set (with the two rules, mean of 5 seeds) | v6 | Joint model |
+|---|---|---|
+| Injected test (81 unseen sites), model alone | 99.09% / 0.41% | 99.70% / 1.57% |
+| SR-BH 2020, X-WAD labels | 50.28% / 0.47% | 65.91% / 1.15% |
+| ATRDF | 66.28% / 1.37% | 79.31% / 0.00% |
+| ECML/PKDD 2007 | 92.15% / 13.15% | 97.45% / 21.67% |
+| ModSec-WP | 92.82% / 0.37% | 85.90% / 4.25% |
+
+The joint model finds clearly more attacks on SR-BH (+15.6 points), ATRDF (+13.0, with no false alarms left there) and ECML (+5.3), is level on CSIC, and ranks attacks better on four of five sets (ROC AUC). But on websites it has not seen it raises more false alarms: 0.41% to 1.57% on the 81 injected-test sites in all 5 seeds, and 0.37% to 4.25% on ModSec-WP. By the written rule the join is not kept as the recommended system, and v6 with the two rules stays the main one. It is the lesson of TUNA phase 6 again: the hand features rank well, but one fixed threshold does not carry over to new websites. We present the joint model as the group's shared experiment, with both sides of the result.
