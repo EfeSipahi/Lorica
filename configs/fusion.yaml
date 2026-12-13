@@ -1,0 +1,24 @@
+# Flow + HTTP fusion configuration.
+#
+# The EFE artifacts are gitignored; copy them from the EFE workspace into
+# data/processed/model/<run>/ before running the fusion demo.
+flow:
+  # 2017-only model: train Mon/Tue, validation Wed, test Thu.
+  # Keeps Thursday (the PCAP day) out of training and calibration.
+  source: csv
+  csv: data/raw/cic-ids-2017/Infiltration-Webattacks-Thursday.csv
+  # For a PCAP with no labelled CSV, run CICFlowMeter and use its 77-feature
+  # table (labels still come from a labelled CSV or the capture design).
+  cicflowmeter_command: "cicflowmeter -f {pcap} -c {out}"
+  model: runs/20261212-164342_rf_fusion2017/model.joblib
+
+text:
+  model: data/processed/model/baseline-v6/model.joblib
+  val_scores: data/processed/model/baseline-v6/val-scores.jsonl.gz
+  calibrator: data/processed/model/baseline-v6/fusion-isotonic.joblib
+  header_option: C
+  seed: 2026
+
+fusion:
+  rule: noisy_or
+  threshold: 0.5

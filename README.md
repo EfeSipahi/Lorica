@@ -3,6 +3,25 @@
 An HTTP intrusion detection model. The model examines each value in an HTTP request (query and
 body values, path, some headers) and gives it a label: normal or attack.
 
+## This branch: EFE+YİĞİT
+
+This branch joins two parts of Lorica. The `EFE` and `YİĞİT` branches stay as they are; this branch
+only brings them together.
+
+- HTTP layer (EFE branch, described in the rest of this README): the request-value model
+  `baseline-v6` and its two rules. It reads the text of each HTTP request.
+- Flow layer and fusion (YİĞİT branch, by Yiğit): five flow models, one for each attack family
+  (DDoS, DoS, brute force, botnet, infiltration), trained on CSE-CIC-IDS2018. They read the shape of
+  each connection (77 CICFlowMeter features) and never the request text. The fusion scores a
+  CIC-IDS2017 day: the flow models score every connection, `baseline-v6` scores the HTTP requests
+  inside it, and a connection is an alarm when either side raises one. Code: `src/flowclassifier/`,
+  `src/fusion/`, `scripts/run_fusion_eval.py`; flow models: `runs/20261212-integration-scorers/`;
+  results: `reports/fusion/`. Yiğit's full README is in
+  [docs/yigit-fusion-readme.md](docs/yigit-fusion-readme.md).
+
+The flow side needs a few more packages: `.venv/bin/python -m pip install -r requirements-flow.txt`.
+The CIC-IDS2017 fusion files (`data/processed/fusion/cic-ids-2017-<day>-full/`) are not in git.
+
 ## Status (12 December 2026, final)
 
 All models are finished and evaluated; all final numbers are in

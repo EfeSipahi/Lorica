@@ -1,0 +1,156 @@
+{
+  "pair_dir": "data\\processed\\fusion\\cic-ids-2017-wednesday",
+  "flows": 459363,
+  "requests": 0,
+  "labeled_flows": 459363,
+  "positives": 177067,
+  "flows_with_http": 0,
+  "flow_models": [
+    {
+      "model": "ddos-dtree-dedup-pos1374",
+      "path": "runs\\20261212-integration-scorers\\ddos-dtree-dedup-pos1374\\model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw-json",
+      "score_space": "raw",
+      "alarm_rate": 0.0026645594007353663,
+      "alarms": 1224,
+      "roc_auc": 0.5028237298172065
+    },
+    {
+      "model": "dos-histgb-dedup-pos1840",
+      "path": "runs\\20261212-integration-scorers\\dos-histgb-dedup-pos1840\\model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw-json",
+      "score_space": "raw",
+      "alarm_rate": 0.23550220631613777,
+      "alarms": 108181,
+      "roc_auc": 0.9831986774508767
+    },
+    {
+      "model": "brute_force-gb-dedup-pos942",
+      "path": "runs\\20261212-integration-scorers\\brute_force-gb-dedup-pos942\\model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw-json",
+      "score_space": "raw",
+      "alarm_rate": 6.095397321943648e-05,
+      "alarms": 28,
+      "roc_auc": 0.6660119802285498
+    },
+    {
+      "model": "botnet-histgb-dedup-pos1431",
+      "path": "runs\\20261212-integration-scorers\\botnet-histgb-dedup-pos1431\\model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw-json",
+      "score_space": "raw",
+      "alarm_rate": 0.0012256102472336693,
+      "alarms": 563,
+      "roc_auc": 0.8202021138230895
+    },
+    {
+      "model": "infiltration-histgb-dedup-pos147",
+      "path": "runs\\20261212-integration-scorers\\infiltration-histgb-dedup-pos147\\model.joblib",
+      "threshold": 0.997,
+      "threshold_source": "raw-json",
+      "score_space": "raw",
+      "alarm_rate": 0.003034637095281945,
+      "alarms": 1394,
+      "roc_auc": 0.879038273531394
+    }
+  ],
+  "flow_threshold_source": "val-f1",
+  "score_space": "raw",
+  "raw_threshold": 0.5,
+  "aggregation": {
+    "k": 3,
+    "window_seconds": 60,
+    "types": [
+      "ddos",
+      "dos",
+      "brute_force"
+    ]
+  },
+  "flow": {
+    "ranking_auc": 0.9699754051611861,
+    "max_probability_best_f1": {
+      "rows": 459363,
+      "positives": 177067,
+      "negatives": 282296,
+      "tp": 162451,
+      "fp": 12005,
+      "tn": 270291,
+      "fn": 14616,
+      "precision": 0.9311860870362727,
+      "recall": 0.9174549746706049,
+      "f1": 0.9242695357060562,
+      "fpr": 0.04252628446736759,
+      "threshold": 0.1220834665418214,
+      "roc_auc": 0.9699754051611861,
+      "pr_auc": 0.8966336206722062
+    },
+    "union": {
+      "rows": 459363,
+      "positives": 177067,
+      "negatives": 282296,
+      "tp": 107454,
+      "fp": 3612,
+      "tn": 278684,
+      "fn": 69613,
+      "precision": 0.9674787963913348,
+      "recall": 0.6068550322759182,
+      "f1": 0.7458638892455914,
+      "fpr": 0.012795080341202143
+    }
+  },
+  "flow_alarms_by_label": {
+    "BENIGN": {
+      "flows": 282296,
+      "alarms": 3612,
+      "rate": 0.012795080341202143
+    },
+    "DoS Hulk": {
+      "flows": 158449,
+      "alarms": 97480,
+      "rate": 0.615213728076542
+    },
+    "DoS GoldenEye": {
+      "flows": 7567,
+      "alarms": 6818,
+      "rate": 0.9010175763182239
+    },
+    "DoS Slowloris": {
+      "flows": 3592,
+      "alarms": 1388,
+      "rate": 0.38641425389755013
+    },
+    "DoS Slowhttptest - Attempted": {
+      "flows": 3361,
+      "alarms": 553,
+      "rate": 0.16453436477238917
+    },
+    "DoS Slowhttptest": {
+      "flows": 1730,
+      "alarms": 924,
+      "rate": 0.5341040462427745
+    },
+    "DoS Slowloris - Attempted": {
+      "flows": 1705,
+      "alarms": 71,
+      "rate": 0.04164222873900293
+    },
+    "DoS Hulk - Attempted": {
+      "flows": 575,
+      "alarms": 145,
+      "rate": 0.25217391304347825
+    },
+    "DoS GoldenEye - Attempted": {
+      "flows": 77,
+      "alarms": 75,
+      "rate": 0.974025974025974
+    },
+    "Heartbleed": {
+      "flows": 11,
+      "alarms": 0,
+      "rate": 0.0
+    }
+  }
+}

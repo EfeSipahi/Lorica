@@ -54,3 +54,29 @@ __pycache__/
 /tools/openappsec/appsec-postgres-data/
 /tools/openappsec/appsec-localconfig/*
 !/tools/openappsec/appsec-localconfig/local_policy.yaml
+
+# EFE+YİĞİT dalı: Yiğit'in flow ve füzyon tarafının kuralları (YİĞİT dalının .gitignore'undan).
+# Yakalamalar, flow tabloları ve çalışma çıktıları repoya girmez; Yiğit'in daha önce
+# eklediği runs/ model dosyaları izlenmeye devam eder.
+!/data/raw/datasets.txt
+/data/processed/fusion/
+*.csv
+!/reports/**/*.csv
+*.parquet
+*.pcap
+*.pcapng
+*.zip
+*.7z
+*.tar.gz
+/models/
+/runs/
+/experiments/
+*.joblib
+*.pkl
+*.onnx
+venv/
+Thumbs.db
+pytest-of-*/
+.pytest_tmp/
+# Yukarıdaki *.joblib kuralından sonra: ana sistemin modeli yine repoda kalır.
+!/data/processed/model/baseline-v6/model.joblib

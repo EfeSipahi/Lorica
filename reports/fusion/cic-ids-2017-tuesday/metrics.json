@@ -1,0 +1,115 @@
+{
+  "pair_dir": "data\\processed\\fusion\\cic-ids-2017-tuesday",
+  "flows": 296842,
+  "requests": 0,
+  "labeled_flows": 296842,
+  "positives": 6972,
+  "flows_with_http": 0,
+  "flow_models": [
+    {
+      "model": "ddos-dtree-dedup-pos1374",
+      "path": "runs\\20261212-integration-scorers\\ddos-dtree-dedup-pos1374\\model.joblib",
+      "threshold": 0.9990985143516515,
+      "threshold_source": "val-f1",
+      "alarm_rate": 0.00035035473416834546,
+      "alarms": 104,
+      "roc_auc": 0.4998206092386242
+    },
+    {
+      "model": "dos-rf-dedup-pos18396",
+      "path": "runs\\20261212-integration-scorers\\dos-rf-dedup-pos18396\\model.joblib",
+      "threshold": 0.7333333333333333,
+      "threshold_source": "val-f1",
+      "alarm_rate": 0.008782449922854582,
+      "alarms": 2607,
+      "roc_auc": 0.9234116722571404
+    },
+    {
+      "model": "brute_force-gb-dedup-pos942",
+      "path": "runs\\20261212-integration-scorers\\brute_force-gb-dedup-pos942\\model.joblib",
+      "threshold": 1.0,
+      "threshold_source": "val-f1",
+      "alarm_rate": 0.0,
+      "alarms": 0,
+      "roc_auc": 0.9518432741656147
+    },
+    {
+      "model": "botnet-histgb-dedup-pos1431",
+      "path": "runs\\20261212-integration-scorers\\botnet-histgb-dedup-pos1431\\model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "val-f1",
+      "alarm_rate": 0.0010645393845884342,
+      "alarms": 316,
+      "roc_auc": 0.4995282922146377
+    },
+    {
+      "model": "infiltration-histgb-dedup-pos147",
+      "path": "runs\\20261212-integration-scorers\\infiltration-histgb-dedup-pos147\\model.joblib",
+      "threshold": 0.32786047426224796,
+      "threshold_source": "val-f1",
+      "alarm_rate": 3.705675072934423e-05,
+      "alarms": 11,
+      "roc_auc": 0.6163465996518391
+    }
+  ],
+  "flow_threshold_source": "val-f1",
+  "flow": {
+    "ranking_auc": 0.9473556364644123,
+    "max_probability_best_f1": {
+      "rows": 296842,
+      "positives": 6972,
+      "negatives": 289870,
+      "tp": 2864,
+      "fp": 3890,
+      "tn": 285980,
+      "fn": 4108,
+      "precision": 0.4240450103642286,
+      "recall": 0.41078600114744696,
+      "f1": 0.41731021419204434,
+      "fpr": 0.013419808879842688,
+      "threshold": 0.1260683791324589,
+      "roc_auc": 0.9473556364644123,
+      "pr_auc": 0.23660321770968742
+    },
+    "union": {
+      "rows": 296842,
+      "positives": 6972,
+      "negatives": 289870,
+      "tp": 2,
+      "fp": 2819,
+      "tn": 287051,
+      "fn": 6970,
+      "precision": 0.0007089684509039348,
+      "recall": 0.00028686173264486515,
+      "f1": 0.0004084550188910446,
+      "fpr": 0.009725049159968262
+    }
+  },
+  "flow_alarms_by_label": {
+    "BENIGN": {
+      "flows": 289870,
+      "alarms": 2819,
+      "rate": 0.009725049159968262
+    },
+    "FTP-Patator": {
+      "flows": 3972,
+      "alarms": 0,
+      "rate": 0.0
+    },
+    "SSH-Patator": {
+      "flows": 2961,
+      "alarms": 0,
+      "rate": 0.0
+    },
+    "SSH-Patator - Attempted": {
+      "flows": 27,
+      "alarms": 2,
+      "rate": 0.07407407407407407
+    },
+    "FTP-Patator - Attempted": {
+      "flows": 12,
+      "alarms": 0,
+      "rate": 0.0
+    }
+  }
+}
