@@ -1,0 +1,307 @@
+{
+  "pair_dir": "data/raw/yigit-fusion/cic-ids-2017-thursday-full",
+  "flows": 259882,
+  "requests": 53339,
+  "labeled_flows": 259882,
+  "positives": 6875,
+  "flows_with_http": 21435,
+  "flow_models": [
+    {
+      "model": "ddos-dtree-dedup-pos1374",
+      "path": "runs/20261212-integration-scorers/ddos-dtree-dedup-pos1374/model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw",
+      "score_space": "raw",
+      "alarm_rate": 0.00016545970863699678,
+      "alarms": 43,
+      "roc_auc": 0.5002138361245485
+    },
+    {
+      "model": "dos-histgb-dedup-pos1840",
+      "path": "runs/20261212-integration-scorers/dos-histgb-dedup-pos1840/model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw",
+      "score_space": "raw",
+      "alarm_rate": 0.009327310086885587,
+      "alarms": 2424,
+      "roc_auc": 0.6698726412528292
+    },
+    {
+      "model": "brute_force-gb-dedup-pos942",
+      "path": "runs/20261212-integration-scorers/brute_force-gb-dedup-pos942/model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw",
+      "score_space": "raw",
+      "alarm_rate": 0.003139886563902079,
+      "alarms": 816,
+      "roc_auc": 0.6189432467732656
+    },
+    {
+      "model": "botnet-histgb-dedup-pos1431",
+      "path": "runs/20261212-integration-scorers/botnet-histgb-dedup-pos1431/model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw",
+      "score_space": "raw",
+      "alarm_rate": 0.018469920964129874,
+      "alarms": 4800,
+      "roc_auc": 0.8797284418648854
+    },
+    {
+      "model": "infiltration-histgb-dedup-pos147",
+      "path": "runs/20261212-integration-scorers/infiltration-histgb-dedup-pos147/model.joblib",
+      "threshold": 0.5,
+      "threshold_source": "raw",
+      "score_space": "raw",
+      "alarm_rate": 0.03137962613801649,
+      "alarms": 8155,
+      "roc_auc": 0.9590959611969055
+    }
+  ],
+  "flow_threshold_source": "val-f1",
+  "score_space": "raw",
+  "raw_threshold": 0.5,
+  "aggregation": null,
+  "flow": {
+    "ranking_auc": 0.9548666584503411,
+    "max_probability_best_f1": {
+      "rows": 259882,
+      "positives": 6875,
+      "negatives": 253007,
+      "tp": 3671,
+      "fp": 1154,
+      "tn": 251853,
+      "fn": 3204,
+      "precision": 0.7608290155440415,
+      "recall": 0.5339636363636364,
+      "f1": 0.6275213675213676,
+      "fpr": 0.004561138624623034,
+      "threshold": 0.9999117226917564,
+      "roc_auc": 0.9548666584503411,
+      "pr_auc": 0.4781961779824356
+    },
+    "union": {
+      "rows": 259882,
+      "positives": 6875,
+      "negatives": 253007,
+      "tp": 4366,
+      "fp": 7086,
+      "tn": 245921,
+      "fn": 2509,
+      "precision": 0.3812434509256025,
+      "recall": 0.6350545454545454,
+      "f1": 0.47645550281006166,
+      "fpr": 0.02800713023750331
+    }
+  },
+  "flow_alarms_by_label": {
+    "BENIGN": {
+      "flows": 253007,
+      "alarms": 7086,
+      "rate": 0.02800713023750331
+    },
+    "Infiltration - Portscan": {
+      "flows": 4738,
+      "alarms": 4255,
+      "rate": 0.8980582524271845
+    },
+    "Web Attack - Brute Force - Attempted": {
+      "flows": 1292,
+      "alarms": 25,
+      "rate": 0.01934984520123839
+    },
+    "Web Attack - XSS - Attempted": {
+      "flows": 655,
+      "alarms": 8,
+      "rate": 0.012213740458015267
+    },
+    "Web Attack - Brute Force": {
+      "flows": 73,
+      "alarms": 0,
+      "rate": 0.0
+    },
+    "Infiltration - Attempted": {
+      "flows": 45,
+      "alarms": 40,
+      "rate": 0.8888888888888888
+    },
+    "Infiltration": {
+      "flows": 36,
+      "alarms": 28,
+      "rate": 0.7777777777777778
+    },
+    "Web Attack - XSS": {
+      "flows": 18,
+      "alarms": 0,
+      "rate": 0.0
+    },
+    "Web Attack - SQL Injection": {
+      "flows": 13,
+      "alarms": 9,
+      "rate": 0.6923076923076923
+    },
+    "Web Attack - SQL Injection - Attempted": {
+      "flows": 5,
+      "alarms": 1,
+      "rate": 0.2
+    }
+  },
+  "text_model": "data/processed/model/baseline-v6/model.joblib",
+  "text_threshold": 1.2164098837086992,
+  "text_mode": "v6-rules",
+  "text_rule_alarms": 4,
+  "text_calibration": {
+    "source": "5-fold grouped cross-fit inside day",
+    "requests": 53339,
+    "used": 53258,
+    "positives": 9046,
+    "negatives": 44212,
+    "folds": 5
+  },
+  "text": {
+    "fixed_margin_auc": 0.7400587097846725,
+    "fixed_margin": {
+      "rows": 259882,
+      "positives": 6875,
+      "negatives": 253007,
+      "tp": 141,
+      "fp": 154,
+      "tn": 252853,
+      "fn": 6734,
+      "precision": 0.47796610169491527,
+      "recall": 0.020509090909090907,
+      "f1": 0.039330543933054386,
+      "fpr": 0.0006086788112581866
+    },
+    "calibrated_at_0_5": {
+      "rows": 259882,
+      "positives": 6875,
+      "negatives": 253007,
+      "tp": 183,
+      "fp": 2231,
+      "tn": 250776,
+      "fn": 6692,
+      "precision": 0.07580778790389395,
+      "recall": 0.02661818181818182,
+      "f1": 0.03940144256647647,
+      "fpr": 0.008817937843616975,
+      "threshold": 0.5,
+      "roc_auc": 0.4757454339926635,
+      "pr_auc": 0.038216753045861446
+    },
+    "calibrated_best_f1": {
+      "rows": 259882,
+      "positives": 6875,
+      "negatives": 253007,
+      "tp": 6875,
+      "fp": 253007,
+      "tn": 0,
+      "fn": 0,
+      "precision": 0.026454313880915185,
+      "recall": 1.0,
+      "f1": 0.05154503911799878,
+      "fpr": 1.0,
+      "threshold": 0.0,
+      "roc_auc": 0.4757454339926635,
+      "pr_auc": 0.038216753045861446
+    }
+  },
+  "fused": {
+    "at_0_5": {
+      "rows": 259882,
+      "positives": 6875,
+      "negatives": 253007,
+      "tp": 4539,
+      "fp": 9219,
+      "tn": 243788,
+      "fn": 2336,
+      "precision": 0.329917139119058,
+      "recall": 0.6602181818181818,
+      "f1": 0.4399747976542432,
+      "fpr": 0.03643772701941053,
+      "threshold": 0.5,
+      "roc_auc": 0.9528309634264522,
+      "pr_auc": 0.47978137581194846
+    },
+    "best_f1": {
+      "rows": 259882,
+      "positives": 6875,
+      "negatives": 253007,
+      "tp": 3671,
+      "fp": 1154,
+      "tn": 251853,
+      "fn": 3204,
+      "precision": 0.7608290155440415,
+      "recall": 0.5339636363636364,
+      "f1": 0.6275213675213676,
+      "fpr": 0.004561138624623034,
+      "threshold": 0.9999117226917564,
+      "roc_auc": 0.9528309634264522,
+      "pr_auc": 0.47978137581194846
+    },
+    "or_of_alarms": {
+      "rows": 259882,
+      "positives": 6875,
+      "negatives": 253007,
+      "tp": 4498,
+      "fp": 7237,
+      "tn": 245770,
+      "fn": 2377,
+      "precision": 0.38329782701320836,
+      "recall": 0.6542545454545454,
+      "f1": 0.4833960236432026,
+      "fpr": 0.028603951669321403
+    }
+  },
+  "fused_alarms_by_label": {
+    "BENIGN": {
+      "flows": 253007,
+      "alarms": 7237,
+      "rate": 0.028603951669321403
+    },
+    "Infiltration - Portscan": {
+      "flows": 4738,
+      "alarms": 4255,
+      "rate": 0.8980582524271845
+    },
+    "Web Attack - Brute Force - Attempted": {
+      "flows": 1292,
+      "alarms": 62,
+      "rate": 0.047987616099071206
+    },
+    "Web Attack - XSS - Attempted": {
+      "flows": 655,
+      "alarms": 10,
+      "rate": 0.015267175572519083
+    },
+    "Web Attack - Brute Force": {
+      "flows": 73,
+      "alarms": 72,
+      "rate": 0.9863013698630136
+    },
+    "Infiltration - Attempted": {
+      "flows": 45,
+      "alarms": 40,
+      "rate": 0.8888888888888888
+    },
+    "Infiltration": {
+      "flows": 36,
+      "alarms": 28,
+      "rate": 0.7777777777777778
+    },
+    "Web Attack - XSS": {
+      "flows": 18,
+      "alarms": 18,
+      "rate": 1.0
+    },
+    "Web Attack - SQL Injection": {
+      "flows": 13,
+      "alarms": 11,
+      "rate": 0.8461538461538461
+    },
+    "Web Attack - SQL Injection - Attempted": {
+      "flows": 5,
+      "alarms": 2,
+      "rate": 0.4
+    }
+  }
+}

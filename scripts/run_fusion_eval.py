@@ -50,6 +50,7 @@ sys.path.insert(0, str(ROOT))
 from src.flowclassifier.predict import FlowScorer  # noqa: E402
 from src.flowclassifier.schema import prepare_features  # noqa: E402
 from src.fusion.text_scorer import EFETextScorer, _efe, fit_isotonic  # noqa: E402
+from src.fusion.lorica_text import MODES as TEXT_MODES, RULE_MARGIN, LoricaTextScorer  # noqa: E402
 
 BENIGN = "BENIGN"
 
@@ -148,15 +149,19 @@ def request_margins(
                 [[field["location"], field["name"], field["value"]] for field in fields]
             )
             ids.append(request["sample_id"])
-        best, _, _ = tm.score_requests(
-            text_scorer.model,
-            transform,
-            field_lists,
-            settings["min_chars"],
-            decode_base64=settings["decode_base64"],
-            version=settings["norm_version"],
-        )
-        for sample_id, value in zip(ids, best[option]):
+        if hasattr(text_scorer, "batch_margins"):
+            values = text_scorer.batch_margins(field_lists)
+        else:
+            best, _, _ = tm.score_requests(
+                text_scorer.model,
+                transform,
+                field_lists,
+                settings["min_chars"],
+                decode_base64=settings["decode_base64"],
+                version=settings["norm_version"],
+            )
+            values = best[option]
+        for sample_id, value in zip(ids, values):
             value = float(value)
             margins[sample_id] = value if math.isfinite(value) else None
         if start and start % (batch * 10) == 0:
@@ -405,6 +410,13 @@ def main() -> int:
         default="data/processed/fusion/_text-margins",
     )
     parser.add_argument("--header-option", default="C")
+    parser.add_argument(
+        "--text-mode",
+        choices=TEXT_MODES,
+        default="v6",
+        help="HTTP text side: v6 alone, v6 + EFE rules, or the joint model + rules "
+        "(src/fusion/lorica_text.py)",
+    )
     parser.add_argument("--seed", type=int, default=2026)
     parser.add_argument("--dataset-parquet", default=None)
     parser.add_argument("--dataset", default="cic-ids-2017")
@@ -566,8 +578,9 @@ def main() -> int:
     request_margin: dict[str, float | None] = {}
     calibration_info: dict[str, Any] | None = None
     if args.text_model:
-        text_scorer = EFETextScorer(
+        text_scorer = LoricaTextScorer(
             args.text_model,
+            mode=args.text_mode,
             header_option=args.header_option,
             seed=args.seed,
             val_scores_path=args.val_scores,
@@ -656,6 +669,12 @@ def main() -> int:
     if text_scorer is not None:
         result["text_model"] = str(args.text_model)
         result["text_threshold"] = float(text_scorer.threshold)
+        result["text_mode"] = text_scorer.mode
+        if text_scorer.rules:
+            # Requests of this day where a rule fired (they carry RULE_MARGIN or more).
+            result["text_rule_alarms"] = sum(
+                1 for m in request_margin.values() if m is not None and m >= RULE_MARGIN
+            )
         result["text_calibration"] = calibration_info
         finite_margin = np.isfinite(margin_array)
         text_only = available & finite_margin
@@ -733,7 +752,7 @@ def main() -> int:
         cal = text["calibrated_at_0_5"]
         lines += [
             "",
-            "## Text (EFE baseline-v6)",
+            f"## Text ({result['text_mode']})",
             "",
             f"- Margin threshold: {result['text_threshold']:.4f}",
             f"- Calibration: {json.dumps(calibration_info)}",

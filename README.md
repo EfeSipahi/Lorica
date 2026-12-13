@@ -26,6 +26,10 @@ as they are; this branch only brings the parts together.
   results](docs/model-results.md#plan-b-the-tuna-hand-feature-model-joined-with-v6). The rest of the
   TUNA branch (its own data pipeline) is not in this branch.
 
+All three parts together on CIC-IDS2017 (v6, v6 + rules, Tuna's model and the joint model, each
+with Yiğit's flow models): [fusion results](docs/fusion-lorica-results.md), made with
+`scripts/run_fusion_eval.py --text-mode ...` (`src/fusion/lorica_text.py`).
+
 The flow side needs a few more packages: `.venv/bin/python -m pip install -r requirements-flow.txt`.
 The CIC-IDS2017 fusion files (`data/processed/fusion/cic-ids-2017-<day>-full/`) are not in git.
 
