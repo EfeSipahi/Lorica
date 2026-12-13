@@ -1,16 +1,16 @@
 # 1. GİRİŞ VE PROJENİN TANITIMI
 
-Lorica, web uygulamalarına gelen saldırıları tespit eden bir saldırı tespit sistemidir. Sistem bir HTTP isteğini alır, onu yol, parametre, çerez, başlık ve gövde gibi alanlara ayırır, her alanı bir modelle puanlar ve isteğin saldırı taşıyıp taşımadığına karar verir. Alarm verdiğinde hangi alanın alarma yol açtığını da söyler. Projenin ikinci katmanı ağ akışlarına bakar ve DDoS, DoS, kaba kuvvet (brute force), botnet ve sızma (infiltration) gibi saldırıları akış istatistiklerinden yakalar. Bu iki katman sonunda tek bir kararda birleşir.
+Lorica, web uygulamalarına gelen saldırıları tespit eden bir saldırı tespit sistemidir. Sistem bir HTTP isteğini alır, onu yol, parametre, çerez, başlık ve gövde gibi alanlara ayırır, her alanı bir lojistik regresyon modeliyle puanlar ve isteğin saldırı taşıyıp taşımadığına karar verir. Alarm verdiğinde hangi alanın alarma yol açtığını da söyler. Projenin ikinci katmanı ağ akışlarına bakar ve DDoS, DoS, kaba kuvvet (brute force), botnet ve sızma (infiltration) gibi saldırıları akış istatistiklerinden yakalar. Bu iki katman sonunda tek bir kararda birleşir.
 
-Proje üç kişinin çalışmasından oluşur. Efe, HTTP katmanının ana modelini, veri hattını, değerlendirme kurallarını ve bir evrişimli sinir ağı (CNN) modelini geliştirdi. Tuna, HTTP değerleri için el yapımı özelliklere dayanan ikinci bir model ve siteye göre öğrenen bir profil denedi. Yiğit, akış katmanının beş modelini ve iki katmanı birleştiren değerlendirmeyi kurdu. Kod GitHub üzerinde tek bir depoda durur. Her üyenin çalışması kendi dalındadır (`EFE`, `TUNA`, `YİĞİT`) ve üç çalışma `EFE+YİĞİT+TUNA` dalında birleştirilmiştir.
+Proje üç kişinin çalışmasından oluşur. Efe, HTTP katmanının ana modeli olan lojistik regresyonu, veri hattını ve değerlendirme kurallarını geliştirdi. Karşılaştırma için küçük bir evrişimli sinir ağı (CNN) da denedi. Tuna, HTTP değerleri için el yapımı özelliklere dayanan ikinci bir model ve siteye göre öğrenen bir profil denedi. Yiğit, akış katmanının beş modelini ve iki katmanı birleştiren değerlendirmeyi kurdu. Kod GitHub üzerinde tek bir depoda durur. Her üyenin çalışması kendi dalındadır (`EFE`, `TUNA`, `YİĞİT`) ve üç çalışma `EFE+YİĞİT+TUNA` dalında birleştirilmiştir.
 
 ## 1.1. Projenin Amacı
 
-Amacımız, daha önce hiç görmediği bir web sitesinde de az yanlış alarmla çalışan bir saldırı tespit modeli kurmaktı. Bu hedefin iki parçası var. Birincisi tespittir: SQL enjeksiyonu, XSS, komut enjeksiyonu, dizin geçişi (path traversal), log4shell ve seri nesne (deserialization) saldırıları gibi istek içeriğinde iz bırakan saldırıları yakalamak. İkincisi yanlış alarmdır. Gerçek trafikte saldırıların payı çok küçüktür; bulduğumuz kaynaklarda istekler içinde yaklaşık %0,77 civarındadır. Bu yüzden %1 gibi küçük görünen bir yanlış alarm oranı bile alarmların çoğunun yanlış olması demektir. Bu nedenle bütün eşikleri doğrulama verisindeki normal isteklerin %1'i eşiği geçecek biçimde ayarladık ve her sonucu "tespit / yanlış alarm" çifti olarak verdik.
+Amacımız, daha önce hiç görmediği bir web sitesinde de az yanlış alarmla çalışan bir saldırı tespit modeli kurmaktı. Bu hedefin iki parçası var. Birincisi tespittir: SQL enjeksiyonu, XSS, komut enjeksiyonu, dizin geçişi (path traversal), log4shell ve seri nesne (deserialization) saldırıları gibi istek içeriğinde iz bırakan saldırıları yakalamak. İkincisi yanlış alarmdır. Gerçek trafikte saldırıların payı çok küçüktür; bulduğumuz kaynaklarda istekler içinde yaklaşık %0,77 civarındadır. Bu yüzden %1 gibi küçük görünen bir yanlış alarm oranı bile alarmların çoğunun yanlış olması demektir. Bu nedenle bütün eşikleri doğrulama verisindeki normal isteklerin %1'i eşiği geçecek biçimde ayarladık ve her sonucu "tespit / yanlış alarm" çifti olarak verdik. Projenin ana işi bir makine öğrenmesi problemidir: etiketli alan değerlerinden bir sınıflandırıcı öğreniyor ve onu hiç görmediği sitelerde ölçüyoruz.
 
 ## 1.2. Projenin Kapsamı
 
-Proje, kayıtlı trafik üzerinde çalışan çevrim dışı bir tespit sistemidir. Canlı bir güvenlik duvarı olarak kurulmadı ve hiçbir isteği engellemez. Kapsam şunları içerir: 13 açık veri kümesinin ortak bir biçime dönüştürülmesi, HTTP alanları için doğrusal model, CNN ve el yapımı özellik modeli, iki küçük kural, akış modelleri, iki katmanın birleşimi ve hepsini ölçen değerlendirme betikleri. Saldırı örnekleri yalnızca açık listelerden ve zararsız olacak şekilde ürettiğimiz örneklerden gelir. Proje tamamen savunma amaçlıdır.
+Proje, kayıtlı trafik üzerinde çalışan çevrim dışı bir tespit sistemidir. Canlı bir güvenlik duvarı olarak kurulmadı ve hiçbir isteği engellemez. Kapsam şunları içerir: 13 açık veri kümesinin ortak bir biçime dönüştürülmesi, HTTP alanları için lojistik regresyon modeli ve el yapımı özellik modeli, karşılaştırma için bir CNN denemesi, iki küçük kural, akış modelleri, iki katmanın birleşimi, hepsini ölçen değerlendirme betikleri ve sonuçları gösteren bir web arayüzü. Saldırı örnekleri yalnızca açık listelerden ve zararsız olacak şekilde ürettiğimiz örneklerden gelir. Proje tamamen savunma amaçlıdır.
 
 ## 1.3. Benzer Çalışmalar ve Yenilikçi Yön
 
@@ -20,15 +20,15 @@ Lorica'nın farkı üç noktadadır. Birincisi, puanlama isteğin tamamı yerine
 
 ## 1.4. Raporun Düzeni
 
-Bölüm 2 problemi ve gereksinimleri, Bölüm 3 sistemin mimarisini, veri tasarımını ve modelleri anlatır. Bölüm 4 geliştirme sürecini ve sürümler arasındaki değişiklikleri, Bölüm 5 testleri ve sonuçları verir. Bölüm 6 sonuçları, sınırlılıkları ve gelecek çalışmaları değerlendirir. Şekil açıklamaları şekillerin altında, çizelge açıklamaları çizelgelerin üstündedir. Çizelge 1.1 ekipteki görev dağılımını gösterir.
+Bölüm 2 problemi ve gereksinimleri, Bölüm 3 sistemin mimarisini, veri tasarımını, lojistik regresyon modelini ve web arayüzünün tasarımını anlatır. Bölüm 4 üç üyenin modellerini nasıl geliştirdiğini, denenip bırakılan fikirleri ve arayüzü, Bölüm 5 testleri ve sonuçları verir. Bölüm 6 sonuçları, sınırlılıkları ve gelecek çalışmaları değerlendirir. Şekil açıklamaları şekillerin altında, çizelge açıklamaları çizelgelerin üstündedir. Çizelge 1.1 ekipteki görev dağılımını gösterir.
 
 Çizelge: Ekip ve görev dağılımı
 | Üye | Dal | Katkı |
 |---|---|---|
-| Efe | `EFE` | Veri hattı, alan düzeyinde doğrusal model (v1-v6), iki kural, byte CNN, değerlendirme kuralları, open-appsec karşılaştırması |
+| Efe | `EFE` | Veri hattı, alan düzeyinde lojistik regresyon modeli (v1-v6), iki kural, değerlendirme kuralları, open-appsec karşılaştırması, karşılaştırma için byte CNN |
 | Tuna | `TUNA` | 78 el yapımı özellikle gradyan artırma modeli, veri kümesi dışarıda bırakma (leave-one-dataset-out) seçimi, siteye göre profil |
 | Yiğit | `YİĞİT` | CSE-CIC-IDS2018 ile eğitilen beş akış modeli, CIC-IDS2017 üzerinde akış ve HTTP birleşimi |
-| Ortak | `EFE+YİĞİT+TUNA` | Tuna'nın modeli ile v6'nın birleşimi (plan B), üç çalışmanın CIC-IDS2017 üzerinde birlikte değerlendirilmesi |
+| Ortak | `EFE+YİĞİT+TUNA` | Tuna'nın modeli ile v6'nın birleşimi (plan B), üç çalışmanın CIC-IDS2017 üzerinde birlikte değerlendirilmesi, Lorica Lab web arayüzü |
 
 # 2. GEREKSİNİM ANALİZİ
 
@@ -61,7 +61,6 @@ Problemin ikinci yüzü veridir. Açık HTTP veri kümeleri küçüktür, eskidi
 | Kısıt | Çözüm |
 |---|---|
 | 56,9 milyon alanlık eğitim verisi ve 10 GB bellek | Özellik önbelleği; ağır işler 8 GB bellek sınırıyla çalıştırıldı |
-| 6 GB GPU belleği | CNN toplu işleri değer uzunluğuna göre gruplandı |
 | Gerçek saldırı trafiğinin azlığı | Saldırı değerleri gerçek normal isteklerin tek bir alanına yerleştirildi (enjeksiyon) |
 | Her veri kümesinin farklı biçimi | 13 kaynak tek bir JSON Lines biçimine dönüştürüldü |
 | Bazı veri kümelerinin lisansı yok | Git'te yalnızca manifest dosyaları tutuldu, veri yeniden üretilebilir |
@@ -69,7 +68,7 @@ Problemin ikinci yüzü veridir. Açık HTTP veri kümeleri küçüktür, eskidi
 
 ## 2.4. Teknoloji Gereksinimleri
 
-Projeyi Python 3.14 ile yazdık. Doğrusal model ve Tuna'nın modeli scikit-learn [12], CNN modeli PyTorch [13] ile yazıldı. CNN, CUDA ile ekran kartında eğitildi. Sayısal işler için NumPy ve SciPy kullanıldı. Yiğit'in tarafında HTTP istekleri paket kayıtlarından Zeek ile çıkarıldı, büyük akış tabloları PyArrow ve DuckDB ile okundu. Karşılaştırma için open-appsec ajanını NGINX ile birlikte Docker üzerinde çalıştırdık. Testler unittest ve pytest ile yazıldı.
+Projeyi Python 3.14 ile yazdık. Lojistik regresyon modeli ve Tuna'nın modeli scikit-learn [12] ile yazıldı. Karşılaştırma için denediğimiz CNN'de PyTorch [13] kullandık. Sayısal işler için NumPy ve SciPy kullanıldı. Yiğit'in tarafında HTTP istekleri paket kayıtlarından Zeek ile çıkarıldı, büyük akış tabloları PyArrow ve DuckDB ile okundu. Karşılaştırma için open-appsec ajanını NGINX ile birlikte Docker üzerinde çalıştırdık. Testler unittest ve pytest ile yazıldı. Web arayüzünü Streamlit [17] ile, arayüzdeki grafikleri Altair [18] ile yazdık.
 
 # 3. TASARIM
 
@@ -103,48 +102,110 @@ Akış katmanı için Yiğit, modelleri CSE-CIC-IDS2018 üzerinde eğitti ve CIC
 
 ## 3.3. Model Tasarımı
 
-### 3.3.1. Alan düzeyinde doğrusal model (v6)
+### 3.3.1. Problemin kurulması
 
-Ana model, her alan değerinin karakter 1-5-gramları üzerinde çalışan bir lojistik regresyondur. İstek önce alanlara ayrılır. Her değer normalleştirilir: URL ve HTML kodlamaları çözülür, satır sonları görünür bir işarete çevrilir ve 3 karakterden kısa değerler puanlanmaz. Ardından değerin karakter n-gramları özetleme (hashing) ile sabit uzunlukta bir vektöre çevrilir ve model her alan için bir puan üretir. İsteğin puanı en yüksek alan puanıdır (Şekil 3.3). Model stokastik gradyan inişiyle eğitilir (log kaybı, alfa 1e-6, 3 geçiş). Sık görülen bir normal değer kopya sayısının karekökü kadar ağırlık alır ve hiçbir saldırı türü saldırı ağırlığının %25'inden fazlasını alamaz. v6 eğitiminde yaklaşık 1,6 milyon normal ve 208 bin saldırı alan değeri vardır.
+HTTP katmanındaki problem denetimli bir ikili sınıflandırma problemidir. Bir örnek, isteğin bir alanıdır: alanın konumu (yol, sorgu, gövde, çerez ya da başlık), adı ve değeri. Alanda bir saldırı değeri varsa etiket 1, yoksa 0'dır. Eğitim isteklerini enjeksiyonla ürettiğimiz için saldırının hangi alanda olduğunu biliyoruz, yani alan etiketleri kesindir. Test kümelerinde ise etiket yalnızca isteğin bütünü için vardır. Bir istek, alanlarından en az biri saldırı ise saldırıdır. Bu yüzden isteğin puanı alan puanlarının en büyüğüdür:
+
+$$ Z(istek) = max { z(alan) : istekteki puanlanan alanlar } (3.1)
+
+v6 eğitiminde yaklaşık 1,6 milyon normal ve 208 bin saldırı alan değeri vardır. Model 531 eğitim sitesinin verisini görür. Eşik 80 doğrulama sitesinden seçilir. Test, hiç görülmemiş 81 sitede ve altı dış veri kümesinde yapılır. Şekil 3.3 bir isteğin baştan sona puanlanmasını gösterir.
 
 ![Bir isteğin puanlanması: ana sistem (v6 ve iki kural)](sekiller/sekil-3-3-istek-puanlama.png){width=11}
 
-Doğrusal modeli seçmemizin iki nedeni var. Hızlıdır: bir tohumun eğitimi işlemcide dakikalar sürer. Ayrıca açıklanabilirdir: her n-gramın ağırlığı görülebildiği için bir alarmı hangi karakterlerin yükselttiğini gösterebiliriz. Zayıf yanı, her n-gramı tek başına değerlendirmesi ve sıra ile bağlamı görmemesidir.
+### 3.3.2. Özellik çıkarımı
 
-### 3.3.2. İki kural
+Her değer önce normalleştirilir: URL ve HTML kodlamaları çözülür, `+` boşluk sayılır, satır sonları görünür bir işarete çevrilir ve 3 karakterden kısa değerler puanlanmaz. Sonra değerin bütün karakter 1-5-gramları sayılır. Örneğin `admin` değerinde 5 tek karakter, 4 ikili, 3 üçlü, 2 dörtlü ve 1 beşli olmak üzere 15 n-gram vardır.
+
+Olası n-gramların sayısı çok büyük olduğu için bir sözlük tutmadık ve özetleme hilesini (hashing trick) kullandık [19]. Her n-gram MurmurHash3 özet fonksiyonuyla 1.048.576 (2 üzeri 20) sütundan birine düşer. Bu yöntem sözlük için bellek harcamaz ve eğitimde hiç görülmemiş bir n-gramı da bir sütuna yerleştirir. İki n-gramın aynı sütuna düşmesi mümkündür, ama bu genişlikte bir vektörde nadirdir. Sayım vektörü L2 normuna bölünür, böylece uzun bir değer yalnızca uzun olduğu için yüksek puan almaz. Vektörün sonuna üç tür ek özellik eklenir: alanın konumu (one-hot), değeri çözmek için gereken çözme turu sayısı ve değerin uzunluğu. Sonuçta her değer çok seyrek bir vektördür. Bir milyondan fazla sütunun en çok birkaç yüzü sıfırdan farklıdır.
+
+### 3.3.3. Lojistik regresyon ve eğitim
+
+Değerin vektörü x ise model önce doğrusal bir puan (logit) hesaplar, sonra bunu sigmoid fonksiyonuyla olasılığa çevirir:
+
+$$ z = w · x + b,   p = σ(z) = 1 / (1 + exp(−z)) (3.2)
+
+Raporda ve arayüzde "puan" dediğimiz değer z'dir, yani saldırı olasılığının log-odds değeri. Eğitim, ağırlıklandırılmış log kaybını L2 düzenlileştirmesiyle birlikte en aza indirir:
+
+$$ L(w, b) = (1/n) Σ s · [ −y log p − (1 − y) log(1 − p) ] + (α/2) ‖w‖² (3.3)
+
+Toplam bütün eğitim alanları üzerindedir. y alanın etiketi, s alanın örnek ağırlığıdır ve α = 1e-6'dır. Bu kayıp dışbükeydir (konveks), yani tek bir en iyi çözümü vardır. Tohumlar arasındaki fark yalnızca verinin karıştırılma sırasından gelir.
+
+Modeli stokastik gradyan inişiyle eğittik (scikit-learn SGDClassifier [12]). Veri her geçişte karıştırılır ve küçük parçalar halinde modele verilir. Model 3 geçiş eğitilir ve son geçişteki model tutulur. Bu yöntemle bütün verinin belleğe aynı anda alınması gerekmez ve bir tohumun eğitimi işlemcide dakikalar sürer.
+
+Örnek ağırlıkları üç kuraldan gelir. Normal trafikte aynı değer çok kez tekrarlanır. Her farklı değeri bir kez tuttuk ve c kez görülen bir değere √c ağırlık verdik. Böylece sık değerler önemini korur, ama birkaç çok yaygın değer eğitimi ele geçiremez. Saldırı tarafında hiçbir saldırı türü toplam saldırı ağırlığının %25'inden fazlasını alamaz. Bu sınır olmasa en kalabalık tür modeli kendine çekerdi. Son olarak iki sınıfın toplam ağırlığı eşitlenir. Eğitimde bir saldırı değerine yaklaşık sekiz normal değer düşer ve bu dengeleme olmasa model saldırı sınıfını küçük görürdü.
+
+Hiperparametreleri v3'te bir ızgara aramasıyla seçtik. Üç α değeri (1e-6, 2e-6, 5e-6) ile iki normal ağırlığı (1 + ln c ve √c) aynı veri parçalarıyla birlikte eğitildi ve doğrulama sonucuna göre α = 1e-6 ile √c seçildi. v4'ten sonra bu ayarlar sabit kaldı.
+
+Lojistik regresyonu ana model yapmamızın üç nedeni var. Hızlıdır, bu yüzden her değişikliği 5 tohumla ölçebildik. Seyrek ve çok boyutlu metin özellikleriyle iyi çalışır. Açıklanabilirdir: her n-gramın ağırlığı görülebildiği için bir alarmı hangi karakterlerin yükselttiği tam olarak hesaplanabilir (Bölüm 3.5). Zayıf yanı, her n-gramı tek başına değerlendirmesi ve karakterlerin sırasını en çok beş karakterlik bir pencerede görmesidir.
+
+### 3.3.4. Eşik seçimi
+
+Model bir puan verir, ama karar için bir eşik gerekir. Sınıfları eğitimde dengelediğimiz için olasılığın 0,5 olduğu nokta gerçek trafikte bir anlam taşımaz. Bu yüzden eşiği doğrudan yanlış alarm hedefinden seçtik: doğrulama sitelerindeki normal isteklerin %1'i eşiğin üstünde kalır. Bu hesapta her farklı değer bir kez sayılır, böylece `Accept: */*` gibi çok sık görülen tek bir değer eşiği tek başına belirleyemez. v6'nın eşiği (tohum 2026) z = 1,2164'tür ve yaklaşık 0,77 saldırı olasılığına karşılık gelir.
+
+### 3.3.5. İki kural
 
 Bazı saldırılar bir değer modelinin göremeyeceği yerdedir. `/.env` ya da `/.git/HEAD` gibi dosya yoklamalarında istekte hiçbir saldırı metni yoktur, saldırı istenen yolun kendisidir. Bunun için hassas yolları tanıyan küçük bir yol kuralı yazdık. İkinci kural seri nesneleri tanır. Pickle işlem kodlarını, Java akış başlığını, PHP ve .NET nesne sözdizimini okur ve tehlikeli bir sınıf ya da çağrı görürse alarm verir. Kural hiçbir nesneyi çalıştırmaz, yalnızca yapısını okur. Ana sistem "v6 VEYA yol kuralı VEYA seri nesne kuralı" şeklindedir.
 
-### 3.3.3. Byte düzeyinde evrişimli sinir ağı (CNN)
+### 3.3.6. Tuna'nın el yapımı özellik modeli ve ortak model
 
-Doğrusal modelin bağlamı görememesi nedeniyle ikinci model olarak byte düzeyinde bir evrişimli sinir ağı tasarladık (Şekil 3.4). Giriş, normalleştirilmiş alan değerinin en çok 2048 baytıdır. Her bayt 48 boyutlu bir gömme vektörüne çevrilir. Genişliği 3, 5 ve 7 olan üç paralel tek boyutlu evrişim katmanı (her biri 256 filtre, ReLU) farklı uzunluktaki kalıpları arar. Maskeli global max pooling, dolgu baytlarını dışarıda bırakarak her filtrenin en güçlü yanıtını alır. Bu sayede bir değerin puanı aynı toplu işteki diğer değerlere bağlı olmaz. Ortaya çıkan 768 boyutlu vektör, alanın konum gömmesi (16 boyut), çözme geçişleri ve uzunluk özelliğiyle birleştirilir. Ardından 256 nöronlu bir yoğun katman (ReLU, dropout 0,2) ve tek bir çıktı nöronu gelir. Çıktı, doğrusal modeldeki gibi bir logit puanıdır. Böylece istek puanı, eşik yöntemi ve değerlendirme iki model için aynı kalır.
+Tuna'nın modeli lojistik regresyondan farklı bir yol izler. Değerin metnini doğrudan öğrenmek yerine değerden, insanın seçtiği sayısal özellikleri çıkarır. Her alan değeri için 78 özellik hesaplanır: değerin uzunlukları ve çözme turu sayısı, alanın konumu, 30 saldırı karakterinin ve `--`, `/*`, `../`, `${` gibi 14 çok karakterli işaretin sayıları, kontrol karakterleri, harf, rakam ve sembol payları, entropi, en uzun sembol dizisi, sözcük sayıları, biçim işaretleri (yalnız rakam, onaltılık, base64, UUID, e-posta, tarih, URL, yol) ve altı küçük anahtar kelime ailesi (SQL, HTML ve JavaScript, kabuk, dosya yolları, JNDI ve şablon, LDAP ve XPath).
 
-![Byte düzeyinde CNN mimarisi](sekiller/sekil-3-4-cnn.png){width=11}
+Bu özellikler üzerinde histogram tabanlı bir gradyan artırma sınıflandırıcısı (HistGradientBoosting [12]) eğitilir. Gradyan artırma karar ağaçlarını sırayla ekler. Her yeni ağaç, o ana kadarki modelin log kaybının gradyanına uyarlanır, yani öncekilerin hatalarını düzeltir. Histogram yöntemi her özelliği en çok 255 kutuya ayırır ve bölme noktası aramayı hızlandırır. Ağaç modeli, özellikler arasındaki etkileşimleri (örneğin "kısa değer ve çok sembol") kendisi öğrenir. Lojistik regresyon bunu ancak n-gram katkılarının toplamıyla yapabilir.
 
-Ağın 399.841 parametresi vardır. AdamW eniyileyicisiyle eğitildi (öğrenme oranı 0,002, ağırlık azaltma 0,01, 500 adım ısınma, gradyan kırpma 1,0). En çok 5 dönem (epoch) eğitildi ve doğrulama sonucu iki dönem üst üste iyileşmezse eğitim durduruldu. Dönem seçimini yalnızca doğrulama kümesi yaptı. Son modelde 4. dönem seçildi ve eğitim GTX 1660 Ti üzerinde yaklaşık 12 dakika sürdü.
+Bu modeli Tuna'nın dalından aldık ve v6'nın eğitim verisi üzerinde yeniden eğittik (öğrenme oranı 0,1, en çok 127 yaprak, L2 1,0, erken durdurma). Böylece iki model aynı veriyi gördü. Ortak modelde bir alanın puanı, v6 puanı ile Tuna'nın model puanının (log-odds) ortalamasıdır. Bu birleşim, Tuna'nın kendi dalında en iyi bulduğu yöntemdir (Bölüm 4.4).
 
-### 3.3.4. Tuna'nın el yapımı özellik modeli ve ortak model
+### 3.3.7. Karşılaştırma denemesi: byte düzeyinde CNN
 
-Tuna'nın modeli her değer için 78 el yapımı özellik hesaplar: saldırı karakterlerinin sayıları, `--` ve `../` gibi işaretler, entropi, kodlama çözme derinliği ve anahtar kelime aileleri gibi. Bu özellikler üzerinde histogram tabanlı bir gradyan artırma sınıflandırıcısı eğitilir. Bu modeli kendi dalından aldık ve Tuna'nın ayarlarıyla v6'nın eğitim verisi üzerinde yeniden eğittik. Böylece iki model aynı veriyi gördü. Ortak modelde bir alanın puanı, v6 puanı ile Tuna'nın model puanının (log-odds) ortalamasıdır. Bu birleşim Tuna'nın kendi dalında denediği yöntemdir.
+Lojistik regresyonun sırayı görmemesinin ne kadar kayıp olduğunu görmek için aynı veriyle küçük bir evrişimli sinir ağı (CNN) da eğittik. Ağ değerin baytlarını okur, genişliği 3, 5 ve 7 olan evrişim filtreleriyle kalıp arar ve lojistik regresyondaki gibi bir logit puanı üretir. Böylece eşik yöntemi ve değerlendirme iki model için aynı kaldı. Ağın yaklaşık 400 bin parametresi var ve eğitimi ekran kartında 12 dakika sürdü. CNN bu projede yalnızca bir karşılaştırma denemesidir. Sonucunu Bölüm 5.2'de kısaca veriyoruz.
 
-### 3.3.5. Yiğit'in akış modelleri
+### 3.3.8. Yiğit'in akış modelleri
 
-Akış katmanında her saldırı ailesi için ayrı bir ikili sınıflandırıcı vardır: DDoS için karar ağacı, DoS, botnet ve sızma için histogram tabanlı gradyan artırma, kaba kuvvet için gradyan artırma. Her model bir akışa 0 ile 1 arasında bir olasılık verir. Modellerden biri 0,5'i geçerse akış katmanı alarm verir. Bu eşik sınıflandırıcının kendi karar sınırıdır ve CIC-IDS2017 üzerinde ayarlanmadı. Çizelge 3.2 projedeki modelleri özetler.
+Akış katmanının girdisi, CICFlowMeter'ın her akış için hesapladığı 76 istatistik ve taşıma protokolüdür, toplam 77 özellik. Bunlar süre, iki yöndeki paket ve bayt sayıları, paket boyu istatistikleri, paketler arası süreler, bayrak sayıları ve başlangıç pencere boyutları gibi değerlerdir. IP adresleri, portlar ve zaman damgaları özellik olarak kullanılmaz, çünkü model saldırganın adresini değil davranışını öğrenmelidir.
+
+Katmanda her saldırı ailesi için ayrı bir ikili sınıflandırıcı (uzman model) vardır: DDoS için karar ağacı, DoS, botnet ve sızma için HistGradientBoosting, kaba kuvvet için gradyan artırma. Her uzman yalnızca kendi ailesinin akışlarını aynı günlerin normal akışlarından ayırmayı öğrenir. Her model bir akışa 0 ile 1 arasında bir olasılık verir ve modellerden biri 0,5'i geçerse akış katmanı alarm verir. Bu eşik sınıflandırıcının kendi karar sınırıdır ve CIC-IDS2017 üzerinde ayarlanmadı. Raporlanan karar alarmların birleşimidir (VEYA). Yiğit ikinci bir yol olarak olasılıkları gürültülü VEYA (noisy-OR) ile de birleştirdi:
+
+$$ p(birleşik) = 1 − (1 − p(akış)) · (1 − p(metin)) (3.4)
+
+Burada p(akış) uzmanların verdiği en büyük olasılık, p(metin) ise akıştaki HTTP isteklerinin en büyük olasılığıdır. Formül iki kaynağın bağımsız kanıt verdiğini varsayar. Metin olasılıkları CIC-IDS2017'de kalibre edilmediği için ana sonuç alarm birleşimidir. Uzmanların nasıl seçildiği Bölüm 4.5'te anlatılır. Çizelge 3.2 projedeki modelleri özetler.
 
 Çizelge: Projedeki modeller
 | Model | Üye | Girdi | Yöntem | Rolü |
 |---|---|---|---|---|
 | v6 ve iki kural | Efe | HTTP alan değeri | Lojistik regresyon, karakter n-gram | Ana HTTP sistemi |
-| Byte CNN | Efe | HTTP alan değeri | Evrişimli sinir ağı | İkinci model |
+| Byte CNN | Efe | HTTP alan değeri | Evrişimli sinir ağı | Karşılaştırma denemesi |
 | El yapımı özellik modeli | Tuna | HTTP alan değeri | 78 özellik, gradyan artırma | Karşılaştırma |
 | Ortak model | Ekip | HTTP alan değeri | v6 ve Tuna puanlarının ortalaması | Grubun ortak deneyi |
 | Beş akış modeli | Yiğit | 77 akış özelliği | Karar ağacı ve gradyan artırma | Akış katmanı |
 
 ## 3.4. Değerlendirme Tasarımı
 
-Değerlendirmede en çok dikkat ettiğimiz nokta, test kümelerinin hiçbir seçim yapmamasıydı. Bütün eşikler doğrulama sitelerinin normal isteklerinden gelir. Eşik yönteminde her farklı değer bir kez sayılır, böylece `Accept: */*` gibi çok sık görülen tek bir değer eşiği tek başına belirleyemez. Görülmemiş 81 sitenin enjekte edilmiş istekleri yalnızca bir koruma ölçütüdür: yeni bir değişiklik burada yanlış alarmı belirgin biçimde artırırsa tutulmaz.
+Sonuçları iki oranla veriyoruz. Saldırı sınıfı pozitif sayılır. DP doğru pozitif (bulunan saldırı), YN yanlış negatif (kaçırılan saldırı), YP yanlış pozitif (yanlış alarm) ve DN doğru negatif sayısıdır:
+
+$$ Tespit oranı = DP / (DP + YN),   Yanlış alarm oranı = YP / (YP + DN) (3.5)
+
+Tespit oranı duyarlılık (recall) ile aynıdır. Doğruluk (accuracy) kullanmadık, çünkü saldırının az olduğu bir kümede hiç alarm vermeyen bir model bile yüksek doğruluk alır. Saldırıları ne kadar iyi sıraladığını eşikten bağımsız ölçmek için ROC eğrisinin altındaki alanı (ROC AUC) da hesapladık. Bir alarmın gerçek olma olasılığı ise kesinliktir (precision):
+
+$$ Kesinlik = DP / (DP + YP) (3.6)
+
+Kesinlik saldırıların payına çok bağlıdır. Saldırıların payı %0,77 iken tespit oranı %99 ve yanlış alarm oranı %1 olan bir modelin kesinliği yalnızca %43'tür. Yanlış alarm oranı %0,39'a inince kesinlik %66'ya çıkar. Bu yüzden yanlış alarm oranındaki küçük farklar bizim için tespit oranındaki farklar kadar önemlidir.
+
+Değerlendirmede en çok dikkat ettiğimiz nokta, test kümelerinin hiçbir seçim yapmamasıydı. Bütün eşikler doğrulama sitelerinin normal isteklerinden gelir. Görülmemiş 81 sitenin enjekte edilmiş istekleri yalnızca bir koruma ölçütüdür: yeni bir değişiklik burada yanlış alarmı belirgin biçimde artırırsa tutulmaz.
 
 Tek bir eğitim çalıştırmasının yanıltıcı olabileceğini erken öğrendik. v3'ü yanlışlıkla iki kez eğittiğimizde doğrulama sonucu neredeyse aynı kaldı (%98,45 ve %98,61), ama ModSec-WP tespiti %82,5'ten %91,9'a çıktı. O günden sonra her değişikliği 5 tohumla (2026-2030) eğittik. Bir etkiye ancak 5 tohumun en az 4'ü aynı yönde ise ve ortalama fark tohumlar arasındaki normal oynamadan büyükse "belirgin" dedik. Karar kuralını her çalıştırmadan önce betiğe yazdık, böylece sonuç görüldükten sonra kural değiştirilemedi.
+
+## 3.5. Arayüz Tasarımı
+
+Modelin nasıl karar verdiğini göstermek için Lorica Lab adında küçük bir web arayüzü tasarladık. Arayüzün üç sayfası var. "İstek Dene" sayfasında kullanıcı ham bir HTTP isteği yazar ya da hazır örneklerden birini seçer. Sayfa isteği alanlara ayırır, her alanın puanını gösterir ve ana sistemin kararını SALDIRI ya da NORMAL olarak verir. "Veri" sayfası veri kümelerini tanıtır ve test kümelerinden rastgele bir normal ya da saldırı isteği alıp aynı biçimde puanlar. "Sonuçlar" sayfası bu raporun çizelgelerini ve grafiklerini etkileşimli olarak gösterir.
+
+Arayüz, değerlendirmede kullandığımız puanlama kodunu doğrudan çağırır. Bu yüzden arayüzdeki puanlar çizelgelerdeki puanlarla aynı hesaptan gelir. Karar da raporla aynıdır: v6 puanı eşiği geçerse ya da iki kuraldan biri eşleşirse istek saldırı sayılır. Tuna'nın modeli ve ortak model yalnızca karşılaştırma sütunu olarak görünür.
+
+Arayüzün en önemli parçası açıklamadır. Lojistik regresyon doğrusal olduğu için bir değerin puanı katkıların toplamı olarak tam yazılabilir:
+
+$$ z = Σ w(g) · c(g) / ‖c‖ + (ek özelliklerin katkısı) + b (3.7)
+
+Burada g değerdeki bir n-gram, c(g) o n-gramın değerde kaç kez geçtiği, ‖c‖ sayım vektörünün uzunluğu ve w(g) modelin o n-grama verdiği ağırlıktır. Arayüz her n-gramın katkısını hesaplar ve katkıyı n-gramın kapsadığı karakterlere paylaştırır. Puanı saldırıya doğru iten karakterler turuncu, normale doğru itenler mavi boyanır. Katkıların toplamının modelin kendi puanına eşit olduğunu (0,0001 farkla) bir test denetler. Açıklama modelin kendi hesabıdır ve bir yaklaşım kullanmaz. CNN gibi doğrusal olmayan bir modelde aynı açıklamayı ancak yaklaşık yöntemlerle verebilirdik.
+
+Arayüz yalnızca bu bilgisayardan (127.0.0.1) açılır. Yazılan isteği hiçbir sunucuya göndermez, yalnızca metni puanlar. Kullanıcının yazdığı metin sayfaya basılmadan önce HTML kaçışından geçer.
 
 # 4. GELİŞTİRME
 
@@ -160,16 +221,17 @@ Depo, betikler, veri manifestleri, belgeler ve testler olarak düzenlenmiştir (
 | `data/raw/`, `data/processed/` | Ham ve işlenmiş veri; git'te yalnızca `manifest.json` dosyaları |
 | `data/processed/model/` | Modeller ve sonuç manifestleri |
 | `reports/fusion-lorica/` | CIC-IDS2017 üzerinde üç çalışmanın birlikte sonuçları |
+| `ui/` | Lorica Lab web arayüzü ve başlatma betiği |
 | `docs/` | Ders raporu, sonuç belgeleri ve bu rapor |
-| `tests/` | 361 otomatik test |
+| `tests/` | 368 otomatik test |
 
 ## 4.2. Veri Hattı ve Eğitim
 
 Her veri kümesi için bir dönüştürücü yazdık. Dönüştürücü ham veriyi okur, ortak biçime çevirir ve çıktı klasörüne sayıları ve dosya özetlerini içeren bir `manifest.json` yazar. Böylece herkes veriyi yeniden üretip aynı sonucu aldığını kontrol edebilir. İndirilen veri güvenilmeyen girdi sayıldı: Python her zaman yalıtılmış kipte (`-I`) çalıştırıldı ve modeller yalnızca depodaki dosyalardan yüklendi.
 
-Eğitim verisi 56,9 milyon alandan oluşur. 5 tohumlu çalıştırmaları karşılanabilir kılmak için özellik önbelleği kurduk: bir değerin n-gram vektörü bir kez hesaplanır ve sonraki çalıştırmalar onu diskten okur. CNN eğitiminde toplu işleri değer uzunluğuna göre grupladık, böylece dolgu az kaldı ve 6 GB GPU belleği yetti.
+Eğitim verisi 56,9 milyon alandan oluşur. 5 tohumlu çalıştırmaları karşılanabilir kılmak için özellik önbelleği kurduk: bir değerin n-gram vektörü bir kez hesaplanır ve sonraki çalıştırmalar onu diskten okur.
 
-## 4.3. Geliştirme Süreci
+## 4.3. Ana Modelin Geliştirilmesi
 
 Ana model altı sürümden geçti. Her sürümde bir sorunu bulduk, düzelttik ve 5 tohumla ölçtük. Çizelge 4.2 önemli adımları gösterir.
 
@@ -183,40 +245,158 @@ Ana model altı sürümden geçti. Her sürümde bir sorunu bulduk, düzelttik v
 | v5 | Daha çeşitli normal değerler (B5) | Kesme işareti veya ters bölü içeren normal değerlerde yanlış alarm %46,6'dan %1,8'e |
 | v6 | Satır sonları görünür; 11.986 yeni saldırı değeri (B6) | ATRDF +6,1, CSIC +3,8, ModSecurity kayıtları +13,2 puan |
 
+Şekil 4.1, altı test kümesindeki tespit oranının sürümlere göre değişimini gösterir. Bu grafikte yalnızca modelin ve yol kuralının sonucu vardır, seri nesne kuralı dahil değildir. ModSecurity kayıtlarındaki v3 sıçraması yol kuralından, SR-BH'deki v3 tepesi ve v4 düşüşü aşağıda anlattığımız kısa yoldan gelir.
+
+![Sürümlere göre test kümelerindeki tespit oranı (tohum 2026, yol kuralıyla)](sekiller/sekil-4-1-surumler.png){width=13}
+
 Bu süreçte en öğretici olay v4 öncesinde yaşandı. v3, SR-BH saldırılarının %72'sini buluyordu. Alarmın kaynağı olan alanları okuduğumuzda, değeri `http://www.example.com` gibi bir adres olan normal bir WordPress yorum çerezinin, bulunan 373.896 saldırının 195.600'ünde en yüksek puanlı alan olduğunu gördük. Eğitim verisinde neredeyse hiç normal `http://` adresi yoktu ve model "çerezde http:// varsa saldırıdır" kısa yolunu öğrenmişti. Normal adresleri ekleyince SR-BH tespiti %72,1'den %42,3'e, yanlış alarm ise %3,90'dan %0,31'e düştü. Düşük sayı dürüst olanıydı. ROC AUC bu sorunu hiç göstermemişti. Sorunu gösteren, alan düzeyinde çalışan modelin alarmın kaynağını söyleyebilmesiydi.
 
-Bazı fikirler işe yaramadı ve onları tutmadık. Her konum için ayrı eşik (B2) ECML yanlış alarmını %10,9'dan %73,7'ye çıkardı. Uzun değerleri parçalara bölmek (B3) kazanç getirmedi. Seri nesne örnekleriyle eğitim de başarısız oldu: model nesne biçimini değil, ATRDF saldırılarının neredeyse hepsinde geçen `builtins.eval` sınıf adını öğrendi. Bu yüzden bu örnekleri çıkardık ve yerine Bölüm 3.3.2'deki yapısal kuralı yazdık. v6'nın bir bedeli de oldu: doğrulama yanlış alarmı her tohumda arttı (ortalama %0,92'den %2,01'e). Yazılı kural v6'yı tuttu ve bu uyarıyı bütün belgelere ekledik.
+v3'te birçok değişikliği birlikte yaptığımız için hangisinin işe yaradığını bir ablasyon çalışmasıyla ölçtük. Her çalıştırmada v3'ün bir değişikliğini kapattık ve aynı 5 tohumla yeniden eğittik. Etki, v3'ün sonucundan kapalı çalıştırmanın sonucu çıkarılarak hesaplanır (Çizelge 4.3).
 
-## 4.4. Üç Çalışmanın Birleştirilmesi
+Çizelge: v3 değişikliklerinin ablasyonu (5 tohum ortalaması)
+| v3 değişikliği | Karar | Belirgin etki |
+|---|---|---|
+| Takas değerleri | Yardımcı | ModSec-WP tespiti +7,34 puan |
+| Saldırı türü sınırı (%25) | Yardımcı | ModSec-WP tespiti +4,18 puan |
+| α = 1e-6 | Yardımcı ve zararlı | ModSec-WP tespiti +3,13 puan; ECML'de daha düşük AUC |
+| Farklı değer eşiği | Yardımcı | Üç test kümesinde daha az yanlış alarm |
+| `http://` adres değerleri | Biraz yardımcı | ModSec-WP ve ATRDF'de daha az yanlış alarm |
+| Yol kuralı | Yardımcı, bedeliyle | ModSecurity kayıtları +64,93, CSIC +4,95 puan; ECML yanlış alarmı +2,30 puan |
+| base64 çözme | Biraz zararlı | SR-BH (X-WAD) AUC −0,0136 |
+| Çözme turları, uzunluk, √c ağırlığı | Tek başına ölçülebilir etki yok | – |
+
+Hiçbir tek değişiklik ECML'deki yüksek yanlış alarmı açıklamadı. Takas değerleri, √c ağırlığı ve α = 1e-6 birlikte kapatıldığında ise etki tek tek etkilerin toplamından çok büyük çıktı: doğrulama tespiti %98,37'den %91,20'ye, ECML yanlış alarmı %11,11'den %1,38'e indi. Bu üç değişiklik birbirinin yerini tutuyor. Biri açık kaldığında doğrulama eşiği düşük kalıyor, bu yüzden tek tek kapatıldıklarında etkileri küçük görünüyor. ECML yanlış alarmını bu ayarlarla değil, v4 ve v5'teki veri düzeltmeleriyle düşürmeye karar verdik.
+
+Bazı fikirler işe yaramadı ve onları tutmadık. Her konum için ayrı eşik (B2) ECML yanlış alarmını %10,9'dan %73,7'ye çıkardı. Uzun değerleri parçalara bölmek (B3) kazanç getirmedi. Seri nesne örnekleriyle eğitim de başarısız oldu: model nesne biçimini değil, ATRDF saldırılarının neredeyse hepsinde geçen `builtins.eval` sınıf adını öğrendi. Bu yüzden bu örnekleri çıkardık ve yerine Bölüm 3.3.5'teki yapısal kuralı yazdık. v6'nın bir bedeli de oldu: doğrulama yanlış alarmı her tohumda arttı (ortalama %0,92'den %2,01'e). Yazılı kural v6'yı tuttu ve bu uyarıyı bütün belgelere ekledik.
+
+## 4.4. Tuna'nın Modelinin Geliştirilmesi
+
+Tuna kendi dalında farklı bir sırayla çalıştı. Grubun ilk planı bütün veri kümelerini modelden önce hazırlamaktı. Tuna ise önce az veriyle uçtan uca çalışan bir model kurdu, sonra veri ekledi ve modeli geliştirdi. İşi sekiz aşamalı bir yol haritasına bağladı ve her aşamayı önceden yazdığı bir "bitti" ölçütüyle kapattı.
+
+Tuna'nın ana ölçütü bizimkinden farklıdır. Her test kümesinin eşiği o kümenin kendi normal isteklerinde %1 yanlış alarma göre ayarlanır ve tespit bu eşikte ölçülür. Bu ölçüt modelleri adil biçimde karşılaştırır, ama gerçek bir sistemin tek bir eşiği olduğu için eşiğin bir kümeden ötekine taşınıp taşınmadığını göstermez. Tuna bu yüzden doğrulama eşiğini değiştirmeden uyguladığı sonuçları da ayrıca raporladı. Bu bölümdeki sayılar Tuna'nın ölçütüyle verilmiştir ve Bölüm 5'teki sayılarla doğrudan karşılaştırılamaz.
+
+İlk dört aşamada değer çıkarıcı, ilk veri (open-appsec projesinin yaklaşık 150 sitesi ve beş saldırı kaynağı), enjeksiyon ve takas istekleri ve temel model kuruldu. Enjeksiyon için Tuna bir yapay iz denetimi (artifact probe) ekledi. Yalnızca içerik dışı özellikleri (değer uzunluğu, konum, kodlama biçimi, eklenen alan) gören bir model, takas isteklerini normal isteklerden ayıramamalıydı. Ölçüt ROC AUC'nin 0,6'nın altında kalmasıydı ve sonuç 0,499 çıktı. Temel model, bizimkine benzer bir karakter 1-5-gram lojistik regresyonudur.
+
+Aşama 5'te model altı test kümesinin hepsinde ölçüldü. Model, parametre değerindeki klasik enjeksiyonları iyi buldu (ModSec-WP'de %96,1), ama saldırı karakteri taşımayan saldırılarda neredeyse kördü. CSIC'teki 25.065 saldırının yalnızca 6.660'ı saldırı karakteri içerir ve model CSIC'te %16,4'te kaldı. Tuna burada bir tanı deneyi yaptı: CSIC'in normal eğitim trafiğini eğitime ekledi. Tespit yalnızca 2 puan arttı ve ROC AUC düştü. Buradan CSIC sorununun tanımadık normal trafikten değil, modelin saldırı olarak göremediği saldırılardan geldiği sonucunu çıkardı.
+
+Aşama 7'de saldırı verisi genişletildi. SecLists ve PayloadsAllTheThings listelerinden 61.793 değer eklendi ve bunların 40.379'u yeniydi. Elle okunan örneklerden sonra dört dosya çıkarıldı. Bu aşamadaki önemli bulgu kısa değerlerdi. Tek karakterlik bir değerin tek bir özelliği vardır ve puanı o karakterin ağırlığına eşittir. ECML'in normal trafiğinde sık görülen tek başına `)` değeri yaklaşık 12 puan alıyor ve ECML eşiğini belirliyordu. 3 karakterden kısa değerleri puanlamamak ECML tespitini %42,4'ten %75,3'e çıkardı. Biz de aynı kuralı v2'de kendi yolumuzla bulmuştuk (Çizelge 4.2).
+
+Aşama 6'da el yapımı özellikler ve gradyan artırma geldi. 8 ayarlık bir ızgara (öğrenme oranı 0,05 ve 0,1; 31 ve 127 yaprak; L2 0 ve 1) denendi. Erken durdurma eğitim verisinin %10'unda yapıldı ve seçim, doğrulamada %0,1 yanlış alarmdaki tespite göre yapıldı. Üç model karşılaştırıldı (Çizelge 4.4). M1 yalnızca el yapımı özellikleri kullanır. M2 bunlara lojistik regresyon puanını da ekler (yığınlama, stacking). Üçüncüsü, M1'in yolda daha çok saldırı görerek eğitilmiş bir sürümüdür ve kazanç getirmedi.
+
+Çizelge: Tuna'nın aşama 6 modelleri (kümenin kendi eşiğinde, %1 yanlış alarmda tespit)
+| Küme | Aşama 7 (n-gram) | M1 (el yapımı) | M2 (yığınlama) |
+|---|---|---|---|
+| Enjekte test | %98,1 | %98,8 | %99,4 |
+| Takas farkı, puan (sınır 2) | 0,23 | 1,40 | 5,65 (geçmedi) |
+| ModSec-WP | %95,7 | %96,0 | %93,9 |
+| ECML/PKDD 2007 | %75,3 | %67,6 | %73,3 |
+| ATRDF | %41,4 | %55,4 | %40,1 |
+| CSIC 2010 | %18,4 | %28,4 | %22,7 |
+
+M1 dış trafikte en iyi modeldi: CSIC'te 10, ATRDF'de 14 puan kazandı. ATRDF'deki uzaktan komut çalıştırma saldırılarında tespit %74'ten %100'e, günlük sahteciliğinde %0'dan %65'e çıktı, çünkü kontrol karakterleri artık bir özellikti. ECML'de ise kaybetti, çünkü ECML'in sembol dolu normal değerleri el yapımı özelliklere saldırı gibi görünür. M2 enjekte kümede en iyisiydi ama takas denetimini geçemedi. Yığınlanan lojistik regresyon puanı üzerinden enjeksiyon düzenimizi öğrenmişti ve Tuna bu yüzden M2'yi reddetti. M1'in bir sorunu daha vardı: doğrulamada seçilen eşik değiştirilmeden uygulandığında ECML'de normal isteklerin %55,5'inde, ModSec-WP'de %17,8'inde alarm veriyordu.
+
+Aşama 6b'de Tuna seçim yöntemini değiştirdi. Enjekte doğrulama kümesine göre seçim, kendi enjeksiyon düzenimize uyan modeli ödüllendiriyordu. M2'nin başına gelen buydu. Tuna bunun yerine veri kümesi dışarıda bırakma (leave-one-dataset-out) yöntemini kullandı. ECML, CSIC ve ATRDF eğitim, seçim ve test parçalarına (%60 / %20 / %20) bölündü. Her katlamada bir küme dışarıda bırakıldı ve model, hiç görmediği kümenin seçim parçasındaki tespite göre seçildi. Kazanan, lojistik regresyon (alfa 1e-6) ile gradyan artırma modelinin (öğrenme oranı 0,1, 31 yaprak, L2 1) puan ortalaması oldu. Her birleşim her tek modelden iyiydi. Görmediği test parçalarında birleşim ECML'de %84,3, CSIC'te %26,8, ATRDF'de %52,0 buldu. Bu, aşama 7 tarifine göre 9, 6 ve 12 puanlık bir kazançtır. İki model birbirinin kaçırdığını buluyordu: n-gram modeli ECML'deki LDAP ve XPath saldırılarını, el yapımı özellikler ATRDF'deki komut çalıştırmayı ve günlük sahteciliğini buldu.
+
+Aşama 6c'de daha çeşitli normal değerler denendi: 536 site daha (125.155 değer) ve 12 türde üretilmiş 27.633 "zor ama zararsız" değer. Bunlar jetonlar, sembollü parolalar, O'Brien gibi adlar, tırnaklı aramalar, Windows yolları ve JSON gibi değerlerdi. Ek siteler işe yaramadı. Zor değerler dönüşümlü kümelerde 2-3 puan kazandırdı, ama hiç eğitilmemiş kümelerde kazandırmadı. Tuna bu yüzden onları benimsemedi. Tek eşiğin kümeler arasında taşınamaması da sürdü.
+
+Aşama 6d'de Tuna eşik sorununu siteye göre bir profille çözmeyi denedi. Model önce bir sitenin normal trafiğini etiketsiz izler. Her parametre için normal puanların 99. yüzdeliğini (q), değerlerin kaba biçimlerini (harfler a, rakamlar 0 olarak), görülen sembolleri ve uzunluk dağılımını tutar. Sonra bir değerin puanı şöyle hesaplanır:
+
+$$ puan = model puanı − q + β · yenilik (4.1)
+
+Yenilik, yeni bir biçimin, yeni sembollerin ve olağan dışı bir uzunluğun toplamıdır. Bu yöntemle tek bir genel eşik her kümede en çok %1,9 yanlış alarm verdi, β = 2 ile bu oran %0,8'e indi. Profilsiz modelde aynı oran ECML'de %74,4'tü. Yenilik terimi CSIC'te kümenin kendi eşiğindeki tespiti %26,8'den %61,0'e çıkardı, çünkü CSIC saldırılarının çoğu enjeksiyon değil, parametreye uymayan değerdir. Bedeli de açıktı. Takas denetimi tasarım gereği başarısız olur, çünkü parametreye yeni gelen zararsız bir değer de alarm alır. Büyük siteler uzun bir öğrenme dönemi ister: 1.000 istekle öğrenen bir profil ATRDF ve SR-BH'de %13-16 yanlış alarm verdi.
+
+Tuna'nın dalındaki son model aşama 6d'dir. Birleşik dalda biz Tuna'nın 78 özelliğini ve gradyan artırma modelini kodumuza taşıdık ve v6'nın eğitim verisi üzerinde yeniden eğittik (Bölüm 4.6). Böylece iki model aynı veriyi gördü ve aynı eşik yöntemiyle karşılaştırılabildi. Profili taşımadık, çünkü verimizde her site için yalnızca bir tarayıcı oturumu vardır ve profili gerçek kullanıcı trafiğiyle ölçemezdik.
+
+## 4.5. Yiğit'in Akış Modellerinin Geliştirilmesi
+
+Yiğit'in sorusu baştan beri şuydu: bir ağ ortamında eğitilen bir akış modeli, etiketini hiç görmediği başka bir ortamda güvenilir midir? Çalışma bu soruyu beş adımda yanıtladı ve her adım bir sonrakinin tasarımını değiştirdi.
+
+İlk adımda CIC-IDS2017 ve CIC-UNSW-NB15 aynı CICFlowMeter şemasıyla birleştirildi ve 150 ağaçlı bir rastgele orman (random forest) eğitildi. Ayarlar en çok 25 derinlik, yaprak başına en az 50 örnek ve dengeli sınıf ağırlığıydı (balanced_subsample). Eğitimden önce tekilleştirme yapıldı: aynı 77 özellik vektörüne sahip satırlar tek satıra indirildi ve etiketi çelişen gruplar atıldı. CIC-IDS2017'den 387.169, UNSW'den 1.636.951 satır çıktı. Bu yapılmasaydı neredeyse aynı satırlar hem eğitimde hem testte bulunur ve bütün sonuçlar iyimser çıkardı. Ön işlemede sonsuz değerler eksik sayıldı ve eksik değerler −999 ile dolduruldu, çünkü −1 bazı özelliklerde gerçek bir değerdir. Olasılıklar doğrulama kümesinde isotonic regresyonla kalibre edildi ve eşik doğrulamada en iyi F1'e göre seçildi.
+
+Aynı dağılım içinde sonuç güçlüydü (Çizelge 4.5). Ama model bir veri kümesinde eğitilip ötekinde test edildiğinde (LODO) ROC AUC 0,5'in altına düştü. Model hedef ortamdaki saldırıları rastgeleden kötü sıralıyordu.
+
+Çizelge: Yiğit'in ilk rastgele orman deneyleri
+| Protokol | Eğitim → test | ROC AUC | F1 | Yanlış alarm |
+|---|---|---|---|---|
+| Kronolojik | her dosyanın ilk %70'i → son %15'i | 0,997 | 0,900 | %1,40 |
+| Günler arası | 2017 Pzt-Çar, UNSW 22 Ocak → 2017 Cuma, UNSW 18 Şubat | 0,965 | 0,834 | %6,49 |
+| LODO | UNSW → CIC-IDS2017 Cuma | 0,492 | 0,000 | %2,02 |
+| LODO | CIC-IDS2017 → UNSW 18 Şubat | 0,400 | 0,085 | %63,34 |
+
+İkinci adım bu çöküşün nedenini aradı. Etiket kullanmadan yalnızca 77 özelliğe bakan bir model, bir akışın hangi veri kümesinden geldiğini ROC AUC 1,0000 ile ayırdı (adversarial validation). Yani iki ortamın ölçümleri baştan farklıydı: örneğin geri yöndeki başlık uzunluğunun medyanı bir kümede 16, ötekinde 640'tı. 77 özelliğin 24'ünün saldırıyla ilişkisi iki kümede ters yöndeydi. CIC-IDS2017'de DoS ve DDoS saldırıları normal trafikten büyük paketler üretir, UNSW'de Exploits ve Fuzzers saldırıları küçük paketler. Model "büyük paket saldırıdır" kuralını öğrenmişti ve bu kural UNSW'de ters çalıştı. Lojistik regresyon ve yalnızca normal akışlarla eğitilen tek sınıflı bir model (EFC) de aynı yerde başarısız oldu. Yani sorun ağaç modeline değil, veriye özgüydü.
+
+Üçüncü adımda soru daha adil bir çifte taşındı: aynı laboratuvarda, aynı araçla, bir yıl arayla kaydedilmiş CSE-CIC-IDS2018'den CIC-IDS2017'ye. Bu kez her saldırı türü için ayrı bir model eğitildi. Pozitifler o türün 2018 akışları, negatifler aynı günlerin normal akışlarıydı. 2017 satırlarından, 2018 kaynağıyla aynı özellik özetini taşıyanlar çıkarıldı. İlk sonuçlar karışıktı. DoS (ROC AUC 0,937) ve sızma (0,980) modelleri iyi sıraladı, ama DDoS ve kaba kuvvet modelleri tam 0,5'te, yani rastgele düzeyde kaldı.
+
+Dördüncü adım bunun nedenini buldu: eğitim hacmi. Aynı DDoS modeli 250.000 yerine 5.000 pozitifle eğitildiğinde ROC AUC 0,500'den 0,979'a çıktı. Büyük modeller 2018 ortamının ayrıntılarını ezberliyordu. Yiğit bunu kontrollü bir taramayla ölçtü. Pozitif ve negatif oranı 1:3'te sabit tutuldu, yalnızca pozitif sayısı (1.000 ile 250.000 arası) değiştirildi ve üç model ailesi denendi (Çizelge 4.6).
+
+Çizelge: Eğitim hacmi taraması: 2017'deki DDoS akışları için ROC AUC
+| Pozitif sayısı | Rastgele orman | HistGradientBoosting | Lojistik regresyon |
+|---|---|---|---|
+| 1.000 | 0,9933 | 0,7443 | 0,9860 |
+| 5.000 | 0,9787 | 0,9998 | 0,9316 |
+| 25.000 | 0,9806 | 0,9998 | 0,9813 |
+| 75.000 | 0,4998 | 0,9993 | 0,9765 |
+| 250.000 | 0,4998 | 0,9996 | 0,8609 |
+
+Taramadan çıkan sonuç, genel bir "çok veri zararlıdır" kuralının olmadığıdır. Etki türe ve modele göre değişir. Rastgele orman hacme en duyarlı aileydi: 25.000'den 75.000 pozitife geçince DDoS'ta ve kaba kuvvette rastgele düzeye düştü. Lojistik regresyon en kararlı sıralayıcıydı. Tekilleştirme ağaç modelleri için zorunluydu: tekilleştirilmemiş veriyle rastgele orman ve HistGradientBoosting kaba kuvvette her hacimde rastgele kaldı. İyi sıralamanın iyi bir eşik anlamına gelmediği de görüldü. 250.000 pozitifli HistGradientBoosting modeli DDoS'ta 0,9996 AUC aldı, ama 2018'de seçilen eşikte F1'i 0,321'di. Web saldırıları ise veri yüzünden öğrenilemedi, çünkü 2018'de yalnızca 438 web saldırısı akışı var. FTP kaba kuvvet de tekilleştirmeden sonra yalnızca 46 farklı vektöre indiği için öğrenilemedi.
+
+Taramadan her saldırı ailesi için bir uzman seçildi: DDoS için karar ağacı (1.374 pozitif), DoS için HistGradientBoosting (1.840), kaba kuvvet için gradyan artırma (942), botnet için HistGradientBoosting (1.431) ve sızma için HistGradientBoosting (147). Hepsi tekilleştirilmiş 2018 verisiyle ve 1:3 oranıyla eğitildi. Bu seçimin bir uyarısı var: uzmanlar 2017 üzerindeki tarama sonucuna göre seçildi. Bu yüzden akış sonuçları bu model ailesi için bir üst sınırdır (Bölüm 6.2).
+
+Son adım birleşimdi. İlk denemede 2018'de uyarlanan isotonic kalibrasyon ve 2018'in en iyi F1 eşikleri kullanıldı. Bu olasılık ölçeği 2017'ye taşınamadı ve DoS tespiti %13,6'da, SSH kaba kuvvet tespiti %0'da kaldı. Kalibrasyonu bırakıp sınıflandırıcının kendi 0,5 sınırına dönmek, 2017'de hiçbir şey ayarlamadan DoS'u %63,1'e ve SSH kaba kuvveti %96,7'ye çıkardı. İkinci düzeltme değerlendirme kümesindeydi. Yalnızca HTTP içeren akışlara bakıldığında botnet ve port taraması sıfır görünüyordu, çünkü bu saldırıların akışlarında HTTP yoktu. Günün bütün akışları değerlendirilince botnet %76,4, port taraması %89,8 ile %99,2 oldu. Kalan sorun yanlış alarmdır. Her uzman bütün trafiğe uygulandığı için yanlış alarmlar birikir ve sistem normal akışların %2,3-2,8'inde alarm verir. Yiğit sızma eşiğini 2018'den gelen %1 yanlış alarm eşiğine (0,997) çıkarmayı ve aynı kaynaktan 60 saniye içinde en az üç alarm istemeyi denedi. Bu, yanlış alarmı yaklaşık yarıya indirdi (Pazartesi %2,31'den %1,02'ye), Cuma tespiti ise %99,6'dan %98,4'e düştü.
+
+## 4.6. Üç Çalışmanın Birleştirilmesi
 
 Her üye kendi dalında çalıştı. Birleştirme için ayrı bir dal açtık ve hiçbir üyenin dalını değiştirmedik. Önce Tuna'nın 78 özelliğini koda taşıdık ve modelini v6 eğitim verisiyle yeniden eğittik (plan B). Taşınan özelliklerin v6 ile aynı metni gördüğünü 13 testle denetledik. Ardından Yiğit'in değerlendirme betiğine HTTP tarafı için bir seçenek ekledik (`--text-mode`). Bu seçenekle HTTP tarafında v6, v6 ve kurallar, yalnızca Tuna'nın modeli ya da ortak model ve kurallar çalıştırılabilir. Seçenek verilmediğinde betik eskisi gibi çalışır. Bunu doğrulamak için Yiğit'in sonuçlarını yeniden ürettik ve üç günde de sıfır fark bulduk.
 
-## 4.5. Kurulum ve Çalıştırma
+## 4.7. Kurulum ve Çalıştırma
 
-Proje bir Python sanal ortamında çalışır. Paket sürümleri genel, GPU ve akış tarafı için ayrı gereksinim dosyalarında sabittir. Veri indirme betiği 13 veri kümesini indirir ve her dosyanın özetini denetler. Dönüştürücüler, eğitim betikleri ve CIC-IDS2017 değerlendirmesi Python'un yalıtılmış kipinde çalıştırılır ve her betiğin başında komutları ve seçenekleri anlatılmıştır.
+Proje bir Python sanal ortamında çalışır. Paket sürümleri genel, GPU ve akış tarafı için ayrı gereksinim dosyalarında sabittir. Veri indirme betiği 13 veri kümesini indirir ve her dosyanın özetini denetler. Dönüştürücüler, eğitim betikleri ve CIC-IDS2017 değerlendirmesi Python'un yalıtılmış kipinde çalıştırılır ve her betiğin başında komutları ve seçenekleri anlatılmıştır. Arayüzün paketi `requirements-ui.txt` dosyasındadır.
+
+## 4.8. Lorica Lab Web Arayüzü
+
+Arayüzü Streamlit ile yazdık (`ui/lorica_lab.py`). Puanlama ve açıklama kodu ayrı bir modülde durur (`ui/lab_core.py`) ve 7 otomatik testle denetlenir. Arayüz `ui/run_lab.sh` komutuyla başlar ve tarayıcıda `http://localhost:8501` adresinden açılır. Modeller ilk açılışta bir kez yüklenir, sonra her istek bir saniyeden kısa sürede puanlanır.
+
+Şekil 4.2, "İstek Dene" sayfasını SQL enjeksiyonu örneğiyle gösterir. Sorgudaki `id` alanı 12,47 puan alır ve eşiği (1,216) çok aşar. Aynı isteğin diğer alanları eksi puan alır, yani alarmın kaynağı tek bir alandır. Sağ alttaki karşılaştırma sütunları Tuna'nın modelinin ve ortak modelin de aynı alanı işaretlediğini gösterir.
+
+![Lorica Lab, "İstek Dene" sayfası: SQL enjeksiyonu örneği](sekiller/sekil-ui-istek.png){width=15}
+
+Şekil 4.3, Bölüm 5.5'te anlattığımız `username=admin` örneğinin açıklamasıdır. Değerin puanı 1,75'tir ve eşiğin biraz üstündedir. n-gram katkıları +5,23, ek özellikler −0,26 ve sabit terim −3,22'dir. Bu üç sayının toplamı modelin puanına eşittir. En büyük katkıyı `dmi`, `dm` ve `dmin` gibi n-gramlar verir, yani alarm değerin anlamından değil bu harf dizisinden gelir. Aynı istekte Tuna'nın modeli ve ortak model eşiğin altında kalır.
+
+![Bir yanlış alarmın açıklaması: username=admin değerinin n-gram katkıları](sekiller/sekil-ui-aciklama.png){width=8.5}
+
+Şekil 4.4, "Veri" sayfasının alt bölümünü gösterir. Sayfanın üstünde test kümeleri ve CIC-IDS2017 günleri çizelge olarak durur. Altta seçilen kümeden rastgele bir istek alınır, ham hali gösterilir ve modelle puanlanır. Şekildeki istek, CIC-IDS2017 Perşembe gününden kaba kuvvet etiketli bir giriş isteğidir. Ana sistem onu yine `username=admin` alanı yüzünden işaretler.
+
+![Lorica Lab, "Veri" sayfası: CIC-IDS2017'den rastgele bir saldırı isteği](sekiller/sekil-ui-veri.png){width=11.5}
+
+Şekil 4.5, "Sonuçlar" sayfasının CIC-IDS2017 sekmesidir. Gruplanmış çubuk grafik dört HTTP seçeneğinin üç gündeki yanlış alarm oranını karşılaştırır ve her çubuğun üstüne gelince değeri gösterir. Grafiğin altında aynı değerler çizelge olarak durur. Renkler, renk körlüğü denetiminden geçmiş sabit bir paletten gelir ve her model her grafikte aynı renktedir. Diğer sekmeler ana sistemin sonuçlarını, v1-v6 sürüm grafiğini, open-appsec karşılaştırmasını ve üç HTTP modelini gösterir.
+
+![Lorica Lab, "Sonuçlar" sayfası: CIC-IDS2017 yanlış alarmları](sekiller/sekil-ui-sonuc.png){width=14}
 
 # 5. TEST VE DOĞRULAMA
 
 ## 5.1. Test Stratejisi
 
-Doğrulamayı iki düzeyde yaptık. Birinci düzey otomatik testlerdir. Birleşik dalda 361 test vardır ve hepsi geçer. Bu testler istek ayırıcıyı, normalleştirmeyi, eşik yöntemini, kuralları, CNN veri hazırlığını, Tuna'nın özelliklerini, akış puanlayıcısını ve birleşim kodunu denetler. İkinci düzey yeniden üretimdir. Ortak model çalıştırmasında v6 puanları kayıtlı 5 tohumlu sonuçlarla birebir aynı çıktı. Yiğit'in CIC-IDS2017 sonuçları da yeni kodla birebir yeniden üretildi. Aşağıdaki bütün sonuçlarda eşikler doğrulama verisinden gelir.
+Doğrulamayı iki düzeyde yaptık. Birinci düzey otomatik testlerdir. Birleşik dalda 368 test vardır ve hepsi geçer. Bu testler istek ayırıcıyı, normalleştirmeyi, eşik yöntemini, kuralları, CNN veri hazırlığını, Tuna'nın özelliklerini, akış puanlayıcısını, birleşim kodunu ve arayüzün açıklama hesabını denetler. İkinci düzey yeniden üretimdir. Ortak model çalıştırmasında v6 puanları kayıtlı 5 tohumlu sonuçlarla birebir aynı çıktı. Yiğit'in CIC-IDS2017 sonuçları da yeni kodla birebir yeniden üretildi. Aşağıdaki bütün sonuçlarda eşikler doğrulama verisinden gelir.
 
 ## 5.2. Ana Sistemin Sonuçları
 
-Çizelge 5.1, ana sistemi ve CNN modelini altı test kümesinde gösterir. Her hücre "tespit / yanlış alarm" çiftidir ve oranlar istek başınadır.
+Çizelge 5.1, ana sistemi doğrulama kümesinde ve altı test kümesinde gösterir. Oranlar istek başınadır.
 
-Çizelge: Ana sistem ve CNN (tohum 2026, iki kuralla birlikte)
-| Küme | Ana sistem (v6 ve kurallar) | CNN ve kurallar |
+Çizelge: Ana sistem: v6 ve iki kural (tohum 2026)
+| Küme | Tespit | Yanlış alarm |
 |---|---|---|
-| Enjekte test (81 yeni site) | %99,2 / %1,65 | %99,7 / %1,53 |
-| CSIC 2010 | %28,7 / %0,03 | %23,5 / %0,05 |
-| SR-BH 2020 (X-WAD) | %52,1 / %0,55 | %59,2 / %0,80 |
-| ECML/PKDD 2007 | %92,6 / %12,18 | %93,4 / %17,49 |
-| ModSec-WP | %92,7 / %0,47 | %87,6 / %3,50 |
-| ATRDF | %66,8 / %1,78 | %73,5 / %0,00 |
-| ModSecurity kayıtları (yalnız saldırı) | %92,5 | %92,2 |
+| Doğrulama (80 site) | %98,8 | %1,85 |
+| Enjekte test (81 yeni site) | %99,2 | %1,65 |
+| CSIC 2010 | %28,7 | %0,03 |
+| SR-BH 2020 (X-WAD) | %52,1 | %0,55 |
+| ECML/PKDD 2007 | %92,6 | %12,18 |
+| ModSec-WP | %92,7 | %0,47 |
+| ATRDF | %66,8 | %1,78 |
+| ModSecurity kayıtları (yalnız saldırı) | %92,5 | – |
 
-Enjekte testteki %1,65'lik yanlış alarmın 1,27 puanı tek bir test sitesinden gelir: bu site bir çerezde gerçek bir Java nesnesi gönderir ve seri nesne kuralı bunu yakalar. Modelin kendi yanlış alarmı bu kümede %0,39'dur. CNN, ATRDF ve SR-BH'de daha fazla saldırı buldu, ama ModSec-WP ve ECML'de belirgin biçimde daha fazla yanlış alarm verdi. Seçimden önce yazdığımız kurala göre CNN, enjekte testteki yanlış alarmı doğrusal modelden açıkça yüksek olduğu için ikinci model olarak kaldı.
+Enjekte testteki %1,65'lik yanlış alarmın 1,27 puanı tek bir test sitesinden gelir: bu site bir çerezde gerçek bir Java nesnesi gönderir ve seri nesne kuralı bunu yakalar. Modelin kendi yanlış alarmı bu kümede %0,39'dur. ATRDF'de tespitin 20,7 puanı seri nesne kuralından gelir: model ve yol kuralı tek başına %46,1 bulur.
+
+Karşılaştırma için denediğimiz CNN, aynı kurallarla enjekte testte %99,7 / %1,53, SR-BH'de %59,2 / %0,80 ve ATRDF'de %73,5 / %0,00 verdi. ModSec-WP'de ise yanlış alarmı %3,50'ye, ECML'de %17,49'a çıktı. Seçimden önce yazdığımız enjekte test koruma ölçütünü geçemediği için CNN ana model olmadı.
 
 Aynı örnekleri open-appsec'ten de geçirdik (Çizelge 5.2). open-appsec'in varsayılan engelleme düzeyiyle sonuçları, her kümeden alınan 5.000 saldırı ve 5.000 normal istek üzerindedir.
 
@@ -282,7 +462,7 @@ Kaba kuvvet satırındaki fark uyarı gerektiriyor. v6 bu akışları bir tek de
 
 ## 6.1. Genel Sonuç
 
-Bu projede HTTP isteklerini alan alan puanlayan, alarmın kaynağını gösteren ve görülmemiş sitelerde de düşük yanlış alarmla çalışan bir saldırı tespit sistemi kurduk. Ana sistem v6 doğrusal modeli ile iki küçük kuraldan oluşur. Görülmemiş 81 sitede modelin yanlış alarmı %0,39 iken saldırıların %99,2'sini buldu. ModSec-WP'de %92,7, ModSecurity kayıtlarında %92,5 tespit verdi ve beş kümenin dördünde open-appsec'ten daha az yanlış alarm üretti. Byte düzeyindeki CNN bazı kümelerde daha çok saldırı buldu ama yeni sitelerde daha çok yanlış alarm verdiği için ikinci model olarak kaldı. Tuna'nın modeli ve ortak model, yalnızca n-gramlara bakan bir modelin kaçırdığı saldırıları bulabildiğini gösterdi. Yiğit'in akış katmanı ise HTTP katmanının göremediği DDoS, port taraması ve botnet gibi saldırıları yakaladı. Üç çalışma artık tek bir dalda birlikte çalışıyor ve aynı ölçütlerle karşılaştırılabiliyor.
+Bu projede HTTP isteklerini alan alan puanlayan, alarmın kaynağını gösteren ve görülmemiş sitelerde de düşük yanlış alarmla çalışan bir saldırı tespit sistemi kurduk. Ana sistem v6 lojistik regresyon modeli ile iki küçük kuraldan oluşur. Görülmemiş 81 sitede modelin yanlış alarmı %0,39 iken saldırıların %99,2'sini buldu. ModSec-WP'de %92,7, ModSecurity kayıtlarında %92,5 tespit verdi ve beş kümenin dördünde open-appsec'ten daha az yanlış alarm üretti. Karşılaştırma için denediğimiz byte düzeyindeki CNN bazı kümelerde daha çok saldırı buldu, ama yeni sitelerde koruma ölçütünü geçemedi. Lojistik regresyonun doğrusal yapısı, Lorica Lab arayüzünde her kararı veren karakterleri modelin kendi hesabıyla göstermemizi sağladı. Tuna'nın modeli ve ortak model, yalnızca n-gramlara bakan bir modelin kaçırdığı saldırıları bulabildiğini gösterdi. Yiğit'in akış katmanı ise HTTP katmanının göremediği DDoS, port taraması ve botnet gibi saldırıları yakaladı. Üç çalışma artık tek bir dalda birlikte çalışıyor ve aynı ölçütlerle karşılaştırılabiliyor.
 
 ## 6.2. Sınırlılıklar
 
@@ -325,3 +505,9 @@ ECML/PKDD 2007'deki yanlış alarm oranı (%12,18) engelleme yapan bir sistem i�
 [15] ModSec-WP, WordPress denetim kayıtları, Zenodo. Available: https://zenodo.org/records/21872151; 30 günlük ModSecurity kayıtları: https://zenodo.org/records/17178461. [Erişim tarihi: 13-Aralık-2026].
 
 [16] Cisco ve Ariel Üniversitesi, "API security challenge (ATRDF)," GitHub. Available: https://github.com/ArielCyber/Cisco_Ariel_Uni_API_security_challenge. [Erişim tarihi: 13-Aralık-2026].
+
+[17] Snowflake Inc., "Streamlit," sürüm 1.68. Available: https://streamlit.io/. [Erişim tarihi: 13-Aralık-2026].
+
+[18] J. VanderPlas et al., "Altair: Interactive statistical visualizations for Python," Journal of Open Source Software, vol. 3, no. 32, p. 1057, 2018.
+
+[19] K. Weinberger, A. Dasgupta, J. Langford, A. Smola, and J. Attenberg, "Feature hashing for large scale multitask learning," in Proc. 26th International Conference on Machine Learning (ICML), 2009, pp. 1113-1120.

@@ -11,6 +11,7 @@ and rules, and Tuna's hand-feature model can be evaluated together:
                (data/processed/model/tuna-combo-v6, the model of the same seed); the request score
                is the highest field score (option C), with the validation threshold of
                combine "mean_logit" in the tuna-combo-v6 manifest.
+  joint        the joint model alone, without the rules (for the Lorica Lab UI)
   tuna         Tuna's hand-feature model alone (the same seed), no rules, with its validation
                threshold in the manifest (the counterpart of v6 alone).
 
@@ -29,11 +30,11 @@ import numpy as np
 
 from .text_scorer import ROOT, EFETextScorer, _efe
 
-MODES = ("v6", "v6-rules", "joint-rules", "tuna")
+MODES = ("v6", "v6-rules", "joint-rules", "tuna", "joint")
 RULE_MARGIN = 1000.0
 JOINT_DIR = ROOT / "data" / "processed" / "model" / "tuna-combo-v6"
 JOINT_COMBO = "mean_logit"
-COMBO = {"joint-rules": JOINT_COMBO, "tuna": "cnn"}  # manifest names ("cnn" = Tuna's model)
+COMBO = {"joint-rules": JOINT_COMBO, "joint": JOINT_COMBO, "tuna": "cnn"}  # manifest names ("cnn" = Tuna's model)
 
 
 def rule_hits(field_lists: Sequence[Sequence[Sequence[Any]]]) -> tuple[np.ndarray, np.ndarray]:
@@ -90,7 +91,7 @@ class LoricaTextScorer(EFETextScorer):
             field = np.empty(0)
             if len(table.pairs):
                 field = self.boost.decision_function(hf.matrix(table.pairs))
-                if self.mode == "joint-rules":
+                if self.mode.startswith("joint"):
                     s6 = self.model.decision_function(self._transform()(table.pairs))
                     field = (s6 + field) / 2
             best, _ = table.request_scores(field)

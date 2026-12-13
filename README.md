@@ -30,9 +30,18 @@ All three parts together on CIC-IDS2017 (v6, v6 + rules, Tuna's model and the jo
 with Yiğit's flow models): [fusion results](docs/fusion-lorica-results.md), made with
 `scripts/run_fusion_eval.py --text-mode ...` (`src/fusion/lorica_text.py`).
 
-The group's Turkish project report (20 pages, in the layout of the course example):
-[docs/rapor/Lorica-Proje-Raporu.pdf](docs/rapor/Lorica-Proje-Raporu.pdf), with an editable `.docx`
-next to it. `docs/rapor/build_report.sh` builds both from `docs/rapor/lorica-rapor.md`.
+The group's Turkish project report for the Machine Learning course (35 pages, in the layout of
+the course example): [docs/rapor/Lorica-Proje-Raporu.pdf](docs/rapor/Lorica-Proje-Raporu.pdf), with
+an editable `.docx` next to it. `docs/rapor/build_report.sh` builds both from
+`docs/rapor/lorica-rapor.md`. The logistic regression (v6) is the main work; the report also
+describes how Tuna's and Yiğit's models were developed.
+
+**Lorica Lab** is a small local web UI (Streamlit) for the HTTP model: write or pick an HTTP
+request and see the decision, the score of each field and which characters raised the score
+(the n-gram contributions add up exactly to the model's score). Other pages show the datasets,
+real requests from the test sets, and the result tables and charts. Install
+`requirements-ui.txt`, then run `ui/run_lab.sh` and open http://localhost:8501 (it binds to
+127.0.0.1 only). Set `LORICA_DATA` to a folder with the converted test sets for the data samples.
 
 The flow side needs a few more packages: `.venv/bin/python -m pip install -r requirements-flow.txt`.
 The CIC-IDS2017 fusion files (`data/processed/fusion/cic-ids-2017-<day>-full/`) are not in git.

@@ -143,10 +143,50 @@ def cnn():
     d.save("sekil-3-4-cnn.png")
 
 
+def versions():
+    """Detection per test set for v1-v6 (option C), read from docs/final-results.md section 1."""
+    lines = (OUT.parents[1] / "final-results.md").read_text(encoding="utf-8").splitlines()
+    start = next(i for i, l in enumerate(lines) if l.startswith("## 1."))
+    rows = []
+    for l in lines[start:]:
+        if l.startswith("| v"):
+            rows.append([c.strip() for c in l.strip("|").split("|")])
+        elif rows and not l.startswith("|"):
+            break
+    header = next(l for l in lines[start:] if l.startswith("| Version"))
+    cols = [c.strip() for c in header.strip("|").split("|")]
+    sets = {"CSIC 2010": "CSIC 2010", "SR-BH 2020 (X-WAD)": "SR-BH 2020 (X-WAD)",
+            "ECML/PKDD 2007": "ECML/PKDD 2007", "ModSec-WP": "ModSec-WP", "ATRDF": "ATRDF",
+            "modsec-logs (attacks only)": "ModSecurity kayıtları"}
+    palette = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
+    markers = ["o", "s", "^", "D", "v", "P"]
+    xs = [r[0].split()[0] for r in rows]
+    fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=200)
+    for k, (col, name) in enumerate(sets.items()):
+        j = cols.index(col)
+        ys = [float(r[j].split("%")[0]) for r in rows]
+        ax.plot(xs, ys, color=palette[k], lw=2, marker=markers[k], ms=6, label=name,
+                markeredgecolor="white", markeredgewidth=0.8)
+    ax.set_ylim(0, 100)
+    ax.set_xlabel("Model sürümü")
+    ax.set_ylabel("Tespit oranı (%)")
+    ax.grid(axis="y", color="#e3e6ea", lw=0.8)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color("#9aa3ad")
+    ax.tick_params(colors="#3d4650")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=3, frameon=False, fontsize=9)
+    fig.savefig(OUT / "sekil-4-1-surumler.png", bbox_inches="tight", pad_inches=0.05,
+                facecolor="white")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     architecture()
     data_pipeline()
     request_scoring()
     cnn()
+    versions()
     print("font:", FONT)

@@ -5,7 +5,7 @@
 // build_report.sh from a first PDF pass). Needs the npm package "docx" (9.x).
 //
 // Markdown subset: "# " chapter (new page), "## " section, "### " subsection, paragraphs,
-// Chapters continue on the same page (the 20-page limit); "Çizelge: <caption>" followed by a pipe table, "![caption](file){width=<cm>}" figures,
+// Chapters continue on the same page (keeps the report short); "Çizelge: <caption>" followed by a pipe table, "![caption](file){width=<cm>}" figures,
 // "[n] ..." reference lines, inline `code` and **bold**.
 "use strict";
 const fs = require("fs");
@@ -38,7 +38,7 @@ function runs(text, opts = {}) {
     } else if (part.startsWith("**") && part.endsWith("**")) {
       out.push(new TextRun({ text: part.slice(2, -2), bold: true, font: FONT, size: opts.size }));
     } else {
-      out.push(new TextRun({ text: part, font: FONT, size: opts.size, bold: opts.bold }));
+      out.push(new TextRun({ text: part, font: FONT, size: opts.size, bold: opts.bold, italics: opts.italics }));
     }
   }
   return out;
@@ -159,6 +159,18 @@ function parse() {
       blocks.push(caption("Şekil", `${chapter}.${++nFig}`, m[1], false));
       i++; continue;
     }
+    if ((m = line.match(/^\$\$ (.*?)\s+\((\d+\.\d+)\)$/))) {
+      // "$$ formula (3.1)": centred formula, number on the right
+      flush();
+      blocks.push(new Paragraph({
+        tabStops: [{ type: TabStopType.CENTER, position: Math.floor(TEXT_W / 2) },
+          { type: TabStopType.RIGHT, position: TEXT_W }],
+        spacing: { before: 120, after: 120, line: 276 }, keepLines: true,
+        children: [new TextRun({ text: "\t", font: FONT }), ...runs(m[1], { italics: true }),
+          new TextRun({ text: `\t(${m[2]})`, font: FONT })],
+      }));
+      i++; continue;
+    }
     if ((m = line.match(/^\[(\d+)\] (.*)$/))) {
       flush();
       blocks.push(new Paragraph({
@@ -193,7 +205,7 @@ function cover() {
     centered("TRAKYA ÜNİVERSİTESİ", { bold: true, size: 28 }),
     centered("MÜHENDİSLİK FAKÜLTESİ", { bold: true, size: 28 }),
     centered("BİLGİSAYAR MÜHENDİSLİĞİ BÖLÜMÜ", { bold: true, size: 28, after: 720 }),
-    centered("YAPAY SİNİR AĞLARINA GİRİŞ", { bold: true, size: 28 }),
+    centered("MAKİNE ÖĞRENMESİ", { bold: true, size: 28 }),
     centered("PROJE RAPORU", { bold: true, size: 28, after: 600 }),
     centered("PROJE ADI:", { bold: true }),
     centered("Lorica: HTTP İsteklerinde Alan Düzeyinde Saldırı Tespiti", { after: 600 }),

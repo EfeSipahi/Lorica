@@ -69,3 +69,13 @@ def test_tuna_mode_has_no_rules():
     got = tuna.batch_margins(REQUESTS)
     assert np.all(np.isfinite(got)) and np.all(got < RULE_MARGIN)
     assert tuna.rule_counts["requests"] == 0
+
+
+@NEEDS_V6
+@NEEDS_JOINT
+def test_joint_mode_is_joint_rules_without_rules():
+    alone = LoricaTextScorer(V6, mode="joint").batch_margins(REQUESTS)
+    ruled = LoricaTextScorer(V6, mode="joint-rules").batch_margins(REQUESTS)
+    keep = [0, 1, 3]
+    assert np.allclose(alone[keep], ruled[keep])
+    assert alone[2] < RULE_MARGIN <= ruled[2]
