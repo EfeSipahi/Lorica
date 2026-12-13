@@ -1,8 +1,8 @@
 # Lorica — flow + HTTP fusion for intrusion detection
 
 A two-model detector for CIC-IDS2017: five network-flow classifiers trained on
-CSE-CIC-IDS2018 and an HTTP request-value model (EFE `baseline-v6`), fused into
-one per-flow decision.
+CSE-CIC-IDS2018 and an HTTP request-value model (`baseline-v6`), fused into one
+per-flow decision.
 
 The flow side runs on all flows of a day. The HTTP side runs on the requests that
 belong to each flow. A flow without HTTP keeps its flow decision and contributes
@@ -26,18 +26,41 @@ boundary, no threshold fitted on 2017.
 | Web attacks, attempted | 3.8% |
 | HTTP text FPR | 0.04–0.07% |
 
-The system's union false-alarm rate is **2.3–2.8%** on every day. That is the
-main open problem: each specialist is applied to all traffic instead of being
-routed by protocol/port.
+Unless stated otherwise, numbers are the raw 0.5 baseline. The two web rows use the
+fused OR because the text branch is the web detector.
+
+The system's union false-alarm rate is **2.3–2.8%** on every day at the raw 0.5
+baseline. That is the main open problem: each specialist is applied to all
+traffic instead of being routed by protocol/port. The tuned operating point
+(infiltration 0.997 plus DDoS/DoS/botnet aggregation) lowers it to **1.21–1.80%**
+(flow; **1.25–1.86%** fused); see
+[False-positive operating point](#false-positive-operating-point).
+
+## Presentation
+
+The current deck is `sunum/yigit_sunum_v5.pptx` (19 slides), with a PDF export at
+`sunum/yigit_sunum_v5.pdf`. It covers only two topics: the five attack-type
+specialists and the flow + HTTP fusion experiment. The Turkish prose keeps
+technical terms in English (`flow`, `threshold`, `recall`, `aggregation`,
+`operating point`).
+
+The design is an editorial paper layout: warm paper background, Georgia display
+type, Calibri body, thin rules and asymmetric columns. The deck is rebuilt from
+source:
+
+```powershell
+python scripts/plot_fpr_paper.py
+python scripts/build_yigit_sunum_v5.py
+```
+
+Earlier drafts (`v2`–`v4`) are retained for comparison.
 
 ## Pipeline
 
 ```text
-CIC-IDS2017 CSV ──> 77 flow features ──> five flow classifiers ──┐
-                                                                  ├─> max / union
-PCAP ──> Zeek HTTP ──> EFE value model ──> request score ─────────┘
-                                                                  │
-                                                       fused decision
+CIC-IDS2017 CSV ──> 77 features ──> five flow classifiers ──> flow score
+PCAP ──> Zeek HTTP ──> baseline-v6 ──> request score
+flow score + request score ──> fused decision
 ```
 
 Flow features come from the corrected distrinet CSV rows. The PCAP is used only
@@ -49,7 +72,7 @@ that would require running CICFlowMeter on the capture.
 | Piece | Path | Role |
 |---|---|---|
 | Flow scorer | `src/flowclassifier/predict.py` | loads a saved flow artifact and scores a 77-feature row |
-| Text adapter | `src/fusion/text_scorer.py` | adapts EFE's `(location, name, value)` model to a request score |
+| Text adapter | `src/fusion/text_scorer.py` | adapts the `baseline-v6` `(location, name, value)` model to a request score |
 | Fusion | `src/fusion/fusion_scorer.py` | noisy-OR fusion and the per-event contract |
 | CIC builder | `src/fusion/cic2017.py` | joins Zeek HTTP to labelled CSV flows |
 | Evaluation | `scripts/run_fusion_eval.py` | scores a day, applies thresholds, writes metrics |
@@ -74,9 +97,9 @@ that would require running CICFlowMeter on the capture.
 }
 ```
 
-`text_attack_probability` is null because no EFE validation-score file is
-available; the text decision uses the margin threshold. The reported fusion rule
-is OR-of-alarms, so this does not affect the headline.
+`text_attack_probability` is null because no `baseline-v6` validation-score file
+is available; the text decision uses the margin threshold. The reported fusion
+rule is OR-of-alarms, so this does not affect the headline.
 
 ### Fusion rule
 
@@ -138,14 +161,14 @@ deduplicated 2018 source with a fixed 1:3 positive:negative ratio. The stored
 thresholds are the 2018 validation best-F1 values; they are shown for reference.
 The reported evaluation uses the raw model probability at 0.5.
 
-Text: EFE `baseline-v6`, header option C, alarm when `margin > 1.2164`. A
-request score is the highest field score. The bundle is an SGD linear model.
+Text: `baseline-v6`, header option C, alarm when `margin > 1.2164`. A request
+score is the highest field score. The bundle is an SGD linear model.
 
 ## Protocol
 
 - Flow decisions use the raw `predict_proba` at **0.5**, the classifier's default
   boundary. No flow threshold is fitted on 2017.
-- Text decisions use EFE's own margin threshold, also not fitted on 2017.
+- Text decisions use `baseline-v6`'s own margin threshold, also not fitted on 2017.
 - Metrics are computed at flow level over all flows of the day. `FPR` is over
   benign flows only.
 - AUC is reported against the day's full attack mix, so a specialist's
@@ -159,7 +182,7 @@ chosen from the 2017 volume sweep by its 2017 score. The reported numbers are
 therefore an upper bound for this model family on CIC-IDS2017, not a blind
 generalisation estimate.
 
-## Results
+## Results (raw 0.5 baseline)
 
 | Day | Flow recall / FPR | Flow F1 | Text recall / FPR | Fused OR recall / FPR | Fused F1 |
 |---|---:|---:|---:|---:|---:|
@@ -169,27 +192,32 @@ generalisation estimate.
 | Thursday | 0.635 / 2.80% | 0.476 | 0.021 / 0.06% | **0.654 / 2.86%** | **0.483** |
 | Friday | **0.996 / 2.55%** | **0.967** | 0.000 / 0.07% | **0.996 / 2.62%** | 0.966 |
 
-Flow is the five-model union at raw 0.5; text is the EFE margin; fused is
-OR-of-alarms. Tuesday/Wednesday have no HTTP, so text does not apply and fused
+Flow is the five-model union at raw 0.5; text is the `baseline-v6` margin; fused
+is OR-of-alarms. Tuesday/Wednesday have no HTTP, so text does not apply and fused
 equals flow.
 
-### Per attack type
+### Per attack type (raw 0.5 baseline)
 
-| Day | Label | Flows | Detected | Recall |
-|---|---|---:|---:|---:|
-| Tuesday | SSH-Patator | 2,961 | 2,862 | 96.7% |
-| Tuesday | FTP-Patator | 3,972 | 5 | 0.1% |
-| Wednesday | DoS Slowloris | 3,592 | 3,372 | 93.9% |
-| Wednesday | DoS GoldenEye | 7,567 | 6,826 | 90.2% |
-| Wednesday | DoS Slowhttptest | 1,730 | 1,525 | 88.2% |
-| Wednesday | DoS Hulk | 158,449 | 97,489 | 61.5% |
-| Thursday | Infiltration - Portscan | 4,738 | 4,255 | 89.8% |
-| Thursday | Infiltration | 36 | 28 | 77.8% |
-| Thursday | Web, successful | 104 | 101 | **97.1%** |
-| Thursday | Web, attempted | 1,952 | 74 | **3.8%** |
-| Friday | DDoS | 95,144 | 95,123 | 99.98% |
-| Friday | Portscan | 1,572 | 1,560 | 99.2% |
-| Friday | Botnet | 736 | 562 | 76.4% |
+| Day | Arm | Label | Flows | Detected | Recall |
+|---|---|---|---:|---:|---:|
+| Tuesday | Flow union | SSH-Patator | 2,961 | 2,862 | 96.7% |
+| Tuesday | Flow union | FTP-Patator | 3,972 | 5 | 0.1% |
+| Wednesday | Flow union | DoS Slowloris | 3,592 | 3,372 | 93.9% |
+| Wednesday | Flow union | DoS GoldenEye | 7,567 | 6,826 | 90.2% |
+| Wednesday | Flow union | DoS Slowhttptest | 1,730 | 1,525 | 88.2% |
+| Wednesday | Flow union | DoS Hulk | 158,449 | 97,489 | 61.5% |
+| Thursday | Flow union | Infiltration - Portscan | 4,738 | 4,255 | 89.8% |
+| Thursday | Flow union | Infiltration | 36 | 28 | 77.8% |
+| Thursday | Fused OR | Web, successful | 104 | 101 | **97.1%** |
+| Thursday | Fused OR | Web, attempted | 1,952 | 74 | **3.8%** |
+| Friday | Flow union | DDoS | 95,144 | 95,123 | 99.98% |
+| Friday | Flow union | Portscan | 1,572 | 1,560 | 99.2% |
+| Friday | Flow union | Botnet | 736 | 562 | 76.4% |
+
+The flow union catches 9 of 104 successful web attacks (8.7%); the fused OR
+raises that to 101 (97.1%). At the final operating point, successful web stays at
+97.1% and attempted web falls to 2.0%; Slowloris and botnet fall to 38.6% and
+2.2%, as the operating-point section shows.
 
 Thursday's overall 65% is composition, not a web-detection failure. The
 attempted web attacks are 28% of the day's attacks and 79% of all misses. They
@@ -198,14 +226,33 @@ web attacks are detected at 97.1%.
 
 ### False-positive operating point
 
-![FPR and recall by operating configuration](reports/fusion/fpr-operating-point.png)
+![FPR and recall by operating configuration](sunum/fpr-operating-point-paper.png)
 
 The baseline uses 0.5 for every specialist. Raising only the infiltration
 threshold to 0.997 (its source-derived 1% FPR threshold) and requiring at least
-three alarms from the same source in a 60-second window roughly halves the
-false-positive rate while keeping recall within a few points. Monday's FPR falls
-from 2.31% to 1.02%; Friday recall falls from 99.6% to 98.4%. The remaining FPR
-stays the main open problem.
+three alarms from the same source in a 60-second window for **DDoS, DoS and
+botnet** lowers the fused FPR from 2.35–2.86% to 1.25–1.86%. Friday fused recall
+stays at 99.0% and Thursday is 60.7%. On the flow branch, Monday FPR falls from
+2.31% to 1.21% and Friday recall stays at 99.0%; the chart shows that branch.
+
+Final operating point (infiltration 0.997 + DDoS/DoS/botnet aggregation):
+
+| Day | Flow recall / FPR | Fusion recall / FPR | Fusion F1 |
+|---|---:|---:|---:|
+| Monday | 0.000 / 1.21% | 0.000 / 1.25% | 0.000 |
+| Tuesday | 0.414 / 1.38% | 0.414 / 1.38% | 0.416 |
+| Wednesday | 0.607 / 1.34% | 0.607 / 1.34% | 0.745 |
+| Thursday | 0.587 / 1.80% | 0.607 / 1.86% | 0.530 |
+| Friday | 0.990 / 1.52% | 0.990 / 1.58% | 0.976 |
+
+Flow is the five-model union; fusion is OR-of-alarms. FPR is over benign flows
+only. Tuesday and Wednesday have no HTTP, so fusion equals the flow decision.
+
+The cost is concentrated in sparse attacks: Slowloris 93.9% → 38.6%,
+Slowhttptest 88.2% → 53.4%, Friday portscan 99.2% → 96.4% (Thursday 89.8% →
+83.9%), botnet 76.4% → 2.2%, pure infiltration 77.8% → 41.7%, and attempted web
+3.8% → 2.0%. The remaining FPR stays the main open problem, and routing by
+protocol/port is the next step.
 
 ## Findings
 
@@ -219,7 +266,8 @@ stays the main open problem.
 4. **Text is the web detector.** Successful web attacks are caught at 97.1%
    overall; in the fused per-type view, 98.6% of brute force, 100% of XSS and
    84.6% of SQL injection.
-5. **The union FPR is the main limitation:** 2.3–2.8% on every day. Routing by
+5. **The union FPR is the main limitation:** 2.3–2.8% at the raw 0.5 baseline,
+   and 1.21–1.80% after infiltration 0.997 and DDoS/DoS/botnet aggregation. Routing by
    protocol/port is the obvious next step.
 
 ## Quick start
@@ -229,7 +277,8 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# EFE weights are tracked on origin/EFE, not on this branch
+# baseline-v6 weights are not tracked on this branch. The model branch is still
+# named origin/EFE for historical reasons; restore the weights from it.
 git restore --source=origin/EFE --worktree -- data/processed/model/baseline-v6/model.joblib
 ```
 
@@ -279,7 +328,7 @@ python -m pytest tests/test_fusion.py tests/test_predict.py -q
 ```text
 configs/fusion.yaml                  fusion settings
 src/flowclassifier/predict.py        FlowScorer and chunked CSV scoring
-src/fusion/text_scorer.py            EFE HTTP value model adapter
+src/fusion/text_scorer.py            baseline-v6 HTTP value model adapter
 src/fusion/fusion_scorer.py          noisy-OR fusion and event contract
 src/fusion/cic2017.py                PCAP + CSV -> paired flow/request records
 src/fusion/cicflowmeter.py           optional CICFlowMeter runner for new PCAPs
@@ -288,7 +337,11 @@ scripts/build_cic2017_flows_only.py  build a full-day flow set, optionally attac
 scripts/run_fusion_eval.py           evaluate flow, text and fusion on one day
 scripts/refit_thresholds_raw.py      source-side raw-threshold diagnostic
 scripts/run_transfer_volume_sweep.py fit and save the flow specialists
+scripts/build_yigit_sunum_v5.py      build the current 19-slide presentation
+scripts/plot_fpr_paper.py            paper-style FPR figure for the deck
 reports/fusion/                      evaluation outputs and reports
+sunum/yigit_sunum_v5.pptx            current presentation (19 slides)
+sunum/yigit_sunum_v5.pdf             PDF export of the current presentation
 runs/20261212-integration-scorers/   saved flow artifacts
 tests/test_fusion.py                 fusion and text adapter tests
 tests/test_predict.py                FlowScorer tests
@@ -299,13 +352,14 @@ tests/test_predict.py                FlowScorer tests
 - **Model selection used 2017.** Each specialist was chosen because it scored
   best on the target in the volume sweep. The results are an upper bound, not a
   blind generalisation estimate.
-- **Union FPR is 2.3–2.8%.** Every specialist sees all traffic, so cross-type
-  false alarms accumulate.
+- **Union FPR is 2.3–2.8% at raw 0.5, and 1.21–1.80% after infiltration 0.997
+  plus DDoS/DoS/botnet aggregation.** Every specialist sees all traffic, so cross-type false
+  alarms accumulate.
 - **Flow features come from the CSV, not from the PCAP.** The HTTP side is
   packet-derived; the flow side is dataset-derived.
-- **Text probabilities are not calibrated on EFE's validation distribution.**
-  EFE's `val-scores.jsonl.gz` is unavailable, so the headline uses the native
-  margin and OR-of-alarms.
+- **Text probabilities are not calibrated on `baseline-v6`'s validation
+  distribution.** Its `val-scores.jsonl.gz` is unavailable, so the headline uses
+  the native margin and OR-of-alarms.
 - **Attempted web attacks dominate Thursday's misses** (1,878 of 2,377). They are
   incomplete requests, often without a usable payload.
 - **FTP brute force is data-limited.** The 2018 source does not teach it.

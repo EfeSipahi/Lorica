@@ -14,9 +14,9 @@ OUTPUT = ROOT / "reports" / "fusion" / "fpr-operating-point.png"
 
 days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 baseline = [2.31, 2.27, 2.72, 2.80, 2.55]
-mixed = [1.40, 1.61, 1.65, 2.12, 1.78]
-aggregated = [1.02, 1.10, 1.10, 1.54, 1.28]
-recall = [None, 41.4, 60.7, 58.7, 98.4]
+threshold_only = [1.40, 1.61, 1.65, 2.12, 1.78]
+aggregated = [1.21, 1.38, 1.34, 1.80, 1.52]
+recall = [None, 41.4, 60.7, 58.7, 99.0]
 
 x = np.arange(len(days))
 width = 0.26
@@ -26,10 +26,10 @@ fig, (ax1, ax2) = plt.subplots(
 )
 
 ax1.bar(x - width, baseline, width, label="All thresholds 0.5", color="#9db4d6")
-ax1.bar(x, mixed, width, label="Infiltration 0.997", color="#5b7fb5")
-ax1.bar(x + width, aggregated, width, label="Infiltration 0.997 + aggregation (k≥3)", color="#1f3864")
+ax1.bar(x, threshold_only, width, label="Infiltration 0.997", color="#5b7fb5")
+ax1.bar(x + width, aggregated, width, label="+ DDoS/DoS/botnet aggregation (k≥3)", color="#1f3864")
 
-for offset, values in ((-width, baseline), (0, mixed), (width, aggregated)):
+for offset, values in ((-width, baseline), (0, threshold_only), (width, aggregated)):
     for xi, value in zip(x, values):
         ax1.text(xi + offset, value + 0.05, f"{value:.2f}", ha="center", va="bottom", fontsize=7.5)
 
@@ -50,7 +50,7 @@ for bar, value in zip(bars, recall_values):
 ax2.set_xticks(np.arange(len(recall_days)))
 ax2.set_xticklabels(recall_days)
 ax2.set_ylabel("Attack recall (%)")
-ax2.set_title("Recall with infiltration 0.997 + aggregation")
+ax2.set_title("Recall with DDoS/DoS/botnet aggregation")
 ax2.set_ylim(0, 110)
 ax2.grid(axis="y", alpha=0.25, linewidth=0.6)
 ax2.set_axisbelow(True)

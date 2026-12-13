@@ -1,7 +1,7 @@
 # Flow + HTTP fusion: full-day CIC-IDS2017 evaluation
 
 **Protocol:** zero-shot. Flow decisions use the model's raw probability at 0.5;
-text uses EFE's own margin threshold. No 2017 tuning.
+text uses `baseline-v6`'s own margin threshold. No 2017 tuning.
 
 This supersedes `integration-report-v2.md`, which evaluated Monday/Thursday/
 Friday on the HTTP-carrying subset only. Here every day is evaluated on all
@@ -28,8 +28,8 @@ were attached by exact `(flow_id, timestamp)` match.
 - Flow score: raw `predict_proba`, threshold 0.5. The isotonic calibrators and
   the stored 2018 thresholds are **not** used in the reported numbers.
 - Ensemble: `p_flow = max(p_i)`; alarm = union of the five alarms.
-- Text: EFE `baseline-v6`, header option C, margin > 1.2164; a flow's text score
-  is the maximum over its requests.
+- Text: `baseline-v6`, header option C, margin > 1.2164; a flow's text score is the
+  maximum over its requests.
 - Fusion: OR-of-alarms. Flows without HTTP contribute text 0.
 
 ## Results
@@ -72,7 +72,7 @@ Thursday flow union:
 | Infiltration - Portscan | 4,738 | 4,255 | 89.8% |
 | Infiltration | 36 | 28 | 77.8% |
 | Infiltration - Attempted | 45 | 40 | 88.9% |
-| Web attacks | 2,051 | 0 | 0.0% |
+| Web attacks | 2,056 | 43 | 2.1% |
 
 Thursday fused OR adds the web attacks: brute force 98.6%, XSS 100%, SQL
 injection 84.6%.

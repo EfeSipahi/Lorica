@@ -13,7 +13,7 @@ from docx.shared import Cm, Pt, RGBColor
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "reports" / "fusion" / "lorica_proje_raporu.docx"
 ARCH = ROOT / "reports" / "fusion" / "architecture.png"
-FPR = ROOT / "reports" / "fusion" / "fpr-operating-point.png"
+FPR = ROOT / "reports" / "fusion" / "yigit-ek-fpr.png"
 
 doc = Document()
 
@@ -287,7 +287,7 @@ for item in (
     "77 akış özniteliği üzerinde ham olasılık ve tür bazlı eşik uygulaması.",
     "PCAP'ten Zeek ile HTTP isteği çıkarımı ve EFE baseline-v6 değer modeli.",
     "Akış ve metin alarmlarının OR kuralıyla füzyonu.",
-    "DDoS, DoS ve brute force için kaynak IP ve 60 saniyelik pencere bazlı alarm agregasyonu.",
+    "DDoS, DoS ve botnet için kaynak IP ve 60 saniyelik pencere bazlı alarm agregasyonu.",
     "Gün, sınıf ve işletim noktası bazında yeniden üretilebilir değerlendirme raporları.",
     "Model artefaktları, eşik dosyaları ve karışıklık matrisleri.",
 ):
@@ -637,6 +637,26 @@ p(
     "topluluk kararı, olasılıkların maksimumu ve alarmların birleşimi olarak "
     "tanımlanmış; yanlış alarm yükü ayrıca agregasyonla denetlenmiştir."
 )
+p(
+    "Uzmanların 2017 dağılımına taşınması ayrıca ölçülmüştür. Çizelge 3.4, her "
+    "saldırı ailesinin 2018'de eğitilip 2017'deki karşılığına uygulandığında "
+    "elde edilen eşleşen AUC değerini verir. DoS ve infiltration iyi sıralanırken "
+    "brute force, DDoS ve web ailelerinin 0,5 civarında kalması, aktarımın "
+    "sınıfa bağlı olduğunu gösterir."
+)
+table_caption("Çizelge 3.4. 2018 → 2017 tür bazında transfer (eşleşen AUC)")
+add_table(
+    ["Tür", "2018 günü", "2017 karşılığı", "Eşleşen AUC"],
+    [
+        ["Brute force", "14 Şubat", "FTP / SSH-Patator", "0,4997"],
+        ["DoS", "15–16 Şubat", "Hulk, GoldenEye, Slowloris", "0,9369"],
+        ["DDoS", "20–21 Şubat", "DDoS", "0,4998"],
+        ["Web", "22–23 Şubat", "Brute force, XSS, SQLi", "0,5000"],
+        ["Infiltration", "28 Şubat–1 Mart", "Infiltration / Portscan", "0,9795"],
+        ["Botnet", "2 Mart", "Botnet", "0,7559"],
+    ],
+    widths=[3.2, 3.6, 5.2, 3.5],
+)
 
 h2("3.4. Çalışma Zamanı ve Karar Akışı")
 p(
@@ -683,7 +703,7 @@ p(
     "okunabilir JSON ve insan okunabilir Markdown olarak üretir. Olay sözleşmesi, "
     "füzyon katmanının dış dünyaya verdiği çıktıyı tanımlar."
 )
-table_caption("Çizelge 3.4. Olay sözleşmesi alanları")
+table_caption("Çizelge 3.5. Olay sözleşmesi alanları")
 add_table(
     ["Alan", "Tür", "Açıklama"],
     [
@@ -703,15 +723,15 @@ h2("3.7. Füzyon ve Alarm Agregasyon Tasarımı")
 p(
     "Akış tarafında topluluk olasılığı beş modelin en yüksek olasılığı, alarm ise "
     "alarmların birleşimidir. Füzyon kararı, akış alarmı ile metin alarmının "
-    "birleşimidir. Ardından yalnızca DDoS, DoS ve brute force alarmları için "
+    "birleşimidir. Ardından yalnızca DDoS, DoS ve botnet alarmları için "
     "kaynak IP ve 60 saniyelik pencere bazında en az üç alarm şartı uygulanır. "
-    "Botnet ve infiltration, kaynak başına seyrek akış ürettiği için agregasyona "
-    "dahil edilmez."
+    "Brute force, infiltration ve port tarama, kaynak başına seyrek akış "
+    "ürettiği için agregasyona dahil edilmez."
 )
 code_block(
     [
         "alarm = union(flow_alarms)",
-        "for model in [ddos, dos, brute]:",
+        "for model in [ddos, dos, botnet]:",
         "    counts = groupby(source_ip, 60s_window).alarms.transform('sum')",
         "    model_alarm = model_alarm & (counts >= 3)",
         "fused = flow_alarm | text_alarm",
@@ -719,10 +739,10 @@ code_block(
 )
 p(
     "Agregasyonun gerekçesi, yoğun sınıflarda tek akışlık yanlış alarmların "
-    "kaynak düzeyinde tekrarlamasıdır. Bir DDoS veya tarama aracı aynı kaynaktan "
-    "saniyede çok sayıda akış üretir; bu nedenle üç alarm şartı gerçek saldırıyı "
-    "silmez. Buna karşılık Slowloris gibi düşük hızlı saldırılar seyrek akış "
-    "ürettiği için aynı kural onları olumsuz etkiler. Bu ödünleşim sonuçlar "
+    "kaynak düzeyinde tekrarlamasıdır. Bir DDoS, DoS veya botnet aracı aynı "
+    "kaynaktan saniyede çok sayıda akış üretir; bu nedenle üç alarm şartı gerçek "
+    "saldırıyı silmez. Buna karşılık Slowloris gibi düşük hızlı saldırılar seyrek "
+    "akış ürettiği için aynı kural onları olumsuz etkiler. Bu ödünleşim sonuçlar "
     "bölümünde sayısallaştırılmıştır."
 )
 
@@ -873,7 +893,7 @@ code_block(
         "python scripts/build_cic2017_flows_only.py --source-file ... --paired-dir ... --out ...-full",
         "python scripts/run_fusion_eval.py --pair-dir ...-full --score-space raw \\",
         "  --flow-thresholds reports/fusion/thresholds-operating.json \\",
-        "  --aggregate-k 3 --aggregate-window 60 --aggregate-types ddos dos brute_force \\",
+        "  --aggregate-k 3 --aggregate-window 60 --aggregate-types ddos dos botnet \\",
         "  --text-model data/processed/model/baseline-v6/model.joblib --out reports/fusion/...",
     ]
 )
@@ -1004,19 +1024,19 @@ p(
 
 h2("5.4. Deneysel Sonuçlar")
 p(
-    "Nihai işletim noktası; infiltration için 0,997 eşiği ve DDoS/DoS/brute "
-    "force için kaynak bazlı agregasyondur. Çizelge 5.2, gün bazında akış, metin "
+    "Nihai işletim noktası; infiltration için 0,997 eşiği ve DDoS/DoS/botnet "
+    "için kaynak bazlı agregasyondur. Çizelge 5.2, gün bazında akış, metin "
     "ve füzyon sonuçlarını verir."
 )
 table_caption("Çizelge 5.2. Gün bazında akış, metin ve füzyon sonuçları")
 add_table(
     ["Gün", "Akış R / FPR", "Akış F1", "Metin R / FPR", "Füzyon R / FPR", "Füzyon F1"],
     [
-        ["Pazartesi", "0,000 / %1,14", "0,000", "0,000 / %0,04", "0,000 / %1,18", "0,000"],
-        ["Salı", "0,414 / %1,26", "0,427", "—", "0,414 / %1,26", "0,427"],
-        ["Çarşamba", "0,607 / %1,28", "0,746", "—", "0,607 / %1,28", "0,746"],
-        ["Perşembe", "0,587 / %1,70", "0,530", "0,021 / %0,06", "0,606 / %1,76", "0,538"],
-        ["Cuma", "0,990 / %1,43", "0,978", "0,000 / %0,07", "0,991 / %1,50", "0,977"],
+        ["Pazartesi", "0,000 / %1,21", "0,000", "0,000 / %0,04", "0,000 / %1,25", "0,000"],
+        ["Salı", "0,414 / %1,38", "0,416", "—", "0,414 / %1,38", "0,416"],
+        ["Çarşamba", "0,607 / %1,34", "0,745", "—", "0,607 / %1,34", "0,745"],
+        ["Perşembe", "0,587 / %1,80", "0,522", "0,021 / %0,06", "0,607 / %1,86", "0,530"],
+        ["Cuma", "0,990 / %1,52", "0,976", "0,000 / %0,07", "0,990 / %1,58", "0,976"],
     ],
     widths=[2.2, 3.0, 1.8, 3.0, 3.0, 1.8],
 )
@@ -1037,36 +1057,37 @@ add_table(
         ["Çarşamba", "DoS Slowloris", "3.592", "%38,6"],
         ["Çarşamba", "DoS Slowhttptest", "1.730", "%53,4"],
         ["Perşembe", "Infiltration - Portscan", "4.738", "%83,9"],
+        ["Perşembe", "Infiltration", "36", "%41,7"],
         ["Perşembe", "Web brute force", "73", "%98,6"],
         ["Perşembe", "XSS", "18", "%100,0"],
         ["Perşembe", "SQL enjeksiyonu", "13", "%84,6"],
         ["Cuma", "DDoS", "95.144", "%99,98"],
         ["Cuma", "Portscan", "1.572", "%96,4"],
-        ["Cuma", "Botnet", "736", "%5,4"],
+        ["Cuma", "Botnet", "736", "%2,2"],
         ["Cuma", "Botnet - Attempted", "1.183", "%85,7"],
     ],
     widths=[2.4, 6.0, 3.2, 3.6],
 )
 p(
     "Çizelge 5.4, üç işletim noktasını karşılaştırır: tüm eşikler 0,5, yalnızca "
-    "infiltration 0,997, ve buna ek olarak yoğun sınıflarda kaynak bazlı "
+    "infiltration 0,997, ve buna ek olarak DDoS/DoS/botnet için kaynak bazlı "
     "agregasyon. Agregasyon, yanlış alarm oranını yaklaşık yarıya indirirken "
     "DDoS, SSH ve Hulk tespitini korur; Slowloris ve Slowhttptest ise seyrek "
     "akış ürettikleri için geriler."
 )
 table_caption("Çizelge 5.4. İşletim noktalarına göre FPR")
 add_table(
-    ["Gün", "Tümü 0,5", "Infiltration 0,997", "+ Yoğun agregasyon"],
+    ["Gün", "Tümü 0,5", "Infiltration 0,997", "+ DDoS/DoS/botnet"],
     [
-        ["Pazartesi", "%2,31", "%1,40", "%1,14"],
-        ["Salı", "%2,27", "%1,61", "%1,26"],
-        ["Çarşamba", "%2,72", "%1,65", "%1,28"],
-        ["Perşembe", "%2,80", "%2,12", "%1,70"],
-        ["Cuma", "%2,55", "%1,78", "%1,43"],
+        ["Pazartesi", "%2,31", "%1,40", "%1,21"],
+        ["Salı", "%2,27", "%1,61", "%1,38"],
+        ["Çarşamba", "%2,72", "%1,65", "%1,34"],
+        ["Perşembe", "%2,80", "%2,12", "%1,80"],
+        ["Cuma", "%2,55", "%1,78", "%1,52"],
     ],
     widths=[3.0, 4.0, 4.5, 4.0],
 )
-figure(FPR, "Şekil 5.1. İşletim noktalarına göre yanlış alarm oranı ve recall")
+figure(FPR, "Şekil 5.1. Ham baseline ve nihai işletim noktası: günlük FPR ve recall")
 p(
     "Çizelge 5.5, akış topluluğunun gün bazında karışıklık matrisini verir. "
     "Pazartesi'nin tamamı benign olduğu için recall tanımsızdır; bu gün yalnızca "
@@ -1076,11 +1097,11 @@ table_caption("Çizelge 5.5. Gün bazında karışıklık matrisi (akış toplul
 add_table(
     ["Gün", "TP", "FP", "FN", "TN", "Recall", "FPR"],
     [
-        ["Pazartesi", "0", "3.983", "0", "346.422", "—", "%1,14"],
-        ["Salı", "2.886", "3.653", "4.086", "286.217", "%41,4", "%1,26"],
-        ["Çarşamba", "107.454", "3.612", "69.613", "278.684", "%60,7", "%1,28"],
-        ["Perşembe", "4.032", "4.311", "2.843", "248.696", "%58,7", "%1,70"],
-        ["Cuma", "97.692", "3.548", "943", "244.132", "%99,0", "%1,43"],
+        ["Pazartesi", "0", "4.234", "0", "346.171", "—", "%1,21"],
+        ["Salı", "2.885", "4.010", "4.087", "285.860", "%41,4", "%1,38"],
+        ["Çarşamba", "107.454", "3.795", "69.613", "278.501", "%60,7", "%1,34"],
+        ["Perşembe", "4.038", "4.561", "2.837", "248.446", "%58,7", "%1,80"],
+        ["Cuma", "97.652", "3.754", "983", "243.926", "%99,0", "%1,52"],
     ],
     widths=[2.3, 2.2, 2.2, 2.2, 2.4, 1.8, 1.8],
 )
@@ -1088,9 +1109,9 @@ add_table(
 h2("5.5. Bulguların Değerlendirilmesi")
 p(
     "Sonuçlar üç bulguyu destekler. Birincisi, iki temsil düzeyi birbirini "
-    "tamamlar: Perşembe günü akış modelleri web saldırılarının hiçbirini tespit "
-    "etmezken metin modeli başarılı web saldırılarının %97,1'ini yakalar; Cuma "
-    "günü akış modeli DDoS'un %99'unu yakalarken metin modeli doğru biçimde "
+    "tamamlar: Perşembe günü akış modelleri başarılı web saldırılarının "
+    "9/104'ünü (%8,7) yakalarken metin modeli 101/104'ünü (%97,1) yakalar; Cuma "
+    "günü akış modeli DDoS'un %99,98'ini yakalarken metin modeli doğru biçimde "
     "sessiz kalır."
 )
 p(
@@ -1098,7 +1119,9 @@ p(
     "kalibrasyon ve popülasyon sorunudur. 2018 izotonik eşikleri DoS'u %13,6, SSH "
     "brute force'u %0 düzeyine indirirken ham 0,5 eşiği bunları %60,7 ve %96,7'ye "
     "çıkarır. HTTP taşıyan alt küme botnet'i neredeyse sıfır gösterirken tam gün "
-    "popülasyonu %76,4'e çıkarır; agregasyon sonrası bu oran %5,4'e iner."
+    "popülasyonu %76,4'e çıkarır. Ancak bu yüksek oranın büyük kısmı, diğer "
+    "uzmanların botnet akışlarında ürettiği ve agregasyonla elenen alarmlardan "
+    "gelir; geriye kalan %2,2, botnet uzmanının kendi başına ulaştığı orandır."
 )
 p(
     "Üçüncüsü, bazı sınıflar veri kısıtı nedeniyle öğrenilemez. FTP brute force, "
@@ -1107,11 +1130,11 @@ p(
     "isteklerdir ve çoğu, puanlanabilecek kötücül bir değer taşımaz."
 )
 p(
-    "Dördüncüsü, agregasyonun maliyeti sınıf başına farklıdır. DDoS ve SSH gibi "
-    "yoğun sınıflarda üç alarm şartı neredeyse hiç kayıp yaratmazken Slowloris "
-    "gibi düşük hızlı saldırılarda tespit oranını belirgin biçimde düşürür. Bu "
-    "ödünleşim, tek bir işletim noktasının tüm sınıflar için optimal "
-    "olmadığını gösterir."
+    "Dördüncüsü, agregasyonun maliyeti sınıf başına farklıdır. DDoS gibi "
+    "yoğun sınıflarda üç alarm şartı gerçek saldırıyı korurken botnet, "
+    "Slowloris ve Slowhttptest gibi seyrek veya düşük hızlı saldırılarda tespit "
+    "oranını belirgin biçimde düşürür. Bu ödünleşim, tek bir işletim noktasının "
+    "tüm sınıflar için optimal olmadığını gösterir."
 )
 p(
     "Beşincisi, model seçiminin 2017'ye bakması sonuçları iyimser kılar. "
@@ -1132,8 +1155,8 @@ add_table(
         ["Tam gün değerlendirme", "Bir günün akışları ve eşikler verilir", "metrics.json ve summary.md oluşur"],
         ["Metinsiz gün", "HTTP isteği olmayan gün çalıştırılır", "Füzyon akış kararına eşit olur"],
         ["Düşük FPR", "Infiltration 0,997 uygulanır", "Pazartesi FPR %1,5'in altına iner"],
-        ["Agregasyon", "k=3, pencere=60 sn verilir", "Yoğun sınıflarda FPR düşer"],
-        ["Seyrek sınıf", "Botnet ve infiltration değerlendirilir", "Agregasyon dışı kalır"],
+        ["Agregasyon", "k=3, pencere=60 sn verilir", "DDoS/DoS/botnet sınıflarında FPR düşer"],
+        ["Seyrek sınıf", "Infiltration ve port tarama değerlendirilir", "Agregasyon dışı kalır"],
         ["Eksik model", "Artefakt yolu yanlış verilir", "Anlaşılır hata döner"],
         ["Şema kayması", "Eksik öznitelik verilir", "Puanlama başlamadan hata verir"],
     ],
@@ -1188,7 +1211,7 @@ p(
 p(
     "Nihai işletim noktasında DDoS %99,98, DoS %60,7, SSH brute force %96,7, "
     "port tarama %83,9–96,4, başarılı web saldırıları %97,1 düzeyinde tespit "
-    "edilmektedir. Birleşik yanlış alarm oranı %1,1–1,7 aralığındadır. Bu "
+    "edilmektedir. Birleşik yanlış alarm oranı %1,2–1,8 aralığındadır. Bu "
     "sonuçlar, iki katmanlı temsilin tek modlu sistemlere göre kapsama "
     "avantajını göstermektedir."
 )
@@ -1205,7 +1228,7 @@ for item in (
     "Akış öznitelikleri CSV'den gelir; PCAP'ten yeniden çıkarılmamıştır.",
     "Metin olasılıkları EFE doğrulama dağılımında kalibre değildir.",
     "FTP brute force ve tam gün dışı HTTP alt kümeleri veri kısıtı nedeniyle sınırlıdır.",
-    "Yoğun sınıf agregasyonu Slowloris ve Slowhttptest tespitini düşürür.",
+    "Yoğun sınıf agregasyonu (DDoS/DoS/botnet) Slowloris ve Slowhttptest tespitini düşürür.",
     "Uçtan uca gerçek zamanlı gecikme ölçülmemiştir.",
 ):
     bullet(item)

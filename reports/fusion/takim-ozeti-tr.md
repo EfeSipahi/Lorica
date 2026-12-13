@@ -13,7 +13,7 @@
 1. **Akış tarafı:** CSE-CIC-IDS2018 üzerinde eğitilmiş beş ağ akışı modeli.
    DDoS, DoS, brute force, botnet ve infiltration için ayrı ikili
    sınıflandırıcılar.
-2. **Metin tarafı:** EFE'nin HTTP değer modeli (`baseline-v6`). HTTP isteklerinin
+2. **Metin tarafı:** `baseline-v6` HTTP değer modeli. HTTP isteklerinin
    başlık ve gövde değerlerini puanlıyor.
 
 Amaç, tek başına akışın göremediği web saldırılarını ve tek başına HTTP'nin
@@ -29,7 +29,7 @@ Topluluk olasılığı en yüksek modelin olasılığıdır; alarm, modellerden 
 biri 0.5'i geçerse verilir.
 
 ### 2. Metin tarafı
-PCAP'ten Zeek ile HTTP istekleri çıkarılır. EFE her isteği (konum, ad, değer)
+PCAP'ten Zeek ile HTTP istekleri çıkarılır. baseline-v6 her isteği (konum, ad, değer)
 üçlülerine ayırır, alanları puanlar ve isteğin puanı en yüksek alan puanı olur.
 İstek, puanı 1.2164 marj eşiğini geçerse alarm verir. Bir akışın metin puanı,
 o akışa ait isteklerin en yükseğidir. HTTP isteği olmayan akışlarda metin puanı
@@ -42,7 +42,7 @@ metin olasılıkları hedef dağılımda kalibre edilemiyor.
 
 ### 4. Eşikler
 Akış kararı ham olasılıkta **0.5** ile verilir. Bu, sınıflandırıcının doğal
-karar sınırıdır; 2017 üzerinde ayarlanmamıştır. Metin eşiği EFE'nin kendi
+karar sınırıdır; 2017 üzerinde ayarlanmamıştır. Metin eşiği baseline-v6'nın kendi
 değeridir. Önemli uyarı: **model seçimi** 2017 taramasına göre yapıldı, bu
 yüzden sonuçlar kör bir genelleme değil, bu model ailesi için üst sınırdır.
 

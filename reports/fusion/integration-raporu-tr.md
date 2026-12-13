@@ -1,7 +1,7 @@
 # Akış + HTTP Füzyonu: CIC-IDS2017 Tam Gün Değerlendirmesi
 
 > **Tarih:** 2026-12-13 · **Protokol:** Sıfır atış (zero-shot). Akış kararları
-> modelin ham olasılığında 0.5 eşiğiyle verilir; metin kararları EFE'nin kendi
+> modelin ham olasılığında 0.5 eşiğiyle verilir; metin kararları baseline-v6'nın kendi
 > marj eşiğini kullanır. 2017 verisi üzerinde hiçbir eşik ayarlanmamıştır.
 
 <!-- pagebreak -->
@@ -9,7 +9,7 @@
 ## 1. Özet
 
 Bu çalışma, CSE-CIC-IDS2018 üzerinde eğitilmiş beş ağ akışı sınıflandırıcısını
-EFE'nin HTTP değer modeli `baseline-v6` ile birleştirir ve CIC-IDS2017'nin
+`baseline-v6` HTTP değer modeli ile birleştirir ve CIC-IDS2017'nin
 düzeltilmiş etiketli tam gün verisinde değerlendirir. Akış tarafı tüm akışları
 görür; metin tarafı yalnızca bir akışa ait HTTP isteklerini puanlar. HTTP
 isteği olmayan akışlar akış kararlarını korur ve metin kanıtı üretmez.
@@ -78,7 +78,7 @@ tekilleştirilmiş sürümünde, sabit 1:3 pozitif:negatif oranıyla eğitilmiş
 Kayıtlı eşikler 2018 doğrulama en iyi F1 değerleridir ve yalnızca referans için
 gösterilmiştir. Değerlendirmede **ham model olasılığında 0.5** kullanılır.
 
-Metin: EFE `baseline-v6`, başlık seçeneği C, `marj > 1.2164` olduğunda alarm.
+Metin: `baseline-v6`, başlık seçeneği C, `marj > 1.2164` olduğunda alarm.
 İstek puanı, alanların en yüksek puanıdır. Paket, doğrusal bir SGD modelidir.
 
 ## 4. Yöntem
@@ -162,7 +162,7 @@ oranında yakalanır.
   yanlış alarmlar birikir.
 - **Akış öznitelikleri CSV'den gelir, PCAP'ten yeniden çıkarılmaz.** HTTP tarafı
   paket kaynaklıdır; akış tarafı veri kümesi kaynaklıdır.
-- **Metin olasılıkları EFE doğrulama dağılımında kalibre değildir.** EFE'nin
+- **Metin olasılıkları baseline-v6 doğrulama dağılımında kalibre değildir.** baseline-v6'nın
   `val-scores.jsonl.gz` dosyası yoktur; bu nedenle başlıkta yerel marj ve
   OR-of-alarms kullanılır.
 - **Denenmiş web saldırıları Perşembe kaçırmalarına hâkimdir** (2.377 kaçırmanın
