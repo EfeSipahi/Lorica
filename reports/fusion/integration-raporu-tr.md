@@ -33,8 +33,8 @@ protokol/port bazlı yönlendirme yapılmamaktadır.
 
 ## 2. Veri
 
-Kaynak: düzeltilmiş distrinet CIC-IDS2017 sürümü (Engelen vd., WTMC 2021),
-düzeltilmiş CICFlowMeter ile üretilmiştir. Akış öznitelikleri etiketli CSV
+Kaynak: düzeltilmiş distrinet CIC-IDS2017 sürümü, düzeltilmiş CICFlowMeter ile
+üretilmiştir. Akış öznitelikleri etiketli CSV
 satırlarından gelir; PCAP yalnızca HTTP isteklerini çıkarmak için kullanılır.
 
 | Gün | Tarih | Akış | Saldırı | HTTP'li akış |
@@ -109,7 +109,7 @@ tahmini değildir.
 | Salı | 0.416 / %2.27 | 0.352 | — | 0.416 / %2.27 | 0.352 |
 | Çarşamba | 0.631 / %2.72 | 0.754 | — | 0.631 / %2.72 | 0.754 |
 | Perşembe | 0.635 / %2.80 | 0.476 | 0.021 / %0.06 | **0.654 / %2.86** | **0.483** |
-| Cuma | **0.996 / %2.55** | **0.967** | 0.000 / %0.07 | 0.966 / %2.62 | 0.966 |
+| Cuma | **0.996 / %2.55** | **0.967** | 0.000 / %0.07 | **0.996 / %2.62** | 0.966 |
 
 Salı ve Çarşamba günlerinde HTTP isteği yoktur; metin uygulanmaz ve füzyon akışa
 eşittir.
@@ -153,22 +153,6 @@ oranında yakalanır.
 5. **Ana sınırlama birleşik FPR'dir:** her gün %2.3–2.8. Protokol/port bazlı
    yönlendirme bir sonraki adımdır.
 
-## 8. Literatürle uyum
-
-Sonuçlar, aynı algoritma ailelerini CSE-CIC-IDS2018'de eğitip CIC-IDS2017'de
-test eden D'hooge vd. (Sensors 2023) ile uyumludur:
-
-- DDoS ve DoS her iki veri kümesinde de aynı saldırı araçlarını kullanır ve
-  aktarılır.
-- Brute force aynı Patator aracını kullanır; onların en iyi genelleşen modeli
-  min-max ölçekleme ve tüm özniteliklerle %89 F1'e ulaşmıştır.
-- Botnet her ikisinde de ARES'tir (2018'de ayrıca Zeus); recall düşer, precision
-  korunur.
-- Infiltration 2018'de Nmap, 2017'de Metasploit kullanır; port taramanın 2018
-  karşılığı yoktur, bu nedenle tarama tespiti kısmen tesadüfidir.
-- Web saldırıları akış düzeyinde ciddi biçimde bozulur; bu nedenle bu sınıfı
-  HTTP modeli taşır.
-
 ## 9. Sınırlamalar ve geçerlilik tehditleri
 
 - **Model seçimi 2017 üzerinde yapıldı.** Her uzman, hacim taramasında hedefte
@@ -186,11 +170,11 @@ test eden D'hooge vd. (Sensors 2023) ile uyumludur:
 - **FTP brute force veri kısıtlıdır.** 2018 FTP trafiği tekilleştirme sonrası
   46 benzersiz öznitelik vektörüne indirgenir; SSH için bu sayı 94.197'dir.
 - **Etiketler düzeltilmiş distrinet sürümüdür**, orijinal gürültülü CIC-IDS2017
-  değildir; orijinal etiketleri kullanan makalelerle karşılaştırma yaklaşıktır.
+  değildir; orijinal etiketlerle karşılaştırma yaklaşıktır.
 - **Saldırı türü başına tek kayıt günü** vardır; günler arası varyans tahmini
   yoktur.
 
-## 10. Tekrar üretim
+## 9. Tekrar üretim
 
 ```powershell
 # HTTP'li eşleştirilmiş gün (örnek: Perşembe)
@@ -225,13 +209,3 @@ Testler:
 ```powershell
 python -m pytest tests/test_fusion.py tests/test_predict.py -q
 ```
-
-## 11. Kaynaklar
-
-- G. Engelen, V. Rimmer, W. Joosen. "Troubleshooting an Intrusion Detection
-  Dataset: the CICIDS2017 Case Study." IEEE Security and Privacy Workshops
-  (WTMC), 2021.
-- L. D'hooge, M. Verkerken, T. Wauters, F. De Turck, B. Volckaert.
-  "Investigating Generalized Performance of Data-Constrained Supervised Machine
-  Learning Models on Novel, Related Samples in Intrusion Detection." Sensors
-  23(4):1846, 2023.

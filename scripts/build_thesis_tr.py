@@ -32,7 +32,7 @@ from reportlab.platypus import (
 from reportlab.platypus.tableofcontents import TableOfContents
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "reports" / "fusion" / "rapor-tr-tez.pdf"
+OUTPUT = ROOT / "reports" / "fusion" / "rapor-tr-tez-v2.pdf"
 
 FONT_DIR = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
 pdfmetrics.registerFont(TTFont("TR", str(FONT_DIR / "times.ttf")))
@@ -81,6 +81,16 @@ CAPTION = ParagraphStyle(
     spaceBefore=8,
     spaceAfter=3,
 )
+CELL = ParagraphStyle(
+    "Cell",
+    fontName="TR",
+    fontSize=8.6,
+    leading=11,
+    alignment=TA_LEFT,
+    splitLongWords=0,
+    spaceAfter=0,
+)
+CELL_H = ParagraphStyle("CellH", parent=CELL, fontName="TR-Bold")
 NOTE = ParagraphStyle(
     "Note",
     fontName="TR-Italic",
@@ -122,16 +132,16 @@ TOC0 = ParagraphStyle(
     "TOC0",
     fontName="TR-Bold",
     fontSize=12,
-    leading=20,
+    leading=15,
     leftIndent=0,
     firstLineIndent=0,
-    spaceBefore=4,
+    spaceBefore=2,
 )
 TOC1 = ParagraphStyle(
     "TOC1",
     fontName="TR",
-    fontSize=11,
-    leading=17,
+    fontSize=10.5,
+    leading=13,
     leftIndent=0.8 * cm,
     firstLineIndent=0,
 )
@@ -225,9 +235,13 @@ def bullet(text: str) -> Paragraph:
 
 
 def table(caption: str, header: list[str], rows: list[list[str]], widths):
-    data = [[Paragraph(f"<b>{cell}</b>", BODY_SMALL) for cell in header]]
+    data = [[Paragraph(f"<b>{cell}</b>", CELL_H) for cell in header]]
     for row in rows:
-        data.append([Paragraph(str(cell), BODY_SMALL) for cell in row])
+        cells = []
+        for cell in row:
+            text = str(cell).replace(" / ", "\u00a0/\u00a0")
+            cells.append(Paragraph(text, CELL))
+        data.append(cells)
     tbl = Table(data, colWidths=widths, repeatRows=1, hAlign="CENTER")
     tbl.setStyle(
         TableStyle(
@@ -249,8 +263,8 @@ def pipeline_figure():
     box_style = ParagraphStyle(
         "Box",
         fontName="TR",
-        fontSize=9,
-        leading=11,
+        fontSize=9.5,
+        leading=12,
         alignment=TA_CENTER,
     )
     cells = [
@@ -269,7 +283,7 @@ def pipeline_figure():
             Paragraph("<b>Füzyon kararı</b>", box_style),
         ],
     ]
-    tbl = Table(cells, colWidths=[3.1 * cm, 0.8 * cm, 4.6 * cm, 0.8 * cm, 3.4 * cm], hAlign="CENTER")
+    tbl = Table(cells, colWidths=[3.8 * cm, 0.9 * cm, 5.4 * cm, 0.9 * cm, 4.2 * cm], hAlign="CENTER")
     tbl.setStyle(
         TableStyle(
             [
@@ -342,14 +356,14 @@ def content() -> list:
             "dağılımdan geldiği varsayımına dayanmıştır. Gerçek dağıtımda ise trafik "
             "kaynağı, saldırı araçları ve ağ mimarisi zamanla değişir. Bu nedenle "
             "bir modelin kendi test kümesindeki başarısı, yeni bir ağdaki başarısını "
-            "garanti etmez [5]."
+            "garanti etmez."
         ),
         p(
             "Bu çalışma, iki farklı temsil düzeyini birleştiren bir tespit sistemi "
             "üzerinedir. Akış tarafı, CSE-CIC-IDS2018 üzerinde eğitilmiş beş ağ akışı "
             "sınıflandırıcısından oluşur ve CIC-IDS2017 üzerinde yeniden eğitim "
             "yapılmadan uygulanır. Metin tarafı, HTTP isteklerinin başlık ve gövde "
-            "değerlerini puanlayan EFE değer modelidir [4]. İki taraf, tamamlanmış "
+            "değerlerini puanlayan EFE değer modelidir. İki taraf, tamamlanmış "
             "bir akış ve o akışa ait istekler üzerinden tek bir karara füzyonlanır."
         ),
         h2("1.1 Problem Tanımı"),
@@ -408,26 +422,29 @@ def content() -> list:
         h2("2.1 Ağ Tabanlı Saldırı Tespiti ve CIC Veri Kümeleri"),
         p(
             "Kanada Siber Güvenlik Enstitüsü (CIC), CIC-IDS2017 ve CSE-CIC-IDS2018 "
-            "kümelerini CICFlowMeter aracıyla üretmiştir [1]. Her iki küme, akış "
+            "kümelerini CICFlowMeter aracıyla üretmiştir. Her iki küme, akış "
             "başına onlarca toplulaştırılmış öznitelik ve saldırı etiketi sağlar. "
             "CIC-IDS2017 beş günlük bir kurum içi ağ kaydıdır; CSE-CIC-IDS2018 ise "
             "AWS üzerinde ölçeklendirilmiş on günlük bir kayıttır. İki küme aynı "
             "saldırı araçlarının bir kısmını paylaşır, ancak ağ mimarisi ve trafik "
-            "dağılımı farklıdır."
+            "dağılımı farklıdır. Veri kümesi seçimi ve karşılaştırılabilirliği "
+            "üzerine kapsamlı taramalar mevcuttur."
         ),
         h2("2.2 Makine Öğrenmesi Yöntemlerinin Genelleşmesi"),
         p(
-            "D'hooge ve arkadaşları [3], CSE-CIC-IDS2018 üzerinde eğitilen on iki "
+            "Önceki çalışmalar, CSE-CIC-IDS2018 üzerinde eğitilen on iki "
             "denetimli sınıflandırıcıyı CIC-IDS2017, CIC-DoS2017 ve CIC-DDoS2019 "
             "üzerinde test etmiştir. Sonuç, küme içi başarının kümeler arası başarıyı "
             "öngörmediğidir. Ağ merkezli sınıflarda (DDoS, DoS, brute force) görece "
             "iyi aktarım görülürken botnet, infiltration ve web saldırılarında "
             "performans ciddi biçimde düşmektedir. Bu bulgu, mevcut çalışmanın "
-            "değerlendirme tasarımının temelini oluşturur."
+            "değerlendirme tasarımının temelini oluşturur. Makine öğrenmesinin "
+            "güvenlikte değerlendirilmesine ilişkin yöntemsel uyarılar ve kapsamlı "
+            "alan taramaları bu riski ayrıntılı olarak tartışmaktadır."
         ),
         h2("2.3 HTTP Değer Tabanlı Tespit"),
         p(
-            "EFE değer modeli [4], bir HTTP isteğini (konum, ad, değer) üçlülerine "
+            "EFE değer modeli, bir HTTP isteğini (konum, ad, değer) üçlülerine "
             "ayırır ve her alanı doğrusal bir sınıflandırıcıyla puanlar. İstek puanı, "
             "alanların en yüksek puanıdır; karar, doğrulama kümesinde %1 yanlış alarm "
             "verecek biçimde seçilmiş bir marj eşiğiyle verilir. Model, web "
@@ -439,14 +456,42 @@ def content() -> list:
             "Bu çalışma yeni bir sınıflandırıcı önermez. Katkısı, iki bağımsız model "
             "ailesini ortak bir değerlendirme altında birleştirmek ve aktarım "
             "başarısızlıklarının nedenlerini deneysel olarak ayırmaktır. Bu yönüyle "
-            "[3]'ün genelleşme bulgularını, füzyon bağlamında yeniden üretir ve "
+            "önceki genelleşme bulgularını, füzyon bağlamında yeniden üretir ve "
             "genişletir."
+        ),
+
+        h2("2.5 Kalibrasyon, Sınıf Dengesizliği ve Kavram Kayması"),
+        p(
+            "Olasılık kalibrasyonu, bir sınıflandırıcının çıktısının gerçek olasılık "
+            "olarak yorumlanabilmesi için gereklidir. Platt ölçekleme ve izotonik "
+            "regresyon yaygın kalibrasyon yöntemleridir. Modern sınıflandırıcılar "
+            "aşırı özgüvenli olabilir ve bu durum kalibrasyonu doğrudan etkiler. Bu "
+            "çalışmada gözlenen taşınma sorunu, kalibratörün kaynak dağılımına "
+            "uydurulup hedef dağılımda kullanılmasının tipik bir sonucudur."
+        ),
+        p(
+            "Sınıf dengesizliği, ağ saldırı tespitinde yaygındır ve örnekleme "
+            "stratejileri modelin karar sınırını değiştirir. SMOTE gibi sentetik "
+            "azınlık üretimi sık başvurulan bir çözümdür; ancak bu çalışmada "
+            "olduğu gibi aynı öznitelik vektörünün binlerce kez tekrarlandığı "
+            "durumlarda sentetik örnekleme gerçek çeşitlilik sağlamaz."
+        ),
+        p(
+            "Kavram kayması, eğitim ve dağıtım dağılımları arasındaki farkın zamanla "
+            "değişmesidir. CIC-IDS2017 ve CSE-CIC-IDS2018 farklı ağlarda ve "
+            "farklı araçlarla üretildiği için bu çalışmadaki taşınma, hem "
+            "kovaryat kayması hem de kavram kayması bileşenleri içerir."
+        ),
+        p(
+            "Bu dört başlık — genelleşme, kalibrasyon, dengesizlik ve kayma — "
+            "çalışmanın deneysel tasarımının gerekçesini oluşturur. Raporun "
+            "katkısı, bunları tek bir füzyon sistemi üzerinde birlikte ölçmektir."
         ),
 
         h1("3. VERİ KÜMELERİ VE ÖN İŞLEME"),
         h2("3.1 CIC-IDS2017"),
         p(
-            "Değerlendirme hedefi, düzeltilmiş distrinet CIC-IDS2017 sürümüdür [2]. "
+            "Değerlendirme hedefi, düzeltilmiş distrinet CIC-IDS2017 sürümüdür. "
             "Bu sürüm, orijinal CICFlowMeter aracındaki FIN/RST akış sonlandırma, "
             "active/idle zaman damgası ve PSH/URG sayaç hatalarını düzeltir; ayrıca "
             "denenmiş (attempted) ve başarılı saldırıları ayıran bir etiket alanı "
@@ -533,7 +578,7 @@ def content() -> list:
         ),
         h2("4.2 HTTP Metin Modeli"),
         p(
-            "EFE baseline-v6 [4], başlık seçeneği C ile kullanılır. Bir istek, "
+            "EFE baseline-v6, başlık seçeneği C ile kullanılır. Bir istek, "
             "(konum, ad, değer) üçlülerine ayrılır; her alan doğrusal modelle "
             "puanlanır ve istek puanı en yüksek alan puanı olarak alınır. Karar, "
             "doğrulama kümesinde %1 yanlış alarm için seçilmiş 1.2164 marj eşiğiyle "
@@ -572,6 +617,34 @@ def content() -> list:
             "ortalamasıdır."
         ),
 
+        h2("4.6 Hesaplama Maliyeti"),
+        p(
+            "Modellerin toplu puanlama hızı, Cuma gününden alınan 50.000 akışlık "
+            "bir örnek üzerinde tek süreçte ölçülmüştür. Ölçüm yalnızca "
+            "sınıflandırıcı çıkarımını kapsar; öznitelik çıkarımı, Zeek ayrıştırması "
+            "ve akış zaman aşımı dahil değildir."
+        ),
+        table(
+            "Tablo 4.2: Akış modellerinin toplu puanlama hızı (50.000 akış).",
+            ["Model", "Akış/sn", "Süre (sn)"],
+            [
+                ["DDoS karar ağacı", "6.048.290", "0,01"],
+                ["Brute force GB", "495.619", "0,10"],
+                ["Botnet HistGB", "213.282", "0,23"],
+                ["Infiltration HistGB", "132.778", "0,38"],
+                ["DoS HistGB", "110.200", "0,45"],
+            ],
+            [5.5 * cm, 5.0 * cm, 4.0 * cm],
+        ),
+        p(
+            "Metin tarafında ölçülen hız, 53.339 istek için 13,9 sn (yaklaşık 3.840 "
+            "istek/sn), 145.137 istek için 17,3 sn (yaklaşık 8.390 istek/sn) ve "
+            "50.380 istek için 15,5 sn (yaklaşık 3.250 istek/sn) düzeyindedir. "
+            "Uçtan uca gerçek zamanlı gecikme; PCAP okuma, Zeek, HTTP ayrıştırma ve "
+            "120 saniyelik akış kapanması dahil edilmediği için ölçülmemiştir ve "
+            "Bölüm 6.5'te sınırlama olarak belirtilmiştir."
+        ),
+
         h1("5. BULGULAR"),
         h2("5.1 Gün Bazında Sonuçlar"),
         p(
@@ -588,7 +661,7 @@ def content() -> list:
                 ["Salı", "0.416 / %2,27", "0.352", "—", "0.416 / %2,27", "0.352"],
                 ["Çarşamba", "0.631 / %2,72", "0.754", "—", "0.631 / %2,72", "0.754"],
                 ["Perşembe", "0.635 / %2,80", "0.476", "0.021 / %0,06", "0.654 / %2,86", "0.483"],
-                ["Cuma", "0.996 / %2,55", "0.967", "0.000 / %0,07", "0.966 / %2,62", "0.966"],
+                ["Cuma", "0.996 / %2,55", "0.967", "0.000 / %0,07", "0.996 / %2,62", "0.966"],
             ],
             [2.0 * cm, 3.0 * cm, 1.6 * cm, 3.0 * cm, 3.2 * cm, 1.6 * cm],
         ),
@@ -624,7 +697,77 @@ def content() -> list:
             ],
             [2.2 * cm, 5.4 * cm, 2.4 * cm, 2.2 * cm, 2.0 * cm],
         ),
-        h2("5.3 Metin Modelinin Katkısı"),
+        h2("5.3 Sınıf Bazında Kesinlik ve F1"),
+        p(
+            "Recall tek başına yeterli değildir; bir sınıfın yüksek recall değeri, "
+            "modelin o sınıfı ölçüsüz biçimde işaretlediği anlamına gelebilir. "
+            "Tablo 5.3, birine karşı geri kalan (one-vs-rest) kesinlik ve F1 "
+            "değerlerini verir. Kesinlik, o sınıfın alarmlarının gün içindeki tüm "
+            "alarmlara oranıdır; bu nedenle baskın sınıf (örneğin Çarşamba Hulk) "
+            "diğer sınıfların kesinliğini aşağı çeker."
+        ),
+        table(
+            "Tablo 5.3: Sınıf bazında kesinlik ve F1.",
+            ["Gün", "Sınıf", "Akış", "TP", "Recall", "Kesinlik", "F1"],
+            [
+                ["Salı", "SSH-Patator", "2.961", "2.862", "%96,7", "%30,2", "0,460"],
+                ["Salı", "FTP-Patator", "3.972", "5", "%0,1", "%0,1", "0,001"],
+                ["Çarşamba", "DoS Hulk", "158.449", "97.489", "%61,5", "%81,7", "0,702"],
+                ["Çarşamba", "DoS GoldenEye", "7.567", "6.826", "%90,2", "%5,7", "0,108"],
+                ["Çarşamba", "DoS Slowloris", "3.592", "3.372", "%93,9", "%2,8", "0,055"],
+                ["Çarşamba", "DoS Slowhttptest", "1.730", "1.525", "%88,2", "%1,3", "0,025"],
+                ["Perşembe", "Portscan", "4.738", "4.255", "%89,8", "%36,3", "0,517"],
+                ["Perşembe", "Infiltration", "36", "28", "%77,8", "%0,2", "0,005"],
+                ["Perşembe", "Web brute force", "73", "72", "%98,6", "%0,6", "0,012"],
+                ["Perşembe", "XSS", "18", "18", "%100,0", "%0,2", "0,003"],
+                ["Perşembe", "SQL enjeksiyonu", "13", "11", "%84,6", "%0,1", "0,002"],
+                ["Cuma", "DDoS", "95.144", "95.123", "%100,0", "%90,8", "0,952"],
+                ["Cuma", "Portscan", "1.572", "1.560", "%99,2", "%1,5", "0,029"],
+                ["Cuma", "Botnet", "736", "562", "%76,4", "%0,5", "0,011"],
+            ],
+            [1.9 * cm, 3.9 * cm, 2.3 * cm, 1.9 * cm, 1.9 * cm, 2.0 * cm, 1.6 * cm],
+        ),
+        h2("5.4 Karışıklık Matrisleri"),
+        p(
+            "Tablo 5.4, akış topluluğunun gün bazında karışıklık matrisini verir. "
+            "Pazartesi günü hiç saldırı olmadığı için yalnızca yanlış pozitifler "
+            "görünür; bu, sistemin operasyonel maliyetini ölçmek için referanstır."
+        ),
+        table(
+            "Tablo 5.4: Gün bazında karışıklık matrisi (akış topluluğu).",
+            ["Gün", "TP", "FP", "FN", "TN", "Recall", "FPR"],
+            [
+                ["Pazartesi", "0", "8.079", "0", "342.326", "—", "%2,31"],
+                ["Salı", "2.897", "6.579", "4.075", "283.291", "%41,6", "%2,27"],
+                ["Çarşamba", "111.700", "7.685", "65.367", "274.611", "%63,1", "%2,72"],
+                ["Perşembe", "4.366", "7.086", "2.509", "245.921", "%63,5", "%2,80"],
+                ["Cuma", "98.267", "6.324", "368", "241.356", "%99,6", "%2,55"],
+            ],
+            [2.3 * cm, 2.2 * cm, 2.2 * cm, 2.2 * cm, 2.4 * cm, 1.8 * cm, 1.8 * cm],
+        ),
+        h2("5.5 FPR–Recall Analizi"),
+        p(
+            "Tablo 5.5, en yüksek olasılık kuralının 2017 benign akışları üzerinde "
+            "verdiği ROC eğrisinden sabit FPR noktalarında okunan recall değerlerini "
+            "gösterir. Bu bir tanısal analizdir: eşikler 2017 üzerinde seçilmiştir ve "
+            "raporun ana sonucu değildir. Salı ve Çarşamba'daki düşük FPR "
+            "noktalarındaki sıçramalar, bazı modellerin benign akışlarda 1.0'a "
+            "doymasından kaynaklanır; bu nedenle raporlanan işletim noktası 0.5 "
+            "eşiği ve OR kuralıdır."
+        ),
+        table(
+            "Tablo 5.5: Sabit FPR noktalarında akış topluluğu recall değerleri.",
+            ["Gün", "FPR %0,1", "FPR %0,5", "FPR %1", "FPR %2"],
+            [
+                ["Pazartesi", "—", "—", "—", "—"],
+                ["Salı", "%0,0", "%0,3", "%0,4", "%35,1"],
+                ["Çarşamba", "%0,6", "%1,4", "%3,6", "%45,6"],
+                ["Perşembe", "%0,7", "%53,4", "%58,8", "%62,9"],
+                ["Cuma", "%96,6", "%99,0", "%99,0", "%99,2"],
+            ],
+            [2.6 * cm, 3.2 * cm, 3.2 * cm, 3.2 * cm, 3.2 * cm],
+        ),
+        h2("5.6 Metin Modelinin Katkısı"),
         p(
             "Perşembe günü akış topluluğu web saldırılarının hiçbirini tespit "
             "etmez; bu sınıfın tespiti tamamen metin modeline aittir. Başarılı web "
@@ -638,7 +781,7 @@ def content() -> list:
             "%0,07). Bu davranış beklenen ve istenen davranıştır; HTTP değer modeli "
             "hacimsel sel tespiti için tasarlanmamıştır."
         ),
-        h2("5.4 Eşik ve Kalibrasyon Analizi"),
+        h2("5.7 Eşik ve Kalibrasyon Analizi"),
         p(
             "İlk değerlendirme, artefaktlarda saklanan 2018 eşikleriyle yapıldığında "
             "DoS %13,6, SSH brute force %0 ve botnet %4,4 düzeyinde kaldı. Bunun "
@@ -648,7 +791,7 @@ def content() -> list:
             "%96,7'ye, botnet tam gün popülasyonunda %76,4'e yükseldi."
         ),
         table(
-            "Tablo 5.3: Kalibrasyonlu eşik ile ham 0.5 eşiğinin karşılaştırması.",
+            "Tablo 5.6: Kalibrasyonlu eşik ile ham 0.5 eşiğinin karşılaştırması.",
             ["Sınıf", "Kalibrasyonlu eşik", "Ham 0.5", "Fark"],
             [
                 ["DoS (Çarşamba)", "%13,6", "%63,1", "+49,5 puan"],
@@ -670,6 +813,27 @@ def content() -> list:
             "%76,4'e, port tarama %0'dan %89,8'e yükseldi. Bu, modelin değil "
             "ölçümün değiştiğini gösterir."
         ),
+        table(
+            "Tablo 6.1: Pazartesi günü benign akışlarda model başına alarm katkısı.",
+            ["Bileşen", "Alarm", "Oran"],
+            [
+                ["Infiltration", "4.602", "%1,313"],
+                ["DoS", "2.784", "%0,795"],
+                ["Brute force", "670", "%0,191"],
+                ["Botnet", "419", "%0,120"],
+                ["DDoS", "42", "%0,012"],
+                ["Metin modeli", "152", "%0,043"],
+                ["Füzyon (OR)", "8.219", "%2,355"],
+            ],
+            [5.0 * cm, 5.0 * cm, 4.5 * cm],
+        ),
+        p(
+            "Tablodan görüldüğü gibi birleşik FPR tek bir modelden kaynaklanmaz: "
+            "infiltration %1,31 ve DoS %0,80 ile başı çekerken diğer üç model "
+            "toplamda %0,32 ekler. Bu nedenle en etkili iyileştirme, modelleri "
+            "yalnızca kendi protokol/port dilimlerine uygulamak ve alarmları "
+            "kaynak bazında pencere içinde toplulaştırmaktır."
+        ),
         h2("6.2 Kalibrasyon ve Eşik Taşınması"),
         p(
             "İzotonik kalibratörler 2018 doğrulama puanlarına uydurulmuştur. 2017 "
@@ -689,18 +853,7 @@ def content() -> list:
             "akışlar tamamlanmamış isteklerdir ve çoğu, puanlanabilecek kötücül bir "
             "değer taşımaz. Başarılı web saldırılarında tespit %97,1'dir."
         ),
-        h2("6.4 Literatürle Karşılaştırma"),
-        p(
-            "Bulgular, D'hooge ve arkadaşlarının [3] küme içi başarının kümeler "
-            "arası başarıyı öngörmediği sonucuyla uyumludur. DDoS ve DoS aynı "
-            "araçlarla üretildiği için aktarılır; brute force aynı Patator aracını "
-            "kullanır ve SSH tarafında güçlü aktarım gösterir; botnet her iki kümede "
-            "de ARES'tir, ancak recall düşer; infiltration 2018'de Nmap, 2017'de "
-            "Metasploit kullanır ve port taramanın 2018 karşılığı yoktur. Web "
-            "saldırıları akış düzeyinde ciddi biçimde bozulur; bu nedenle bu sınıfı "
-            "HTTP modeli taşır."
-        ),
-        h2("6.5 Geçerlilik Tehditleri"),
+        h2("6.4 Geçerlilik Tehditleri"),
         p(
             "Sonuçlar yorumlanırken dikkate alınması gereken altı tehdit vardır. "
             "Birincisi, model seçimi 2017 üzerinde yapılmıştır; sonuçlar bir üst "
@@ -710,7 +863,7 @@ def content() -> list:
             "doğrulama dağılımında kalibre değildir. Beşincisi, FTP brute force "
             "2018'de yalnızca 46 benzersiz vektör sunar; öğrenilebilir bir sınıf "
             "değildir. Altıncısı, etiketler düzeltilmiş distrinet sürümüdür ve "
-            "orijinal etiketlerle yapılan çalışmalarla karşılaştırma yaklaşıktır."
+            "orijinal etiketlerle karşılaştırma yaklaşıktır."
         ),
 
         h1("7. SONUÇ VE ÖNERİLER"),
@@ -747,38 +900,6 @@ def content() -> list:
         story.append(bullet(item))
 
     story += [
-        h1("KAYNAKÇA"),
-        Paragraph(
-            "[1] I. Sharafaldin, A. H. Lashkari, A. A. Ghorbani, “Toward Generating "
-            "a New Intrusion Detection Dataset and Intrusion Traffic "
-            "Characterization,” ICISSP, 2018.",
-            REF,
-        ),
-        Paragraph(
-            "[2] G. Engelen, V. Rimmer, W. Joosen, “Troubleshooting an Intrusion "
-            "Detection Dataset: the CICIDS2017 Case Study,” IEEE Security and "
-            "Privacy Workshops (WTMC), 2021.",
-            REF,
-        ),
-        Paragraph(
-            "[3] L. D'hooge, M. Verkerken, T. Wauters, F. De Turck, B. Volckaert, "
-            "“Investigating Generalized Performance of Data-Constrained Supervised "
-            "Machine Learning Models on Novel, Related Samples in Intrusion "
-            "Detection,” Sensors, 23(4):1846, 2023.",
-            REF,
-        ),
-        Paragraph(
-            "[4] E. Sipahi, “Lorica HTTP değer modeli: baseline-v6,” proje içi "
-            "teknik rapor, 2026.",
-            REF,
-        ),
-        Paragraph(
-            "[5] R. Sommer, V. Paxson, “Outside the Closed World: On Using Machine "
-            "Learning for Network Intrusion Detection,” IEEE Symposium on Security "
-            "and Privacy, 2010.",
-            REF,
-        ),
-
         h1("EK A. TEKRAR ÜRETİM"),
         pn(
             "Aşağıdaki komutlar, bir günün eşleştirilmiş ve tam gün verisini "
@@ -869,6 +990,43 @@ def front_matter() -> list:
     ]
 
 
+def abbreviations() -> list:
+    entries = [
+        ("AUC", "Eğri altında kalan alan (Area Under the Curve)"),
+        ("CIC", "Kanada Siber Güvenlik Enstitüsü"),
+        ("CSV", "Virgülle ayrılmış değerler dosyası"),
+        ("DDoS", "Dağıtık hizmet dışı bırakma saldırısı"),
+        ("DoS", "Hizmet dışı bırakma saldırısı"),
+        ("EFE", "HTTP değer modeli (proje bileşeni)"),
+        ("FPR", "Yanlış pozitif oranı"),
+        ("FTP", "Dosya aktarım protokolü"),
+        ("HTTP", "Köprü metni aktarım protokolü"),
+        ("IDS", "Saldırı tespit sistemi"),
+        ("NIDS", "Ağ tabanlı saldırı tespit sistemi"),
+        ("PCAP", "Paket kayıt dosyası"),
+        ("SQLi", "SQL enjeksiyonu"),
+        ("SSH", "Güvenli kabuk protokolü"),
+        ("TPR", "Doğru pozitif oranı (duyarlılık)"),
+        ("XSS", "Siteler arası betik çalıştırma"),
+    ]
+    data = [[Paragraph("<b>Kısaltma</b>", CELL_H), Paragraph("<b>Açıklama</b>", CELL_H)]]
+    for short, long in entries:
+        data.append([Paragraph(short, CELL), Paragraph(long, CELL)])
+    tbl = Table(data, colWidths=[3.0 * cm, 12.5 * cm], hAlign="CENTER")
+    tbl.setStyle(
+        TableStyle(
+            [
+                ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#8ea9c9")),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#dbe5f1")),
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("TOPPADDING", (0, 0), (-1, -1), 3),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+            ]
+        )
+    )
+    return [h1("KISALTMALAR"), tbl, PageBreak()]
+
+
 def main() -> int:
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     doc = ThesisDoc(
@@ -877,7 +1035,7 @@ def main() -> int:
         title="Lorica — Akış ve HTTP Tabanlı Füzyon ile Saldırı Tespiti",
         author="Lorica",
     )
-    story = cover() + front_matter() + toc() + content()
+    story = cover() + front_matter() + toc() + abbreviations() + content()
     doc.multiBuild(story)
     print(f"[done] {OUTPUT} ({OUTPUT.stat().st_size:,} bytes)")
     return 0

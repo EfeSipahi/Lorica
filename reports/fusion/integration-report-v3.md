@@ -17,7 +17,7 @@ flows from its corrected CSV, with HTTP requests attached where they exist.
 | Thursday | 2017-07-06 | 259,882 | 6,875 | 21,435 |
 | Friday | 2017-07-07 | 346,315 | 98,635 | 67,696 |
 
-Source: corrected distrinet CIC-IDS2017 (Engelen et al., WTMC 2021). Flow
+Source: corrected distrinet CIC-IDS2017. Flow
 features are the CSV rows; the PCAPs supplied only HTTP requests. Request IDs
 were attached by exact `(flow_id, timestamp)` match.
 
@@ -40,7 +40,7 @@ were attached by exact `(flow_id, timestamp)` match.
 | Tuesday | 0.416 / 2.27% | 0.352 | — | — | — |
 | Wednesday | 0.631 / 2.72% | 0.754 | — | — | — |
 | Thursday | 0.635 / 2.80% | 0.476 | 0.021 / 0.06% | **0.654 / 2.86%** | **0.483** |
-| Friday | **0.996 / 2.55%** | **0.967** | 0.000 / 0.07% | 0.966 / 2.62% | 0.966 |
+| Friday | **0.996 / 2.55%** | **0.967** | 0.000 / 0.07% | **0.996 / 2.62%** | 0.966 |
 
 ## Where the detections come from
 

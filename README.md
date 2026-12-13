@@ -94,8 +94,8 @@ secondary arm because text probabilities are not calibrated on the target.
 
 ## Data
 
-Source: the corrected distrinet CIC-IDS2017 release (Engelen et al., WTMC 2021),
-built with the fixed CICFlowMeter.
+Source: the corrected distrinet CIC-IDS2017 release, built with the fixed
+CICFlowMeter.
 
 | Day | Date | Flows | Attacks | Flows with HTTP |
 |---|---|---:|---:|---:|
@@ -167,7 +167,7 @@ generalisation estimate.
 | Tuesday | 0.416 / 2.27% | 0.352 | — | 0.416 / 2.27% | 0.352 |
 | Wednesday | 0.631 / 2.72% | 0.754 | — | 0.631 / 2.72% | 0.754 |
 | Thursday | 0.635 / 2.80% | 0.476 | 0.021 / 0.06% | **0.654 / 2.86%** | **0.483** |
-| Friday | **0.996 / 2.55%** | **0.967** | 0.000 / 0.07% | 0.966 / 2.62% | 0.966 |
+| Friday | **0.996 / 2.55%** | **0.967** | 0.000 / 0.07% | **0.996 / 2.62%** | 0.966 |
 
 Flow is the five-model union at raw 0.5; text is the EFE margin; fused is
 OR-of-alarms. Tuesday/Wednesday have no HTTP, so text does not apply and fused
@@ -196,6 +196,17 @@ attempted web attacks are 28% of the day's attacks and 79% of all misses. They
 are incomplete requests that rarely carry a usable malicious value. Successful
 web attacks are detected at 97.1%.
 
+### False-positive operating point
+
+![FPR and recall by operating configuration](reports/fusion/fpr-operating-point.png)
+
+The baseline uses 0.5 for every specialist. Raising only the infiltration
+threshold to 0.997 (its source-derived 1% FPR threshold) and requiring at least
+three alarms from the same source in a 60-second window roughly halves the
+false-positive rate while keeping recall within a few points. Monday's FPR falls
+from 2.31% to 1.02%; Friday recall falls from 99.6% to 98.4%. The remaining FPR
+stays the main open problem.
+
 ## Findings
 
 1. **Raw 0.5 restores the broken classes.** Dropping the 2018 isotonic calibrator
@@ -210,20 +221,6 @@ web attacks are detected at 97.1%.
    84.6% of SQL injection.
 5. **The union FPR is the main limitation:** 2.3–2.8% on every day. Routing by
    protocol/port is the obvious next step.
-
-### Consistency with the literature
-
-The outcomes match D'hooge et al. (Sensors 2023), who trained the same
-algorithmic families on CSE-CIC-IDS2018 and tested on CIC-IDS2017:
-
-- DDoS and DoS use the same attack tools in both datasets and transfer.
-- Brute force uses the same Patator tool; their best generalised model needed
-  min-max scaling and all features and reached 89% F1.
-- Botnet is ARES in both (plus Zeus in 2018), with a recall drop but intact
-  precision.
-- Infiltration uses Nmap in 2018 and Metasploit in 2017; port scanning has no
-  2018 counterpart, so scan detection is partly incidental.
-- Web attacks degrade at flow level, which is why the HTTP model carries them.
 
 ## Quick start
 
@@ -313,15 +310,5 @@ tests/test_predict.py                FlowScorer tests
   incomplete requests, often without a usable payload.
 - **FTP brute force is data-limited.** The 2018 source does not teach it.
 - **Labels are the corrected distrinet release**, not the original noisy
-  CIC-IDS2017; comparisons to papers using the original labels are approximate.
+  CIC-IDS2017; comparisons to results on the original labels are approximate.
 - **One capture per attack type**, so there is no day-to-day variance estimate.
-
-## References
-
-- G. Engelen, V. Rimmer, W. Joosen. "Troubleshooting an Intrusion Detection
-  Dataset: the CICIDS2017 Case Study." IEEE Security and Privacy Workshops
-  (WTMC), 2021.
-- L. D'hooge, M. Verkerken, T. Wauters, F. De Turck, B. Volckaert.
-  "Investigating Generalized Performance of Data-Constrained Supervised Machine
-  Learning Models on Novel, Related Samples in Intrusion Detection." Sensors
-  23(4):1846, 2023.

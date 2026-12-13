@@ -1,0 +1,7 @@
+﻿{
+  "ddos": 0.5,
+  "dos": 0.5,
+  "brute_force": 0.5,
+  "botnet": 0.5,
+  "infiltration": 0.997
+}

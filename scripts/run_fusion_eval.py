@@ -356,6 +356,29 @@ def main() -> int:
         default=0.5,
         help="Threshold applied to raw flow scores when --score-space raw",
     )
+    parser.add_argument(
+        "--flow-thresholds",
+        default=None,
+        help="JSON mapping artifact type to a raw threshold",
+    )
+    parser.add_argument(
+        "--aggregate-k",
+        type=int,
+        default=0,
+        help="Keep an alarm only if its source has at least k alarms in the window",
+    )
+    parser.add_argument(
+        "--aggregate-window",
+        type=int,
+        default=60,
+        help="Aggregation window in seconds",
+    )
+    parser.add_argument(
+        "--aggregate-types",
+        nargs="+",
+        default=None,
+        help="Only aggregate these artifact types (default: all)",
+    )
     parser.add_argument("--text-model", default=None)
     parser.add_argument("--val-scores", default=None)
     parser.add_argument("--calibrator", default=None)
@@ -456,6 +479,21 @@ def main() -> int:
     probability_columns: list[np.ndarray] = []
     alarm_columns: list[np.ndarray] = []
     raw_matrix = None
+    thresholds_map: dict[str, float] = {}
+    if args.flow_thresholds:
+        thresholds_map = json.loads(
+            Path(args.flow_thresholds).read_text(encoding="utf-8-sig")
+        )
+    sources = None
+    buckets = None
+    if args.aggregate_k > 0:
+        timestamps = pd.to_datetime(
+            [flow["timestamp"] for flow in flows], format="mixed"
+        )
+        sources = np.asarray(
+            [str(flow["flow_id"]).split("-")[0] for flow in flows]
+        )
+        buckets = timestamps.floor(f"{args.aggregate_window}s").astype(str)
     for path in args.flow_model:
         if args.score_space == "raw":
             artifact = joblib.load(path)
@@ -469,8 +507,11 @@ def main() -> int:
             if not hasattr(model, "predict_proba"):
                 raise SystemExit(f"Artifact {path} has no predict_proba")
             p = model.predict_proba(raw_matrix)[:, 1].astype(np.float64)
-            threshold = float(args.raw_threshold)
-            threshold_source = "raw"
+            artifact_type = str(artifact.get("type") or "")
+            threshold = float(
+                thresholds_map.get(artifact_type, args.raw_threshold)
+            )
+            threshold_source = "raw-json" if thresholds_map else "raw"
         else:
             scorer = FlowScorer(path)
             scored = scorer.score_frame(flow_frame)
@@ -478,7 +519,23 @@ def main() -> int:
             version = scorer.model_version
             threshold = resolve_flow_threshold(scorer, args.flow_threshold_source)
             threshold_source = args.flow_threshold_source
+            artifact_type = str(joblib.load(path).get("type") or "")
         alarm = (p >= threshold).astype(np.int8)
+        if args.aggregate_k > 0 and (
+            args.aggregate_types is None
+            or artifact_type in args.aggregate_types
+        ):
+            counts = (
+                pd.DataFrame(
+                    {"source": sources, "bucket": buckets, "alarm": alarm}
+                )
+                .groupby(["source", "bucket"])["alarm"]
+                .transform("sum")
+                .to_numpy()
+            )
+            alarm = (
+                (alarm == 1) & (counts >= args.aggregate_k)
+            ).astype(np.int8)
         scorer_rows.append(
             {
                 "model": version,
@@ -495,6 +552,14 @@ def main() -> int:
         alarm_columns.append(alarm)
     p_flow = np.max(np.vstack(probability_columns), axis=0)
     alarm_union = (np.sum(np.vstack(alarm_columns), axis=0) > 0).astype(np.int8)
+
+    aggregation = None
+    if args.aggregate_k > 0:
+        aggregation = {
+            "k": int(args.aggregate_k),
+            "window_seconds": int(args.aggregate_window),
+            "types": list(args.aggregate_types) if args.aggregate_types else "all",
+        }
 
     text_scorer = None
     request_probability: dict[str, float] = {}
@@ -580,6 +645,7 @@ def main() -> int:
         "flow_threshold_source": args.flow_threshold_source,
         "score_space": args.score_space,
         "raw_threshold": float(args.raw_threshold) if args.score_space == "raw" else None,
+        "aggregation": aggregation,
         "flow": {
             "ranking_auc": auc_or_none(y, p_flow[available]),
             "max_probability_best_f1": best_f1(y, p_flow[available]),
@@ -623,6 +689,12 @@ def main() -> int:
         f"- Flow threshold source: `{args.flow_threshold_source}`",
         f"- Flow score space: `{args.score_space}`"
         + (f" (raw threshold {args.raw_threshold})" if args.score_space == "raw" else ""),
+        (
+            f"- Aggregation: k ≥ {args.aggregate_k} alarms per source in "
+            f"{args.aggregate_window}s"
+            if args.aggregate_k > 0
+            else "- Aggregation: none"
+        ),
         "",
         "## Flow models",
         "",
