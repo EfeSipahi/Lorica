@@ -2595,6 +2595,72 @@ Test sets (reporting only, `site-profile-final-testsets-v1`): no change on CSIC,
 ModSec-WP 89.2% / 0.45% → 89.0% / 0.39%; SR-BH X-WAD 70.4% / 0.17% → 70.2% / 0.16% when it learns
 from all requests (no change from normal-labeled requests only). M3 in v2 lost up to 15 points;
 exact values lose at most 0.19, but they also remove almost no test-set false alarm.
+## Plan B: the TUNA hand-feature model joined with v6
+
+Run on 13 December 2026 with `scripts/tuna_combo.py`; numbers from
+`data/processed/model/tuna-combo-v6/manifest.json` (5 seeds, means). The idea comes from the TUNA
+branch (phase 6b): average the score of the linear n-gram model with the score of a gradient
+boosting model on 78 hand-made features. The features are Tuna's (`scripts/hand_features_tuna.py`,
+ported from the TUNA branch, commit `a51f9d7`; only the text decoding, the location codes and the
+missing linear column differ). See [the TUNA and EFE comparison](tuna-efe-comparison.md).
+
+- Training: Tuna's method on the v6 training rows (1,806,856 fields, 208,142 attacks; the same
+  labels and sample weights as v6), Tuna's options (up to 1,000 rounds, early stopping on 10%,
+  20 rounds without gain, the location as a category).
+- Grid (Tuna's 8 settings), seed 2026, validation only: highest detection of the join at 0.1%
+  of the untouched validation requests. Chosen: learning rate 0.1, 127 leaves, L2 1 (99.35%).
+  The 5 seed models stopped after 513 to 587 rounds.
+- Joins (the ones of `combine_scores.py`): mean of the two log-odds (Tuna's join), mean of the two
+  probabilities, both above their own thresholds ("and"), mean of the two request probabilities.
+  Thresholds: method distinct, 1% of the untouched validation requests, option C.
+- Decision rule (written before the run): a join is kept when it is not clearly worse than v6
+  alone on validation and injected-test detection and false alarms (model scores); clear = at
+  least 4 of 5 seeds have the sign of the mean and |mean| > the spread of the 5 seeds of
+  `seeds-v6`.
+- Check: v6 alone in this run gives the numbers of `seeds-v6` (0 different values).
+
+Decision: no join is kept. The three averages make the injected-test false alarms clearly
+worse (model scores: mean of the log-odds 0.41% → 1.57%, 5 of 5 seeds); "and" makes detection
+clearly worse. v6 + rules stays the main system. The group presents the joint model as the
+shared experiment, with the numbers below.
+
+Main system form (model OR path rule OR deserialization rule), detection / false alarms, means of
+5 seeds; the injected-test row also gives the model alone:
+
+| Set | v6 + rules | TUNA model + rules | Join (mean log-odds) + rules |
+|---|---|---|---|
+| Validation | 98.75% / 2.01% | 96.47% / 0.17% | 99.42% / 0.20% |
+| Injected test | 99.09% / 1.67% | 96.82% / 1.55% | 99.70% / 1.65% |
+| Injected test, model alone | 99.09% / 0.41% | 96.82% / 1.48% | 99.70% / 1.57% |
+| CSIC 2010 | 28.07% / 0.03% | 25.03% / 0.00% | 26.81% / 0.00% |
+| SR-BH 2020 (original labels) | 56.93% / 7.58% | 68.55% / 9.97% | 73.43% / 11.22% |
+| SR-BH 2020 (X-WAD) | 50.28% / 0.47% | 61.09% / 0.98% | 65.91% / 1.15% |
+| ECML/PKDD 2007 | 92.15% / 13.15% | 82.60% / 6.74% | 97.45% / 21.67% |
+| ModSec-WP | 92.82% / 0.37% | 82.07% / 0.74% | 85.90% / 4.25% |
+| ATRDF | 66.28% / 1.37% | 72.29% / 0.00% | 79.31% / 0.00% |
+| ModSecurity logs (attacks only) | 92.19% | 90.15% | 91.81% |
+
+ROC AUC (model alone), v6 → join: ECML 0.964 → 0.980, ATRDF 0.868 → 0.928, SR-BH X-WAD
+0.951 → 0.975, ModSec-WP 0.984 → 0.987, CSIC 0.746 → 0.691.
+
+Findings:
+
+- The join finds clearly more attacks on SR-BH (+16.5 points with rules; +15.6 with the X-WAD labels), ATRDF
+  (+13.0, and its ATRDF false alarms fall from 1.37% to 0%) and ECML (+5.3). On the ModSecurity
+  logs the model alone gains 37.5 points, but with the rules the logs are level, because the path
+  rule already catches those probes. CSIC is level.
+- It raises more false alarms on websites it has not seen: the injected test (model alone 0.41% →
+  1.57%), ECML (13.15% → 21.67%), SR-BH (7.58% → 11.22%; X-WAD 0.47% → 1.15%) and ModSec-WP
+  (0.37% → 4.25%, with 6.9 points less detection). With the rules the injected-test false alarms
+  are level (1.67% against 1.65%), so most of the extra alarms of the join are requests that the
+  rules already flag.
+- Validation shows the opposite (false alarms 2.01% → 0.20%). The 80 validation sites do not show
+  the problem; the 81 injected-test sites do. This is what the injected-test guard is for.
+- This is the pattern of TUNA phase 6: the join ranks attacks better (higher AUC on four of five
+  sets), but its fixed threshold does not carry over to new websites, because the hand features
+  read some normal values of new sites as attack-like. A threshold per site or the site profile
+  (TUNA phase 6d) is the remaining way to use it.
+
 ## v3 findings
 
 1. **`http://` is the problem, not URLs.** 383 of 400 sampled SR-BH false alarms (X-WAD

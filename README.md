@@ -38,6 +38,10 @@ All models are finished and evaluated; all final numbers are in
   (`scripts/demo_profile.py`). Validation false alarms 2.13% → 0.88% with almost no detection
   loss, and 1–2 attacker clients cannot poison it; but most of the gain is one site's cookies, so it
   is not in the main system ([site profile](docs/site-profile.md#final-configuration)).
+- **Joint model (plan B, 13 December):** `baseline-v6` joined with Tuna's hand-feature model
+  (TUNA branch, retrained on the v6 training data; `scripts/tuna_combo.py`). It finds more on
+  SR-BH, ATRDF and ECML but raises more false alarms on unseen sites, so the written rule did not
+  keep it; it is the group's shared experiment. See [model results](docs/model-results.md#plan-b-the-tuna-hand-feature-model-joined-with-v6).
 - **Model file in git:** only `data/processed/model/baseline-v6/model.joblib` (3.9 MB) is in the
   repository; check it with the SHA-256 in `baseline-v6/manifest.json` before you load it. All
   other model files are made again by the scripts.
