@@ -42,6 +42,8 @@ All models are finished and evaluated; all final numbers are in
   attempt, result, decision), the design choices, and presenter notes with likely questions.
 - [Development summary](docs/development-summary.md): a short, plain-language story of the
   project: what we changed step by step, the problems we met, and how we solved them.
+- [TUNA and EFE](docs/tuna-efe-comparison.md): what the TUNA branch built, how it differs from
+  the EFE branch, and why the EFE system is the main one (PDF: docs/Lorica-TUNA-vs-EFE.pdf).
 - [Final results](docs/final-results.md): all final numbers in one file, made by
   `scripts/final_results.py`.
 - [Character CNN](docs/cnn-model.md): the first non-linear model (GPU), compared with v4.
