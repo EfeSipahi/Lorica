@@ -94,8 +94,8 @@ secondary arm because text probabilities are not calibrated on the target.
 
 ## Data
 
-Source: the corrected distrinet CIC-IDS2017 release, built with the fixed
-CICFlowMeter.
+Source: the corrected distrinet CIC-IDS2017 release (Engelen et al., WTMC 2021),
+built with the fixed CICFlowMeter.
 
 | Day | Date | Flows | Attacks | Flows with HTTP |
 |---|---|---:|---:|---:|
@@ -312,3 +312,9 @@ tests/test_predict.py                FlowScorer tests
 - **Labels are the corrected distrinet release**, not the original noisy
   CIC-IDS2017; comparisons to results on the original labels are approximate.
 - **One capture per attack type**, so there is no day-to-day variance estimate.
+
+## References
+
+- G. Engelen, V. Rimmer, W. Joosen. "Troubleshooting an Intrusion Detection
+  Dataset: the CICIDS2017 Case Study." IEEE Security and Privacy Workshops
+  (WTMC), 2021.

@@ -17,7 +17,7 @@ flows from its corrected CSV, with HTTP requests attached where they exist.
 | Thursday | 2017-07-06 | 259,882 | 6,875 | 21,435 |
 | Friday | 2017-07-07 | 346,315 | 98,635 | 67,696 |
 
-Source: corrected distrinet CIC-IDS2017. Flow
+Source: corrected distrinet CIC-IDS2017 (Engelen et al., WTMC 2021). Flow
 features are the CSV rows; the PCAPs supplied only HTTP requests. Request IDs
 were attached by exact `(flow_id, timestamp)` match.
 

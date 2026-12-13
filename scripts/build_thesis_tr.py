@@ -356,14 +356,14 @@ def content() -> list:
             "dağılımdan geldiği varsayımına dayanmıştır. Gerçek dağıtımda ise trafik "
             "kaynağı, saldırı araçları ve ağ mimarisi zamanla değişir. Bu nedenle "
             "bir modelin kendi test kümesindeki başarısı, yeni bir ağdaki başarısını "
-            "garanti etmez."
+            "garanti etmez [4]."
         ),
         p(
             "Bu çalışma, iki farklı temsil düzeyini birleştiren bir tespit sistemi "
             "üzerinedir. Akış tarafı, CSE-CIC-IDS2018 üzerinde eğitilmiş beş ağ akışı "
             "sınıflandırıcısından oluşur ve CIC-IDS2017 üzerinde yeniden eğitim "
             "yapılmadan uygulanır. Metin tarafı, HTTP isteklerinin başlık ve gövde "
-            "değerlerini puanlayan EFE değer modelidir. İki taraf, tamamlanmış "
+            "değerlerini puanlayan EFE değer modelidir [3]. İki taraf, tamamlanmış "
             "bir akış ve o akışa ait istekler üzerinden tek bir karara füzyonlanır."
         ),
         h2("1.1 Problem Tanımı"),
@@ -422,13 +422,13 @@ def content() -> list:
         h2("2.1 Ağ Tabanlı Saldırı Tespiti ve CIC Veri Kümeleri"),
         p(
             "Kanada Siber Güvenlik Enstitüsü (CIC), CIC-IDS2017 ve CSE-CIC-IDS2018 "
-            "kümelerini CICFlowMeter aracıyla üretmiştir. Her iki küme, akış "
+            "kümelerini CICFlowMeter aracıyla üretmiştir [1]. Her iki küme, akış "
             "başına onlarca toplulaştırılmış öznitelik ve saldırı etiketi sağlar. "
             "CIC-IDS2017 beş günlük bir kurum içi ağ kaydıdır; CSE-CIC-IDS2018 ise "
             "AWS üzerinde ölçeklendirilmiş on günlük bir kayıttır. İki küme aynı "
             "saldırı araçlarının bir kısmını paylaşır, ancak ağ mimarisi ve trafik "
             "dağılımı farklıdır. Veri kümesi seçimi ve karşılaştırılabilirliği "
-            "üzerine kapsamlı taramalar mevcuttur."
+            "üzerine kapsamlı taramalar [7] ve [8]'de bulunmaktadır."
         ),
         h2("2.2 Makine Öğrenmesi Yöntemlerinin Genelleşmesi"),
         p(
@@ -439,12 +439,13 @@ def content() -> list:
             "iyi aktarım görülürken botnet, infiltration ve web saldırılarında "
             "performans ciddi biçimde düşmektedir. Bu bulgu, mevcut çalışmanın "
             "değerlendirme tasarımının temelini oluşturur. Makine öğrenmesinin "
-            "güvenlikte değerlendirilmesine ilişkin yöntemsel uyarılar ve kapsamlı "
-            "alan taramaları bu riski ayrıntılı olarak tartışmaktadır."
+            "güvenlikte değerlendirilmesine ilişkin yöntemsel uyarılar [5] ve "
+            "kapsamlı alan taramaları [6] bu riski ayrıntılı olarak "
+            "tartışmaktadır."
         ),
         h2("2.3 HTTP Değer Tabanlı Tespit"),
         p(
-            "EFE değer modeli, bir HTTP isteğini (konum, ad, değer) üçlülerine "
+            "EFE değer modeli [3], bir HTTP isteğini (konum, ad, değer) üçlülerine "
             "ayırır ve her alanı doğrusal bir sınıflandırıcıyla puanlar. İstek puanı, "
             "alanların en yüksek puanıdır; karar, doğrulama kümesinde %1 yanlış alarm "
             "verecek biçimde seçilmiş bir marj eşiğiyle verilir. Model, web "
@@ -463,22 +464,23 @@ def content() -> list:
         h2("2.5 Kalibrasyon, Sınıf Dengesizliği ve Kavram Kayması"),
         p(
             "Olasılık kalibrasyonu, bir sınıflandırıcının çıktısının gerçek olasılık "
-            "olarak yorumlanabilmesi için gereklidir. Platt ölçekleme ve izotonik "
-            "regresyon yaygın kalibrasyon yöntemleridir. Modern sınıflandırıcılar "
-            "aşırı özgüvenli olabilir ve bu durum kalibrasyonu doğrudan etkiler. Bu "
+            "olarak yorumlanabilmesi için gereklidir. Niculescu-Mizil ve Caruana "
+            "[9], Platt ölçekleme ve izotonik regresyon gibi yöntemleri "
+            "karşılaştırmış; Guo ve arkadaşları [10] modern sınıflandırıcıların "
+            "aşırı özgüvenli olabileceğini göstermiştir. Bu "
             "çalışmada gözlenen taşınma sorunu, kalibratörün kaynak dağılımına "
             "uydurulup hedef dağılımda kullanılmasının tipik bir sonucudur."
         ),
         p(
             "Sınıf dengesizliği, ağ saldırı tespitinde yaygındır ve örnekleme "
-            "stratejileri modelin karar sınırını değiştirir. SMOTE gibi sentetik "
-            "azınlık üretimi sık başvurulan bir çözümdür; ancak bu çalışmada "
+            "stratejileri modelin karar sınırını değiştirir [11]. SMOTE gibi sentetik "
+            "azınlık üretimi [12] sık başvurulan bir çözümdür; ancak bu çalışmada "
             "olduğu gibi aynı öznitelik vektörünün binlerce kez tekrarlandığı "
             "durumlarda sentetik örnekleme gerçek çeşitlilik sağlamaz."
         ),
         p(
             "Kavram kayması, eğitim ve dağıtım dağılımları arasındaki farkın zamanla "
-            "değişmesidir. CIC-IDS2017 ve CSE-CIC-IDS2018 farklı ağlarda ve "
+            "değişmesidir [13]. CIC-IDS2017 ve CSE-CIC-IDS2018 farklı ağlarda ve "
             "farklı araçlarla üretildiği için bu çalışmadaki taşınma, hem "
             "kovaryat kayması hem de kavram kayması bileşenleri içerir."
         ),
@@ -491,7 +493,7 @@ def content() -> list:
         h1("3. VERİ KÜMELERİ VE ÖN İŞLEME"),
         h2("3.1 CIC-IDS2017"),
         p(
-            "Değerlendirme hedefi, düzeltilmiş distrinet CIC-IDS2017 sürümüdür. "
+            "Değerlendirme hedefi, düzeltilmiş distrinet CIC-IDS2017 sürümüdür [2]. "
             "Bu sürüm, orijinal CICFlowMeter aracındaki FIN/RST akış sonlandırma, "
             "active/idle zaman damgası ve PSH/URG sayaç hatalarını düzeltir; ayrıca "
             "denenmiş (attempted) ve başarılı saldırıları ayıran bir etiket alanı "
@@ -900,6 +902,81 @@ def content() -> list:
         story.append(bullet(item))
 
     story += [
+        h1("KAYNAKÇA"),
+        Paragraph(
+            "[1] I. Sharafaldin, A. H. Lashkari, A. A. Ghorbani, “Toward Generating "
+            "a New Intrusion Detection Dataset and Intrusion Traffic "
+            "Characterization,” ICISSP, 2018.",
+            REF,
+        ),
+        Paragraph(
+            "[2] G. Engelen, V. Rimmer, W. Joosen, “Troubleshooting an Intrusion "
+            "Detection Dataset: the CICIDS2017 Case Study,” IEEE Security and "
+            "Privacy Workshops (WTMC), 2021.",
+            REF,
+        ),
+        Paragraph(
+            "[3] E. Sipahi, “Lorica HTTP değer modeli: baseline-v6,” proje içi "
+            "teknik rapor, 2026.",
+            REF,
+        ),
+        Paragraph(
+            "[4] R. Sommer, V. Paxson, “Outside the Closed World: On Using Machine "
+            "Learning for Network Intrusion Detection,” IEEE Symposium on Security "
+            "and Privacy, 2010.",
+            REF,
+        ),
+        Paragraph(
+            "[5] D. Arp, E. Quiring, F. Pendlebury, A. Warnecke, F. Pierazzi, C. "
+            "Wressnegger, L. Cavallaro, K. Rieck, “Dos and Don'ts of Machine "
+            "Learning in Computer Security,” USENIX Security Symposium, 2022.",
+            REF,
+        ),
+        Paragraph(
+            "[6] G. Apruzzese, P. Laskov, E. M. de Almeida, A. T. Laskov, “The Role "
+            "of Machine Learning in Cybersecurity,” ACM Digital Threats: Research "
+            "and Practice, 2023.",
+            REF,
+        ),
+        Paragraph(
+            "[7] M. Ring, S. Wunderlich, D. Scheuring, D. Landes, A. Hotho, “A Survey "
+            "of Network-based Intrusion Detection Data Sets,” Computers and "
+            "Security, 2019.",
+            REF,
+        ),
+        Paragraph(
+            "[8] A. Khraisat, I. Gondal, P. Vamplew, J. Kamruzzaman, “Survey of "
+            "Intrusion Detection Systems: Techniques, Datasets and Challenges,” "
+            "Cybersecurity, 2019.",
+            REF,
+        ),
+        Paragraph(
+            "[9] A. Niculescu-Mizil, R. Caruana, “Predicting Good Probabilities "
+            "with Supervised Learning,” ICML, 2005.",
+            REF,
+        ),
+        Paragraph(
+            "[10] C. Guo, G. Pleiss, Y. Sun, K. Q. Weinberger, “On Calibration of "
+            "Modern Neural Networks,” ICML, 2017.",
+            REF,
+        ),
+        Paragraph(
+            "[11] H. He, E. A. Garcia, “Learning from Imbalanced Data,” IEEE "
+            "Transactions on Knowledge and Data Engineering, 2009.",
+            REF,
+        ),
+        Paragraph(
+            "[12] N. V. Chawla, K. W. Bowyer, L. O. Hall, W. P. Kegelmeyer, “SMOTE: "
+            "Synthetic Minority Over-sampling Technique,” Journal of Artificial "
+            "Intelligence Research, 2002.",
+            REF,
+        ),
+        Paragraph(
+            "[13] J. Gama, I. Žliobaitė, A. Bifet, M. Pechenizkiy, A. Bouchachia, “A "
+            "Survey on Concept Drift Adaptation,” ACM Computing Surveys, 2014.",
+            REF,
+        ),
+
         h1("EK A. TEKRAR ÜRETİM"),
         pn(
             "Aşağıdaki komutlar, bir günün eşleştirilmiş ve tam gün verisini "

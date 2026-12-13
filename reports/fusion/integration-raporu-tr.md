@@ -33,8 +33,8 @@ protokol/port bazlı yönlendirme yapılmamaktadır.
 
 ## 2. Veri
 
-Kaynak: düzeltilmiş distrinet CIC-IDS2017 sürümü, düzeltilmiş CICFlowMeter ile
-üretilmiştir. Akış öznitelikleri etiketli CSV
+Kaynak: düzeltilmiş distrinet CIC-IDS2017 sürümü (Engelen vd., WTMC 2021),
+düzeltilmiş CICFlowMeter ile üretilmiştir. Akış öznitelikleri etiketli CSV
 satırlarından gelir; PCAP yalnızca HTTP isteklerini çıkarmak için kullanılır.
 
 | Gün | Tarih | Akış | Saldırı | HTTP'li akış |
@@ -209,3 +209,9 @@ Testler:
 ```powershell
 python -m pytest tests/test_fusion.py tests/test_predict.py -q
 ```
+
+## 10. Kaynaklar
+
+- G. Engelen, V. Rimmer, W. Joosen. "Troubleshooting an Intrusion Detection
+  Dataset: the CICIDS2017 Case Study." IEEE Security and Privacy Workshops
+  (WTMC), 2021.
