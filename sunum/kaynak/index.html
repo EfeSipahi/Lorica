@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lorica: Çok Katmanlı Saldırı Tespiti (BIL4107 sunumu)</title>
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="stage">
+
+<!-- ============================ 1. BAŞLIK ============================ -->
+<section class="slide title-slide" data-ch="0" data-time="30" data-who="Efe" data-anim="title">
+  <div class="tl">
+    <div class="inst"><img src="../../docs/rapor/sekiller/trakya-logo.png" alt="Trakya Üniversitesi logosu"><div>Trakya Üniversitesi · Mühendislik Fakültesi<br>Bilgisayar Mühendisliği Bölümü</div></div>
+    <h1>Lorica</h1>
+    <div class="sub">HTTP değer modeli ve saldırı türüne özel akış modelleriyle çok katmanlı saldırı tespiti</div>
+  </div>
+  <div class="req">
+    <div class="reqcard">
+      <div class="ln" data-text="GET /urun?id=1'+OR+'1'='1'+--+ HTTP/1.1"></div>
+      <div class="ln" data-text="Host: magaza.example.com"></div>
+      <div class="ln" data-text="User-Agent: Mozilla/5.0"></div>
+      <div class="fields" style="margin-top:18px">
+        <div class="fld"><span class="loc">path</span><span>/urun</span><span class="z" data-z="-2.48"></span></div>
+        <div class="fld" data-hit="1"><span class="loc">query · id</span><span>1' OR '1'='1' --</span><span class="z" data-z="12.47"></span></div>
+        <div class="fld"><span class="loc">header · Host</span><span>magaza.example.com</span><span class="z" data-z="-0.60"></span></div>
+        <div class="fld"><span class="loc">header · UA</span><span>Mozilla/5.0</span><span class="z" data-z="-7.64"></span></div>
+      </div>
+      <div class="verdict"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6z" fill="none" stroke="var(--crit)" stroke-width="2"/><path d="M12 7v6M12 16.5v.5" stroke="var(--crit)" stroke-width="2.4" stroke-linecap="round"/></svg><span>SALDIRI: alarmı veren alan <code>query id</code>, puan 12,47 &gt; eşik 1,216</span></div>
+    </div>
+    <div class="caption">Her alan ayrı puanlanır; isteğin puanı en yüksek alan puanıdır (Lorica Lab, Şekil 4.2).</div>
+  </div>
+  <div class="meta">
+    <div><div class="lab">Ders</div>BIL4107 Makine Öğrenmesi<br>Proje sunumu</div>
+    <div><div class="lab">Proje ekibi</div>Efe · Tuna · Yiğit</div>
+    <div><div class="lab">Danışman</div>Dr. Öğr. Üyesi Turgut DOĞAN</div>
+    <div><div class="lab">Edirne</div>Aralık 2026</div>
+  </div>
+  <aside class="notes">
+    <p>Merhaba. Biz Efe, Tuna ve Yiğit. Projemizin adı Lorica: HTTP isteklerinde ve ağ akışlarında saldırı arayan iki katmanlı bir tespit sistemi.</p>
+    <p>Sağdaki örnek bütün fikri özetliyor. Sistem isteği alanlara ayırıyor ve her alana ayrı bir puan veriyor. Burada <em>id</em> parametresi 12,47 alıyor ve eşiği çok aşıyor. Öteki alanlar eksi puanda. Yani yalnızca "saldırı" demiyoruz, saldırının hangi alanda olduğunu da gösteriyoruz.</p>
+  </aside>
+</section>
+
+<!-- ============================ 2. PROBLEM ============================ -->
+<section class="slide" data-ch="0" data-time="60" data-who="Efe" data-anim="base">
+  <div class="head"><div><div class="kicker"><span class="sec">1.1</span>Projenin amacı</div><h2>Görülmemiş sitede az yanlış alarm</h2></div><div class="ref">Bölüm 1.1, 3.4</div></div>
+  <div class="body">
+    <div class="col w4">
+      <p class="lead">Amacımız, daha önce hiç görmediği bir web sitesinde de az yanlış alarmla çalışan bir saldırı tespit modeli kurmaktı.</p>
+      <p class="small muted">Tespit edilecekler: SQL enjeksiyonu, XSS, komut enjeksiyonu, dizin geçişi, log4shell, seri nesne saldırıları. Sistem çevrim dışı çalışır ve hiçbir isteği engellemez.</p>
+      <p>Gerçek trafikte saldırıların payı yaklaşık <b>%0,77</b>. Bu yüzden %1 yanlış alarm bile alarmların çoğunun yanlış olması demek.</p>
+      <div class="eq">Kesinlik <span class="up">=</span> DP / (DP + YP)<span class="n">(3.6)</span></div>
+      <div class="box accent small" style="margin-top:auto"><p style="margin:0">Bu yüzden bütün eşikleri, doğrulama sitelerindeki normal isteklerin %1'i eşiği geçecek biçimde seçtik ve her sonucu <b>tespit / yanlış alarm</b> çifti olarak veriyoruz.</p></div>
+    </div>
+    <div class="col w5">
+      <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>Saldırı (bulunan)</span><span><i class="sq" style="background:var(--s2)"></i>Yanlış alarm</span><span><i class="sq" style="background:var(--grid);outline:1.5px solid var(--ink-3)"></i>Normal istek</span></div>
+      <div style="display:flex;gap:40px;align-items:flex-start">
+        <canvas class="waffle" data-n="10000" width="1120" height="1120" style="width:560px;height:560px"></canvas>
+        <div style="flex:1;padding-top:6px">
+          <div class="stat-label">10.000 istek</div>
+          <div class="big num" style="font-size:64px">77 <small>saldırı</small></div>
+          <div class="f" data-f="1" style="margin-top:34px">
+            <div class="stat-label">Tespit %99, yanlış alarm <b class="fa-txt">%1</b></div>
+            <div class="stat-label">≈ 76 doğru, ≈ <b class="fa-n">99</b> yanlış alarm</div>
+            <div class="big num prec" style="margin-top:14px">%43</div>
+            <div class="stat-label">kesinlik: alarmın gerçek olma oranı</div>
+          </div>
+        </div>
+      </div>
+      <i class="f" data-f="2"></i>
+      <div class="caption"><b>Şekil.</b> Saldırı payı %0,77 olan 10.000 istekte yanlış alarm oranı ile kesinlik. Yanlış alarm %0,39'a inince kesinlik %66'ya çıkar (Bölüm 3.4).</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Amacımız daha önce hiç görmediği bir sitede de az yanlış alarm veren bir model kurmaktı. Neden yanlış alarm bu kadar önemli? Sağdaki her kare bir istek. Gerçek trafikte saldırıların payı yaklaşık yüzde 0,77, yani 10.000 istekte 77 saldırı var.</p>
+    <p>[İleri] Şimdi saldırıların yüzde 99'unu bulan, yüzde 1 de yanlış alarm veren bir model düşünelim. Yüzde 1 küçük görünüyor ama 10.000 istekte yaklaşık 99 yanlış alarm demek. Alarmların ancak yüzde 43'ü gerçek.</p>
+    <p>[İleri] Yanlış alarmı yüzde 0,39'a indirince kesinlik yüzde 66'ya çıkıyor. Bu yüzden yanlış alarmdaki küçük farklar bizim için tespitteki farklar kadar önemli. Bütün eşikleri doğrulama verisinde yüzde 1 yanlış alarma göre seçtik ve her sonucu "tespit / yanlış alarm" çifti olarak veriyoruz.</p>
+  </aside>
+</section>
+
+<!-- ============================ 3. BENZER ÇALIŞMALAR ============================ -->
+<section class="slide" data-ch="0" data-time="60" data-who="Efe">
+  <div class="head"><div><div class="kicker"><span class="sec">1.3</span>Benzer çalışmalar ve yenilikçi yön</div><h2>Benzer çalışmalar ve Lorica'nın farkı</h2></div><div class="ref">Bölüm 1.3</div></div>
+  <div class="body" style="flex-direction:column;gap:30px">
+    <div style="display:flex;gap:28px">
+      <div class="box col small"><h3>İmza tabanlı güvenlik duvarı</h3><p>ModSecurity ve OWASP CRS bilinen saldırı kalıplarını düzenli ifadelerle arar <span class="cite">[1]</span>. Açıklanabilir, ama yeni biçimlere karşı kırılgandır ve çok yanlış alarm üretebilir.</p></div>
+      <div class="box col small"><h3>Öğrenen güvenlik duvarı</h3><p>open-appsec genel bir modelin yanında her sitenin normal trafiğini öğrenir <span class="cite">[2]</span>.</p></div>
+      <div class="box col small"><h3>Tek kümeli çalışmalar</h3><p>Çoğu çalışma CSIC 2010 veya ECML/PKDD 2007 gibi tek bir kümede eğitir ve test eder <span class="cite">[3], [14]</span>. Model saldırı yerine kümenin "şeklini" öğrenebilir.</p></div>
+    </div>
+    <div style="display:flex;gap:40px;align-items:stretch">
+      <div class="col w3">
+        <h3 class="f" data-f="1">Lorica'nın farkı</h3>
+        <ol style="margin:0;padding-left:40px">
+          <li class="f" data-f="1">Puanlama isteğin tamamı yerine <b>her alan için ayrı</b> yapılır ve alarmı veren alan gösterilir.</li>
+          <li class="f" data-f="2"><b>692 gerçek sitenin</b> normal trafiğiyle eğitim; test kümelerinin hiçbiri eşik, model ya da ayar seçmez.</li>
+          <li class="f" data-f="3">HTTP içeriğine bakan katman, <b>ağ akışlarına bakan katmanla</b> birleşir.</li>
+        </ol>
+      </div>
+      <div class="col w2 box gold small f" data-f="4">
+        <h3 style="font-size:26px">Ekip</h3>
+        <p style="margin-bottom:8px"><b>Efe:</b> veri hattı, lojistik regresyon v1–v6, iki kural, değerlendirme, byte CNN</p>
+        <p style="margin-bottom:8px"><b>Tuna:</b> 78 el yapımı özellik, LODO seçimi, site profili</p>
+        <p style="margin-bottom:8px"><b>Yiğit:</b> 5 akış uzmanı (CSE-CIC-IDS2018), akış ve HTTP birleşimi</p>
+        <p style="margin:0"><b>Birlikte:</b> ortak model, CIC-IDS2017 değerlendirmesi, Lorica Lab</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Bu alanda en yaygın çözüm imza tabanlı güvenlik duvarları. ModSecurity ve OWASP kural seti bilinen saldırı kalıplarını düzenli ifadelerle arıyor. Açıklanabilir ama yeni biçimlere karşı kırılgan. open-appsec gibi öğrenen sistemler ise her sitenin normal trafiğini öğreniyor. Akademik çalışmaların çoğu da tek bir kümede eğitip aynı kümede test ediyor ve model saldırıyı değil kümenin şeklini öğrenebiliyor.</p>
+    <p>[İleri] Bizim farkımız üç noktada. Birincisi her alanı ayrı puanlıyoruz ve alarmın kaynağını gösteriyoruz. [İleri] İkincisi 692 gerçek sitenin trafiğiyle eğitiyoruz ve hiçbir test kümesine seçim yaptırmıyoruz. [İleri] Üçüncüsü HTTP katmanını ağ akışı katmanıyla birleştiriyoruz.</p>
+    <p>[İleri] İş bölümü şöyle: ana HTTP modeli ve değerlendirme bende, el yapımı özellik modeli Tuna'da, akış modelleri Yiğit'te. Birleşimi ve arayüzü birlikte yaptık.</p>
+  </aside>
+</section>
+
+<!-- ============================ 4. MİMARİ ============================ -->
+<section class="slide" data-ch="1" data-time="90" data-who="Efe" data-anim="arch">
+  <div class="head"><div><div class="kicker"><span class="sec">3.1</span>Genel sistem mimarisi</div><h2>İki katman, tek karar</h2></div><div class="ref">Şekil 3.1</div></div>
+  <div class="body" style="flex-direction:column;gap:18px">
+    <div class="arch"><svg class="archsvg" width="1696" height="560" viewBox="0 0 1696 560"></svg></div>
+    <div style="display:flex;gap:40px" class="small">
+      <p class="col f" data-f="1"><span style="color:var(--http);font-weight:700">HTTP katmanı:</span> SQL enjeksiyonu ya da XSS bir parametredeki birkaç karakterdir ve akış istatistiklerinde neredeyse hiç iz bırakmaz.</p>
+      <p class="col f" data-f="2"><span style="color:var(--flow);font-weight:700">Akış katmanı:</span> DDoS ve port taraması trafik hacminde ve zamanlamasında görünür, tek bir isteğin metninde görünmez.</p>
+      <p class="col f" data-f="3"><span style="color:var(--gold);font-weight:700">VEYA:</span> katmanlardan biri alarm verirse akış işaretlenir. HTTP isteği olmayan akışta yalnız akış katmanı karar verir.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Sistemin iki katmanı var. Girdi ağ trafiği: paket kayıtları ve akış kayıtları.</p>
+    <p>[İleri] Üstteki HTTP katmanı isteklerin metnine bakıyor. Yiğit paket kayıtlarından HTTP isteklerini Zeek ile çıkardı. İstek ayırıcı her isteği konum, ad ve değer üçlülerine bölüyor. Her alan ayrı puan alıyor ve isteğin puanı en yüksek alan puanı oluyor. Ana sistem v6 modeli ve iki küçük kural.</p>
+    <p>[İleri] Alttaki akış katmanı her ağ akışının 77 sayısal özelliğine bakıyor: süre, paket sayıları, bayt hızları, bayraklar. Her saldırı ailesi için ayrı bir uzman model var: DDoS, DoS, kaba kuvvet, botnet ve sızma.</p>
+    <p>[İleri] İki kararı VEYA ile birleştiriyoruz. Ayrımın nedeni basit: SQL enjeksiyonu birkaç karakterdir ve akış istatistiklerinde görünmez. DDoS ise hacimde görünür ama tek bir isteğin metninde görünmez. Çıktı akış başına bir karar ve alarmı veren alan.</p>
+  </aside>
+</section>
+
+<!-- ============================ 5. VERİ ============================ -->
+<section class="slide" data-ch="1" data-time="75" data-who="Efe" data-anim="data">
+  <div class="head"><div><div class="kicker"><span class="sec">3.2</span>Veri tasarımı</div><h2>Veri: gerçek normal trafik, açık saldırı listeleri</h2></div><div class="ref">Çizelge 3.1–3.4</div></div>
+  <div class="body">
+    <div class="col w5">
+      <h3>Normal trafik: open-appsec, 692 site <span class="cite">[2]</span></h3>
+      <p class="small muted" style="margin-bottom:12px">1.040.242 normal istek, 56.876.593 alan. Siteler anahtarlı BLAKE2b özetiyle ayrıldı; hiçbir site iki tarafta birden yok.</p>
+      <div class="split f fade" data-f="1">
+        <div style="background:var(--s1)" data-w="531">531</div>
+        <div style="background:var(--accent)" data-w="80">80</div>
+        <div style="background:var(--gold)" data-w="81">81</div>
+      </div>
+      <div class="legend f" data-f="1" style="margin:10px 0 0"><span><i class="sq" style="background:var(--s1)"></i>eğitim sitesi</span><span><i class="sq" style="background:var(--accent)"></i>doğrulama sitesi</span><span><i class="sq" style="background:var(--gold)"></i>test sitesi (görülmemiş)</span></div>
+      <h3 style="margin-top:34px" class="f" data-f="2">Saldırı değerleri: altı açık kaynak <span class="cite">[5]–[9]</span></h3>
+      <div class="funnel f fade" data-f="2">
+        <div class="st"><div class="barw"><i data-w="165575"></i><span>Okunan değer</span></div><div class="v">165.575</div></div>
+        <div class="st"><div class="barw"><i data-w="119786"></i><span>Farklı değer</span></div><div class="v">119.786</div></div>
+        <div class="st"><div class="barw"><i data-w="111349"></i><span>Eğitime giren saldırı değeri</span></div><div class="v">111.349</div></div>
+      </div>
+      <p class="small muted f" data-f="2" style="margin-top:6px">Testte de geçen 1.723 değer çıkarıldı (1.467'si ModSec-WP'den). Yoksa test sonucunun bir kısmı ezber olurdu.</p>
+      <div class="box gold small f" data-f="3" style="margin-top:auto"><p style="margin:0"><b>Enjeksiyon:</b> gerçek bir normal isteğin bir alanına saldırı değeri konur. <b>Takas:</b> alana başka bir sitenin normal değeri konur. Enjekte doğrulama ve test kümeleri 30.000'er istek: 15.000 normal, 7.500 saldırı, 7.500 takas.</p></div>
+    </div>
+    <div class="col w4 f" data-f="4">
+      <table class="t">
+        <caption><b>Çizelge 3.3.</b> Test kümeleri (eğitimde hiç kullanılmadı)</caption>
+        <tr><th>Küme</th><th class="r">İstek</th></tr>
+        <tr><td>CSIC 2010 <span class="cite">[3]</span></td><td class="r">97.065</td></tr>
+        <tr><td>SR-BH 2020, X-WAD etiketleri <span class="cite">[4]</span></td><td class="r">907.813</td></tr>
+        <tr><td>ECML/PKDD 2007 <span class="cite">[14]</span></td><td class="r">50.116</td></tr>
+        <tr><td>ModSec-WP <span class="cite">[15]</span></td><td class="r">27.686</td></tr>
+        <tr><td>ATRDF <span class="cite">[16]</span></td><td class="r">459.049</td></tr>
+        <tr><td>ModSecurity kayıtları, 30 gün (yalnız saldırı)</td><td class="r">61.036</td></tr>
+      </table>
+      <table class="t" style="margin-top:26px">
+        <caption><b>Çizelge 3.4.</b> Akış katmanının kümeleri</caption>
+        <tr><th>Küme</th><th>Rolü</th></tr>
+        <tr><td>CIC-IDS2017, düzeltilmiş <span class="cite">[10], [11]</span><br><span class="muted" style="font-size:19px">1.712.807 akış, 289.549 saldırı</span></td><td>Test</td></tr>
+        <tr><td>CSE-CIC-IDS2018 <span class="cite">[21], [22]</span><br><span class="muted" style="font-size:19px">yaklaşık 63 milyon akış, 37 GB</span></td><td>Uzmanların eğitimi</td></tr>
+        <tr><td>CIC-UNSW-NB15 <span class="cite">[23], [24]</span></td><td>Ortamlar arası deney</td></tr>
+      </table>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Normal trafiğin tamamı open-appsec projesinden geliyor: 692 gerçek sitede tarayıcıyla kaydedilmiş bir milyondan fazla istek. [İleri] Siteleri 531 eğitim, 80 doğrulama ve 81 test sitesi olarak ayırdık. Hiçbir site iki tarafta birden yok, yani test her zaman görülmemiş bir site.</p>
+    <p>[İleri] Saldırı değerleri altı açık listeden geliyor. 165 bin değer okuduk, tekrarları atınca 120 bine yakın değer kaldı. Testte de geçen 1.723 değeri çıkardık. Bunu yapmasaydık testin bir kısmı ezber olurdu.</p>
+    <p>[İleri] Eğitim isteklerini enjeksiyonla ürettik: normal bir isteğin bir alanına saldırı değeri koyuyoruz. Takas isteklerinde ise alana başka bir sitenin normal değerini koyuyoruz. Model yalnızca "değer değişmiş" bilgisini öğrenseydi takasta da alarm verirdi. Vermedi.</p>
+    <p>[İleri] Altı test kümesinin hiçbirini eğitimde ya da eşik seçiminde kullanmadık. Akış tarafında Yiğit CSE-CIC-IDS2018 ile eğitti ve CIC-IDS2017'de test etti.</p>
+  </aside>
+</section>
+
+<!-- ============================ 6. DEĞERLENDİRME ============================ -->
+<section class="slide" data-ch="1" data-time="60" data-who="Efe" data-anim="seeds">
+  <div class="head"><div><div class="kicker"><span class="sec">3.4</span>Değerlendirme tasarımı</div><h2>Ölçüm kuralları: test kümeleri seçim yapmaz</h2></div><div class="ref">Bölüm 3.4</div></div>
+  <div class="body">
+    <div class="col w4">
+      <div class="eq" style="font-size:32px">Tespit oranı = DP / (DP + YN)<br>Yanlış alarm oranı = YP / (YP + DN)<span class="n">(3.5)</span></div>
+      <ul class="plain small" style="margin-top:18px">
+        <li>Doğruluk (accuracy) kullanmadık: saldırı az olduğunda hiç alarm vermeyen model bile yüksek doğruluk alır.</li>
+        <li>ROC AUC, saldırıların eşikten bağımsız ne kadar iyi sıralandığını ölçer.</li>
+        <li>Bütün eşikler yalnızca doğrulama sitelerinin normal isteklerinden gelir.</li>
+        <li>Görülmemiş 81 site bir <b>koruma ölçütüdür</b>: yanlış alarmı belirgin artıran değişiklik tutulmaz.</li>
+      </ul>
+    </div>
+    <div class="col w5">
+      <h3 class="f" data-f="1">Tek çalıştırma yanıltır: v3'ü yanlışlıkla iki kez eğittik</h3>
+      <svg class="chart dumb f fade" data-f="1" width="860" height="230"></svg>
+      <h3 class="f" data-f="2" style="margin-top:22px">Bu yüzden her değişiklik 5 tohumla ölçülür</h3>
+      <div class="seeds f fade" data-f="2">
+        <div class="sd up"><i><span class="a">↑</span></i>2026</div>
+        <div class="sd up"><i><span class="a">↑</span></i>2027</div>
+        <div class="sd up"><i><span class="a">↑</span></i>2028</div>
+        <div class="sd dn"><i><span class="a">↓</span></i>2029</div>
+        <div class="sd up"><i><span class="a">↑</span></i>2030</div>
+        <div style="align-self:center;font-size:24px;line-height:1.35;margin-left:12px">En az 4/5 aynı yönde<br>ve fark oynamadan büyük<br>→ <b>belirgin</b></div>
+      </div>
+      <div class="box accent small f" data-f="3" style="margin-top:auto"><p style="margin:0">Karar kuralını her çalıştırmadan önce betiğe yazdık. Sonucu gördükten sonra kuralı değiştiremedik.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Sonuçları iki oranla veriyoruz: tespit oranı ve yanlış alarm oranı. Doğruluk kullanmadık, çünkü saldırının az olduğu bir kümede hiç alarm vermeyen model bile yüksek doğruluk alır. En önemli kural şu: hiçbir eşik ya da model seçimi test kümesinden gelmiyor. Görülmemiş 81 site sadece bir koruma ölçütü.</p>
+    <p>[İleri] Bunu erken öğrendik. v3'ü yanlışlıkla iki kez eğittik. Doğrulama sonucu neredeyse aynıydı, ama ModSec-WP tespiti yüzde 82,5'ten 91,9'a çıktı. Tek bir çalıştırma, sırf karıştırma sırası yüzünden on puan oynayabiliyor.</p>
+    <p>[İleri] O günden sonra her değişikliği beş tohumla eğittik. Bir etkiye ancak beş tohumun en az dördü aynı yöndeyse belirgin dedik. [İleri] Kuralı da çalıştırmadan önce betiğe yazdık, böylece sonucu görünce kuralı değiştiremedik.</p>
+  </aside>
+</section>
+
+<!-- ============================ 7. ÖZELLİKLER ============================ -->
+<section class="slide" data-ch="1" data-time="75" data-who="Efe" data-anim="ngram">
+  <div class="head"><div><div class="kicker"><span class="sec">3.3.2</span>Özellik çıkarımı</div><h2>Değerden vektöre: karakter n-gramları</h2></div><div class="ref">Bölüm 3.3.2, [19]</div></div>
+  <div class="body">
+    <div class="col w5 ng">
+      <p class="small muted" style="font-family:'Lorica Sans'">Önce normalleştirme: URL ve HTML kodları çözülür, <code>+</code> boşluk sayılır, satır sonları görünür olur, 3 karakterden kısa değer puanlanmaz.</p>
+      <div class="word">admin</div>
+      <div class="rows"></div>
+      <div class="f" data-f="1" style="font:500 24px 'Lorica Sans';color:var(--ink-2);margin-top:14px">5 + 4 + 3 + 2 + 1 = <b style="color:var(--ink)">15 n-gram</b></div>
+    </div>
+    <div class="col w4">
+      <div class="f" data-f="2">
+        <h3>Hashing: sözlük yok</h3>
+        <p class="small">Her n-gram MurmurHash3 ile 2<sup>20</sup> = 1.048.576 sütundan birine düşer. Bellek sabittir ve eğitimde hiç görülmemiş bir n-gram da bir sütun bulur.</p>
+        <svg class="chart hashbar" width="720" height="120"></svg>
+        <div class="caption" style="margin-top:4px">Çubuktaki 15 çizgi, <code>admin</code> n-gramlarının gerçek sütunları.</div>
+      </div>
+      <div class="f" data-f="3" style="margin-top:26px">
+        <h3>L2 normu ve ek özellikler</h3>
+        <div class="eq" style="font-size:30px;padding:4px 0">x<sub>j</sub> = c<sub>j</sub> / ‖c‖</div>
+        <p class="small">Uzun bir değer yalnızca uzun olduğu için yüksek puan almaz. Vektörün sonuna alanın konumu (one-hot), çözme turu sayısı ve değerin uzunluğu eklenir. Bir milyondan fazla sütunun en çok birkaç yüzü sıfırdan farklıdır.</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Model kelimeye değil karaktere bakıyor, çünkü saldırının izi çoğu zaman sembollerde. Değeri önce normalleştiriyoruz: kodlamaları çözüyoruz ve üç karakterden kısa değerleri puanlamıyoruz.</p>
+    <p>[İleri] Sonra değerin 1'den 5'e kadar bütün karakter parçalarını sayıyoruz. <em>admin</em> değerinde 5 tek karakter, 4 ikili, 3 üçlü, 2 dörtlü ve 1 beşli var, toplam 15 n-gram.</p>
+    <p>[İleri] Olası n-gram sayısı çok büyük, bu yüzden sözlük tutmuyoruz. Her n-gramı MurmurHash3 ile bir milyon sütundan birine düşürüyoruz. Çubuktaki çizgiler <em>admin</em>'in gerçek sütunları. Eğitimde hiç görülmemiş bir n-gram da bir sütun buluyor.</p>
+    <p>[İleri] Sayım vektörünü L2 normuna bölüyoruz, böylece uzun değer sırf uzun diye yüksek puan almıyor. Sona konum, çözme turu ve uzunluk ekleniyor.</p>
+  </aside>
+</section>
+
+<!-- ============================ 8. MODEL VE EŞİK ============================ -->
+<section class="slide" data-ch="1" data-time="75" data-who="Efe" data-anim="score">
+  <div class="head"><div><div class="kicker"><span class="sec">3.3.3–3.3.4</span>Model ve eşik</div><h2>Lojistik regresyon: puan, olasılık, eşik</h2></div><div class="ref">Denklem 3.1–3.3, 3.7</div></div>
+  <div class="body">
+    <div class="col w4">
+      <div class="eq">z = w · x + b,&nbsp;&nbsp; p = σ(z) = 1 / (1 + e<sup>−z</sup>)<span class="n">(3.2)</span></div>
+      <div class="eq" style="font-size:25px">L = (1/n) Σ s · [−y log p − (1−y) log(1−p)] + (α/2)‖w‖²<span class="n">(3.3)</span></div>
+      <ul class="plain small" style="margin-top:10px">
+        <li>SGD ile 3 geçiş, α = 1e-6 (scikit-learn <span class="cite">[12]</span>).</li>
+        <li>Örnek ağırlığı: c kez görülen normal değere √c; tek bir saldırı türü toplam ağırlığın en çok %25'i; iki sınıfın toplamı eşit.</li>
+        <li>İsteğin puanı: Z = max z(alan).</li>
+      </ul>
+      <div class="box accent small f" data-f="1" style="margin-top:auto"><p style="margin:0">Eşik: doğrulama sitelerindeki normal isteklerin %1'i üstte kalır. v6'da <b>z = 1,2164</b>, yaklaşık <b>p = 0,77</b>.</p></div>
+    </div>
+    <div class="col w5">
+      <svg class="chart sig" width="900" height="270"></svg>
+      <svg class="chart wf" width="900" height="330" style="margin-top:12px"></svg>
+      <div class="caption">z ekseni iki grafikte ortaktır. Katkılar Lorica Lab'in açıklamasından (Şekil 4.2 ve 4.3): z = n-gram katkısı + ek özellikler + sabit terim.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Model lojistik regresyon. Değerin vektörü x ise model doğrusal bir puan, z, hesaplıyor; sigmoid de bunu olasılığa çeviriyor. Eğitim ağırlıklı log kaybını L2 düzenlileştirmesiyle küçültüyor. Normal trafikte aynı değer çok tekrar ettiği için c kez görülen değere kök c ağırlık verdik, hiçbir saldırı türü toplam ağırlığın dörtte birini geçemiyor.</p>
+    <p>[İleri] Eşiği olasılık 0,5'ten değil, yanlış alarm hedefinden seçtik: doğrulamadaki normal isteklerin yüzde 1'i üstte kalıyor. Bu v6'da z eşittir 1,2164.</p>
+    <p>[İleri] Doğrusal model olduğu için puanı tam olarak parçalarına ayırabiliyoruz. <em>admin</em> değeri: n-gramlar artı 5,23, ek özellikler eksi 0,26, sabit terim eksi 3,22. Toplam 1,75, eşiğin biraz üstünde. Bu örneğe CIC-IDS2017'de geri döneceğiz.</p>
+    <p>[İleri] SQL enjeksiyonu ise n-gramlardan artı 15,74 alıyor ve 12,47'ye çıkıyor, eşiğin çok üstünde.</p>
+  </aside>
+</section>
+
+<!-- ============================ 9. v1 → v6 ============================ -->
+<section class="slide" data-ch="2" data-time="75" data-who="Efe" data-anim="versions">
+  <div class="head"><div><div class="kicker"><span class="sec">4.3</span>Ana modelin geliştirilmesi</div><h2>Altı sürüm: her sürüm bir sorunu düzeltti</h2></div><div class="ref">Çizelge 4.2, Şekil 4.1</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w5">
+      <div class="legend vlegend"></div>
+      <svg class="chart vchart" width="1000" height="560"></svg>
+      <div class="caption"><b>Şekil 4.1.</b> Sürümlere göre test kümelerindeki tespit oranı (tohum 2026, yalnız model ve yol kuralı).</div>
+    </div>
+    <div class="col w3 small vcards" style="gap:10px">
+      <div class="box vc on" data-v="0"><b>v1</b> · Alan düzeyinde ilk model. Sık görülen <code>/</code> çerez değeri eşiği belirledi.</div>
+      <div class="box vc f fade dim-after" data-f="1"><b>v2</b> · 3 karakterden kısa değer puanlanmaz, <code>+</code> boşluk sayılır. SR-BH %8,9 → %33,2; ECML %65,2 → %85,5.</div>
+      <div class="box vc f fade dim-after" data-f="2"><b>v3</b> · Her farklı değer eşikte bir kez sayılır, bütün başlıklar puanlanır, yol kuralı. ModSec-WP %91,9.</div>
+      <div class="box vc f fade dim-after" data-f="3"><b>v4</b> · Normal <code>http://</code> adresleri eklendi. Kısa yol kapandı: SR-BH %72,1 → %42,3, yanlış alarm %3,90 → %0,31.</div>
+      <div class="box vc f fade dim-after" data-f="4"><b>v5</b> · Daha çeşitli normal değerler. Kesme işaretli normal değerlerde yanlış alarm %46,6 → %1,8.</div>
+      <div class="box vc f fade dim-after" data-f="5"><b>v6</b> · 11.986 yeni saldırı değeri. ATRDF +6,1, CSIC +3,8, ModSecurity kayıtları +13,2 puan. Bedeli: doğrulama yanlış alarmı %0,92 → %2,01.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Ana model altı sürümden geçti. Her sürümde bir sorun bulduk, düzelttik ve beş tohumla ölçtük. v1'de çok sık görülen bir çerez değeri eşiği tek başına belirliyordu.</p>
+    <p>[İleri] v2'de kısa değerleri puanlamayı bıraktık, SR-BH ve ECML belirgin yükseldi. [İleri] v3'te yol kuralı geldi; ModSecurity kayıtlarındaki büyük sıçrama ondan.</p>
+    <p>[İleri] En öğretici olay v4'te. v3 SR-BH'de saldırıların yüzde 72'sini buluyordu. Alarmı veren alanlara baktığımızda, bulunan 373.896 saldırının 195.600'ünde en yüksek puanlı alanın normal bir WordPress çerezi olduğunu gördük. Model "çerezde http:// varsa saldırıdır" diye bir kısa yol öğrenmişti. Normal adresleri ekleyince tespit yüzde 42'ye düştü. Düşük sayı dürüst olanıydı ve ROC AUC bunu hiç göstermemişti.</p>
+    <p>[İleri] v5 kesme işaretli normal değerlerdeki yanlış alarmı düzeltti. [İleri] v6 yeni saldırı türleri ekledi. Bedeli doğrulama yanlış alarmının artması oldu; yazılı kural yine de v6'yı tuttu.</p>
+  </aside>
+</section>
+
+<!-- ============================ 10. ANA SİSTEM ============================ -->
+<section class="slide" data-ch="2" data-time="60" data-who="Efe" data-anim="main">
+  <div class="head"><div><div class="kicker"><span class="sec">3.3.5 · 5.2</span>Ana sistemin sonuçları</div><h2>Ana sistem: v6 VEYA yol kuralı VEYA seri nesne kuralı</h2></div><div class="ref">Çizelge 5.1</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w3 small">
+      <div class="box accent" style="margin-bottom:16px"><p style="margin:0"><b>Yol kuralı:</b> <code>/.env</code>, <code>/.git/HEAD</code> gibi dosya yoklamaları. İstekte saldırı metni yoktur; saldırı yolun kendisidir.</p></div>
+      <div class="box accent"><p style="margin:0"><b>Seri nesne kuralı:</b> pickle işlem kodları, Java akış başlığı, PHP ve .NET nesne sözdizimi. Yapıyı okur, nesneyi çalıştırmaz.</p></div>
+      <ul class="plain" style="margin-top:22px">
+        <li class="f" data-f="1">Enjekte testte modelin kendi yanlış alarmı <b>%0,39</b>. %1,65'in 1,27 puanı tek bir siteden: çerezde gerçek bir Java nesnesi.</li>
+        <li class="f" data-f="1">ATRDF'de tespitin 20,7 puanı seri nesne kuralından.</li>
+        <li class="f" data-f="2">open-appsec ile aynı örneklerde: beş kümenin dördünde daha az yanlış alarm.</li>
+        <li class="f" data-f="2">Byte CNN: enjekte testte %99,7 / %1,53, ama ModSec-WP'de %3,50, ECML'de %17,49 yanlış alarm. Koruma ölçütünü geçemedi.</li>
+      </ul>
+    </div>
+    <div class="col w5">
+      <svg class="chart mainchart" width="1000" height="590"></svg>
+      <div class="caption"><b>Çizelge 5.1.</b> Ana sistem: v6 ve iki kural, tohum 2026. Oranlar istek başına.</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Değer modelinin göremediği iki durum için iki küçük kural yazdık. <code>/.env</code> gibi dosya yoklamalarında saldırı metni yok, saldırı yolun kendisi. Seri nesne kuralı da nesnenin yapısını okuyor ama hiçbir nesneyi çalıştırmıyor. Ana sistem bu üçünün VEYA'sı.</p>
+    <p>Sonuçlar sağda. Görülmemiş 81 sitede yüzde 99,2 tespit. ModSec-WP ve ModSecurity kayıtlarında yüzde 92'nin üstü. Zayıf noktalar CSIC ve ECML. [İleri] Enjekte testteki yüzde 1,65'in büyük kısmı tek bir siteden geliyor, modelin kendi yanlış alarmı yüzde 0,39.</p>
+    <p>[İleri] open-appsec'e aynı örnekleri verdik; beş kümenin dördünde bizden çok yanlış alarm verdi. Karşılaştırma için denediğimiz byte CNN bazı kümelerde daha çok saldırı buldu ama yeni sitelerde koruma ölçütünü geçemedi. Şimdi sözü Tuna'ya bırakıyorum.</p>
+  </aside>
+</section>
+
+<!-- ============================ 11. TUNA ============================ -->
+<section class="slide" data-ch="2" data-time="75" data-who="Tuna" data-anim="tuna">
+  <div class="head"><div><div class="kicker"><span class="sec">3.3.6 · 4.4</span>Tuna'nın modeli</div><h2>El yapımı özellikler ve siteye göre eşik</h2></div><div class="ref">Çizelge 4.4, 4.5</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w4 small">
+      <p><b>78 özellik:</b> uzunluklar, çözme turu, konum, 30 saldırı karakteri ve <code>--</code>, <code>/*</code>, <code>../</code>, <code>${</code> gibi 14 işaret, entropi, biçim işaretleri, altı anahtar kelime ailesi. Model: HistGradientBoosting <span class="cite">[12]</span>.</p>
+      <div class="box accent f" data-f="1" style="margin-bottom:16px"><p style="margin:0"><b>6b · LODO ile seçim.</b> Lojistik regresyon ve gradyan artırma puanlarının ortalaması. Görmediği parçalarda ECML %84,3, CSIC %26,8, ATRDF %52,0 (+9, +6, +12 puan).</p></div>
+      <div class="box gold f" data-f="2"><p style="margin:0"><b>6d · Site profili.</b> puan = model puanı − q + β · yenilik. Test kümelerinde en çok %1,9 yanlış alarm, β = 2 ile %0,8.</p></div>
+      <p class="muted f" data-f="1" style="font-size:20px;margin-top:14px">Tuna'nın ölçütü: eşik her kümenin kendi normal isteklerinde %1 yanlış alarm. Bu sayılar Bölüm 5 ile doğrudan karşılaştırılamaz.</p>
+    </div>
+    <div class="col w5">
+      <div class="f" data-f="3">
+        <svg class="chart tchart" width="900" height="450"></svg>
+        <div class="caption"><b>Çizelge 4.5.</b> Hiç görülmemiş 535 sitede yanlış alarm (yalnız normal trafik). Eşikler puanlanan isteklerden seçilmedi.</div>
+      </div>
+      <div class="box accent small f" data-f="4" style="margin-top:auto"><p style="margin:0">Tuna'nın son önerisi <b>siteye göre eşikli 6b</b> (%1,8). 6d'nin alarmları öğrenmede görülmemiş Referer adreslerinden, JSON analitik alanlarından ve yollardan geldi.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Teşekkürler Efe. Benim modelim metni doğrudan öğrenmiyor; değerden insanın seçtiği 78 sayısal özellik çıkarıyor: saldırı karakterleri, entropi, biçim işaretleri, anahtar kelime aileleri. Üstünde gradyan artırma çalışıyor ve "kısa değer ama çok sembol" gibi etkileşimleri kendisi öğreniyor.</p>
+    <p>[İleri] Modeli enjekte kümeye göre seçmek kendi enjeksiyon düzenimize uyan modeli ödüllendiriyordu. Bu yüzden veri kümesi dışarıda bırakma, yani LODO, ile seçtim. Kazanan, n-gram modeli ile gradyan artırmanın ortalaması oldu ve görmediği kümelerde dokuz ile on iki puan arası kazandı.</p>
+    <p>[İleri] Eşik sorununu siteye göre bir profille de denedim: model puanından parametrenin normal düzeyini çıkarıp yenilik terimi ekliyorum. Test kümelerinde yanlış alarm yüzde 1,9'un altında kaldı.</p>
+    <p>[İleri] Ama hiç görülmemiş 535 sitede tablo değişti. 6d en uzun öğrenmeyle bile yüzde 4,5 yanlış alarm verdi. Siteye göre eşikli 6b ise yüzde 1,8'de kaldı. [İleri] Bu yüzden son önerim 6d değil, siteye göre eşikli 6b.</p>
+  </aside>
+</section>
+
+<!-- ============================ 12. ORTAK MODEL ============================ -->
+<section class="slide" data-ch="2" data-time="45" data-who="Tuna" data-anim="joint">
+  <div class="head"><div><div class="kicker"><span class="sec">4.6 · 5.3</span>Üç HTTP modeli</div><h2>Ortak model: daha çok tespit, daha çok yanlış alarm</h2></div><div class="ref">Çizelge 5.3</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w5">
+      <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>v6</span><span><i class="sq" style="background:var(--s2)"></i>Tuna'nın modeli</span><span><i class="sq" style="background:var(--s3)"></i>Ortak model</span></div>
+      <svg class="chart jchart" width="1000" height="540"></svg>
+      <div class="caption"><b>Çizelge 5.3.</b> Tespit oranı, 5 tohum ortalaması, iki kuralla. Ortak puan: v6 ve Tuna puanlarının (log-odds) ortalaması.</div>
+    </div>
+    <div class="col w3">
+      <div class="f" data-f="1">
+        <div class="stat-label" style="margin-bottom:8px">10.000 yeni istekte yanlış alarm (enjekte test oranlarıyla)</div>
+        <div class="legend" style="font-size:19px;margin-bottom:10px"><span><i class="sq" style="background:var(--s1)"></i>saldırı (bulunan)</span><span><i class="sq" style="background:var(--s2)"></i>yanlış alarm</span></div>
+        <div style="display:flex;gap:26px">
+          <div><canvas class="waffle" data-mode="joint-v6" width="560" height="560" style="width:280px;height:280px"></canvas><div class="big num" style="font-size:54px;margin-top:10px">41</div><div class="stat-label">v6</div></div>
+          <div><canvas class="waffle" data-mode="joint-j" width="560" height="560" style="width:280px;height:280px"></canvas><div class="big num" style="font-size:54px;margin-top:10px">156</div><div class="stat-label">Ortak model</div></div>
+        </div>
+      </div>
+      <div class="box accent small f" data-f="2" style="margin-top:auto"><p style="margin:0">Yanlış alarm 5 tohumun hepsinde %0,41 → %1,57. Önceden yazılan kural bu yüzden ortak modeli tutmadı; ana sistem v6 kaldı.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Birleşik dalda modelimi v6'nın verisiyle yeniden eğittik ve iki puanın ortalamasını aldık. Ortak model SR-BH, ATRDF ve ECML'de belirgin biçimde daha çok saldırı buluyor.</p>
+    <p>[İleri] Ama görülmemiş sitelerde yanlış alarm yüzde 0,41'den 1,57'ye çıkıyor. 10.000 yeni istekte v6 yaklaşık 41, ortak model yaklaşık 156 yanlış alarm veriyor. [İleri] Önceden yazdığımız kural bu yüzden ortak modeli tutmadı. Ana sistem v6 kaldı; siteye göre eşik ise sıradaki iş. Sözü Yiğit'e bırakıyorum.</p>
+  </aside>
+</section>
+
+<!-- ============================ 13. YİĞİT ============================ -->
+<section class="slide" data-ch="2" data-time="75" data-who="Yiğit" data-anim="volume">
+  <div class="head"><div><div class="kicker"><span class="sec">4.5</span>Yiğit'in akış modelleri</div><h2>Akış modeli başka bir ağda güvenilir mi?</h2></div><div class="ref">Çizelge 4.6–4.8</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w4 small">
+      <div class="f" data-f="1">
+        <h3>Aynı dağılımda güçlü, başka kümede çöküyor</h3>
+        <div style="display:flex;gap:44px;margin:6px 0 8px">
+          <div><div class="big num" style="font-size:64px">0,997</div><div class="stat-label">kronolojik bölme</div></div>
+          <div><div class="big num" style="font-size:64px;color:var(--crit-ink)">0,492</div><div class="stat-label">UNSW → 2017</div></div>
+          <div><div class="big num" style="font-size:64px;color:var(--crit-ink)">0,400</div><div class="stat-label">2017 → UNSW</div></div>
+        </div>
+        <p class="muted" style="font-size:20px;margin-bottom:18px">Rastgele orman, ROC AUC. A → B: A kümesinde eğit, B kümesinde test et (LODO).</p>
+      </div>
+      <p class="f" data-f="2"><b>Neden?</b> Etiketsiz bir model, akışın hangi kümeden geldiğini ROC AUC 1,0000 ile ayırdı. 77 özelliğin 24'ünde saldırıyla ilişki iki kümede ters yöndeydi.</p>
+      <p class="f" data-f="3"><b>Daha adil çift:</b> CSE-CIC-IDS2018 → CIC-IDS2017, saldırı türü başına bir model. DoS 0,937 ve sızma 0,980; DDoS ve kaba kuvvet tam 0,5.</p>
+      <div class="box gold f" data-f="5" style="margin-top:auto"><p style="margin:0"><b>Seçilen uzmanlar</b> (pozitif sayısı): DDoS karar ağacı (1.374) · DoS HistGB (1.840) · kaba kuvvet GB (942) · botnet HistGB (1.431) · sızma HistGB (147)</p></div>
+    </div>
+    <div class="col w5 f" data-f="4">
+      <div class="legend"><span><i style="background:var(--s1)"></i>Rastgele orman (RF)</span><span><i style="background:var(--s2)"></i>HistGradientBoosting (HistGB)</span><span><i style="background:var(--s3)"></i>Lojistik regresyon (LR)</span></div>
+      <svg class="chart volchart" width="900" height="520"></svg>
+      <div class="caption"><b>Çizelge 4.7.</b> Eğitim hacmi taraması: 2017'deki DDoS akışları için ROC AUC (pozitif:negatif = 1:3, logaritmik eksen).</div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Teşekkürler Tuna. Benim sorum şuydu: bir ağda eğitilen akış modeli başka bir ağda güvenilir mi? [İleri] İlk rastgele orman aynı dağılımda 0,997 AUC aldı. Ama bir kümede eğitip ötekinde test edince 0,5'in altına düştü, yani rastgeleden kötü.</p>
+    <p>[İleri] Nedenini aradım. Etiket görmeyen bir model, akışın hangi kümeden geldiğini kusursuz ayırdı. 77 özelliğin 24'ünde saldırıyla ilişki iki kümede ters yöndeydi. Sorun modelde değil verideydi.</p>
+    <p>[İleri] Daha adil bir çift seçtim: aynı laboratuvarın bir yıl arayla kaydettiği 2018 ve 2017 kümeleri. DoS ve sızma iyi taşındı, DDoS ve kaba kuvvet rastgelede kaldı.</p>
+    <p>[İleri] Nedeni eğitim hacmiydi. Rastgele orman 75 bin pozitiften sonra rastgeleye düşüyor; büyük model 2018 ağının ayrıntılarını ezberliyor. Lojistik regresyon en kararlısı. [İleri] Bu taramadan her saldırı ailesi için bir uzman seçtim.</p>
+  </aside>
+</section>
+
+<!-- ============================ 14. TRANSFER VE İŞLETİM NOKTASI ============================ -->
+<section class="slide" data-ch="2" data-time="60" data-who="Yiğit" data-anim="oppoint">
+  <div class="head"><div><div class="kicker"><span class="sec">4.5 · 5.4</span>Eşik transferi ve işletim noktası</div><h2>İyi sıralama iyi eşik demek değil</h2></div><div class="ref">Çizelge 4.9, 5.8</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w4">
+      <table class="t" style="font-size:22px">
+        <caption><b>Çizelge 4.9.</b> 2018 eşiğinin 2017'deki karşılığı</caption>
+        <tr><th>Tür</th><th class="r">2017 AUC</th><th class="r">2018 eşiğinde F1</th><th>Teşhis</th></tr>
+        <tr><td>DDoS</td><td class="r">0,9997</td><td class="r">0,998</td><td>Transfer oluyor</td></tr>
+        <tr><td>DoS</td><td class="r">0,9751</td><td class="r">0,231</td><td>Eşik çok yüksek</td></tr>
+        <tr><td>Kaba kuvvet</td><td class="r">0,9518</td><td class="r">0,000</td><td>Hiç alarm yok</td></tr>
+        <tr><td>Botnet</td><td class="r">0,7552</td><td class="r">0,350</td><td>Kısmi transfer</td></tr>
+        <tr><td>Sızma</td><td class="r">0,9646</td><td class="r">0,179</td><td>Muhafazakâr</td></tr>
+      </table>
+      <div class="f" data-f="1" style="margin-top:26px">
+        <h3 style="font-size:27px">Kalibrasyonu bırakıp sınıflandırıcının 0,5 sınırına dönmek</h3>
+        <svg class="chart calib" width="780" height="150"></svg>
+      </div>
+    </div>
+    <div class="col w4">
+      <div class="f" data-f="2">
+        <h3 style="font-size:27px">İşletim noktası: akış katmanının yanlış alarm aralığı</h3>
+        <svg class="chart opchart" width="820" height="330"></svg>
+        <div class="caption"><b>Çizelge 5.8.</b> Günlük FPR aralığı ve Cuma / Perşembe tespiti (recall).</div>
+      </div>
+      <div class="box gold small f" data-f="3" style="margin-top:auto"><p style="margin:0">Bedeli seyrek saldırılarda: Slowloris %38,6, Slowhttptest %53,4, botnet %2,2.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Burada şunu gördüm: iyi sıralama iyi eşik demek değil. DoS 2017'de 0,975 AUC alıyor, ama 2018'de seçilen eşik orada çok yüksek kalıyor ve F1 0,23'e iniyor. Kaba kuvvette hiç alarm yok.</p>
+    <p>[İleri] 2018'de kalibre edilmiş olasılıkları bırakıp sınıflandırıcının kendi 0,5 sınırına dönmek, 2017'de hiçbir şey ayarlamadan DoS'u yüzde 13,6'dan 63,1'e, SSH kaba kuvveti sıfırdan 96,7'ye çıkardı.</p>
+    <p>[İleri] Sonra yanlış alarmı düşürdük: sızma uzmanına 0,997 eşik, DDoS, DoS ve botnet için de bir kaynaktan 60 saniyede en az üç alarm kuralı. Günlük yanlış alarm yüzde 1,21 ile 1,80 arasına indi, Cuma tespiti yüzde 99'da kaldı. [İleri] Bedeli seyrek saldırılarda: botnet yüzde 2,2'ye düştü.</p>
+  </aside>
+</section>
+
+<!-- ============================ 15. BÜTÜN SİSTEM ============================ -->
+<section class="slide" data-ch="3" data-time="75" data-who="Yiğit" data-anim="layers">
+  <div class="head"><div><div class="kicker"><span class="sec">5.4</span>CIC-IDS2017 üzerinde bütün sistem</div><h2>İki katman birbirinin göremediğini görüyor</h2></div><div class="ref">Çizelge 5.9</div></div>
+  <div class="body" style="flex-direction:column;gap:14px">
+    <div class="legend"><span><i class="sq" style="background:var(--flow)"></i>Akış katmanı</span><span><i class="sq" style="background:var(--http)"></i>HTTP katmanı ve füzyon</span></div>
+    <svg class="chart lchart" width="1696" height="470"></svg>
+    <div style="display:flex;gap:40px;align-items:stretch">
+      <div class="caption col"><b>Çizelge 5.9.</b> Katmanların tamamlayıcılığı, nihai işletim noktası. Parantez içinde örnek sayısı.</div>
+      <div class="box gold small col w2 f" data-f="3"><p style="margin:0">* Kaba kuvvet alarmı giriş formundaki <code>username=admin</code> değerinden geliyor: z = 1,75, eşik 1,22. Gerçek bir sitede her yönetici girişi aynı alarmı verir. Adil HTTP ölçüsü XSS + SQLi: <b>29/31 = %93,5</b>.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Son olarak bütün sistemi CIC-IDS2017'nin beş gününde çalıştırdık. Pazartesi, Perşembe ve Cuma için HTTP isteklerini paket kayıtlarından Zeek ile çıkardım.</p>
+    <p>[İleri] Akış katmanı Cuma'daki DDoS akışlarının yüzde 99,98'ini yakalıyor. Salı ve Çarşamba'da HTTP yok, orada yalnız akış katmanı çalışıyor. Ama Perşembe'deki başarılı web saldırılarının yalnızca yüzde 8,7'sini görüyor.</p>
+    <p>[İleri] HTTP katmanı tam tersi: XSS ve SQL enjeksiyonunun 31 akışından 29'unu buluyor, DDoS'ta ise sessiz. İki katman birbirinin kör noktasını kapatıyor.</p>
+    <p>[İleri] Bir uyarı: web kaba kuvvet tespiti neredeyse tamamen <em>admin</em> kullanıcı adından geliyor. Efe'nin gösterdiği 1,75 puan bu. Gerçek bir sitede her yönetici girişi alarm verir. Bu yüzden adil ölçü XSS ve SQL enjeksiyonu: yüzde 93,5. Sözü tekrar Efe'ye bırakıyorum.</p>
+  </aside>
+</section>
+
+<!-- ============================ 16. LORICA LAB ============================ -->
+<section class="slide" data-ch="3" data-time="45" data-who="Efe" data-anim="lab">
+  <div class="head"><div><div class="kicker"><span class="sec">3.5 · 4.8</span>Lorica Lab</div><h2>Kararı modelin kendi hesabıyla açıklamak</h2></div><div class="ref">Şekil 4.2, 4.3</div></div>
+  <div class="body" style="gap:40px">
+    <div style="flex:none"><img class="shot" src="../../docs/rapor/sekiller/sekil-ui-istek.png" alt="Lorica Lab İstek Dene sayfası" style="height:690px"><div class="caption"><b>Şekil 4.2.</b> "İstek Dene": SQL enjeksiyonu örneği.</div></div>
+    <div style="flex:none" class="f" data-f="1"><img class="shot" src="../../docs/rapor/sekiller/sekil-ui-aciklama.png" alt="username=admin değerinin açıklaması" style="height:690px"><div class="caption" style="max-width:400px"><b>Şekil 4.3.</b> <code>username=admin</code> değerinin açıklaması.</div></div>
+    <div class="col small f" data-f="2">
+      <p>Üç sayfa: İstek Dene, Veri, Sonuçlar. Streamlit <span class="cite">[17]</span> ve Altair <span class="cite">[18]</span>.</p>
+      <div class="eq" style="font-size:25px;text-align:left">z = Σ w(g) · c(g) / ‖c‖ + ek + b<span class="n">(3.7)</span></div>
+      <p>Turuncu karakterler puanı saldırıya, mavi karakterler normale iter. Katkıların toplamı modelin puanına eşittir; bunu bir test denetler.</p>
+      <p class="muted">Yalnızca 127.0.0.1'den açılır, isteği hiçbir sunucuya göndermez. Birleşik dalda 368 test geçer.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Teşekkürler Yiğit. Bütün bu açıklamaları Lorica Lab adlı küçük bir arayüzle gösteriyoruz. Bir HTTP isteği yazıyorsunuz, arayüz isteği alanlara ayırıp her alanın puanını ve kararı veriyor. Değerlendirme koduyla aynı hesabı kullanıyor.</p>
+    <p>[İleri] Asıl önemli parça açıklama. Model doğrusal olduğu için her n-gramın katkısını tam hesaplayıp karakterlere paylaştırıyoruz. Burada <em>admin</em> değerinde <em>dmi</em> parçası puanı yukarı itiyor. Yaklaşık bir yöntem değil, modelin kendi hesabı. [İleri] Arayüz yalnızca bu bilgisayarda çalışıyor ve isteği hiçbir yere göndermiyor.</p>
+  </aside>
+</section>
+
+<!-- ============================ 17. SINIRLILIKLAR ============================ -->
+<section class="slide" data-ch="4" data-time="45" data-who="Efe">
+  <div class="head"><div><div class="kicker"><span class="sec">6.2</span>Sınırlılıklar</div><h2>Sınırlılıklar</h2></div><div class="ref">Bölüm 6.2</div></div>
+  <div class="body" style="gap:60px">
+    <div class="col">
+      <h3 style="color:var(--http)">HTTP katmanı</h3>
+      <ul class="plain small">
+        <li class="f" data-f="1">ECML/PKDD 2007'de yanlış alarm %12,18: engelleme yapan bir sistem için fazla yüksek.</li>
+        <li class="f" data-f="1">CSIC 2010'daki saldırıların çoğu saldırı sözdizimi içermeyen yanlış değerler; değere bakan model bunları göremez (%28,7).</li>
+        <li class="f" data-f="2">v6'nın yeni saldırı türleri kaçırılan test örneklerinden esinlendi; v6'nın test kazançları biraz iyimser.</li>
+        <li class="f" data-f="2">Her site için tek tarayıcı oturumu: site profili gerçek kullanıcı trafiğiyle ölçülemedi.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3 style="color:var(--flow)">Akış katmanı</h3>
+      <ul class="plain small">
+        <li class="f" data-f="3">Uzmanlar 2017 hacim taramasıyla seçildi: akış sonuçları bu model ailesi için bir üst sınır.</li>
+        <li class="f" data-f="3">Agregasyonun bedeli: Slowloris %38,6, Slowhttptest %53,4, botnet %2,2.</li>
+        <li class="f" data-f="4">Akış tarafında tek tohum (42); uçtan uca gerçek zamanlı gecikme ölçülmedi.</li>
+        <li class="f" data-f="4">Akış özellikleri CSV'den gelir; PCAP yalnız HTTP isteklerini çıkarmak için kullanıldı.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Sınırlılıklarımızı açıkça söylemek istiyoruz. [İleri] ECML'deki yüzde 12 yanlış alarm engelleme yapan bir sistem için fazla. CSIC'teki saldırıların çoğu saldırı sözdizimi içermiyor, değere bakan bir model bunları göremez. [İleri] v6'nın yeni saldırı türlerini kaçırılan test örneklerinden esinlenerek ekledik, bu yüzden v6'nın kazançları biraz iyimser.</p>
+    <p>[İleri] Akış tarafında uzmanlar 2017 taramasıyla seçildiği için sonuçlar bir üst sınır. [İleri] Akış tarafında tek tohum var ve gerçek zamanlı gecikmeyi ölçmedik.</p>
+  </aside>
+</section>
+
+<!-- ============================ 18. SONUÇ ============================ -->
+<section class="slide" data-ch="4" data-time="45" data-who="Efe">
+  <div class="head"><div><div class="kicker"><span class="sec">6.1 · 6.3</span>Sonuç</div><h2>Sonuç ve gelecek çalışmalar</h2></div><div class="ref">Bölüm 5.5, 6.1, 6.3</div></div>
+  <div class="body" style="gap:60px">
+    <div class="col w5">
+      <div style="display:flex;gap:44px;margin-bottom:26px">
+        <div><div class="big num" style="font-size:72px">%99,2</div><div class="stat-label">tespit, görülmemiş 81 site<br>(modelin yanlış alarmı %0,39)</div></div>
+        <div><div class="big num" style="font-size:72px">%92,7</div><div class="stat-label">ModSec-WP<br>(ModSecurity kayıtları %92,5)</div></div>
+        <div><div class="big num" style="font-size:72px">%99,98</div><div class="stat-label">DDoS, akış katmanı<br>(SSH %96,7)</div></div>
+      </div>
+      <ul class="plain small">
+        <li class="f" data-f="1"><b>Veri yöntemden önemli çıktı.</b> Tuna'nın yöntemi 156 siteyle ECML'de normal isteklerin %55,5'inde alarm veriyordu; 692 siteli veriyle %4,26.</li>
+        <li class="f" data-f="1"><b>Yalnız doğrulamaya bakmak yanlış modeli seçtirirdi.</b> Ortak model doğrulamada daha iyiydi; sorunu yalnızca görülmemiş 81 site gösterdi.</li>
+        <li class="f" data-f="2"><b>Yüksek bir sonuç, alarmın kaynağı okunmadan güvenilir sayılmamalı:</b> WordPress çerezi ve <code>admin</code> örnekleri.</li>
+      </ul>
+    </div>
+    <div class="col w3 box accent small f" data-f="3">
+      <h3>Gelecek çalışmalar</h3>
+      <ul class="plain">
+        <li>Ortak model için siteye göre eşik (6b'de 535 sitede %1,8).</li>
+        <li>SQL'e benzeyen kelimeli normal değerlerle v6'nın yanlış alarmlarını geri kazanmak.</li>
+        <li>CSIC türü yanlış değerler için parametre başına öğrenen model.</li>
+        <li>Akış modellerini protokol ve porta göre yönlendirmek.</li>
+        <li>Kaba kuvvet için bir kaynağın istek dizisine bakan bileşen.</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Özetle: görülmemiş sitelerde saldırıların yüzde 99,2'sini, modelin kendi yanlış alarmı yüzde 0,39 iken bulan, alarmının kaynağını gösteren bir sistem kurduk. Akış katmanı da HTTP'nin göremediği DDoS ve kaba kuvvet saldırılarını kapsıyor.</p>
+    <p>[İleri] İki ders çıkardık. Veri yöntemden daha önemli çıktı: Tuna'nın yöntemi bizim verimizle eğitilince ECML yanlış alarmı yüzde 55'ten 4'e indi. Ayrıca yalnız doğrulamaya baksaydık yanlış modeli seçerdik. [İleri] Ve yüksek bir sonucu alarmın kaynağını okumadan kabul etmemek gerekiyor.</p>
+    <p>[İleri] Sıradaki ilk iş, ortak model için siteye göre eşik denemek.</p>
+  </aside>
+</section>
+
+<!-- ============================ 19. SORULAR ============================ -->
+<section class="slide" data-ch="4" data-time="15" data-who="Efe">
+  <div class="head"><div><div class="kicker"><span class="sec">Teşekkürler</span>Efe · Tuna · Yiğit</div><h2>Sorular</h2></div><div class="ref">Kod ve rapor: github.com/EfeSipahi/Lorica</div></div>
+  <div class="body refs" style="gap:50px">
+    <div class="col">
+      <p>[1] OWASP, "OWASP ModSecurity Core Rule Set." coreruleset.org.</p>
+      <p>[2] open-appsec, "WAF Comparison Project," GitHub.</p>
+      <p>[3] C. Torrano-Giménez, A. Pérez-Villegas, G. Álvarez, "HTTP dataset CSIC 2010."</p>
+      <p>[4] "SR-BH 2020 dataset," Harvard Dataverse, doi:10.7910/DVN/OGOIXX; X-WAD etiket düzeltmeleri.</p>
+      <p>[5] PRALab, "modsec-learn dataset," GitHub.</p>
+      <p>[6] Morzeux, "HttpParamsDataset," GitHub.</p>
+      <p>[7] Wallarm, "GoTestWAF," GitHub.</p>
+      <p>[8] D. Miessler, "SecLists," GitHub.</p>
+      <p>[9] Swissky, "PayloadsAllTheThings," GitHub.</p>
+      <p>[10] I. Sharafaldin, A. H. Lashkari, A. A. Ghorbani, "Toward generating a new intrusion detection dataset and intrusion traffic characterization," ICISSP, 2018.</p>
+      <p>[11] G. Engelen, V. Rimmer, W. Joosen, "Troubleshooting an intrusion detection dataset: the CICIDS2017 case study," IEEE SPW (WTMC), 2021.</p>
+      <p>[12] F. Pedregosa et al., "Scikit-learn: Machine learning in Python," JMLR, 12, 2011.</p>
+      <p>[13] A. Paszke et al., "PyTorch: An imperative style, high-performance deep learning library," NeurIPS, 2019.</p>
+    </div>
+    <div class="col">
+      <p>[14] ECML/PKDD 2007 Discovery Challenge.</p>
+      <p>[15] ModSec-WP, WordPress denetim kayıtları, Zenodo; 30 günlük ModSecurity kayıtları, Zenodo.</p>
+      <p>[16] Cisco ve Ariel Üniversitesi, "API security challenge (ATRDF)," GitHub.</p>
+      <p>[17] Snowflake Inc., "Streamlit," sürüm 1.68.</p>
+      <p>[18] J. VanderPlas et al., "Altair: Interactive statistical visualizations for Python," JOSS, 3(32), 2018.</p>
+      <p>[19] K. Weinberger et al., "Feature hashing for large scale multitask learning," ICML, 2009.</p>
+      <p>[20] faizann24, "Fwaf: Machine learning driven web application firewall," GitHub.</p>
+      <p>[21] CSE ve CIC, "CSE-CIC-IDS2018 on AWS," 2018.</p>
+      <p>[22] L. Liu, G. Engelen, T. Lynar, D. Essam, W. Joosen, "Error prevalence in NIDS datasets: A case study on CIC-IDS-2017 and CSE-CIC-IDS-2018," IEEE CNS, 2022.</p>
+      <p>[23] N. Moustafa, J. Slay, "UNSW-NB15: a comprehensive data set for network intrusion detection systems," MilCIS, 2015.</p>
+      <p>[24] "CIC-UNSW-NB15 augmented dataset," Kaggle.</p>
+      <p>[25] I. Sharafaldin et al., "Developing realistic distributed denial of service (DDoS) attack dataset and taxonomy," ICCST, 2019.</p>
+      <p>[26] The Zeek Project, "Zeek network security monitor."</p>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Dinlediğiniz için teşekkür ederiz. Sorularınızı alabiliriz. Kod, rapor ve bütün sonuçlar GitHub deposunda.</p>
+  </aside>
+</section>
+
+<div id="bar">
+  <div class="brand"><img src="../../docs/rapor/sekiller/trakya-logo.png" alt=""><div><b>Lorica</b><br>BIL4107 · Trakya Üniversitesi</div></div>
+  <svg id="metro" aria-label="Sunumun ilerleme çizgisi"></svg>
+  <div class="who"></div>
+  <div class="pg"></div>
+  <div class="clock"><div class="t"></div><div class="pace"></div></div>
+</div>
+<div id="topclock"></div>
+<div id="tip"></div>
+<div id="black"></div>
+<div id="help">
+  <h3>Kısayollar</h3>
+  <table>
+    <tr><td><kbd>→</kbd> <kbd>Boşluk</kbd> <kbd>PageDown</kbd></td><td>İleri (adım ya da slayt)</td></tr>
+    <tr><td><kbd>←</kbd> <kbd>PageUp</kbd></td><td>Geri</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Tam ekran</td></tr>
+    <tr><td><kbd>O</kbd></td><td>Bütün slaytlar</td></tr>
+    <tr><td><kbd>S</kbd></td><td>Konuşmacı penceresi (notlar, süre)</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Açık / koyu tema</td></tr>
+    <tr><td><kbd>B</kbd></td><td>Ekranı karart</td></tr>
+    <tr><td><kbd>Z</kbd> · <kbd>R</kbd></td><td>Süreyi durdur / sıfırla</td></tr>
+    <tr><td><kbd>12</kbd> <kbd>Enter</kbd></td><td>12. slayda git</td></tr>
+  </table>
+</div>
+</div>
+
+<div id="pv">
+  <div class="notes"></div>
+  <div class="next"></div>
+  <div class="info">
+    <div class="blk"><div class="l">Geçen süre</div><div class="v" id="pv-el">00:00</div></div>
+    <div class="blk"><div class="l">Kalan (20 dk)</div><div class="v" id="pv-left">20:00</div></div>
+    <div class="blk"><div class="l">Bu slaytın planı</div><div class="v" id="pv-plan"></div></div>
+    <div class="blk"><div class="l">Tempo</div><div class="v pace" id="pv-pace"></div></div>
+    <div class="blk"><div class="l">Saat</div><div class="v" id="pv-clock"></div></div>
+  </div>
+</div>
+
+<script src="charts.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
