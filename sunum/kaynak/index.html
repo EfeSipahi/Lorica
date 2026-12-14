@@ -134,7 +134,7 @@
 </section>
 
 <!-- ============================ 5. VERİ ============================ -->
-<section class="slide" data-ch="1" data-time="75" data-who="Efe" data-anim="data">
+<section class="slide" data-ch="1" data-time="80" data-who="Efe" data-anim="data">
   <div class="head"><div><div class="kicker"><span class="sec">3.2</span>Veri tasarımı</div><h2>Veri: gerçek normal trafik, açık saldırı listeleri</h2></div><div class="ref">Çizelge 3.1–3.4</div></div>
   <div class="body">
     <div class="col w5">
@@ -146,8 +146,9 @@
         <div style="background:var(--gold)" data-w="81">81</div>
       </div>
       <div class="legend f" data-f="1" style="margin:10px 0 0"><span><i class="sq" style="background:var(--s1)"></i>eğitim sitesi</span><span><i class="sq" style="background:var(--accent)"></i>doğrulama sitesi</span><span><i class="sq" style="background:var(--gold)"></i>test sitesi (görülmemiş)</span></div>
-      <h3 style="margin-top:34px" class="f" data-f="2">Saldırı değerleri: altı açık kaynak <span class="cite">[5]–[9]</span></h3>
-      <div class="funnel f fade" data-f="2">
+      <h3 style="margin-top:18px;margin-bottom:4px" class="f" data-f="2">Saldırı değerleri: altı açık kaynak</h3>
+      <p class="muted f" data-f="2" style="margin:0 0 2px;font-size:19px;line-height:1.4">open-appsec saldırı istekleri <span class="cite">[2]</span>, modsec-learn <span class="cite">[5]</span>, HttpParams <span class="cite">[6]</span>, GoTestWAF <span class="cite">[7]</span>, SecLists <span class="cite">[8]</span>, PayloadsAllTheThings <span class="cite">[9]</span></p>
+      <div class="funnel tight f fade" data-f="2">
         <div class="st"><div class="barw"><i data-w="165575"></i><span>Okunan değer</span></div><div class="v">165.575</div></div>
         <div class="st"><div class="barw"><i data-w="119786"></i><span>Farklı değer</span></div><div class="v">119.786</div></div>
         <div class="st"><div class="barw"><i data-w="111349"></i><span>Eğitime giren saldırı değeri</span></div><div class="v">111.349</div></div>
@@ -164,7 +165,7 @@
         <tr><td>ECML/PKDD 2007 <span class="cite">[14]</span></td><td class="r">50.116</td></tr>
         <tr><td>ModSec-WP <span class="cite">[15]</span></td><td class="r">27.686</td></tr>
         <tr><td>ATRDF <span class="cite">[16]</span></td><td class="r">459.049</td></tr>
-        <tr><td>ModSecurity kayıtları, 30 gün (yalnız saldırı)</td><td class="r">61.036</td></tr>
+        <tr><td>ModSecurity kayıtları, 30 gün (yalnız saldırı) <span class="cite">[15]</span></td><td class="r">61.036</td></tr>
       </table>
       <table class="t" style="margin-top:26px">
         <caption><b>Çizelge 3.4.</b> Akış katmanının kümeleri</caption>
@@ -177,7 +178,7 @@
   </div>
   <aside class="notes">
     <p>Normal trafiğin tamamı open-appsec projesinden geliyor: 692 gerçek sitede tarayıcıyla kaydedilmiş bir milyondan fazla istek. [İleri] Siteleri 531 eğitim, 80 doğrulama ve 81 test sitesi olarak ayırdık. Hiçbir site iki tarafta birden yok, yani test her zaman görülmemiş bir site.</p>
-    <p>[İleri] Saldırı değerleri altı açık listeden geliyor. 165 bin değer okuduk, tekrarları atınca 120 bine yakın değer kaldı. Testte de geçen 1.723 değeri çıkardık. Bunu yapmasaydık testin bir kısmı ezber olurdu.</p>
+    <p>[İleri] Saldırı değerleri altı açık kaynaktan geliyor: open-appsec'in saldırı istekleri, modsec-learn, HttpParams, GoTestWAF, SecLists ve PayloadsAllTheThings. 165 bin değer okuduk, tekrarları atınca 120 bine yakın değer kaldı. Testte de geçen 1.723 değeri çıkardık. Bunu yapmasaydık testin bir kısmı ezber olurdu.</p>
     <p>[İleri] Eğitim isteklerini enjeksiyonla ürettik: normal bir isteğin bir alanına saldırı değeri koyuyoruz. Takas isteklerinde ise alana başka bir sitenin normal değerini koyuyoruz. Model yalnızca "değer değişmiş" bilgisini öğrenseydi takasta da alarm verirdi. Vermedi.</p>
     <p>[İleri] Altı test kümesinin hiçbirini eğitimde ya da eşik seçiminde kullanmadık. Akış tarafında Yiğit CSE-CIC-IDS2018 ile eğitti ve CIC-IDS2017'de test etti.</p>
   </aside>

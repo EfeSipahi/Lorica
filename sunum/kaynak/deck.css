@@ -245,8 +245,10 @@ svg.chart .thr-lab { fill: var(--crit-ink); font-weight: 600; }
 .funnel .barw i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--s1); width: 0; transition: width 1s cubic-bezier(.2,.7,.2,1); }
 .funnel .barw span { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 21px; color: var(--ink); z-index: 1; white-space: nowrap; }
 .funnel .v { font: 600 28px "Lorica Mono"; text-align: right; font-variant-numeric: tabular-nums; }
+.funnel.tight .st { margin: 6px 0; }
+.funnel.tight .barw { height: 36px; }
 
-.split { display: flex; height: 58px; border-radius: 8px; overflow: hidden; gap: 3px; }
+.split { display: flex; height: 58px; border-radius: 8px; overflow: hidden; gap: 3px; flex-shrink: 0; }
 .split div { display: flex; align-items: center; justify-content: center; color: #fff; font: 600 22px "Lorica Sans"; width: 0; transition: width 1s cubic-bezier(.2,.7,.2,1); white-space: nowrap; overflow: hidden; }
 
 .seeds { display: flex; gap: 18px; margin: 10px 0; }
