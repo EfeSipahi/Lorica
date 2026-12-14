@@ -226,7 +226,7 @@
       N({ x: 0, y: 225, w: 230, h: 110, t1: "Ağ trafiği", t2: ["PCAP ve akış kayıtları"] });
       N({ x: 300, y: 40, w: 270, h: 110, t1: "HTTP istekleri", t2: ["Zeek ile çıkarılır [26]"], cls: "http", f: 1 });
       N({ x: 640, y: 40, w: 290, h: 110, t1: "İstek ayırıcı", t2: ["(konum, ad, değer) alanları"], cls: "http", f: 1 });
-      N({ x: 1000, y: 14, w: 300, h: 162, t1: "HTTP katmanı", t2: ["v6 + iki kural (ana sistem)", "Tuna'nın modeli, ortak model", "Z(istek) = max z(alan)"], cls: "http", f: 1 });
+      N({ x: 1000, y: 14, w: 300, h: 162, t1: "HTTP katmanı", t2: ["Efe'nin modeli v6 + iki kural", "Tuna'nın modeli, ortak model", "Z(istek) = max z(alan)"], cls: "http", f: 1 });
       N({ x: 300, y: 410, w: 270, h: 110, t1: "Akış özellikleri", t2: ["77 sayısal özellik"], cls: "flow", f: 2 });
       N({ x: 640, y: 384, w: 660, h: 162, t1: "Akış katmanı: 5 ikili uzman", chips: ["DDoS", "DoS", "Kaba kuvvet", "Botnet", "Sızma"], cls: "flow", f: 2 });
       N({ x: 1360, y: 230, w: 100, h: 100, t1: "VEYA", cls: "out", f: 3 });
@@ -573,7 +573,7 @@
     init(s) {
       const svg = s.querySelector("svg.jchart");
       const sets = ["Enjekte test (yalnız model)", "SR-BH 2020 (X-WAD)", "ECML/PKDD 2007", "ModSec-WP", "ATRDF", "CSIC 2010"];
-      const M = [["v6", "--s1", [99.09, 50.28, 92.15, 92.82, 66.28, 28.07], [0.41, 0.47, 13.15, 0.37, 1.37, 0.03]],
+      const M = [["Efe'nin modeli (v6)", "--s1", [99.09, 50.28, 92.15, 92.82, 66.28, 28.07], [0.41, 0.47, 13.15, 0.37, 1.37, 0.03]],
         ["Tuna'nın modeli", "--s2", [96.82, 61.09, 82.6, 82.07, 72.29, 25.03], [1.48, 0.98, 6.74, 0.74, 0.0, 0.0]],
         ["Ortak model", "--s3", [99.7, 65.91, 97.45, 85.9, 79.31, 26.81], [1.57, 1.15, 21.67, 4.25, 0.0, 0.0]]];
       const x = lin(0, 100, 300, 900);

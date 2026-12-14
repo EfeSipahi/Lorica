@@ -122,9 +122,6 @@
       t.textContent = c;
       mLab[k] = t;
     });
-    const end = el("text", { x: x1 + 10, y: y + 42, "text-anchor": "end" }, metro);
-    end.textContent = Math.round(PLANNED / 60) + " dk";
-    mNow = el("line", { class: "now", x1: x0, y1: y - 22, x2: x0, y2: y + 22, opacity: 0 }, metro);
     mTrain = el("circle", { class: "train", cx: x0, cy: y, r: 12 }, metro);
   }
   function updateBar() {

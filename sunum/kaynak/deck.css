@@ -167,16 +167,9 @@ table.t tr.hl td { background: var(--accent-soft); }
 #metro .st.passed { fill: var(--accent); stroke: var(--accent); }
 #metro .st.cur { fill: var(--paper); stroke: var(--accent); }
 #metro .train { fill: var(--gold); stroke: var(--paper); stroke-width: 3; }
-#metro .now { stroke: var(--ink-2); stroke-width: 2; stroke-dasharray: 3 3; }
-#metro .nowlab { font: 600 14px "Lorica Mono"; fill: var(--ink-2); }
-#bar .who { font: 500 19px/1.25 "Lorica Sans"; color: var(--ink-2); text-align: right; white-space: nowrap; }
+#bar .who { font: 500 19px/1.25 "Lorica Sans"; color: var(--ink-2); text-align: right; white-space: nowrap; min-width: 64px; }
 #bar .who b { color: var(--ink); font-weight: 650; }
-#bar .clock { text-align: right; white-space: nowrap; }
-#bar .clock .t { font: 600 30px/1 "Lorica Mono"; color: var(--ink); font-variant-numeric: tabular-nums; }
-#bar .clock .t small { font-size: 18px; color: var(--ink-3); font-weight: 500; }
-#bar .clock .pace { font: 500 16px/1.2 "Lorica Sans"; margin-top: 6px; color: var(--ink-2); }
-#bar .pace.ok { color: var(--good-ink); } #bar .pace.late { color: var(--warn-ink); } #bar .pace.over { color: var(--crit-ink); }
-#bar .pg { font: 600 22px/1 "Lorica Mono"; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#bar .pg { font: 600 22px/1 "Lorica Mono"; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 100px; text-align: right; }
 #bar .pg b { color: var(--ink); }
 
 #topclock { position: absolute; top: 26px; right: 44px; font: 500 19px/1 "Lorica Mono"; color: var(--ink-3); z-index: 21; letter-spacing: .04em; }
