@@ -247,6 +247,12 @@ svg.chart .thr-lab { fill: var(--crit-ink); font-weight: 600; }
 .funnel .v { font: 600 28px "Lorica Mono"; text-align: right; font-variant-numeric: tabular-nums; }
 .funnel.tight .st { margin: 6px 0; }
 .funnel.tight .barw { height: 36px; }
+/* 7. Ölçütler */
+table.t.mt td { font-size: 20px; line-height: 1.35; padding: 8px 12px; vertical-align: top; }
+table.t.mt td:first-child { width: 270px; }
+table.t.mt tr.grp th { font: 600 17px/1 "Lorica Sans"; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); padding: 16px 12px 9px; }
+table.t.mt .fx { font: italic 400 19px "Lorica Serif"; color: var(--ink-2); }
+table.t.mt .en { font-size: 16px; font-weight: 400; color: var(--ink-3); }
 /* 6. Enjeksiyon */
 .inj .reqcard { font-size: 21px; line-height: 1.6; padding: 18px 26px; }
 .inj .reqcard mark { background: color-mix(in srgb, var(--s1) 20%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }

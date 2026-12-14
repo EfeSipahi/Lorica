@@ -234,14 +234,20 @@
 </section>
 
 <!-- ============================ 7. DEĞERLENDİRME ============================ -->
-<section class="slide" data-ch="1" data-time="60" data-who="Efe" data-anim="seeds">
+<section class="slide" data-ch="1" data-time="80" data-who="Efe" data-anim="seeds">
   <div class="head"><div><div class="kicker"><span class="sec">3.4</span>Değerlendirme tasarımı</div><h2>Ölçüm kuralları: test kümeleri seçim yapmaz</h2></div><div class="ref">Bölüm 3.4</div></div>
   <div class="body">
     <div class="col w4">
-      <div class="eq" style="font-size:32px">Tespit oranı = DP / (DP + YN)<br>Yanlış alarm oranı = YP / (YP + DN)<span class="n">(3.5)</span></div>
-      <ul class="plain small" style="margin-top:18px">
-        <li>Doğruluk (accuracy) kullanmadık: saldırı az olduğunda hiç alarm vermeyen model bile yüksek doğruluk alır.</li>
-        <li>ROC AUC, saldırıların eşikten bağımsız ne kadar iyi sıralandığını ölçer.</li>
+      <table class="t mt">
+        <tr class="grp"><th colspan="2">Kullandıklarımız</th></tr>
+        <tr><td><b>Tespit oranı</b> <span class="en">recall</span><br><span class="fx">DP / (DP + YN)</span></td><td>Saldırıların kaçını bulduk. Kümedeki saldırı payına bağlı değil.</td></tr>
+        <tr><td><b>Yanlış alarm oranı</b><br><span class="fx">YP / (YP + DN)</span></td><td>Normal isteklerin kaçında alarm çaldı. Operatörün yükü bu, o da saldırı payına bağlı değil.</td></tr>
+        <tr><td><b>ROC AUC</b></td><td>Eşik seçmeden ölçer: saldırılar normal isteklerin üstüne ne kadar iyi sıralanıyor.</td></tr>
+        <tr class="grp"><th colspan="2">Kullanmadıklarımız</th></tr>
+        <tr><td><b>Doğruluk</b> <span class="en">accuracy</span></td><td>Saldırı payı %0,77 iken hiç alarm vermeyen model bile %99,23 doğru.</td></tr>
+        <tr><td><b>Kesinlik, F1, PR AUC</b> <span class="en">precision</span></td><td>Üçü de saldırı payına bağlı. Aynı ana sistem, payı %33 olan kümede F1 0,98, %0,77'de 0,48 alır. Kümelerimizde pay %15 ile %67 arası, ModSecurity kayıtlarında %100.</td></tr>
+      </table>
+      <ul class="plain small" style="margin-top:auto">
         <li>Bütün eşikler yalnızca doğrulama sitelerinin normal isteklerinden gelir.</li>
         <li>Görülmemiş 81 site bir <b>koruma ölçütüdür</b>: yanlış alarmı belirgin artıran değişiklik tutulmaz.</li>
       </ul>
@@ -262,7 +268,9 @@
     </div>
   </div>
   <aside class="notes">
-    <p>Sonuçları iki oranla veriyoruz: tespit oranı ve yanlış alarm oranı. Doğruluk kullanmadık, çünkü saldırının az olduğu bir kümede hiç alarm vermeyen model bile yüksek doğruluk alır. En önemli kural şu: hiçbir eşik ya da model seçimi test kümesinden gelmiyor. Görülmemiş 81 site sadece bir koruma ölçütü.</p>
+    <p>Sonuçları üç ölçütle veriyoruz. Tespit oranı saldırıların kaçını bulduğumuzu, yanlış alarm oranı normal isteklerin kaçında alarm çaldığını söylüyor. İkisi de kümedeki saldırı payına bağlı değil. ROC AUC ise eşik seçmeden, saldırıların ne kadar iyi sıralandığına bakıyor.</p>
+    <p>Doğruluk kullanmadık: gerçek trafikte saldırı payı yüzde 0,77, hiç alarm vermeyen bir model bile yüzde 99'un üstünde doğru çıkar. Kesinliği ve F1'i de sonuç olarak vermedik, çünkü saldırı payıyla değişiyorlar. Ana sistemin enjekte testteki oranlarıyla, yani yüzde 99,2 tespit ve yüzde 1,65 yanlış alarmla hesapladık: saldırıların üçte bir olduğu kümede F1 0,98, yüzde 0,77'de 0,48. Model aynı, yalnızca karışım değişti. Test kümelerimizde bu pay yüzde 15 ile 67 arasında, ModSecurity kayıtlarında hiç normal istek yok. F1 bu kümeleri karşılaştırmaya yaramazdı. Kesinliği yalnızca ikinci slaytta, yanlış alarmın neden önemli olduğunu göstermek için kullandık.</p>
+    <p>En önemli kural şu: hiçbir eşik ya da model seçimi test kümesinden gelmiyor. Görülmemiş 81 site sadece bir koruma ölçütü.</p>
     <p>[İleri] Bunu erken öğrendik. v3'ü yanlışlıkla iki kez eğittik. Doğrulama sonucu neredeyse aynıydı, ama ModSec-WP tespiti yüzde 82,5'ten 91,9'a çıktı. Tek bir çalıştırma, sırf karıştırma sırası yüzünden on puan oynayabiliyor.</p>
     <p>[İleri] O günden sonra her değişikliği beş tohumla eğittik. Bir etkiye ancak beş tohumun en az dördü aynı yöndeyse belirgin dedik. [İleri] Kuralı da çalıştırmadan önce betiğe yazdık, böylece sonucu görünce kuralı değiştiremedik.</p>
   </aside>
