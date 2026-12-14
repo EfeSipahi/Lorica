@@ -562,7 +562,7 @@
     },
     render(s, step, animate) {
       const g = newGen(s);
-      if (step >= 3) growBars(s, g, s._items, animate && step === 3, 900, 80);
+      if (step >= 1) growBars(s, g, s._items, animate && step === 1, 900, 80);
       else hideBars(s._items);
     },
   };

@@ -94,14 +94,14 @@
         <h3 class="f" data-f="1">Lorica'nın farkı</h3>
         <ol style="margin:0;padding-left:40px">
           <li class="f" data-f="1">Puanlama isteğin tamamı yerine <b>her alan için ayrı</b> yapılır ve alarmı veren alan gösterilir.</li>
-          <li class="f" data-f="2"><b>692 gerçek sitenin</b> normal trafiğiyle eğitim; test kümelerinin hiçbiri eşik, model ya da ayar seçmez.</li>
+          <li class="f" data-f="2"><b>692 gerçek sitenin</b> normal trafiğiyle eğitim; ana sistemde test kümelerinin hiçbiri eşik, model ya da ayar seçmez.</li>
           <li class="f" data-f="3">HTTP içeriğine bakan katman, <b>ağ akışlarına bakan katmanla</b> birleşir.</li>
         </ol>
       </div>
       <div class="col w2 box gold small f" data-f="4">
         <h3 style="font-size:26px">Ekip</h3>
         <p style="margin-bottom:8px"><b>Efe:</b> veri hattı, lojistik regresyon v1–v6, iki kural, değerlendirme, byte CNN</p>
-        <p style="margin-bottom:8px"><b>Tuna:</b> 78 el yapımı özellik, LODO seçimi, site profili</p>
+        <p style="margin-bottom:8px"><b>Tuna:</b> n-gram ve 78 el yapımı özellikli modeller, LODO seçimi, site profili, 535 site testi</p>
         <p style="margin-bottom:8px"><b>Yiğit:</b> 5 akış uzmanı (CSE-CIC-IDS2018), akış ve HTTP birleşimi</p>
         <p style="margin:0"><b>Birlikte:</b> ortak model, CIC-IDS2017 değerlendirmesi, Lorica Lab</p>
       </div>
@@ -109,8 +109,8 @@
   </div>
   <aside class="notes">
     <p>Bu alanda en yaygın çözüm imza tabanlı güvenlik duvarları. ModSecurity ve OWASP kural seti bilinen saldırı kalıplarını düzenli ifadelerle arıyor. Açıklanabilir ama yeni biçimlere karşı kırılgan. open-appsec gibi öğrenen sistemler ise her sitenin normal trafiğini öğreniyor. Akademik çalışmaların çoğu da tek bir kümede eğitip aynı kümede test ediyor ve model saldırıyı değil kümenin şeklini öğrenebiliyor.</p>
-    <p>[İleri] Bizim farkımız üç noktada. Birincisi her alanı ayrı puanlıyoruz ve alarmın kaynağını gösteriyoruz. [İleri] İkincisi 692 gerçek sitenin trafiğiyle eğitiyoruz ve hiçbir test kümesine seçim yaptırmıyoruz. [İleri] Üçüncüsü HTTP katmanını ağ akışı katmanıyla birleştiriyoruz.</p>
-    <p>[İleri] İş bölümü şöyle: ana HTTP modeli ve değerlendirme bende, el yapımı özellik modeli Tuna'da, akış modelleri Yiğit'te. Birleşimi ve arayüzü birlikte yaptık.</p>
+    <p>[İleri] Bizim farkımız üç noktada. Birincisi her alanı ayrı puanlıyoruz ve alarmın kaynağını gösteriyoruz. [İleri] İkincisi 692 gerçek sitenin trafiğiyle eğitiyoruz ve ana sistemde hiçbir test kümesine seçim yaptırmıyoruz. [İleri] Üçüncüsü HTTP katmanını ağ akışı katmanıyla birleştiriyoruz.</p>
+    <p>[İleri] İş bölümü şöyle: ana HTTP modeli ve değerlendirme bende, el yapımı özellik modeli, LODO seçimi ve site profili Tuna'da, akış modelleri Yiğit'te. Birleşimi ve arayüzü birlikte yaptık.</p>
   </aside>
 </section>
 
@@ -157,7 +157,7 @@
     </div>
     <div class="col w4 f" data-f="4">
       <table class="t">
-        <caption><b>Çizelge 3.3.</b> Test kümeleri (eğitimde hiç kullanılmadı)</caption>
+        <caption><b>Çizelge 3.3.</b> Test kümeleri (ana sistemin eğitiminde hiç kullanılmadı)</caption>
         <tr><th>Küme</th><th class="r">İstek</th></tr>
         <tr><td>CSIC 2010 <span class="cite">[3]</span></td><td class="r">97.065</td></tr>
         <tr><td>SR-BH 2020, X-WAD etiketleri <span class="cite">[4]</span></td><td class="r">907.813</td></tr>
@@ -330,33 +330,108 @@
   </aside>
 </section>
 
-<!-- ============================ 11. TUNA ============================ -->
-<section class="slide" data-ch="2" data-time="75" data-who="Tuna" data-anim="tuna">
-  <div class="head"><div><div class="kicker"><span class="sec">3.3.6 · 4.4</span>Tuna'nın modeli</div><h2>El yapımı özellikler ve siteye göre eşik</h2></div><div class="ref">Çizelge 4.4, 4.5</div></div>
+<!-- ============================ 11. TUNA · ÖZELLİKLER ============================ -->
+<section class="slide" data-ch="2" data-time="60" data-who="Tuna">
+  <div class="head"><div><div class="kicker"><span class="sec">3.3.6 · 4.4</span>Tuna'nın modeli</div><h2>El yapımı özellikler ve LODO ile seçim</h2></div><div class="ref">Çizelge 4.4</div></div>
   <div class="body" style="gap:50px">
     <div class="col w4 small">
       <p><b>78 özellik:</b> uzunluklar, çözme turu, konum, 30 saldırı karakteri ve <code>--</code>, <code>/*</code>, <code>../</code>, <code>${</code> gibi 14 işaret, entropi, biçim işaretleri, altı anahtar kelime ailesi. Model: HistGradientBoosting <span class="cite">[12]</span>.</p>
-      <div class="box accent f" data-f="1" style="margin-bottom:16px"><p style="margin:0"><b>6b · LODO ile seçim.</b> Lojistik regresyon ve gradyan artırma puanlarının ortalaması. Görmediği parçalarda ECML %84,3, CSIC %26,8, ATRDF %52,0 (+9, +6, +12 puan).</p></div>
-      <div class="box gold f" data-f="2"><p style="margin:0"><b>6d · Site profili.</b> puan = model puanı − q + β · yenilik. Test kümelerinde en çok %1,9 yanlış alarm, β = 2 ile %0,8.</p></div>
-      <p class="muted f" data-f="1" style="font-size:20px;margin-top:14px">Tuna'nın ölçütü: eşik her kümenin kendi normal isteklerinde %1 yanlış alarm. Bu sayılar Bölüm 5 ile doğrudan karşılaştırılamaz.</p>
+      <table class="t" style="font-size:22px;margin-top:6px">
+        <caption><b>Çizelge 4.4.</b> Kümenin kendi eşiğinde, %1 yanlış alarmda tespit</caption>
+        <tr><th>Küme</th><th class="r">Aşama 7 (n-gram)</th><th class="r">M1 (el yapımı)</th></tr>
+        <tr><td>Enjekte test</td><td class="r">%98,1</td><td class="r"><b>%98,8</b></td></tr>
+        <tr><td>ModSec-WP</td><td class="r">%95,7</td><td class="r"><b>%96,0</b></td></tr>
+        <tr><td>ECML/PKDD 2007</td><td class="r"><b>%75,3</b></td><td class="r">%67,6</td></tr>
+        <tr class="hl"><td>ATRDF</td><td class="r">%41,4</td><td class="r"><b>%55,4</b></td></tr>
+        <tr class="hl"><td>CSIC 2010</td><td class="r">%18,4</td><td class="r"><b>%28,4</b></td></tr>
+      </table>
+      <p class="muted" style="font-size:20px;margin-top:12px">Bu çizelgede eşik her kümenin kendi normal isteklerinden seçildi. Bu yüzden sayılar Bölüm 5 ile doğrudan karşılaştırılamaz.</p>
     </div>
-    <div class="col w5">
-      <div class="f" data-f="3">
-        <svg class="chart tchart" width="900" height="450"></svg>
-        <div class="caption"><b>Çizelge 4.5.</b> Hiç görülmemiş 535 sitede yanlış alarm (yalnız normal trafik). Eşikler puanlanan isteklerden seçilmedi.</div>
-      </div>
-      <div class="box accent small f" data-f="4" style="margin-top:auto"><p style="margin:0">Tuna'nın son önerisi <b>siteye göre eşikli 6b</b> (%1,8). 6d'nin alarmları öğrenmede görülmemiş Referer adreslerinden, JSON analitik alanlarından ve yollardan geldi.</p></div>
+    <div class="col w4 small">
+      <div class="box f" data-f="1" style="margin-bottom:16px"><p style="margin:0"><b>Sorun: eşik taşınmadı.</b> M1, doğrulamada seçilen eşikle ECML'de normal isteklerin %55,5'inde, ModSec-WP'de %17,8'inde alarm verdi.</p></div>
+      <div class="box accent f" data-f="2" style="margin-bottom:16px"><p style="margin:0"><b>6b · LODO ile seçim.</b> ECML, CSIC ve ATRDF %60 / %20 / %20 bölündü. Her turda bir küme dışarıda kaldı ve model onun seçim parçasında seçildi. Kazanan: lojistik regresyon ile gradyan artırmanın ortalaması. Görmediği test parçalarında ECML %84,3, CSIC %26,8, ATRDF %52,0. Aynı bölmede aşama 7 tarifinden 9, 6 ve 12 puan yukarıda.</p></div>
+      <div class="box gold f" data-f="3"><p style="margin:0"><b>6d · Site profili.</b> Eşiği taşımaya çalışmak yerine her parametreyi sitenin kendi normal trafiğine göre ölçmek. Test kümelerinde tek bir eşikle en çok %1,9 yanlış alarm.</p></div>
     </div>
   </div>
   <aside class="notes">
-    <p>Teşekkürler Efe. Benim modelim metni doğrudan öğrenmiyor; değerden insanın seçtiği 78 sayısal özellik çıkarıyor: saldırı karakterleri, entropi, biçim işaretleri, anahtar kelime aileleri. Üstünde gradyan artırma çalışıyor ve "kısa değer ama çok sembol" gibi etkileşimleri kendisi öğreniyor.</p>
-    <p>[İleri] Modeli enjekte kümeye göre seçmek kendi enjeksiyon düzenimize uyan modeli ödüllendiriyordu. Bu yüzden veri kümesi dışarıda bırakma, yani LODO, ile seçtim. Kazanan, n-gram modeli ile gradyan artırmanın ortalaması oldu ve görmediği kümelerde dokuz ile on iki puan arası kazandı.</p>
-    <p>[İleri] Eşik sorununu siteye göre bir profille de denedim: model puanından parametrenin normal düzeyini çıkarıp yenilik terimi ekliyorum. Test kümelerinde yanlış alarm yüzde 1,9'un altında kaldı.</p>
-    <p>[İleri] Ama hiç görülmemiş 535 sitede tablo değişti. 6d en uzun öğrenmeyle bile yüzde 4,5 yanlış alarm verdi. Siteye göre eşikli 6b ise yüzde 1,8'de kaldı. [İleri] Bu yüzden son önerim 6d değil, siteye göre eşikli 6b.</p>
+    <p>Teşekkürler Efe. Benim modelim metni doğrudan öğrenmiyor; değerden insanın seçtiği 78 sayısal özellik çıkarıyor: saldırı karakterleri, entropi, biçim işaretleri, anahtar kelime aileleri. Üstünde gradyan artırma çalışıyor. Çizelgede görüldüğü gibi bu model n-gram modelime göre ATRDF'de 14, CSIC'te 10 puan fazla buldu, ECML'de ise geride kaldı.</p>
+    <p>[İleri] Ama büyük bir sorunu vardı: doğrulamada seçilen eşik başka trafiğe taşınmadı. ECML'de normal isteklerin yarısından fazlasında alarm verdi.</p>
+    <p>[İleri] Modeli enjekte kümeye göre seçmek kendi enjeksiyon düzenimize uyan modeli ödüllendiriyordu. Bu yüzden veri kümesi dışarıda bırakma, yani LODO, ile seçtim. Kazanan iki modelin ortalaması oldu ve görmediği test parçalarında 6 ile 12 puan arası kazandı. Bu üç kümenin bir parçası seçimde kullanıldı; sayılar yalnız hiç görülmemiş test parçalarından.</p>
+    <p>[İleri] Eşik sorunu için ikinci yol siteye göre bir profildi; onu bir sonraki slaytta anlatıyorum.</p>
   </aside>
 </section>
 
-<!-- ============================ 12. ORTAK MODEL ============================ -->
+<!-- ============================ 12. TUNA · SİTE PROFİLİ ============================ -->
+<section class="slide" data-ch="2" data-time="55" data-who="Tuna">
+  <div class="head"><div><div class="kicker"><span class="sec">4.4</span>Tuna'nın modeli · 6d</div><h2>Site profili: her parametre kendi normaline göre</h2></div><div class="ref">Denklem 4.1</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w4 small">
+      <div class="box">
+        <h3 style="font-size:26px;margin-bottom:8px">1 · Öğrenme (etiketsiz)</h3>
+        <p style="margin:0 0 8px">Sistem sitenin normal trafiğini izler. Her parametre (konum + ad) için şunları tutar:</p>
+        <ul class="plain" style="margin:0">
+          <li><b>q:</b> 6b'nin o parametredeki normal puanlarının %99'luk dilimi</li>
+          <li><b>Kaba biçimler:</b> harfler a, rakamlar 0, tekrarlar tek: <code>ali.veli@ornek.com</code> → <code>a.a@a.a</code></li>
+          <li><b>Görülen semboller</b> ve <b>uzunluk</b> dağılımı</li>
+        </ul>
+        <p class="muted" style="margin:8px 0 0;font-size:20px">20'den az normal değeri olan parametre sitenin q'sunu kullanır, yenilik almaz.</p>
+      </div>
+      <div class="box accent f" data-f="1" style="margin-top:16px">
+        <h3 style="font-size:26px;margin-bottom:8px">2 · Puanlama</h3>
+        <p style="margin:0"><b>puan = model puanı − q + β · yenilik</b> (β = 2)</p>
+        <p style="margin:6px 0 0">yenilik = yeni biçim (1) + yeni semboller (en çok 5, yarısı) + olağan dışı uzunluk (en çok 1)</p>
+        <p style="margin:6px 0 0">Tek genel eşik <b>4,17</b>: enjekte doğrulamada %1 yanlış alarm, her kümede değiştirilmeden.</p>
+      </div>
+    </div>
+    <div class="col w4">
+      <table class="t f" data-f="2" style="font-size:22px">
+        <caption><b>Tek genel eşikte.</b> Yanlış alarm, profilsiz 6b → 6d (β = 2). Tespit, kümenin kendi %1 eşiğinde.</caption>
+        <tr><th>Küme</th><th class="r">Yanlış alarm</th><th class="r">Tespit</th></tr>
+        <tr class="hl"><td>ECML/PKDD 2007</td><td class="r">%74,4 → <b>%0,8</b></td><td class="r">%84,3 → %85,6</td></tr>
+        <tr class="hl"><td>ModSec-WP</td><td class="r">%16,6 → <b>%0,2</b></td><td class="r">%95,6 → %94,8</td></tr>
+        <tr><td>SR-BH 2020 *</td><td class="r">%10,0 → <b>%0,09</b></td><td class="r">%17,1 → %35,4</td></tr>
+        <tr><td>CSIC 2010</td><td class="r">%0,06 → %0,01</td><td class="r">%26,8 → <b>%61,0</b></td></tr>
+        <tr><td>ATRDF</td><td class="r">%0,01 → %0,05</td><td class="r">%52,0 → %57,6</td></tr>
+      </table>
+      <p class="muted f" data-f="2" style="font-size:19px;margin-top:8px">ECML, CSIC, ATRDF: test parçaları; profil eğitim parçasının normal isteklerinden. ModSec-WP, SR-BH: normal isteklerin yarısından. * SR-BH etiketleri güvenilir değil.</p>
+      <p class="muted f" data-f="2" style="font-size:19px;margin-top:4px">Araç: <code>scripts/score_site.py</code>. <code>learn</code> profili çıkarır; <code>score</code> her alarmı değeri, kayma ve yenilik payıyla yazar.</p>
+      <div class="box gold small f" data-f="3" style="margin-top:auto"><p style="margin:0"><b>Bedeli.</b> Parametreye yeni gelen zararsız değer de alarm alır: takas denetimi tasarım gereği geçmez (20,7 puan). Öğrenme uzun olmalı: 1.000 istekle ATRDF %15,7, SR-BH %13,5 yanlış alarm. Normal trafiği olmayan site profil alamaz.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>6d'nin fikri şu: bir parametre normalde yüksek puan alıyorsa, örneğin içinde hep sembol olan bir alan, onu kendi normaline göre ölçmek. Sistem önce sitenin normal trafiğini etiket olmadan izliyor. Her parametre için modelin normal puanlarının yüzde 99'luk dilimini, değerlerin kaba biçimlerini, görülen sembolleri ve uzunlukları tutuyor.</p>
+    <p>[İleri] Sonra her değerin puanından o parametrenin normal düzeyini çıkarıyorum ve parametre için yeni olan biçim, sembol ya da uzunluk için yenilik puanı ekliyorum. Bütün kümelerde tek bir eşik kullanılıyor.</p>
+    <p>[İleri] Sonuç: profilsiz model ECML'de normal isteklerin yüzde 74'ünde alarm veriyordu, profille yüzde 0,8. Yenilik terimi CSIC'te tespiti yüzde 27'den 61'e çıkardı, çünkü CSIC saldırılarının çoğu enjeksiyon değil, parametreye uymayan değer. Modelin göremediğini profil görüyor.</p>
+    <p>[İleri] Bedeli de var: parametreye yeni gelen zararsız bir değer de alarm alıyor ve büyük siteler uzun bir öğrenme dönemi istiyor. Bu bedelin gerçek sitelerde ne kadar büyük olduğunu bir sonraki testte gördüm.</p>
+  </aside>
+</section>
+
+<!-- ============================ 13. TUNA · 535 SİTE ============================ -->
+<section class="slide" data-ch="2" data-time="60" data-who="Tuna" data-anim="tuna">
+  <div class="head"><div><div class="kicker"><span class="sec">4.4</span>Tuna'nın modeli · Yeni sitelerde</div><h2>Hiç görülmemiş 535 sitede: 6d değil, siteye göre eşikli 6b</h2></div><div class="ref">Çizelge 4.5</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w3 small">
+      <p><b>Düzen:</b> open-appsec'in eğitimde kullanılmayan 535 sitesi, yalnız normal trafik. Her sitenin ilk yarısı öğrenme (en çok 50.000 istek), ikinci yarısı puanlama. Eşik ve profil yalnız ilk yarıdan seçildi.</p>
+      <p class="f" data-f="2"><b>Büyük siteler:</b> 6d forever21'de isteklerin %85'inde, tiktok'ta %7,3'ünde alarm verdi. Siteye göre eşikli 6b en büyük altı sitenin hepsinde %1'in altında kaldı.</p>
+      <p class="muted f" data-f="2" style="font-size:20px">535 sitenin 422'sinde öğrenme için 1.000'den az istek var; bu yüzden "1.000 istek" ve "ilk yarının tamamı" satırları birbirine yakın. Tek tarayıcı oturumundan gelen trafik gerçek bir sitenin trafiğinden daha dar (Bölüm 6.2).</p>
+    </div>
+    <div class="col w5">
+      <div class="f" data-f="1">
+        <svg class="chart tchart" width="900" height="450"></svg>
+        <div class="caption"><b>Çizelge 4.5.</b> Hiç görülmemiş 535 sitede yanlış alarm (yalnız normal trafik). Eşikler puanlanan isteklerden seçilmedi.</div>
+      </div>
+      <div class="box accent small f" data-f="3" style="margin-top:auto"><p style="margin:0">Tuna'nın son önerisi <b>siteye göre eşikli 6b</b> (%1,8). 6d'nin alarmları öğrenmede görülmemiş Referer adreslerinden, JSON analitik alanlarından ve yollardan geldi: profil, parametreye yeni gelen zararsız değeri de cezalandırıyor.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Profilin asıl sınavı için eğitimde hiç kullanılmamış 535 siteye baktım. Burada yalnız normal trafik var, yani ölçtüğümüz şey yanlış alarm. Her sitenin ilk yarısından öğrendim, ikinci yarısını puanladım.</p>
+    <p>[İleri] Tablo değişti. 6d en uzun öğrenmeyle bile yüzde 4,5 yanlış alarm verdi; 100 istekle öğrenince yüzde 15. Siteye göre eşikli 6b ise yüzde 1,8'de kaldı.</p>
+    <p>[İleri] En çarpıcı örnek forever21: 6d isteklerin yüzde 85'inde alarm verdi, 6b yüzde 1'in altında kaldı. Bir not: sitelerin çoğunda öğrenme için bin istekten az var ve trafik tek bir tarayıcı oturumundan geliyor.</p>
+    <p>[İleri] Bu yüzden son önerim 6d değil, siteye göre eşikli 6b. 6d'nin alarmları zararsız ama yeni değerlerden geliyor: daha önce görülmemiş Referer adresleri, analitik alanları ve yollar.</p>
+  </aside>
+</section>
+
+<!-- ============================ 14. ORTAK MODEL ============================ -->
 <section class="slide" data-ch="2" data-time="45" data-who="Tuna" data-anim="joint">
   <div class="head"><div><div class="kicker"><span class="sec">4.6 · 5.3</span>Üç HTTP modeli</div><h2>Ortak model: daha çok tespit, daha çok yanlış alarm</h2></div><div class="ref">Çizelge 5.3</div></div>
   <div class="body" style="gap:50px">
@@ -378,12 +453,44 @@
     </div>
   </div>
   <aside class="notes">
-    <p>Birleşik dalda modelimi v6'nın verisiyle yeniden eğittik ve iki puanın ortalamasını aldık. Ortak model SR-BH, ATRDF ve ECML'de belirgin biçimde daha çok saldırı buluyor.</p>
-    <p>[İleri] Ama görülmemiş sitelerde yanlış alarm yüzde 0,41'den 1,57'ye çıkıyor. 10.000 yeni istekte v6 yaklaşık 41, ortak model yaklaşık 156 yanlış alarm veriyor. [İleri] Önceden yazdığımız kural bu yüzden ortak modeli tutmadı. Ana sistem v6 kaldı; siteye göre eşik ise sıradaki iş. Sözü Yiğit'e bırakıyorum.</p>
+    <p>Modelimi v6'nın verisiyle de eğittik ve iki puanın ortalamasını aldık; buna ortak model diyoruz. Ortak model SR-BH, ATRDF ve ECML'de belirgin biçimde daha çok saldırı buluyor.</p>
+    <p>[İleri] Ama görülmemiş sitelerde yanlış alarm yüzde 0,41'den 1,57'ye çıkıyor. 10.000 yeni istekte v6 yaklaşık 41, ortak model yaklaşık 156 yanlış alarm veriyor. [İleri] Önceden yazdığımız kural bu yüzden ortak modeli tutmadı. Ana sistem v6 kaldı.</p>
   </aside>
 </section>
 
-<!-- ============================ 13. YİĞİT ============================ -->
+<!-- ============================ 15. TUNA · YANLIŞ ALARM ============================ -->
+<section class="slide" data-ch="2" data-time="40" data-who="Tuna">
+  <div class="head"><div><div class="kicker"><span class="sec">5.3 · 5.4</span>Üç HTTP modeli · Yanlış alarm</div><h2>Tuna'nın modeli daha sessiz, ama bedeli var</h2></div><div class="ref">Çizelge 5.3, 5.4</div></div>
+  <div class="body" style="gap:50px">
+    <div class="col w5">
+      <table class="t" style="font-size:22px">
+        <caption><b>Yanlış alarm oranı.</b> Çizelge 5.3: 5 tohum, iki kuralla. CIC-IDS2017: HTTP içeren normal akışlar (Çizelge 5.4; v6 ve ortak model kurallı, Tuna'nın modeli kuralsız).</caption>
+        <tr><th>Küme</th><th class="r">v6</th><th class="r">Tuna'nın modeli</th><th class="r">Ortak model</th></tr>
+        <tr><td>Enjekte test (81 görülmemiş site)</td><td class="r"><b>%0,41</b></td><td class="r">%1,48</td><td class="r">%1,57</td></tr>
+        <tr><td>SR-BH 2020 (X-WAD)</td><td class="r"><b>%0,47</b></td><td class="r">%0,98</td><td class="r">%1,15</td></tr>
+        <tr><td>ModSec-WP</td><td class="r"><b>%0,37</b></td><td class="r">%0,74</td><td class="r">%4,25</td></tr>
+        <tr class="hl"><td>ECML/PKDD 2007</td><td class="r">%13,15</td><td class="r"><b>%6,74</b></td><td class="r">%21,67</td></tr>
+        <tr><td>ATRDF</td><td class="r">%1,37</td><td class="r"><b>%0,00</b></td><td class="r"><b>%0,00</b></td></tr>
+        <tr><td>CSIC 2010</td><td class="r">%0,03</td><td class="r"><b>%0,00</b></td><td class="r"><b>%0,00</b></td></tr>
+        <tr class="hl"><td>CIC-IDS2017 Pazartesi</td><td class="r">%0,60</td><td class="r"><b>%0,21</b></td><td class="r">%0,59</td></tr>
+        <tr class="hl"><td>CIC-IDS2017 Perşembe</td><td class="r">%0,73</td><td class="r"><b>%0,47</b></td><td class="r">%0,98</td></tr>
+        <tr class="hl"><td>CIC-IDS2017 Cuma</td><td class="r">%0,76</td><td class="r"><b>%0,28</b></td><td class="r">%0,77</td></tr>
+      </table>
+    </div>
+    <div class="col w3 small">
+      <div class="box accent f" data-f="1" style="margin-bottom:16px"><p style="margin:0"><b>Daha sessiz:</b> 9 ölçümün 6'sında v6'dan az alarm. ECML'de yarı yarıya, CIC-IDS2017'de üç günde de v6'nın üçte biri ile üçte ikisi arası.</p></div>
+      <div class="box gold f" data-f="2" style="margin-bottom:16px"><p style="margin:0"><b>Bedeli:</b> enjekte testte v6'nın 3,6 katı alarm; ECML'de 9,6, ModSec-WP'de 10,8 puan daha az tespit.</p></div>
+      <div class="box f" data-f="3"><p style="margin:0">CIC-IDS2017'deki XSS ve SQL enjeksiyonunda üç model aynı: 31 akışın 29'u. Daha az alarm burada tespite mal olmadı.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Yanlış alarm tarafına ayrıca bakmak istiyorum, çünkü burada tablo tersine dönüyor. Benim modelim dokuz ölçümün altısında v6'dan daha az alarm veriyor: ECML'de yarı yarıya, CIC-IDS2017'nin üç gününde de en sessiz HTTP modeli.</p>
+    <p>[İleri] Ama bunun bedeli var. Ana sistemi seçen kural enjekte teste bakıyordu ve orada modelim v6'nın 3,6 katı alarm verdi. ECML ve ModSec-WP'de de daha az saldırı buldu. Yani daha sessiz olması kısmen daha temkinli olmasından.</p>
+    <p>[İleri] CIC-IDS2017'nin gerçek web saldırılarında, XSS ve SQL enjeksiyonunda, üç model de 31 akışın 29'unu buldu. Orada daha az alarm hiçbir şeye mal olmadı. Sözü Yiğit'e bırakıyorum.</p>
+  </aside>
+</section>
+
+<!-- ============================ 16. YİĞİT ============================ -->
 <section class="slide" data-ch="2" data-time="75" data-who="Yiğit" data-anim="volume">
   <div class="head"><div><div class="kicker"><span class="sec">4.5</span>Yiğit'in akış modelleri</div><h2>Akış modeli başka bir ağda güvenilir mi?</h2></div><div class="ref">Çizelge 4.6–4.8</div></div>
   <div class="body" style="gap:50px">
@@ -415,7 +522,7 @@
   </aside>
 </section>
 
-<!-- ============================ 14. TRANSFER VE İŞLETİM NOKTASI ============================ -->
+<!-- ============================ 17. TRANSFER VE İŞLETİM NOKTASI ============================ -->
 <section class="slide" data-ch="2" data-time="60" data-who="Yiğit" data-anim="oppoint">
   <div class="head"><div><div class="kicker"><span class="sec">4.5 · 5.4</span>Eşik transferi ve işletim noktası</div><h2>İyi sıralama iyi eşik demek değil</h2></div><div class="ref">Çizelge 4.9, 5.8</div></div>
   <div class="body" style="gap:50px">
@@ -451,7 +558,7 @@
   </aside>
 </section>
 
-<!-- ============================ 15. BÜTÜN SİSTEM ============================ -->
+<!-- ============================ 18. BÜTÜN SİSTEM ============================ -->
 <section class="slide" data-ch="3" data-time="65" data-who="Yiğit" data-anim="layers">
   <div class="head"><div><div class="kicker"><span class="sec">5.4</span>CIC-IDS2017 üzerinde bütün sistem</div><h2>İki katman birbirinin göremediğini görüyor</h2></div><div class="ref">Çizelge 5.9</div></div>
   <div class="body" style="flex-direction:column;gap:14px">
@@ -470,7 +577,7 @@
   </aside>
 </section>
 
-<!-- ============================ 16. SINIF BAZINDA TESPİT ============================ -->
+<!-- ============================ 19. SINIF BAZINDA TESPİT ============================ -->
 <section class="slide" data-ch="3" data-time="60" data-who="Yiğit" data-anim="classes">
   <div class="head"><div><div class="kicker"><span class="sec">5.4</span>Sınıf bazında tespit</div><h2>Düşük tespitin üç nedeni: veri, agregasyon, eşik</h2></div><div class="ref">Çizelge 5.7, Bölüm 4.5, 6.2</div></div>
   <div class="body" style="gap:52px">
@@ -493,7 +600,7 @@
   </aside>
 </section>
 
-<!-- ============================ 17. LORICA LAB ============================ -->
+<!-- ============================ 20. LORICA LAB ============================ -->
 <section class="slide" data-ch="3" data-time="45" data-who="Efe" data-anim="lab">
   <div class="head"><div><div class="kicker"><span class="sec">3.5 · 4.8</span>Lorica Lab</div><h2>Kararı modelin kendi hesabıyla açıklamak</h2></div><div class="ref">Şekil 4.2, 4.3</div></div>
   <div class="body" style="gap:40px">
@@ -512,7 +619,7 @@
   </aside>
 </section>
 
-<!-- ============================ 18. SINIRLILIKLAR ============================ -->
+<!-- ============================ 21. SINIRLILIKLAR ============================ -->
 <section class="slide" data-ch="4" data-time="40" data-who="Efe">
   <div class="head"><div><div class="kicker"><span class="sec">6.2</span>Sınırlılıklar</div><h2>Sınırlılıklar</h2></div><div class="ref">Bölüm 6.2</div></div>
   <div class="body" style="gap:60px">
@@ -523,6 +630,7 @@
         <li class="f" data-f="1">CSIC 2010'daki saldırıların çoğu saldırı sözdizimi içermeyen yanlış değerler; değere bakan model bunları göremez (%28,7).</li>
         <li class="f" data-f="2">v6'nın yeni saldırı türleri kaçırılan test örneklerinden esinlendi; v6'nın test kazançları biraz iyimser.</li>
         <li class="f" data-f="2">Her site için tek tarayıcı oturumu: site profili gerçek kullanıcı trafiğiyle ölçülemedi.</li>
+        <li class="f" data-f="2">Tuna'nın 6b ve 6d sonuçlarında ECML, CSIC ve ATRDF'nin parçaları model seçti; her ayar tek eğitimle ölçüldü.</li>
       </ul>
     </div>
     <div class="col">
@@ -536,12 +644,12 @@
     </div>
   </div>
   <aside class="notes">
-    <p>Sınırlılıklarımızı açıkça söylemek istiyoruz. [İleri] ECML'deki yüzde 12 yanlış alarm engelleme yapan bir sistem için fazla. CSIC'teki saldırıların çoğu saldırı sözdizimi içermiyor, değere bakan bir model bunları göremez. [İleri] v6'nın yeni saldırı türlerini kaçırılan test örneklerinden esinlenerek ekledik, bu yüzden v6'nın kazançları biraz iyimser.</p>
+    <p>Sınırlılıklarımızı açıkça söylemek istiyoruz. [İleri] ECML'deki yüzde 12 yanlış alarm engelleme yapan bir sistem için fazla. CSIC'teki saldırıların çoğu saldırı sözdizimi içermiyor, değere bakan bir model bunları göremez. [İleri] v6'nın yeni saldırı türlerini kaçırılan test örneklerinden esinlenerek ekledik, bu yüzden v6'nın kazançları biraz iyimser. Tuna'nın 6b ve 6d sonuçlarında da ECML, CSIC ve ATRDF'nin bir parçası model seçti ve her ayar tek eğitimle ölçüldü.</p>
     <p>[İleri] Akış tarafında uzmanlar 2017 taramasıyla seçildiği için sonuçlar bir üst sınır. [İleri] Akış tarafında tek tohum var ve gerçek zamanlı gecikmeyi ölçmedik.</p>
   </aside>
 </section>
 
-<!-- ============================ 19. SONUÇ ============================ -->
+<!-- ============================ 22. SONUÇ ============================ -->
 <section class="slide" data-ch="4" data-time="45" data-who="Efe">
   <div class="head"><div><div class="kicker"><span class="sec">6.1 · 6.3</span>Sonuç</div><h2>Sonuç ve gelecek çalışmalar</h2></div><div class="ref">Bölüm 5.5, 6.1, 6.3</div></div>
   <div class="body" style="gap:60px">
@@ -552,7 +660,7 @@
         <div><div class="big num" style="font-size:72px">%99,98</div><div class="stat-label">DDoS, akış katmanı<br>(SSH %96,7)</div></div>
       </div>
       <ul class="plain small">
-        <li class="f" data-f="1"><b>Veri yöntemden önemli çıktı.</b> Tuna'nın yöntemi 156 siteyle ECML'de normal isteklerin %55,5'inde alarm veriyordu; 692 siteli veriyle %4,26.</li>
+        <li class="f" data-f="1"><b>Veri ve eşik yöntemi modelden önemli çıktı.</b> Tuna'nın 78 özellikli modeli 156 siteyle eğitilince ECML'de normal isteklerin %55,5'inde alarm veriyordu; v6'nın 692 siteli verisi ve eşik yöntemiyle %6,74 (Çizelge 5.3).</li>
         <li class="f" data-f="1"><b>Yalnız doğrulamaya bakmak yanlış modeli seçtirirdi.</b> Ortak model doğrulamada daha iyiydi; sorunu yalnızca görülmemiş 81 site gösterdi.</li>
         <li class="f" data-f="2"><b>Yüksek bir sonuç, alarmın kaynağı okunmadan güvenilir sayılmamalı:</b> WordPress çerezi ve <code>admin</code> örnekleri.</li>
       </ul>
@@ -561,6 +669,7 @@
       <h3>Gelecek çalışmalar</h3>
       <ul class="plain">
         <li>Ortak model için siteye göre eşik (6b'de 535 sitede %1,8).</li>
+        <li>6d'nin profilini, parametreye yeni gelen zararsız değerleri cezalandırmayacak biçimde yeniden kurmak.</li>
         <li>SQL'e benzeyen kelimeli normal değerlerle v6'nın yanlış alarmlarını geri kazanmak.</li>
         <li>CSIC türü yanlış değerler için parametre başına öğrenen model.</li>
         <li>Akış modellerini protokol ve porta göre yönlendirmek.</li>
@@ -570,12 +679,12 @@
   </div>
   <aside class="notes">
     <p>Özetle: görülmemiş sitelerde saldırıların yüzde 99,2'sini, modelin kendi yanlış alarmı yüzde 0,39 iken bulan, alarmının kaynağını gösteren bir sistem kurduk. Akış katmanı da HTTP'nin göremediği DDoS ve kaba kuvvet saldırılarını kapsıyor.</p>
-    <p>[İleri] İki ders çıkardık. Veri yöntemden daha önemli çıktı: Tuna'nın yöntemi bizim verimizle eğitilince ECML yanlış alarmı yüzde 55'ten 4'e indi. Ayrıca yalnız doğrulamaya baksaydık yanlış modeli seçerdik. [İleri] Ve yüksek bir sonucu alarmın kaynağını okumadan kabul etmemek gerekiyor.</p>
+    <p>[İleri] İki ders çıkardık. Veri ve eşik yöntemi modelden daha önemli çıktı: Tuna'nın modeli v6'nın verisi ve eşik yöntemiyle eğitilince ECML yanlış alarmı yüzde 55'ten 7'ye indi. Ayrıca yalnız doğrulamaya baksaydık yanlış modeli seçerdik. [İleri] Ve yüksek bir sonucu alarmın kaynağını okumadan kabul etmemek gerekiyor.</p>
     <p>[İleri] Sıradaki ilk iş, ortak model için siteye göre eşik denemek.</p>
   </aside>
 </section>
 
-<!-- ============================ 20. SORULAR ============================ -->
+<!-- ============================ 23. SORULAR ============================ -->
 <section class="slide" data-ch="4" data-time="15" data-who="Efe">
   <div class="head"><div><div class="kicker"><span class="sec">Teşekkürler</span>Efe · Tuna · Yiğit</div><h2>Sorular</h2></div><div class="ref">Kod ve rapor: github.com/EfeSipahi/Lorica</div></div>
   <div class="body refs" style="gap:50px">
