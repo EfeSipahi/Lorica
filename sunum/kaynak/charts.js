@@ -271,7 +271,16 @@
   };
 
   // =====================================================================
-  // 6. İki eğitim ve beş tohum
+  // 6. Enjeksiyon: saldırı alanlarının konumları ve eğitim verisinin bileşimi (v6 manifesti, Çizelge 3.2)
+  A.inject = {
+    render(s, step) {
+      s.querySelectorAll(".locbars i").forEach((d, k) => { d.style.transitionDelay = k * 0.08 + "s"; d.style.width = step >= 1 ? (+d.dataset.w / 44.2) * 100 + "%" : "0"; });
+      s.querySelectorAll(".split div").forEach((d) => { d.style.width = step >= 3 ? (+d.dataset.w / 1809826) * 100 + "%" : "0"; });
+    },
+  };
+
+  // =====================================================================
+  // 7. İki eğitim ve beş tohum
   A.seeds = {
     init(s) {
       const svg = s.querySelector("svg.dumb");
@@ -314,7 +323,7 @@
   };
 
   // =====================================================================
-  // 7. n-gram ve hashing (sütunlar scikit-learn HashingVectorizer ile hesaplandı)
+  // 8. n-gram ve hashing (sütunlar scikit-learn HashingVectorizer ile hesaplandı)
   const NGRAMS = [["a", 354738], ["d", 595059], ["m", 276572], ["i", 364501], ["n", 927572], ["ad", 417195], ["dm", 46385], ["mi", 315843], ["in", 828689], ["adm", 134998], ["dmi", 352294], ["min", 688902], ["admi", 807137], ["dmin", 516510], ["admin", 385366]];
   A.ngram = {
     init(s) {
@@ -370,7 +379,7 @@
   };
 
   // =====================================================================
-  // 8. Sigmoid, eşik ve puanın parçaları (Şekil 4.2 ve 4.3)
+  // 9. Sigmoid, eşik ve puanın parçaları (Şekil 4.2 ve 4.3)
   A.score = {
     init(s) {
       const xz = lin(-4, 18, 190, 880);
@@ -436,7 +445,7 @@
   };
 
   // =====================================================================
-  // 9. v1 → v6 tespit oranları (Şekil 4.1 verisi)
+  // 10. v1 → v6 tespit oranları (Şekil 4.1 verisi)
   const VERS = ["v1", "v2", "v3", "v4", "v5", "v6"];
   const VSER = [
     ["CSIC 2010", "--s1", [8.5, 15.2, 24.3, 24.5, 24.6, 28.7]],
@@ -496,7 +505,7 @@
   };
 
   // =====================================================================
-  // 10. Ana sistem (Çizelge 5.1)
+  // 11. Ana sistem (Çizelge 5.1)
   A.main = {
     init(s) {
       const svg = s.querySelector("svg.mainchart");
@@ -533,7 +542,7 @@
   };
 
   // =====================================================================
-  // 11. Tuna: 535 site (Çizelge 4.5)
+  // 12. Tuna: 535 site (Çizelge 4.5)
   A.tuna = {
     init(s) {
       const svg = s.querySelector("svg.tchart");
@@ -568,7 +577,7 @@
   };
 
   // =====================================================================
-  // 12. Üç HTTP modeli (Çizelge 5.3) ve 10.000 istekte yanlış alarm
+  // 13. Üç HTTP modeli (Çizelge 5.3) ve 10.000 istekte yanlış alarm
   A.joint = {
     init(s) {
       const svg = s.querySelector("svg.jchart");
@@ -608,7 +617,7 @@
   };
 
   // =====================================================================
-  // 13. Hacim taraması (Çizelge 4.7)
+  // 14. Hacim taraması (Çizelge 4.7)
   A.volume = {
     init(s) {
       const svg = s.querySelector("svg.volchart");
@@ -651,7 +660,7 @@
   };
 
   // =====================================================================
-  // 14. Kalibrasyon düzeltmesi ve işletim noktası (Çizelge 5.8)
+  // 15. Kalibrasyon düzeltmesi ve işletim noktası (Çizelge 5.8)
   A.oppoint = {
     init(s) {
       const c = s.querySelector("svg.calib");
@@ -698,7 +707,7 @@
   };
 
   // =====================================================================
-  // 15. Katmanların tamamlayıcılığı (Çizelge 5.9)
+  // 16. Katmanların tamamlayıcılığı (Çizelge 5.9)
   A.layers = {
     init(s) {
       const svg = s.querySelector("svg.lchart");
@@ -743,7 +752,7 @@
   };
 
   // =====================================================================
-  // 16. Sınıf bazında tespit (Çizelge 5.7) ve düşük satırların nedenleri
+  // 17. Sınıf bazında tespit (Çizelge 5.7) ve düşük satırların nedenleri
   A.classes = {
     init(s) {
       const svg = s.querySelector("svg.cchart");

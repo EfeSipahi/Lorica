@@ -247,6 +247,22 @@ svg.chart .thr-lab { fill: var(--crit-ink); font-weight: 600; }
 .funnel .v { font: 600 28px "Lorica Mono"; text-align: right; font-variant-numeric: tabular-nums; }
 .funnel.tight .st { margin: 6px 0; }
 .funnel.tight .barw { height: 36px; }
+/* 6. Enjeksiyon */
+.inj .reqcard { font-size: 21px; line-height: 1.6; padding: 18px 26px; }
+.inj .reqcard mark { background: color-mix(in srgb, var(--s1) 20%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
+.vrows { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.vr { display: grid; grid-template-columns: 150px 1fr 110px; align-items: center; gap: 16px; padding: 9px 18px; border-radius: 10px; background: var(--paper-2); border: 1px solid var(--rule); border-left-width: 6px; font-size: 22px; }
+.vr .k { font-weight: 700; }
+.vr code { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-self: start; max-width: 100%; }
+.vr .lb { text-align: right; font-size: 19px; color: var(--ink-2); }
+.vr.nrm { border-left-color: var(--s1); }
+.vr.atk { border-left-color: var(--s2); background: color-mix(in srgb, var(--s2) 10%, var(--paper-2)); }
+.vr.swp { border-left-color: var(--gold); }
+.locbars .lr { display: grid; grid-template-columns: 180px 1fr 90px; align-items: center; gap: 14px; margin: 6px 0; }
+.locbars .lr code { font-size: 19px; color: var(--ink-2); background: none; padding: 0; }
+.locbars .bw { height: 26px; }
+.locbars .bw i { display: block; height: 100%; width: 0; border-radius: 0 5px 5px 0; background: var(--s2); transition: width 1s cubic-bezier(.2,.7,.2,1); }
+.locbars .v { font: 600 21px "Lorica Mono"; text-align: right; font-variant-numeric: tabular-nums; }
 
 .split { display: flex; height: 58px; border-radius: 8px; overflow: hidden; gap: 3px; flex-shrink: 0; }
 .split div { display: flex; align-items: center; justify-content: center; color: #fff; font: 600 22px "Lorica Sans"; width: 0; transition: width 1s cubic-bezier(.2,.7,.2,1); white-space: nowrap; overflow: hidden; }
@@ -312,7 +328,7 @@ body.presenter #pv { display: block; }
 
 /* ekran görüntüsü kipi (?all): geçişler kapalı, son durum hemen görünür */
 body.still .slide, body.still .f, body.still .split div, body.still .funnel .barw i,
-body.still .ng .col, body.still .reqcard .fld, body.still .vcards .box { transition: none !important; }
+body.still .ng .col, body.still .reqcard .fld, body.still .vcards .box, body.still .locbars i { transition: none !important; }
 body.still #metro *, body.still svg g { transition: none !important; }
 
 /* slayt 16: düşük tespitin nedenleri */
