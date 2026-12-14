@@ -431,9 +431,27 @@ Dördüncü adım bunun nedenini buldu: eğitim hacmi. Aynı DDoS modeli 250.000
 
 Taramadan çıkan sonuç, genel bir "çok veri zararlıdır" kuralının olmadığıdır. Etki türe ve modele göre değişir. Rastgele orman hacme en duyarlı aileydi: 25.000'den 75.000 pozitife geçince DDoS'ta ve kaba kuvvette rastgele düzeye düştü. Lojistik regresyon en kararlı sıralayıcıydı. Tekilleştirme ağaç modelleri için zorunluydu: tekilleştirilmemiş veriyle rastgele orman ve HistGradientBoosting kaba kuvvette her hacimde rastgele kaldı. İyi sıralamanın iyi bir eşik anlamına gelmediği de görüldü. 250.000 pozitifli HistGradientBoosting modeli DDoS'ta 0,9996 AUC aldı, ama 2018'de seçilen eşikte F1'i 0,321'di. Web saldırıları ise veri yüzünden öğrenilemedi, çünkü 2018'de yalnızca 438 web saldırısı akışı var. FTP kaba kuvvet de tekilleştirmeden sonra yalnızca 46 farklı vektöre indiği için öğrenilemedi.
 
-Taramadan her saldırı ailesi için bir uzman seçildi: DDoS için karar ağacı (1.374 pozitif), DoS için HistGradientBoosting (1.840), kaba kuvvet için gradyan artırma (942), botnet için HistGradientBoosting (1.431) ve sızma için HistGradientBoosting (147). Hepsi tekilleştirilmiş 2018 verisiyle ve 1:3 oranıyla eğitildi. Bu seçimin bir uyarısı var: uzmanlar 2017 üzerindeki tarama sonucuna göre seçildi. Bu yüzden akış sonuçları bu model ailesi için bir üst sınırdır (Bölüm 6.2).
+Taramadan her saldırı ailesi için bir uzman seçildi: DDoS için karar ağacı (1.374 pozitif), DoS için HistGradientBoosting (1.840), kaba kuvvet için gradyan artırma (942), botnet için HistGradientBoosting (1.431) ve sızma için HistGradientBoosting (147). Hepsi tekilleştirilmiş 2018 verisiyle ve 1:3 oranıyla eğitildi. Çizelge 4.7 uzmanların model kartlarını, Çizelge 4.8 model/hacim seçimini ve 2018 eşiğinin 2017'deki karşılığını verir. Bu seçim 2017 hacim taramasına dayandığı için akış sonuçları bu model ailesi için bir üst sınırdır (Bölüm 6.2).
 
-Son adım birleşimdi. İlk denemede 2018'de uyarlanan isotonic kalibrasyon ve 2018'in en iyi F1 eşikleri kullanıldı. Bu olasılık ölçeği 2017'ye taşınamadı ve DoS tespiti %13,6'da, SSH kaba kuvvet tespiti %0'da kaldı. Kalibrasyonu bırakıp sınıflandırıcının kendi 0,5 sınırına dönmek, 2017'de hiçbir şey ayarlamadan DoS'u %63,1'e ve SSH kaba kuvveti %96,7'ye çıkardı. İkinci düzeltme değerlendirme kümesindeydi. Yalnızca HTTP içeren akışlara bakıldığında botnet ve port taraması sıfır görünüyordu, çünkü bu saldırıların akışlarında HTTP yoktu. Günün bütün akışları değerlendirilince botnet %76,4, port taraması %89,8 ile %99,2 oldu. Kalan sorun yanlış alarmdır. Her uzman bütün trafiğe uygulandığı için yanlış alarmlar birikir ve sistem normal akışların %2,3-2,8'inde alarm verir. Yiğit sızma eşiğini 2018'den gelen %1 yanlış alarm eşiğine (0,997) çıkarmayı ve aynı kaynaktan 60 saniye içinde en az üç alarm istemeyi denedi. Bu, yanlış alarmı yaklaşık yarıya indirdi (Pazartesi %2,31'den %1,02'ye), Cuma tespiti ise %99,6'dan %98,4'e düştü.
+Çizelge: Uzman model kartları
+| Tür | 2018 günü | Model | Poz / Neg | Stored eşik | 2017 AUC |
+|---|---|---|---|---|---|
+| DDoS | 20–21 Şubat | Karar ağacı | 1.374 / 4.122 | 0,9991 | 0,9997 |
+| DoS | 15–16 Şubat | HistGB | 1.840 / 5.520 | 0,6667 | 0,9751 |
+| Brute force | 14 Şubat | GB | 942 / 2.826 | 1,0000 | 0,9518 |
+| Botnet | 2 Mart | HistGB | 1.431 / 4.293 | 0,5000 | 0,7552 |
+| Infiltration | 28 Şubat–1 Mart | HistGB | 147 / 441 | 0,3279 | 0,9646 |
+
+Çizelge: Model/hacim seçimi ve eşik transferi
+| Tür | Bütçe | Model | 2017 AUC | 2018 eşik F1 | Teşhis |
+|---|---|---|---|---|---|
+| DDoS | %0,1 | Karar ağacı | 0,9997 | 0,998 | Transfer oluyor |
+| DoS | %0,1 | HistGB | 0,9751 | 0,231 | Eşik çok yüksek |
+| Brute force | %1 | GB | 0,9518 | 0,000 | Hiç alarm yok |
+| Botnet | %1 | HistGB | 0,7552 | 0,350 | Kısmi transfer |
+| Infiltration | %1 | HistGB | 0,9646 | 0,179 | Muhafazakâr |
+
+Son adım birleşimdi. İlk denemede 2018'de uyarlanan isotonic kalibrasyon ve 2018'in en iyi F1 eşikleri kullanıldı. Bu olasılık ölçeği 2017'ye taşınamadı ve DoS tespiti %13,6'da, SSH kaba kuvvet tespiti %0'da kaldı. Kalibrasyonu bırakıp sınıflandırıcının kendi 0,5 sınırına dönmek, 2017'de hiçbir şey ayarlamadan DoS'u %63,1'e ve SSH kaba kuvveti %96,7'ye çıkardı. İkinci düzeltme değerlendirme kümesindeydi. Yalnızca HTTP içeren akışlara bakıldığında botnet ve port taraması sıfır görünüyordu, çünkü bu saldırıların akışlarında HTTP yoktu. Günün bütün akışları değerlendirilince ham 0,5 baseline'da botnet %76,4, port taraması %89,8 ile %99,2 oldu. Nihai işletim noktası infiltration için 0,997, yalnız DDoS/DoS/botnet için kaynak başına 60 saniyede en az üç alarmdır. Bu noktada günlük FPR %1,21–1,80 aralığına iner; botnet %2,2, port taraması %83,9–96,4, DoS %60,7 olur.
 
 ## 4.6. Üç Çalışmanın Birleştirilmesi
 
@@ -522,7 +540,7 @@ Gerçek trafikte bu farkın anlamını bir örnekle gösterelim. Enjekte test or
 
 ## 5.4. CIC-IDS2017 Üzerinde Bütün Sistem
 
-Son olarak üç çalışmayı CIC-IDS2017'nin HTTP isteklerini çıkardığımız üç gününde birlikte çalıştırdık (Çizelge 3.5). Akış tarafında Yiğit'in beş modeli vardır. HTTP tarafında dört seçenek denedik: yalnız v6 (Yiğit'in özgün denemesi), v6 ve kurallar, yalnız Tuna'nın modeli ve ortak model ile kurallar. Akış modellerinin kendi sonuçları şöyledir: DDoS akışlarının %99,98'i, SSH kaba kuvvetin %96,7'si, port taramasının %89,8 ile %99,2'si, botnetin %76,4'ü ve DoS akışlarının %63,1'i bulundu. FTP kaba kuvvet ise neredeyse hiç bulunamadı (%0,1). Çizelge 5.4, HTTP tarafının normal HTTP akışlarındaki yanlış alarmlarını gösterir.
+Son olarak üç çalışmayı CIC-IDS2017'nin HTTP isteklerini çıkardığımız üç gününde birlikte çalıştırdık. Akış tarafında Yiğit'in beş modeli vardır. HTTP tarafında dört seçenek denedik: yalnız v6, v6 ve kurallar, yalnız Tuna'nın modeli ve ortak model ile kurallar. Ham 0,5 baseline'da DDoS akışlarının %99,98'i, SSH kaba kuvvetin %96,7'si, port taramasının %89,8 ile %99,2'si, botnetin %76,4'ü ve DoS akışlarının %63,1'i bulundu; FTP kaba kuvvet %0,1'de kaldı. Nihai işletim noktasında (infiltration 0,997 + yalnız DDoS/DoS/botnet agregasyonu) DDoS %99,98, DoS %60,7, SSH %96,7, port tarama %83,9–96,4, botnet %2,2, infiltration %41,7 ve günlük FPR %1,21–1,80 düzeyindedir. Çizelge 5.4 HTTP tarafının yanlış alarmlarını, Çizelge 5.6–5.8 ise nihai akış ve füzyon sonuçlarını verir.
 
 Çizelge: HTTP tarafının yanlış alarmları (HTTP içeren normal akışlar)
 | HTTP tarafı | Pazartesi (25.265) | Perşembe (21.165) | Cuma (22.147) |
@@ -541,11 +559,57 @@ Tuna'nın modeli üç günde de en az yanlış alarmı verdi. Ortak model Pazart
 | Tuna'nın modeli | 18 | 11 | 0 | 0 |
 | Ortak model ve kurallar | 18 | 11 | 0 | 0 |
 
-İçinde saldırı metni olan XSS ve SQL enjeksiyonunda üç model aynı sonucu verdi: 31 akışın 29'u. Akış modelleri başarılı web saldırılarının hiçbirini bulmadı, yani bu saldırılarda bütün işi HTTP tarafı yaptı. Bütün sistemde normal akışların %2,3 ile %2,9'u alarm aldı. Bu alarmların neredeyse tamamı akış modellerinden gelir ve HTTP modelinin seçimi bu oranı en çok 0,04 puan değiştirdi.
+İçinde saldırı metni olan XSS ve SQL enjeksiyonunda üç model aynı sonucu verdi: 31 akışın 29'u (%93,5). Akış modelleri başarılı web saldırılarının 9/104'ünü (%8,7) yakaladı; asıl işi HTTP tarafı yaptı. Nihai işletim noktasında akış dalında normal akışların %1,21–1,80'i, füzyonda %1,25–1,86'sı alarm aldı. Bu alarmların neredeyse tamamı akış modellerinden gelir ve HTTP modelinin seçimi bu oranı en çok 0,04 puan değiştirdi. Çizelge 5.6 gün bazında, Çizelge 5.7 sınıf bazında nihai sonuçları; Çizelge 5.8 üç işletim noktasını; Çizelge 5.9 ise iki katmanın tamamlayıcılığını gösterir.
+
+Çizelge: Nihai işletim noktasında gün bazında sonuçlar
+| Gün | Akış | Saldırı | Flow R / FPR | Fusion R / FPR | Fusion F1 |
+|---|---|---|---|---|---|
+| Pazartesi | 350.405 | 0 | 0,0 / %1,21 | 0,0 / %1,25 | 0,000 |
+| Salı | 296.842 | 6.972 | 41,4 / %1,38 | 41,4 / %1,38 | 0,416 |
+| Çarşamba | 459.363 | 177.067 | 60,7 / %1,34 | 60,7 / %1,34 | 0,745 |
+| Perşembe | 259.882 | 6.875 | 58,7 / %1,80 | 60,7 / %1,86 | 0,530 |
+| Cuma | 346.315 | 98.635 | 99,0 / %1,52 | 99,0 / %1,58 | 0,976 |
+
+Çizelge: Nihai işletim noktasında sınıf bazında tespit
+| Gün | Sınıf | Akış | Tespit |
+|---|---|---|---|
+| Salı | SSH-Patator | 2.961 | %96,7 |
+| Salı | FTP-Patator | 3.972 | %0,0 |
+| Çarşamba | DoS Hulk | 158.449 | %61,5 |
+| Çarşamba | DoS GoldenEye | 7.567 | %90,1 |
+| Çarşamba | DoS Slowloris | 3.592 | %38,6 |
+| Çarşamba | DoS Slowhttptest | 1.730 | %53,4 |
+| Perşembe | Infiltration - Portscan | 4.738 | %83,9 |
+| Perşembe | Infiltration | 36 | %41,7 |
+| Perşembe | Web brute force | 73 | %98,6 |
+| Perşembe | XSS | 18 | %100,0 |
+| Perşembe | SQL enjeksiyonu | 13 | %84,6 |
+| Cuma | DDoS | 95.144 | %99,98 |
+| Cuma | Portscan | 1.572 | %96,4 |
+| Cuma | Botnet | 736 | %2,2 |
+| Cuma | Botnet - Attempted | 1.183 | %85,7 |
+
+Çizelge: İşletim noktalarına göre akış sonuçları
+| Konfigürasyon | Flow FPR | Cuma recall | Perşembe recall | Not |
+|---|---|---|---|---|
+| 0,5 · tüm uzmanlar | %2,27–2,80 | %99,6 | %63,5 | Ham baseline |
+| + infiltration 0,997 | %1,40–2,12 | %99,1 | — | Eşik düzeltmesi |
+| + k=3/60 sn (DDoS/DoS/botnet) | %1,21–1,80 | %99,0 | %58,7 | Nihai |
+
+Çizelge: Katmanların tamamlayıcılığı
+| Gün / saldırı | Örnek | Akış katmanı | HTTP / füzyon |
+|---|---|---|---|
+| Perşembe / başarılı web | 104 | 9 (%8,7) | 101 (%97,1) |
+| Perşembe / XSS + SQLi | 31 | 0 (%0,0) | 29 (%93,5) |
+| Perşembe / web brute | 73 | 0 (%0,0) | 72 (%98,6)* |
+| Cuma / DDoS | 95.144 | 95.122 (%99,98) | 0 (HTTP sessiz) |
+| Salı–Çarşamba | 6.972 / 177.067 | %41,4 / %60,7 | HTTP yok |
+
+* Web brute force tespiti büyük ölçüde giriş formundaki `username=admin` değerine dayanır. Bu değer üç günün hiçbir normal isteğinde yoktur; gerçek bir sitede her yönetici girişi aynı alarmı verebilir. Bu nedenle web brute force ayrı ve bu açıklamayla raporlanmalıdır. XSS ve SQL enjeksiyonu için düzeltilmiş başarılı web ölçüsü 29/31 = %93,5'tir.
 
 ## 5.5. Bulguların Değerlendirilmesi
 
-Kaba kuvvet satırındaki fark uyarı gerektiriyor. v6 bu akışları bir tek değer yüzünden işaretliyor: giriş formundaki `username=admin` değeri 1,75 puan alıyor ve eşiğin (1,22) biraz üstünde kalıyor. Parolalar eşiğin altında. Üç günün hiçbir normal isteğinde `admin` kullanıcı adı yok. Bu yüzden bu veri kümesinde bu değer saldırı gibi görünüyor. Gerçek bir sitede ise her normal yönetici girişi aynı alarmı verir. Kaba kuvvet saldırısı birçok isteğe yayılan bir örüntüdür ve tek tek istekleri okuyan bir modelden bunu görmesi beklenmemelidir. Yiğit'in raporundaki "başarılı web saldırılarının %97,1'i" sonucu büyük ölçüde bu değere dayanır. Raporda HTTP tarafı için adil ölçüyü XSS ve SQL enjeksiyonu olarak, kaba kuvveti ise ayrı ve bu açıklamayla vermek gerekir.
+Kaba kuvvet satırındaki fark uyarı gerektiriyor. v6 bu akışları bir tek değer yüzünden işaretliyor: giriş formundaki `username=admin` değeri 1,75 puan alıyor ve eşiğin (1,22) biraz üstünde kalıyor. Parolalar eşiğin altında. Üç günün hiçbir normal isteğinde `admin` kullanıcı adı yok. Bu yüzden bu veri kümesinde bu değer saldırı gibi görünüyor. Gerçek bir sitede ise her normal yönetici girişi aynı alarmı verir. Kaba kuvvet saldırısı çok sayıda isteğe yayılan bir örüntüdür ve tek tek istekleri okuyan bir modelden bunu görmesi beklenmemelidir. Önceki raporda kullanılan "başarılı web saldırılarının %97,1'i" sonucu büyük ölçüde bu değere dayanır. HTTP tarafı için adil ölçü XSS ve SQL enjeksiyonudur: 29/31 = %93,5. Kaba kuvvet ise ayrı ve bu açıklamayla verilmelidir.
 
 Çalışmanın genelinden çıkardığımız iki ders daha var. Birincisi, veri yöntemden daha önemli çıktı. Tuna'nın yöntemi kendi dalında 156 siteyle eğitildiğinde ECML'de normal isteklerin %55,5'inde alarm veriyordu. Aynı yöntem bizim 692 siteli ve daha çeşitli normal değerler içeren verimizle eğitildiğinde bu oran %4,26'ya düştü. İkincisi, yalnız doğrulama verisine bakmak yanlış modeli seçtirirdi. Ortak model doğrulamada hem daha çok saldırı buldu hem daha az yanlış alarm verdi. Sorunu yalnızca 81 görülmemiş site gösterdi. WordPress çerezi ve `admin` kullanıcı adı örnekleri de aynı şeyi söylüyor: yüksek bir test sonucu, alarmın kaynağı okunmadan güvenilir sayılmamalı.
 
@@ -553,11 +617,11 @@ Kaba kuvvet satırındaki fark uyarı gerektiriyor. v6 bu akışları bir tek de
 
 ## 6.1. Genel Sonuç
 
-Bu projede HTTP isteklerini alan alan puanlayan, alarmın kaynağını gösteren ve görülmemiş sitelerde de düşük yanlış alarmla çalışan bir saldırı tespit sistemi kurduk. Ana sistem v6 lojistik regresyon modeli ile iki küçük kuraldan oluşur. Görülmemiş 81 sitede modelin yanlış alarmı %0,39 iken saldırıların %99,2'sini buldu. ModSec-WP'de %92,7, ModSecurity kayıtlarında %92,5 tespit verdi ve beş kümenin dördünde open-appsec'ten daha az yanlış alarm üretti. Karşılaştırma için denediğimiz byte düzeyindeki CNN bazı kümelerde daha çok saldırı buldu, ama yeni sitelerde koruma ölçütünü geçemedi. Lojistik regresyonun doğrusal yapısı, Lorica Lab arayüzünde her kararı veren karakterleri modelin kendi hesabıyla göstermemizi sağladı. Tuna'nın modeli ve ortak model, yalnızca n-gramlara bakan bir modelin kaçırdığı saldırıları bulabildiğini gösterdi. Yiğit'in akış katmanı ise HTTP katmanının göremediği DDoS, port taraması ve botnet gibi saldırıları yakaladı. Üç çalışma artık tek bir dalda birlikte çalışıyor ve aynı ölçütlerle karşılaştırılabiliyor.
+Bu projede HTTP isteklerini alan alan puanlayan, alarmın kaynağını gösteren ve görülmemiş sitelerde de düşük yanlış alarmla çalışan bir saldırı tespit sistemi kurduk. Ana sistem v6 lojistik regresyon modeli ile iki küçük kuraldan oluşur. Görülmemiş 81 sitede modelin yanlış alarmı %0,39 iken saldırıların %99,2'sini buldu. ModSec-WP'de %92,7, ModSecurity kayıtlarında %92,5 tespit verdi ve beş kümenin dördünde open-appsec'ten daha az yanlış alarm üretti. Karşılaştırma için denediğimiz byte düzeyindeki CNN bazı kümelerde daha çok saldırı buldu, ama yeni sitelerde koruma ölçütünü geçemedi. Lojistik regresyonun doğrusal yapısı, Lorica Lab arayüzünde her kararı veren karakterleri modelin kendi hesabıyla göstermemizi sağladı. Tuna'nın modeli ve ortak model, yalnızca n-gramlara bakan bir modelin kaçırdığı saldırıları bulabildiğini gösterdi. Yiğit'in akış katmanı ham birleşimde DDoS'un %99,98'ini, SSH'ın %96,7'sini ve port taramanın %89,8–99,2'sini yakaladı; nihai agregasyonda port tarama %83,9–96,4 ve botnet %2,2'ye inse de bu katman, HTTP'nin göremediği ağ saldırılarını kapsar. Üç çalışma artık tek bir dalda birlikte çalışıyor ve aynı ölçütlerle karşılaştırılabiliyor.
 
 ## 6.2. Sınırlılıklar
 
-ECML/PKDD 2007'deki yanlış alarm oranı (%12,18) engelleme yapan bir sistem için fazla yüksektir. CSIC 2010'daki saldırıların çoğu saldırı sözdizimi içermeyen yanlış değerlerdir ve değerin kendisine bakan bir model bunları göremez (%28,7). v6'daki yeni saldırı türleri test kümelerindeki kaçırılan örneklerden esinlendi, bu yüzden v6'nın test kazançları biraz iyimserdir. Yiğit'in akış modelleri 2017 verisi üzerindeki bir taramayla seçildiği için akış sonuçları kör bir genelleme değil, bu model ailesi için bir üst sınırdır. Bütün sistemin %2,3 ile %2,9 arasındaki yanlış alarm oranı esas olarak akış modellerinden gelir. Son olarak, verimizde her site için yalnızca bir tarayıcı oturumu vardır. Bu yüzden siteye göre öğrenen profil gibi fikirleri gerçek kullanıcı trafiğiyle ölçemedik.
+ECML/PKDD 2007'deki yanlış alarm oranı (%12,18) engelleme yapan bir sistem için fazla yüksektir. CSIC 2010'daki saldırıların çoğu saldırı sözdizimi içermeyen yanlış değerlerdir ve değerin kendisine bakan bir model bunları göremez (%28,7). v6'daki yeni saldırı türleri test kümelerindeki kaçırılan örneklerden esinlendi, bu yüzden v6'nın test kazançları biraz iyimserdir. Yiğit'in akış modelleri 2017 verisi üzerindeki bir taramayla seçildiği için akış sonuçları kör bir genelleme değil, bu model ailesi için bir üst sınırdır. Ham baseline'da bütün sistemin yanlış alarm oranı %2,3–2,9'dur; infiltration 0,997 ve yalnız DDoS/DoS/botnet agregasyonu bunu %1,21–1,80'e indirir. Agregasyonun bedeli seyrek saldırılarda görülür: Slowloris %38,6, Slowhttptest %53,4 ve botnet %2,2. Akış öznitelikleri CSV'den gelir; PCAP yalnızca HTTP istekleri için kullanılmıştır. Akış tarafında tek seed (42) vardır ve uçtan uca gerçek zamanlı gecikme ölçülmemiştir. Son olarak, verimizde her site için yalnızca bir tarayıcı oturumu vardır; siteye göre öğrenen profili gerçek kullanıcı trafiğiyle ölçemedik.
 
 ## 6.3. Gelecek Çalışmalar
 

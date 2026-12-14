@@ -230,7 +230,7 @@ function cover() {
     centered("MAKİNE ÖĞRENMESİ", { bold: true, size: 28 }),
     centered("PROJE RAPORU", { bold: true, size: 28, after: 600 }),
     centered("PROJE ADI:", { bold: true }),
-    centered("Lorica: HTTP İsteklerinde Alan Düzeyinde Saldırı Tespiti", { after: 600 }),
+    centered("Lorica: HTTP Değer Modeli ve Saldırı Türüne Özel Akış Modelleriyle Çok Katmanlı Saldırı Tespiti", { after: 600 }),
     centered("PROJE EKİBİ:", { bold: true }),
     centered("Efe [Soyad] – [Öğrenci No]"),
     centered("Tuna [Soyad] – [Öğrenci No]"),
