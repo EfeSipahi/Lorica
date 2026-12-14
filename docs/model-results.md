@@ -2658,8 +2658,10 @@ Findings:
   the problem; the 81 injected-test sites do. This is what the injected-test guard is for.
 - This is the pattern of TUNA phase 6: the join ranks attacks better (higher AUC on four of five
   sets), but its fixed threshold does not carry over to new websites, because the hand features
-  read some normal values of new sites as attack-like. A threshold per site or the site profile
-  (TUNA phase 6d) is the remaining way to use it.
+  read some normal values of new sites as attack-like. A threshold per site is the remaining way
+  to use it. (Note of 14 December: the site profile of TUNA phase 6d was the other candidate, but
+  Tuna's later test on 535 unseen sites gave it 4.5% false alarms after a full learning period,
+  against 1.8% for 6b with each site's own threshold. See Section 4.4 of the group report.)
 
 ## v3 findings
 

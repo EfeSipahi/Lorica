@@ -2,7 +2,7 @@
 
 BIL4107, December 2026
 
-Two branches of Lorica built an HTTP attack detector from the same group design, side by side, in November and December 2026. This document explains what the TUNA branch built, what the EFE branch built, where the two differ, and why we kept the EFE system as the main one. TUNA numbers come from `docs/results.md` on the TUNA branch, and EFE numbers from [the final results](final-results.md) on the EFE branch. A pair such as 92.7% / 0.47% means detection / false alarms per request.
+Two branches of Lorica built an HTTP attack detector from the same group design, side by side, in November and December 2026. This document explains what the TUNA branch built, what the EFE branch built, where the two differ, and why we kept the EFE system as the main one. TUNA numbers come from `docs/results.md` on the TUNA branch, except the test on 535 unseen sites, which comes from Tuna's revision of the group report (14 December, Section 4.4). EFE numbers come from [the final results](final-results.md) on the EFE branch. A pair such as 92.7% / 0.47% means detection / false alarms per request.
 
 ## The common starting point
 
@@ -18,7 +18,19 @@ Phase 6 (7 December) added a second kind of model: gradient boosting on 78 hand-
 
 Phase 6b changed how models are chosen. ECML, CSIC and ATRDF were each split into train, select and test parts (60/20/20), and a model was chosen by how well it did on the dataset it had not seen (leave one dataset out). The winner was the average of the linear score and the boosted score. Phase 6c tried more varied normal traffic (the other 536 sites, and 27,633 generated harmless values). It did not help clearly and was not kept.
 
-The last step, phase 6d on 8 December, became the TUNA main model. Each site first has a learning period. The system watches the site's normal traffic and keeps, per parameter, the usual score level, the shapes of the values, the symbols seen and the lengths. A value's score is then lowered by its parameter's usual level and raised for anything new ("novelty"). With one global threshold this gave very low false alarms on every set (ECML 0.8%, ModSec-WP 0.2%), and it caught more of the CSIC attacks that are wrong values rather than attack text (38.6% against 21.4% without the profile).
+Phase 6d on 8 December was at first the TUNA main model. Each site first has a learning period. The system watches the site's normal traffic and keeps, per parameter, the usual score level, the shapes of the values, the symbols seen and the lengths. A value's score is then lowered by its parameter's usual level and raised for anything new ("novelty"). With one global threshold this gave very low false alarms on every set (ECML 0.8%, ModSec-WP 0.2%), and it caught more of the CSIC attacks that are wrong values rather than attack text (38.6% against 21.4% without the profile).
+
+Later, Tuna tested 6b and 6d on the traffic of 535 open-appsec sites that neither model had seen (about 400,000 requests, all normal). The first half of each site's traffic was for learning and the second half was scored. No threshold came from the scored requests, so this test is closer to a real site than the numbers above. Because these sites have no attacks, the test shows only false alarms per request.
+
+| Model and threshold | All requests | Median site | Sites above 5% |
+|---|---|---|---|
+| 6b, validation threshold | 3.8% | 0.24% | 51 |
+| 6b, each site's own 1% threshold | 1.8% | 0.93% | 39 |
+| 6d, learning from 100 requests | 15.3% | 4.0% | 242 |
+| 6d, learning from 1,000 requests | 6.1% | 1.3% | 133 |
+| 6d, learning from the whole first half | 4.5% | 1.2% | 125 |
+
+Even with the longest learning period, 6d raised alarms on 4.5% of the requests. Most of these alarms came from Referer addresses of pages that were not seen in learning, from JSON analytics fields and from paths. The test sets did not show this, because their parameters are stable. The final recommendation of the TUNA branch is therefore 6b with a threshold for each site, not 6d. Most of the 535 sites are v6 training sites, so this test cannot measure the EFE model. The code of this test is not on the TUNA branch yet.
 
 ## What the EFE branch built
 
@@ -73,13 +85,13 @@ With a full learning period, TUNA 6d has the lowest false alarms on four of the 
 
 ## Which one we chose, and why
 
-We kept the EFE system (v6 + two rules) as the main Lorica system. The main reason is that it works on a new site from the first request. TUNA 6d needs thousands of normal requests from each site before its numbers hold: with 1,000 learning requests, ATRDF false alarms were 15.7% and SR-BH 13.5%. Until a site has a profile, the TUNA plan uses the 6b model with a threshold set on that site's own normal traffic, which again needs traffic from the site first. With the fixed validation threshold, the 6b model raises alarms on 74.4% of ECML normal requests and 16.6% of ModSec-WP.
+We kept the EFE system (v6 + two rules) as the main Lorica system. The main reason is that it works on a new site from the first request. TUNA 6d needs thousands of normal requests from each site before its numbers hold: with 1,000 learning requests, ATRDF false alarms were 15.7% and SR-BH 13.5%. Until a site has a profile, the TUNA plan uses the 6b model with a threshold set on that site's own normal traffic, which again needs traffic from the site first. With the fixed validation threshold, the 6b model raises alarms on 74.4% of ECML normal requests and 16.6% of ModSec-WP. Tuna's later test on 535 unseen sites agrees: even after a full learning period, 6d raised alarms on 4.5% of the requests there.
 
 The second reason is that the EFE test numbers are clean. No test set chose a model, a threshold or a profile. In the best TUNA numbers, parts of ECML, CSIC and ATRDF chose the model, and the profile learned from normal traffic of the same datasets it was then tested on. For a real site that is fine, since the site's own traffic is what a profile should learn from, but it means those tests are no longer fully unseen. EFE decisions also hold over 5 seeds, where TUNA made one training run per setting.
 
 The third reason is safety. A learning period can be poisoned. When attack requests were sent during learning, our first profile prototype hid 109 of 110 attacks. The TUNA profile lowers each parameter's scores by its usual level in a similar way, and it was only tested with clean normal traffic in the learning period. The TUNA profile also flags any new kind of value on purpose, which is why it fails the swap control (20.7 points against a limit of 2): a harmless value that is new to its parameter becomes an alarm.
 
-The choice has a cost, and we should say so. With a learning period, and on CSIC-style wrong values, TUNA 6d is better than our system, and our ECML false alarms (12.18%) are too high for blocking.
+The choice has a cost, and we should say so. On the five test sets, with a learning period, and on CSIC-style wrong values, TUNA 6d is better than our system, and our ECML false alarms (12.18%) are too high for blocking. The 535-site test shows that the 6d result does not carry over to every new site.
 
 ## Joining the two models (plan B)
 
