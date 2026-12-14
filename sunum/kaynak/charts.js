@@ -741,4 +741,66 @@
       s._band.setAttribute("opacity", step >= 3 ? 1 : 0);
     },
   };
+
+  // =====================================================================
+  // 16. Sınıf bazında tespit (Çizelge 5.7) ve düşük satırların nedenleri
+  A.classes = {
+    init(s) {
+      const svg = s.querySelector("svg.cchart");
+      const rows = [
+        ["Salı", "SSH-Patator", 2961, 96.7], ["Salı", "FTP-Patator", 3972, 0.0],
+        ["Çarşamba", "DoS Hulk", 158449, 61.5], ["Çarşamba", "DoS GoldenEye", 7567, 90.1], ["Çarşamba", "DoS Slowloris", 3592, 38.6], ["Çarşamba", "DoS Slowhttptest", 1730, 53.4],
+        ["Perşembe", "Infiltration - Portscan", 4738, 83.9], ["Perşembe", "Infiltration", 36, 41.7], ["Perşembe", "Web brute force", 73, 98.6, 1], ["Perşembe", "XSS", 18, 100.0, 1], ["Perşembe", "SQL enjeksiyonu", 13, 84.6, 1],
+        ["Cuma", "DDoS", 95144, 99.98], ["Cuma", "Portscan", 1572, 96.4], ["Cuma", "Botnet", 736, 2.2], ["Cuma", "Botnet - Attempted", 1183, 85.7],
+      ];
+      // Her adımda vurgulanan satırlar: 1 veri, 2 agregasyon, 3 eşik
+      s._reasons = [null, [1], [13, 4, 5], [7, 2]];
+      const top = 34, rh = 38, x = lin(0, 100, 470, 880), bottom = top + rows.length * rh;
+      const val = (v) => pct(v, v === 99.98 ? 2 : 1);
+      S("text", { x: 0, y: 20, class: "ttl" }, svg, "Gün");
+      S("text", { x: 120, y: 20, class: "ttl" }, svg, "Sınıf");
+      S("text", { x: 440, y: 20, class: "ttl", "text-anchor": "end" }, svg, "Akış");
+      S("text", { x: 470, y: 20, class: "ttl" }, svg, "Tespit");
+      const bands = S("g", null, svg);
+      const gd = S("g", { class: "grid" }, svg);
+      [0, 50, 100].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top, y2: bottom }, gd); S("text", { x: x(v), y: bottom + 26, "text-anchor": "middle" }, svg, "%" + v); });
+      s._rows = []; s._items = []; s._marks = [];
+      rows.forEach((r, k) => {
+        const y = top + k * rh;
+        const newDay = !k || r[0] !== rows[k - 1][0];
+        const band = S("rect", { x: 0, y: y + 1, width: 1040, height: rh - 2, rx: 6, fill: "var(--gold-soft)", opacity: 0, style: "transition: opacity .4s" }, bands);
+        if (k && newDay) S("line", { x1: 0, x2: 1040, y1: y, y2: y, stroke: "var(--rule)", "stroke-width": 1.5 }, svg);
+        const g = S("g", { style: "transition: opacity .4s" }, svg);
+        if (newDay) S("text", { x: 0, y: y + 26, class: "lab", style: "font-weight:600" }, g, r[0]);
+        S("text", { x: 120, y: y + 26, class: "lab" }, g, r[1]);
+        S("text", { x: 440, y: y + 26, "text-anchor": "end", style: "font-variant-numeric:tabular-nums" }, g, r[2].toLocaleString("tr-TR"));
+        const bar = hbar(g, y + 7, 24, r[4] ? "var(--http)" : "var(--flow)");
+        const lab = S("text", { x: x(r[3]) + 10, y: y + 27, class: "val", opacity: 0 }, g, val(r[3]));
+        s._items.push({ bar, a: x(0), b: x(r[3]), lab });
+        tip(g, `<b>${r[1]}</b><br>${r[0]} · ${r[2].toLocaleString("tr-TR")} akış<br>tespit ${val(r[3])}`);
+        s._rows.push({ g, band });
+      });
+      s._reasons.forEach((ids, f) => {
+        if (!ids) return;
+        ids.forEach((k) => {
+          const y = top + k * rh + rh / 2;
+          const m = S("g", { opacity: 0, style: "transition: opacity .4s" }, svg);
+          S("circle", { cx: 1018, cy: y, r: 15, fill: "var(--gold)" }, m);
+          S("text", { x: 1018, y: y + 6, "text-anchor": "middle", style: "fill:var(--paper);font-weight:700;font-size:17px" }, m, String(f));
+          s._marks.push({ m, f });
+        });
+      });
+    },
+    render(s, step, animate) {
+      const g = newGen(s);
+      growBars(s, g, s._items, animate && step === 0, 700, 55);
+      const cur = step >= 1 ? s._reasons[Math.min(step, 3)] : null;
+      s._rows.forEach((r, k) => {
+        const on = !!cur && cur.includes(k);
+        r.g.setAttribute("opacity", !cur || on ? 1 : 0.38);
+        r.band.setAttribute("opacity", on ? 1 : 0);
+      });
+      s._marks.forEach((o) => o.m.setAttribute("opacity", step >= o.f ? 1 : 0));
+    },
+  };
 })();

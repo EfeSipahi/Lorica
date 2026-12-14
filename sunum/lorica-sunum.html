@@ -320,6 +320,13 @@ body.still .slide, body.still .f, body.still .split div, body.still .funnel .bar
 body.still .ng .col, body.still .reqcard .fld, body.still .vcards .box { transition: none !important; }
 body.still #metro *, body.still svg g { transition: none !important; }
 
+/* slayt 16: düşük tespitin nedenleri */
+.reasons { gap: 14px; }
+.reason { padding: 20px 24px; }
+.reason p { margin: 0; font-size: 21px; line-height: 1.38; }
+.reason h4 { display: flex; align-items: center; gap: 12px; font: 650 23px/1.2 "Lorica Sans"; color: var(--ink); margin: 0 0 8px; }
+.reason .rn { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; background: var(--gold); color: var(--paper); font: 700 17px/1 "Lorica Sans"; display: inline-flex; align-items: center; justify-content: center; }
+
 </style>
 </head>
 <body>
@@ -431,7 +438,7 @@ body.still #metro *, body.still svg g { transition: none !important; }
 </section>
 
 <!-- ============================ 4. MİMARİ ============================ -->
-<section class="slide" data-ch="1" data-time="90" data-who="Efe" data-anim="arch">
+<section class="slide" data-ch="1" data-time="80" data-who="Efe" data-anim="arch">
   <div class="head"><div><div class="kicker"><span class="sec">3.1</span>Genel sistem mimarisi</div><h2>İki katman, tek karar</h2></div><div class="ref">Şekil 3.1</div></div>
   <div class="body" style="flex-direction:column;gap:18px">
     <div class="arch"><svg class="archsvg" width="1696" height="560" viewBox="0 0 1696 560"></svg></div>
@@ -535,7 +542,7 @@ body.still #metro *, body.still svg g { transition: none !important; }
 </section>
 
 <!-- ============================ 7. ÖZELLİKLER ============================ -->
-<section class="slide" data-ch="1" data-time="75" data-who="Efe" data-anim="ngram">
+<section class="slide" data-ch="1" data-time="70" data-who="Efe" data-anim="ngram">
   <div class="head"><div><div class="kicker"><span class="sec">3.3.2</span>Efe'nin modeli · Özellik çıkarımı</div><h2>Değerden vektöre: karakter n-gramları</h2></div><div class="ref">Bölüm 3.3.2, [19]</div></div>
   <div class="body">
     <div class="col w5 ng">
@@ -767,7 +774,7 @@ body.still #metro *, body.still svg g { transition: none !important; }
 </section>
 
 <!-- ============================ 15. BÜTÜN SİSTEM ============================ -->
-<section class="slide" data-ch="3" data-time="75" data-who="Yiğit" data-anim="layers">
+<section class="slide" data-ch="3" data-time="65" data-who="Yiğit" data-anim="layers">
   <div class="head"><div><div class="kicker"><span class="sec">5.4</span>CIC-IDS2017 üzerinde bütün sistem</div><h2>İki katman birbirinin göremediğini görüyor</h2></div><div class="ref">Çizelge 5.9</div></div>
   <div class="body" style="flex-direction:column;gap:14px">
     <div class="legend"><span><i class="sq" style="background:var(--flow)"></i>Akış katmanı</span><span><i class="sq" style="background:var(--http)"></i>HTTP katmanı ve füzyon</span></div>
@@ -785,7 +792,30 @@ body.still #metro *, body.still svg g { transition: none !important; }
   </aside>
 </section>
 
-<!-- ============================ 16. LORICA LAB ============================ -->
+<!-- ============================ 16. SINIF BAZINDA TESPİT ============================ -->
+<section class="slide" data-ch="3" data-time="60" data-who="Efe" data-anim="classes">
+  <div class="head"><div><div class="kicker"><span class="sec">5.4</span>Sınıf bazında tespit</div><h2>Düşük tespitin üç nedeni: veri, agregasyon, eşik</h2></div><div class="ref">Çizelge 5.7, Bölüm 4.5, 6.2</div></div>
+  <div class="body" style="gap:52px">
+    <div class="col" style="flex:0 0 1040px">
+      <div class="legend"><span><i class="sq" style="background:var(--flow)"></i>Akış katmanı</span><span><i class="sq" style="background:var(--http)"></i>Web saldırıları (çoğunu HTTP katmanı buldu)</span></div>
+      <svg class="chart cchart" width="1040" height="626"></svg>
+      <div class="caption"><b>Çizelge 5.7.</b> Nihai işletim noktasında sınıf bazında tespit. Akış: o sınıftaki akış sayısı.</div>
+    </div>
+    <div class="col reasons">
+      <div class="box gold reason f dim-after" data-f="1"><h4><span class="rn">1</span>Eğitim verisi yetersiz</h4><p><b>FTP-Patator %0,0.</b> 2018'deki FTP kaba kuvvet akışları tekilleştirmeden sonra yalnızca 46 farklı vektöre indi; uzman bu saldırıyı öğrenemedi.</p></div>
+      <div class="box gold reason f dim-after" data-f="2"><h4><span class="rn">2</span>Agregasyonun bedeli</h4><p><b>Botnet %2,2, Slowloris %38,6, Slowhttptest %53,4.</b> Yanlış alarmı düşürmek için DDoS, DoS ve botnet alarmı, bir kaynaktan 60 saniyede en az üç alarm ister. Seyrek saldırılar bu sınırı geçemiyor; botnet ham 0,5 sınırında %76,4'tü.</p></div>
+      <div class="box gold reason f" data-f="3"><h4><span class="rn">3</span>Eşik</h4><p><b>Infiltration %41,7:</b> yanlış alarm için eşik 0,997'ye çekildi; uzman yalnızca 147 pozitifle eğitildi. <b>DoS Hulk %61,5:</b> 2018 eşiği 2017'de çok yüksekti; 0,5 sınırına dönmek DoS'u %13,6'dan %63,1'e çıkardı.</p></div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p>Bu çizelge nihai işletim noktasında her sınıfın tespitini gösteriyor. DDoS, SSH kaba kuvvet, GoldenEye ve Cuma'daki port taraması yüzde 90'ın üstünde. Mavi web satırlarını çoğunlukla HTTP katmanı buluyor. Düşük satırların üç nedeni var.</p>
+    <p>[İleri] Birincisi veri. FTP-Patator sıfır, çünkü 2018'deki FTP akışları tekilleştirmeden sonra 46 farklı vektöre indi. Uzmanın öğrenecek örneği yoktu.</p>
+    <p>[İleri] İkincisi agregasyon. Yanlış alarmı düşürmek için DDoS, DoS ve botnette bir kaynaktan 60 saniyede en az üç alarm istedik. Seyrek saldırılar bunu geçemiyor: botnet yüzde 76'dan 2'ye indi, Slowloris ve Slowhttptest 39 ve 53'te kaldı.</p>
+    <p>[İleri] Üçüncüsü eşik. Infiltration'da eşiği 0,997'ye çektik ve uzmanın yalnızca 147 pozitif örneği vardı. DoS'ta 2018 eşiği 2017'ye taşınmadı; 0,5 sınırı yardım etti ama yetmedi. Şimdi arayüze geçiyorum.</p>
+  </aside>
+</section>
+
+<!-- ============================ 17. LORICA LAB ============================ -->
 <section class="slide" data-ch="3" data-time="45" data-who="Efe" data-anim="lab">
   <div class="head"><div><div class="kicker"><span class="sec">3.5 · 4.8</span>Lorica Lab</div><h2>Kararı modelin kendi hesabıyla açıklamak</h2></div><div class="ref">Şekil 4.2, 4.3</div></div>
   <div class="body" style="gap:40px">
@@ -804,8 +834,8 @@ body.still #metro *, body.still svg g { transition: none !important; }
   </aside>
 </section>
 
-<!-- ============================ 17. SINIRLILIKLAR ============================ -->
-<section class="slide" data-ch="4" data-time="45" data-who="Efe">
+<!-- ============================ 18. SINIRLILIKLAR ============================ -->
+<section class="slide" data-ch="4" data-time="40" data-who="Efe">
   <div class="head"><div><div class="kicker"><span class="sec">6.2</span>Sınırlılıklar</div><h2>Sınırlılıklar</h2></div><div class="ref">Bölüm 6.2</div></div>
   <div class="body" style="gap:60px">
     <div class="col">
@@ -833,7 +863,7 @@ body.still #metro *, body.still svg g { transition: none !important; }
   </aside>
 </section>
 
-<!-- ============================ 18. SONUÇ ============================ -->
+<!-- ============================ 19. SONUÇ ============================ -->
 <section class="slide" data-ch="4" data-time="45" data-who="Efe">
   <div class="head"><div><div class="kicker"><span class="sec">6.1 · 6.3</span>Sonuç</div><h2>Sonuç ve gelecek çalışmalar</h2></div><div class="ref">Bölüm 5.5, 6.1, 6.3</div></div>
   <div class="body" style="gap:60px">
@@ -867,7 +897,7 @@ body.still #metro *, body.still svg g { transition: none !important; }
   </aside>
 </section>
 
-<!-- ============================ 19. SORULAR ============================ -->
+<!-- ============================ 20. SORULAR ============================ -->
 <section class="slide" data-ch="4" data-time="15" data-who="Efe">
   <div class="head"><div><div class="kicker"><span class="sec">Teşekkürler</span>Efe · Tuna · Yiğit</div><h2>Sorular</h2></div><div class="ref">Kod ve rapor: github.com/EfeSipahi/Lorica</div></div>
   <div class="body refs" style="gap:50px">
@@ -1686,6 +1716,68 @@ body.still #metro *, body.still svg g { transition: none !important; }
       if (step >= 2) { growBars(s, g, s._http, animate && step === 2, 900, 120); s._httpTxt.forEach((t) => t.setAttribute("opacity", 1)); }
       else { hideBars(s._http); s._httpTxt.forEach((t) => t.setAttribute("opacity", 0)); }
       s._band.setAttribute("opacity", step >= 3 ? 1 : 0);
+    },
+  };
+
+  // =====================================================================
+  // 16. Sınıf bazında tespit (Çizelge 5.7) ve düşük satırların nedenleri
+  A.classes = {
+    init(s) {
+      const svg = s.querySelector("svg.cchart");
+      const rows = [
+        ["Salı", "SSH-Patator", 2961, 96.7], ["Salı", "FTP-Patator", 3972, 0.0],
+        ["Çarşamba", "DoS Hulk", 158449, 61.5], ["Çarşamba", "DoS GoldenEye", 7567, 90.1], ["Çarşamba", "DoS Slowloris", 3592, 38.6], ["Çarşamba", "DoS Slowhttptest", 1730, 53.4],
+        ["Perşembe", "Infiltration - Portscan", 4738, 83.9], ["Perşembe", "Infiltration", 36, 41.7], ["Perşembe", "Web brute force", 73, 98.6, 1], ["Perşembe", "XSS", 18, 100.0, 1], ["Perşembe", "SQL enjeksiyonu", 13, 84.6, 1],
+        ["Cuma", "DDoS", 95144, 99.98], ["Cuma", "Portscan", 1572, 96.4], ["Cuma", "Botnet", 736, 2.2], ["Cuma", "Botnet - Attempted", 1183, 85.7],
+      ];
+      // Her adımda vurgulanan satırlar: 1 veri, 2 agregasyon, 3 eşik
+      s._reasons = [null, [1], [13, 4, 5], [7, 2]];
+      const top = 34, rh = 38, x = lin(0, 100, 470, 880), bottom = top + rows.length * rh;
+      const val = (v) => pct(v, v === 99.98 ? 2 : 1);
+      S("text", { x: 0, y: 20, class: "ttl" }, svg, "Gün");
+      S("text", { x: 120, y: 20, class: "ttl" }, svg, "Sınıf");
+      S("text", { x: 440, y: 20, class: "ttl", "text-anchor": "end" }, svg, "Akış");
+      S("text", { x: 470, y: 20, class: "ttl" }, svg, "Tespit");
+      const bands = S("g", null, svg);
+      const gd = S("g", { class: "grid" }, svg);
+      [0, 50, 100].forEach((v) => { S("line", { x1: x(v), x2: x(v), y1: top, y2: bottom }, gd); S("text", { x: x(v), y: bottom + 26, "text-anchor": "middle" }, svg, "%" + v); });
+      s._rows = []; s._items = []; s._marks = [];
+      rows.forEach((r, k) => {
+        const y = top + k * rh;
+        const newDay = !k || r[0] !== rows[k - 1][0];
+        const band = S("rect", { x: 0, y: y + 1, width: 1040, height: rh - 2, rx: 6, fill: "var(--gold-soft)", opacity: 0, style: "transition: opacity .4s" }, bands);
+        if (k && newDay) S("line", { x1: 0, x2: 1040, y1: y, y2: y, stroke: "var(--rule)", "stroke-width": 1.5 }, svg);
+        const g = S("g", { style: "transition: opacity .4s" }, svg);
+        if (newDay) S("text", { x: 0, y: y + 26, class: "lab", style: "font-weight:600" }, g, r[0]);
+        S("text", { x: 120, y: y + 26, class: "lab" }, g, r[1]);
+        S("text", { x: 440, y: y + 26, "text-anchor": "end", style: "font-variant-numeric:tabular-nums" }, g, r[2].toLocaleString("tr-TR"));
+        const bar = hbar(g, y + 7, 24, r[4] ? "var(--http)" : "var(--flow)");
+        const lab = S("text", { x: x(r[3]) + 10, y: y + 27, class: "val", opacity: 0 }, g, val(r[3]));
+        s._items.push({ bar, a: x(0), b: x(r[3]), lab });
+        tip(g, `<b>${r[1]}</b><br>${r[0]} · ${r[2].toLocaleString("tr-TR")} akış<br>tespit ${val(r[3])}`);
+        s._rows.push({ g, band });
+      });
+      s._reasons.forEach((ids, f) => {
+        if (!ids) return;
+        ids.forEach((k) => {
+          const y = top + k * rh + rh / 2;
+          const m = S("g", { opacity: 0, style: "transition: opacity .4s" }, svg);
+          S("circle", { cx: 1018, cy: y, r: 15, fill: "var(--gold)" }, m);
+          S("text", { x: 1018, y: y + 6, "text-anchor": "middle", style: "fill:var(--paper);font-weight:700;font-size:17px" }, m, String(f));
+          s._marks.push({ m, f });
+        });
+      });
+    },
+    render(s, step, animate) {
+      const g = newGen(s);
+      growBars(s, g, s._items, animate && step === 0, 700, 55);
+      const cur = step >= 1 ? s._reasons[Math.min(step, 3)] : null;
+      s._rows.forEach((r, k) => {
+        const on = !!cur && cur.includes(k);
+        r.g.setAttribute("opacity", !cur || on ? 1 : 0.38);
+        r.band.setAttribute("opacity", on ? 1 : 0);
+      });
+      s._marks.forEach((o) => o.m.setAttribute("opacity", step >= o.f ? 1 : 0));
     },
   };
 })();

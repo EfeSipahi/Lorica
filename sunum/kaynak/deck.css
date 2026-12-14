@@ -312,3 +312,10 @@ body.presenter #pv { display: block; }
 body.still .slide, body.still .f, body.still .split div, body.still .funnel .barw i,
 body.still .ng .col, body.still .reqcard .fld, body.still .vcards .box { transition: none !important; }
 body.still #metro *, body.still svg g { transition: none !important; }
+
+/* slayt 16: düşük tespitin nedenleri */
+.reasons { gap: 14px; }
+.reason { padding: 20px 24px; }
+.reason p { margin: 0; font-size: 21px; line-height: 1.38; }
+.reason h4 { display: flex; align-items: center; gap: 12px; font: 650 23px/1.2 "Lorica Sans"; color: var(--ink); margin: 0 0 8px; }
+.reason .rn { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; background: var(--gold); color: var(--paper); font: 700 17px/1 "Lorica Sans"; display: inline-flex; align-items: center; justify-content: center; }
