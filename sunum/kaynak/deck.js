@@ -3,7 +3,7 @@
 (function () {
   "use strict";
 
-  const CHAPTERS = ["Giriş", "Tasarım", "Geliştirme", "Test ve arayüz", "Sonuç"];
+  const CHAPTERS = ["Giriş", "Tasarım", "Geliştirme", "Test ve doğrulama", "Sonuç"];
   const TOTAL_LIMIT = 20 * 60;           // sunum sınırı, saniye
   const stage = document.getElementById("stage");
   const slides = Array.from(stage.querySelectorAll(".slide"));

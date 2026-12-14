@@ -466,12 +466,12 @@
     <p>Son olarak bütün sistemi CIC-IDS2017'nin beş gününde çalıştırdık. Pazartesi, Perşembe ve Cuma için HTTP isteklerini paket kayıtlarından Zeek ile çıkardım.</p>
     <p>[İleri] Akış katmanı Cuma'daki DDoS akışlarının yüzde 99,98'ini yakalıyor. Salı ve Çarşamba'da HTTP yok, orada yalnız akış katmanı çalışıyor. Ama Perşembe'deki başarılı web saldırılarının yalnızca yüzde 8,7'sini görüyor.</p>
     <p>[İleri] HTTP katmanı tam tersi: XSS ve SQL enjeksiyonunun 31 akışından 29'unu buluyor, DDoS'ta ise sessiz. İki katman birbirinin kör noktasını kapatıyor.</p>
-    <p>[İleri] Bir uyarı: web kaba kuvvet tespiti neredeyse tamamen <em>admin</em> kullanıcı adından geliyor. Efe'nin gösterdiği 1,75 puan bu. Gerçek bir sitede her yönetici girişi alarm verir. Bu yüzden adil ölçü XSS ve SQL enjeksiyonu: yüzde 93,5. Sözü tekrar Efe'ye bırakıyorum.</p>
+    <p>[İleri] Bir uyarı: web kaba kuvvet tespiti neredeyse tamamen <em>admin</em> kullanıcı adından geliyor. Efe'nin gösterdiği 1,75 puan bu. Gerçek bir sitede her yönetici girişi alarm verir. Bu yüzden adil ölçü XSS ve SQL enjeksiyonu: yüzde 93,5. Şimdi tek tek sınıflara bakalım.</p>
   </aside>
 </section>
 
 <!-- ============================ 16. SINIF BAZINDA TESPİT ============================ -->
-<section class="slide" data-ch="3" data-time="60" data-who="Efe" data-anim="classes">
+<section class="slide" data-ch="3" data-time="60" data-who="Yiğit" data-anim="classes">
   <div class="head"><div><div class="kicker"><span class="sec">5.4</span>Sınıf bazında tespit</div><h2>Düşük tespitin üç nedeni: veri, agregasyon, eşik</h2></div><div class="ref">Çizelge 5.7, Bölüm 4.5, 6.2</div></div>
   <div class="body" style="gap:52px">
     <div class="col" style="flex:0 0 1040px">
@@ -489,7 +489,7 @@
     <p>Bu çizelge nihai işletim noktasında her sınıfın tespitini gösteriyor. DDoS, SSH kaba kuvvet, GoldenEye ve Cuma'daki port taraması yüzde 90'ın üstünde. Mavi web satırlarını çoğunlukla HTTP katmanı buluyor. Düşük satırların üç nedeni var.</p>
     <p>[İleri] Birincisi veri. FTP-Patator sıfır, çünkü 2018'deki FTP akışları tekilleştirmeden sonra 46 farklı vektöre indi. Uzmanın öğrenecek örneği yoktu.</p>
     <p>[İleri] İkincisi agregasyon. Yanlış alarmı düşürmek için DDoS, DoS ve botnette bir kaynaktan 60 saniyede en az üç alarm istedik. Seyrek saldırılar bunu geçemiyor: botnet yüzde 76'dan 2'ye indi, Slowloris ve Slowhttptest 39 ve 53'te kaldı.</p>
-    <p>[İleri] Üçüncüsü eşik. Infiltration'da eşiği 0,997'ye çektik ve uzmanın yalnızca 147 pozitif örneği vardı. DoS'ta 2018 eşiği 2017'ye taşınmadı; 0,5 sınırı yardım etti ama yetmedi. Şimdi arayüze geçiyorum.</p>
+    <p>[İleri] Üçüncüsü eşik. Infiltration'da eşiği 0,997'ye çektik ve uzmanın yalnızca 147 pozitif örneği vardı. DoS'ta 2018 eşiği 2017'ye taşınmadı; 0,5 sınırı yardım etti ama yetmedi. Sözü tekrar Efe'ye bırakıyorum.</p>
   </aside>
 </section>
 
