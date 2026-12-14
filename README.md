@@ -248,6 +248,31 @@ Final operating point (infiltration 0.997 + DDoS/DoS/botnet aggregation):
 Flow is the five-model union; fusion is OR-of-alarms. FPR is over benign flows
 only. Tuesday and Wednesday have no HTTP, so fusion equals the flow decision.
 
+### Per attack type (final operating point)
+
+![Per-class detection at the final operating point](reports/fusion/table-5-7-per-class-detection.png)
+
+These are the per-class results from the report's Table 5.7. Web rows include
+the fused HTTP branch.
+
+| Day | Class | Flows | Recall |
+|---|---|---:|---:|
+| Tuesday | SSH-Patator | 2,961 | 96.7% |
+| Tuesday | FTP-Patator | 3,972 | 0.0% |
+| Wednesday | DoS Hulk | 158,449 | 61.5% |
+| Wednesday | DoS GoldenEye | 7,567 | 90.1% |
+| Wednesday | DoS Slowloris | 3,592 | 38.6% |
+| Wednesday | DoS Slowhttptest | 1,730 | 53.4% |
+| Thursday | Infiltration - Portscan | 4,738 | 83.9% |
+| Thursday | Infiltration | 36 | 41.7% |
+| Thursday | Web brute force | 73 | 98.6% |
+| Thursday | XSS | 18 | 100.0% |
+| Thursday | SQL injection | 13 | 84.6% |
+| Friday | DDoS | 95,144 | 99.98% |
+| Friday | Portscan | 1,572 | 96.4% |
+| Friday | Botnet | 736 | 2.2% |
+| Friday | Botnet - Attempted | 1,183 | 85.7% |
+
 The cost is concentrated in sparse attacks: Slowloris 93.9% → 38.6%,
 Slowhttptest 88.2% → 53.4%, Friday portscan 99.2% → 96.4% (Thursday 89.8% →
 83.9%), botnet 76.4% → 2.2%, pure infiltration 77.8% → 41.7%, and attempted web
