@@ -247,6 +247,11 @@ svg.chart .thr-lab { fill: var(--crit-ink); font-weight: 600; }
 .funnel .v { font: 600 28px "Lorica Mono"; text-align: right; font-variant-numeric: tabular-nums; }
 .funnel.tight .st { margin: 6px 0; }
 .funnel.tight .barw { height: 36px; }
+/* 22. Sınırlılıklar */
+.lim h3 { font-size: 30px; display: flex; align-items: center; gap: 12px; }
+.lim h3 .sq { width: 18px; height: 18px; border-radius: 4px; flex: none; }
+.lim ul.plain li { font-size: 23px; line-height: 1.4; margin-bottom: 18px; }
+.lim code { font-size: 21px; }
 /* 7. Ölçütler */
 table.t.mt td { font-size: 20px; line-height: 1.35; padding: 8px 12px; vertical-align: top; }
 table.t.mt td:first-child { width: 270px; }

@@ -254,6 +254,11 @@ svg.chart .thr-lab { fill: var(--crit-ink); font-weight: 600; }
 .funnel .v { font: 600 28px "Lorica Mono"; text-align: right; font-variant-numeric: tabular-nums; }
 .funnel.tight .st { margin: 6px 0; }
 .funnel.tight .barw { height: 36px; }
+/* 22. Sınırlılıklar */
+.lim h3 { font-size: 30px; display: flex; align-items: center; gap: 12px; }
+.lim h3 .sq { width: 18px; height: 18px; border-radius: 4px; flex: none; }
+.lim ul.plain li { font-size: 23px; line-height: 1.4; margin-bottom: 18px; }
+.lim code { font-size: 21px; }
 /* 7. Ölçütler */
 table.t.mt td { font-size: 20px; line-height: 1.35; padding: 8px 12px; vertical-align: top; }
 table.t.mt td:first-child { width: 270px; }
@@ -1025,32 +1030,43 @@ body.still #metro *, body.still svg g { transition: none !important; }
 </section>
 
 <!-- ============================ 22. SINIRLILIKLAR ============================ -->
-<section class="slide" data-ch="4" data-time="40" data-who="Efe">
-  <div class="head"><div><div class="kicker"><span class="sec">6.2</span>Sınırlılıklar</div><h2>Sınırlılıklar</h2></div><div class="ref">Bölüm 6.2</div></div>
-  <div class="body" style="gap:60px">
-    <div class="col">
-      <h3 style="color:var(--http)">HTTP katmanı</h3>
-      <ul class="plain small">
-        <li class="f" data-f="1">ECML/PKDD 2007'de yanlış alarm %12,18: engelleme yapan bir sistem için fazla yüksek.</li>
-        <li class="f" data-f="1">CSIC 2010'daki saldırıların çoğu saldırı sözdizimi içermeyen yanlış değerler; değere bakan model bunları göremez (%28,7).</li>
-        <li class="f" data-f="2">v6'nın yeni saldırı türleri kaçırılan test örneklerinden esinlendi; v6'nın test kazançları biraz iyimser.</li>
-        <li class="f" data-f="2">Her site için tek tarayıcı oturumu: site profili gerçek kullanıcı trafiğiyle ölçülemedi.</li>
-        <li class="f" data-f="2">Tuna'nın 6b ve 6d sonuçlarında ECML, CSIC ve ATRDF'nin parçaları model seçti; her ayar tek eğitimle ölçüldü.</li>
+<section class="slide" data-ch="4" data-time="60" data-who="Efe">
+  <div class="head"><div><div class="kicker"><span class="sec">6.2</span>Sınırlılıklar</div><h2>Sınırlılıklar: neyi göremiyoruz, neyi ölçemedik</h2></div><div class="ref">Bölüm 4.4, 5.3, 5.5, 6.2</div></div>
+  <div class="body lim" style="gap:52px">
+    <div class="col w4 f" data-f="1">
+      <h3><i class="sq" style="background:var(--s1)"></i>Efe'nin modeli · ana sistem</h3>
+      <ul class="plain">
+        <li>ECML/PKDD 2007'de yanlış alarm <b>%12,18</b>: engelleme yapan bir sistem için fazla yüksek.</li>
+        <li>CSIC 2010'da tespit <b>%28,7</b>. Saldırıların çoğu saldırı sözdizimi olmayan yanlış değerler; değere bakan model bunları göremez.</li>
+        <li>Enjekte test kendi enjeksiyon düzenimizle üretildi. v5'in normal değerleri ve v6'nın saldırı türleri de test hatalarına bakılarak seçildi: bu kazançlar biraz iyimser.</li>
+        <li>Anlama değil harf dizisine bakar: <code>username=admin</code> 1,75 puanla eşiği (1,22) geçer. Gerçek bir sitede her yönetici girişi alarm alır.</li>
+        <li>Seri nesne kuralı zararsız nesneyi de yakalar: enjekte testteki %1,65'in 1,27 puanı çerezinde Java nesnesi olan tek siteden.</li>
       </ul>
     </div>
-    <div class="col">
-      <h3 style="color:var(--flow)">Akış katmanı</h3>
-      <ul class="plain small">
-        <li class="f" data-f="3">Uzmanlar 2017 hacim taramasıyla seçildi: akış sonuçları bu model ailesi için bir üst sınır.</li>
-        <li class="f" data-f="3">Agregasyonun bedeli: Slowloris %38,6, Slowhttptest %53,4, botnet %2,2.</li>
-        <li class="f" data-f="4">Akış tarafında tek tohum (42); uçtan uca gerçek zamanlı gecikme ölçülmedi.</li>
-        <li class="f" data-f="4">Akış özellikleri CSV'den gelir; PCAP yalnız HTTP isteklerini çıkarmak için kullanıldı.</li>
+    <div class="col w4 f" data-f="2">
+      <h3><i class="sq" style="background:var(--s2)"></i>Tuna'nın modeli</h3>
+      <ul class="plain">
+        <li>Eşik veriye bağlı: 156 siteyle eğitilen M1, doğrulama eşiğiyle ECML'de normal isteklerin <b>%55,5</b>'inde alarm verdi.</li>
+        <li>6b ve 6d'de ECML, CSIC ve ATRDF'nin parçaları model seçimine girdi; her ayar tek eğitimle ölçüldü.</li>
+        <li>6d profili parametreye yeni gelen zararsız değeri de cezalandırır: takas denetimini geçmez, 535 yeni sitede <b>%4,5</b> yanlış alarm (forever21'de %85).</li>
+        <li>535 site testi yalnız normal trafik: tespiti değil, yalnız yanlış alarmı ölçer. Her sitede tek tarayıcı oturumu var; 422 sitede öğrenme için 1.000'den az istek.</li>
+        <li>Daha sessiz ama daha temkinli: enjekte testte v6'nın 3,6 katı alarm, ECML'de 9,6 ve <span style="white-space:nowrap">ModSec-WP'de</span> 10,8 puan daha az tespit.</li>
+      </ul>
+    </div>
+    <div class="col w3 f" data-f="3">
+      <h3><i class="sq" style="background:var(--flow)"></i>Akış katmanı · Yiğit</h3>
+      <ul class="plain">
+        <li>Uzmanlar 2017 hacim taramasıyla seçildi: akış sonuçları bu model ailesi için bir üst sınır.</li>
+        <li>Agregasyonun bedeli: Slowloris %38,6, Slowhttptest %53,4, botnet %2,2.</li>
+        <li>Tek tohum (42); uçtan uca gerçek zamanlı gecikme ölçülmedi.</li>
+        <li>Özellikler CSV'den gelir; PCAP yalnız HTTP isteklerini çıkarmak için kullanıldı.</li>
       </ul>
     </div>
   </div>
   <aside class="notes">
-    <p>Sınırlılıklarımızı açıkça söylemek istiyoruz. [İleri] ECML'deki yüzde 12 yanlış alarm engelleme yapan bir sistem için fazla. CSIC'teki saldırıların çoğu saldırı sözdizimi içermiyor, değere bakan bir model bunları göremez. [İleri] v6'nın yeni saldırı türlerini kaçırılan test örneklerinden esinlenerek ekledik, bu yüzden v6'nın kazançları biraz iyimser. Tuna'nın 6b ve 6d sonuçlarında da ECML, CSIC ve ATRDF'nin bir parçası model seçti ve her ayar tek eğitimle ölçüldü.</p>
-    <p>[İleri] Akış tarafında uzmanlar 2017 taramasıyla seçildiği için sonuçlar bir üst sınır. [İleri] Akış tarafında tek tohum var ve gerçek zamanlı gecikmeyi ölçmedik.</p>
+    <p>Sınırlılıklarımızı açıkça söylemek istiyoruz. [İleri] Benim modelimde ECML'deki yüzde 12 yanlış alarm engelleme yapan bir sistem için fazla. CSIC'teki saldırıların çoğu saldırı sözdizimi içermiyor, değere bakan bir model bunları göremez. Enjekte testi kendi enjeksiyon düzenimizle ürettik, v5 ve v6'nın eklediği değerleri de test hatalarına bakarak seçtik; bu kazançlar biraz iyimser. Model anlama değil harf dizisine bakıyor: admin kullanıcı adı tek başına eşiği geçiyor. Seri nesne kuralı da zararsız bir Java çerezini yakaladı.</p>
+    <p>[İleri] Tuna'nın modelinde eşik veriye çok bağlıydı: 156 siteyle eğitildiğinde ECML'de normal isteklerin yarısından fazlasında alarm verdi. 6b ve 6d'de üç test kümesinin bir parçası seçimde kullanıldı ve her ayar tek eğitimle ölçüldü. Site profili yeni ama zararsız değerleri de cezalandırıyor; 535 yeni sitede yüzde 4,5 yanlış alarm verdi. O test yalnız normal trafikle yapıldı, yani tespiti ölçmüyor. Modeli daha sessiz ama daha az saldırı da buluyor.</p>
+    <p>[İleri] Akış tarafında uzmanlar 2017 taramasıyla seçildiği için sonuçlar bir üst sınır. Agregasyon yavaş DoS ve botnette tespiti düşürüyor. Tek tohum var ve gerçek zamanlı gecikmeyi ölçmedik.</p>
   </aside>
 </section>
 
