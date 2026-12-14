@@ -421,14 +421,15 @@
   <div class="body" style="gap:50px">
     <div class="col w4">
       <table class="t" style="font-size:22px">
-        <caption><b>Çizelge 4.9.</b> 2018 eşiğinin 2017'deki karşılığı</caption>
-        <tr><th>Tür</th><th class="r">2017 AUC</th><th class="r">2018 eşiğinde F1</th><th>Teşhis</th></tr>
-        <tr><td>DDoS</td><td class="r">0,9997</td><td class="r">0,998</td><td>Transfer oluyor</td></tr>
-        <tr><td>DoS</td><td class="r">0,9751</td><td class="r">0,231</td><td>Eşik çok yüksek</td></tr>
-        <tr><td>Kaba kuvvet</td><td class="r">0,9518</td><td class="r">0,000</td><td>Hiç alarm yok</td></tr>
-        <tr><td>Botnet</td><td class="r">0,7552</td><td class="r">0,350</td><td>Kısmi transfer</td></tr>
-        <tr><td>Sızma</td><td class="r">0,9646</td><td class="r">0,179</td><td>Muhafazakâr</td></tr>
+        <caption><b>Çizelge 4.9.</b> 2018 eşiğinin 2017'deki karşılığı (iki sütun da F1)</caption>
+        <tr><th>Tür</th><th class="r">En iyi eşikte F1*</th><th class="r">2018 eşiğinde F1</th><th>Teşhis</th></tr>
+        <tr><td>DDoS</td><td class="r">0,998</td><td class="r">0,998</td><td>Transfer oluyor</td></tr>
+        <tr><td>DoS</td><td class="r">0,836</td><td class="r">0,231</td><td>Eşik çok yüksek</td></tr>
+        <tr><td>Kaba kuvvet</td><td class="r">0,424</td><td class="r">0,000</td><td>Hiç alarm yok</td></tr>
+        <tr><td>Botnet</td><td class="r">0,350</td><td class="r">0,350</td><td>Kısmi transfer</td></tr>
+        <tr><td>Sızma</td><td class="r">0,735</td><td class="r">0,179</td><td>Muhafazakâr</td></tr>
       </table>
+      <p class="muted" style="font-size:18px;line-height:1.35;margin:10px 0 0">* Eşik 2017 etiketleriyle seçilseydi alınabilecek F1; yalnız teşhis için bir üst sınır. Kaynak: Yiğit'in transfer deneyi (reports/transfer-by-attack-type).</p>
       <div class="f" data-f="1" style="margin-top:26px">
         <h3 style="font-size:27px">Kalibrasyonu bırakıp sınıflandırıcının 0,5 sınırına dönmek</h3>
         <svg class="chart calib" width="780" height="150"></svg>
@@ -444,9 +445,9 @@
     </div>
   </div>
   <aside class="notes">
-    <p>Burada şunu gördüm: iyi sıralama iyi eşik demek değil. DoS 2017'de 0,975 AUC alıyor, ama 2018'de seçilen eşik orada çok yüksek kalıyor ve F1 0,23'e iniyor. Kaba kuvvette hiç alarm yok.</p>
+    <p>Burada şunu gördüm: iyi sıralama iyi eşik demek değil. Çizelgede iki sütun da F1. Soldaki, eşiği 2017'nin kendi etiketleriyle seçseydik alınabilecek en iyi F1, yani bir üst sınır. Sağdaki, 2018'de seçilen eşikle alınan F1. DoS'ta 0,84 mümkünken 0,23, sızmada 0,74 yerine 0,18 aldık; kaba kuvvette hiç alarm yok.</p>
     <p>[İleri] 2018'de kalibre edilmiş olasılıkları bırakıp sınıflandırıcının kendi 0,5 sınırına dönmek, 2017'de hiçbir şey ayarlamadan DoS'u yüzde 13,6'dan 63,1'e, SSH kaba kuvveti sıfırdan 96,7'ye çıkardı.</p>
-    <p>[İleri] Sonra yanlış alarmı düşürdük: sızma uzmanına 0,997 eşik, DDoS, DoS ve botnet için de bir kaynaktan 60 saniyede en az üç alarm kuralı. Günlük yanlış alarm yüzde 1,21 ile 1,80 arasına indi, Cuma tespiti yüzde 99'da kaldı. [İleri] Bedeli seyrek saldırılarda: botnet yüzde 2,2'ye düştü.</p>
+    <p>[İleri] Sonra yanlış alarmı düşürdük: sızma uzmanına 0,997 eşik, DDoS, DoS ve botnet için de bir kaynaktan 60 saniyede en az üç alarm kuralı. Günlük yanlış alarm yüzde 1,21 ile 1,80 arasına indi, Cuma tespiti yüzde 99'da kaldı. [İleri] Bunun bedelini seyrek saldırılar ödedi; ayrıntısını birkaç slayt sonra göreceğiz.</p>
   </aside>
 </section>
 
@@ -457,7 +458,7 @@
     <div class="legend"><span><i class="sq" style="background:var(--flow)"></i>Akış katmanı</span><span><i class="sq" style="background:var(--http)"></i>HTTP katmanı ve füzyon</span></div>
     <svg class="chart lchart" width="1696" height="470"></svg>
     <div style="display:flex;gap:40px;align-items:stretch">
-      <div class="caption col"><b>Çizelge 5.9.</b> Katmanların tamamlayıcılığı, nihai işletim noktası. Parantez içinde örnek sayısı.</div>
+      <div class="caption col"><b>Çizelge 5.9.</b> Katmanların tamamlayıcılığı, nihai işletim noktası. Metrik: tespit oranı (recall). Satır adındaki parantez: saldırı akışı sayısı. Çubuktaki değer: bulunan akış, parantez içinde tespit oranı.</div>
       <div class="box gold small col w2 f" data-f="3"><p style="margin:0">* Kaba kuvvet alarmı giriş formundaki <code>username=admin</code> değerinden geliyor: z = 1,75, eşik 1,22. Gerçek bir sitede her yönetici girişi aynı alarmı verir. Adil HTTP ölçüsü XSS + SQLi: <b>29/31 = %93,5</b>.</p></div>
     </div>
   </div>
