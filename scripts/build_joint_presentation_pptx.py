@@ -251,7 +251,7 @@ bullets(slide, [
     "ECML FPR: %74 → %0,8",
     "† SR-BH etiketleri güvenilmez",
 ], x=9.9, y=1.6, w=3.2, size=14)
-notes(slide, "TUNA'nın final yapılandırması, site başına öğrenme ve tek global eşik. ECML'de yanlış alarmı yüzde 74'ten yüzde 0,8'e indiriyor. CSIC ve SR-BH tespiti düşük; SR-BH etiketleri zaten güvenilmez. Öğrenme periyodunun maliyeti var.")
+notes(slide, "Bu tablo 6d'nin test kümelerindeki sonucudur: site başına öğrenme ve tek global eşik. ECML'de yanlış alarmı yüzde 74'ten yüzde 0,8'e indiriyor. CSIC ve SR-BH tespiti düşük; SR-BH etiketleri zaten güvenilmez. Öğrenme periyodunun maliyeti var. Tuna daha sonra 6d'yi hiç görülmemiş 535 sitede denedi ve tam öğrenmeyle bile yüzde 4,5 yanlış alarm buldu; bu yüzden TUNA dalının son önerisi siteye göre eşikli 6b'dir.")
 
 # 5b. TUNA learning period
 slide = prs.slides.add_slide(BLANK)
@@ -263,9 +263,9 @@ table(slide, ["Öğrenme isteği / site", "En kötü FPR (β2)", "ECML tespit", 
 ], y=1.6, w=10.6, font=15)
 bullets(slide, [
     "Küçük sitelerde 1.000 istek yetmiyor; ATRDF ve SR-BH %13–16 yanlış alarmda kalıyor.",
-    "Tam öğrenme periyodu ile tek global eşik tüm kümelerde %1'in altına iniyor.",
+    "Test kümelerinde tam öğrenmeyle %1'in altı; görülmemiş 535 sitede ise %4,5 (siteye eşikli 6b: %1,8).",
 ], y=4.4, size=18)
-notes(slide, "Bu tablo, site profilinin bedelini gösteriyor. 100 veya 1.000 istekle büyük sitelerde yanlış alarm yüksek kalıyor. Ancak tam öğrenme periyodunda tek global eşik tüm kümelerde yüzde 1'in altına iniyor.")
+notes(slide, "Bu tablo, site profilinin bedelini gösteriyor. 100 veya 1.000 istekle büyük sitelerde yanlış alarm yüksek kalıyor. Tam öğrenme periyodunda tek global eşik test kümelerinde yüzde 1'in altına iniyor. Hiç görülmemiş 535 sitede ise tam öğrenmeyle bile yüzde 4,5 yanlış alarm çıktı.")
 
 # 6. TUNA contribution
 slide = prs.slides.add_slide(BLANK)
