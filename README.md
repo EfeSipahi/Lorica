@@ -250,8 +250,6 @@ only. Tuesday and Wednesday have no HTTP, so fusion equals the flow decision.
 
 ### Per attack type (final operating point)
 
-![Per-class detection at the final operating point](reports/fusion/table-5-7-per-class-detection.png)
-
 These are the per-class results from the report's Table 5.7. Web rows include
 the fused HTTP branch.
 
