@@ -321,7 +321,7 @@
       <div class="eq" style="font-size:25px">L = (1/n) Σ s · [−y log p − (1−y) log(1−p)] + (α/2)‖w‖²<span class="n">(3.3)</span></div>
       <ul class="plain small sc-list" style="margin-top:6px">
         <li>SGD ile 3 geçiş, α = 1e-6 (scikit-learn <span class="cite">[12]</span>).</li>
-        <li>Örnek ağırlığı: c kez görülen normal değere √c; tek bir saldırı türü toplam ağırlığın en çok %25'i; iki sınıfın toplamı eşit.</li>
+        <li>Örnek ağırlığı: c kez görülen normal değere √c; tek bir saldırı türü saldırı ağırlığının en çok %25'i; iki sınıfın toplamı eşit.</li>
         <li>İsteğin puanı: Z = max z(alan).</li>
         <li class="f" data-f="1">Eşik: doğrulama sitelerindeki normal isteklerin %1'i üstte kalır; v6'da <b>z = 1,2164</b> (p ≈ 0,77).</li>
       </ul>
@@ -349,7 +349,7 @@
     </div>
   </div>
   <aside class="notes">
-    <p>Model lojistik regresyon. Değerin vektörü x ise model doğrusal bir puan, z, hesaplıyor; sigmoid de bunu olasılığa çeviriyor. Eğitim ağırlıklı log kaybını L2 düzenlileştirmesiyle küçültüyor. Normal trafikte aynı değer çok tekrar ettiği için c kez görülen değere kök c ağırlık verdik, hiçbir saldırı türü toplam ağırlığın dörtte birini geçemiyor.</p>
+    <p>Model lojistik regresyon. Değerin vektörü x ise model doğrusal bir puan, z, hesaplıyor; sigmoid de bunu olasılığa çeviriyor. Eğitim ağırlıklı log kaybını L2 düzenlileştirmesiyle küçültüyor. Normal trafikte aynı değer çok tekrar ettiği için c kez görülen değere kök c ağırlık verdik, hiçbir saldırı türü saldırı ağırlığının dörtte birini geçemiyor.</p>
     <p>[İleri] Eşiği olasılık 0,5'ten değil, yanlış alarm hedefinden seçtik: doğrulamadaki normal isteklerin yüzde 1'i üstte kalıyor. Bu v6'da z eşittir 1,2164.</p>
     <p>[İleri] Doğrusal model olduğu için puanı tam olarak parçalarına ayırabiliyoruz. Eğitim her n-gram sütununa bir ağırlık veriyor. Bir n-gramın katkısı bu ağırlık çarpı c bölü c'nin normu. <em>admin</em>'de her parça bir kez geçiyor ve norm kök 15, yani her ağırlık 0,258 ile çarpılıyor: dmi'nin ağırlığı 4,32, katkısı 1,12. On beş parçanın toplamı artı 5,23.</p>
     <p>Ek özellikler de aynı şekilde ağırlık çarpı değer: body-form konumu artı 1,10, hiç çözme gerekmemesi eksi 1,97, uzunluk artı 0,61. Toplamı eksi 0,26. Sabit terim eksi 3,22. Sonuç 1,75, eşiğin biraz üstünde. Bu örneğe CIC-IDS2017'de geri döneceğiz.</p>
