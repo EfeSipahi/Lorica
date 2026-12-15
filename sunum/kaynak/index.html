@@ -313,18 +313,34 @@
 </section>
 
 <!-- ============================ 9. MODEL VE EŞİK ============================ -->
-<section class="slide" data-ch="1" data-time="75" data-who="Efe" data-anim="score">
+<section class="slide" data-ch="1" data-time="90" data-who="Efe" data-anim="score">
   <div class="head"><div><div class="kicker"><span class="sec">3.3.3–3.3.4</span>Efe'nin modeli · Model ve eşik</div><h2>Lojistik regresyon: puan, olasılık, eşik</h2></div><div class="ref">Denklem 3.1–3.3, 3.7</div></div>
   <div class="body">
     <div class="col w4">
       <div class="eq">z = w · x + b,&nbsp;&nbsp; p = σ(z) = 1 / (1 + e<sup>−z</sup>)<span class="n">(3.2)</span></div>
       <div class="eq" style="font-size:25px">L = (1/n) Σ s · [−y log p − (1−y) log(1−p)] + (α/2)‖w‖²<span class="n">(3.3)</span></div>
-      <ul class="plain small" style="margin-top:10px">
+      <ul class="plain small sc-list" style="margin-top:6px">
         <li>SGD ile 3 geçiş, α = 1e-6 (scikit-learn <span class="cite">[12]</span>).</li>
         <li>Örnek ağırlığı: c kez görülen normal değere √c; tek bir saldırı türü toplam ağırlığın en çok %25'i; iki sınıfın toplamı eşit.</li>
         <li>İsteğin puanı: Z = max z(alan).</li>
+        <li class="f" data-f="1">Eşik: doğrulama sitelerindeki normal isteklerin %1'i üstte kalır; v6'da <b>z = 1,2164</b> (p ≈ 0,77).</li>
       </ul>
-      <div class="box accent small f" data-f="1" style="margin-top:auto"><p style="margin:0">Eşik: doğrulama sitelerindeki normal isteklerin %1'i üstte kalır. v6'da <b>z = 1,2164</b>, yaklaşık <b>p = 0,77</b>.</p></div>
+      <div class="calc f" data-f="2">
+        <div class="cf"><span class="ch">admin adım adım</span> katkı = w · x; n-gramda x = c(g) / ‖c‖ = 1 / √15 = 0,2582</div>
+        <table class="t calc-t">
+          <colgroup><col style="width:44%"><col style="width:17%"><col style="width:17%"><col style="width:22%"></colgroup>
+          <tr><th>Parça</th><th class="r">ağırlık w</th><th class="r">× x</th><th class="r">= katkı</th></tr>
+          <tr><td class="g">dmi</td><td class="r">+4,321</td><td class="r">× 0,2582</td><td class="r">+1,116</td></tr>
+          <tr><td class="g">dm</td><td class="r">+3,796</td><td class="r">× 0,2582</td><td class="r">+0,980</td></tr>
+          <tr class="more"><td colspan="3">… 12 n-gram daha</td><td class="r">+3,596</td></tr>
+          <tr><td class="g">m</td><td class="r">−1,790</td><td class="r">× 0,2582</td><td class="r">−0,462</td></tr>
+          <tr class="sum"><td colspan="3">n-gram katkısı (15 parça)</td><td class="r">+5,230</td></tr>
+          <tr><td>konum: body-form</td><td class="r">+1,103</td><td class="r">× 1</td><td class="r">+1,103</td></tr>
+          <tr><td>çözme turu: 0</td><td class="r">−1,973</td><td class="r">× 1</td><td class="r">−1,973</td></tr>
+          <tr><td>uzunluk: log(1 + 5) / 8</td><td class="r">+2,718</td><td class="r">× 0,224</td><td class="r">+0,609</td></tr>
+          <tr class="sum"><td colspan="3">z = 5,230 − 0,261 (ek) − 3,216 (sabit terim)</td><td class="r nw">1,753 → alarm</td></tr>
+        </table>
+      </div>
     </div>
     <div class="col w5">
       <svg class="chart sig" width="900" height="270"></svg>
@@ -335,7 +351,8 @@
   <aside class="notes">
     <p>Model lojistik regresyon. Değerin vektörü x ise model doğrusal bir puan, z, hesaplıyor; sigmoid de bunu olasılığa çeviriyor. Eğitim ağırlıklı log kaybını L2 düzenlileştirmesiyle küçültüyor. Normal trafikte aynı değer çok tekrar ettiği için c kez görülen değere kök c ağırlık verdik, hiçbir saldırı türü toplam ağırlığın dörtte birini geçemiyor.</p>
     <p>[İleri] Eşiği olasılık 0,5'ten değil, yanlış alarm hedefinden seçtik: doğrulamadaki normal isteklerin yüzde 1'i üstte kalıyor. Bu v6'da z eşittir 1,2164.</p>
-    <p>[İleri] Doğrusal model olduğu için puanı tam olarak parçalarına ayırabiliyoruz. <em>admin</em> değeri: n-gramlar artı 5,23, ek özellikler eksi 0,26, sabit terim eksi 3,22. Toplam 1,75, eşiğin biraz üstünde. Bu örneğe CIC-IDS2017'de geri döneceğiz.</p>
+    <p>[İleri] Doğrusal model olduğu için puanı tam olarak parçalarına ayırabiliyoruz. Eğitim her n-gram sütununa bir ağırlık veriyor. Bir n-gramın katkısı bu ağırlık çarpı c bölü c'nin normu. <em>admin</em>'de her parça bir kez geçiyor ve norm kök 15, yani her ağırlık 0,258 ile çarpılıyor: dmi'nin ağırlığı 4,32, katkısı 1,12. On beş parçanın toplamı artı 5,23.</p>
+    <p>Ek özellikler de aynı şekilde ağırlık çarpı değer: body-form konumu artı 1,10, hiç çözme gerekmemesi eksi 1,97, uzunluk artı 0,61. Toplamı eksi 0,26. Sabit terim eksi 3,22. Sonuç 1,75, eşiğin biraz üstünde. Bu örneğe CIC-IDS2017'de geri döneceğiz.</p>
     <p>[İleri] SQL enjeksiyonu ise n-gramlardan artı 15,74 alıyor ve 12,47'ye çıkıyor, eşiğin çok üstünde.</p>
   </aside>
 </section>
