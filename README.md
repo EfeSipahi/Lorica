@@ -46,25 +46,6 @@ Normal eğitim trafiği open-appsec projesinin 692 gerçek sitesinden gelir. Mod
 eğitildi, eşik 80 doğrulama sitesinden seçildi, test ise hiç görülmemiş 81 sitede ve altı dış veri
 kümesinde yapıldı. Test kümeleri hiçbir eşik ya da model seçiminde kullanılmadı.
 
-## Ana sonuçlar
-
-HTTP katmanı, ana sistem (v6 ve iki kural, Çizelge 5.1):
-
-| Test kümesi | Tespit | Yanlış alarm |
-|---|---|---|
-| Hiç görülmemiş 81 site (enjekte test) | %99,2 | %1,65 (modelin kendisi %0,39) |
-| ModSec-WP | %92,7 | %0,47 |
-| ModSecurity kayıtları, 30 gün (yalnız saldırı) | %92,5 | yok |
-| ECML/PKDD 2007 | %92,6 | %12,18 |
-| ATRDF | %66,8 | %1,78 |
-| SR-BH 2020 (X-WAD etiketleri) | %52,1 | %0,55 |
-| CSIC 2010 | %28,7 | %0,03 |
-
-CIC-IDS2017 üzerinde akış katmanı DDoS akışlarının %99,98'ini, SSH kaba kuvvet akışlarının
-%96,7'sini buldu. HTTP katmanı XSS ve SQL enjeksiyonu akışlarının 31'inden 29'unu buldu. Bütün
-sistemde normal akışların %1,25 ile %1,86'sı alarm aldı. Zayıf sonuçların nedenleri raporun 5.5 ve
-6.2 bölümlerinde anlatılıyor.
-
 ## Lorica Lab
 
 Lorica Lab, HTTP modeli için küçük bir web arayüzüdür. Bir HTTP isteği yazarsınız ya da hazır
