@@ -254,6 +254,12 @@ svg.chart .thr-lab { fill: var(--crit-ink); font-weight: 600; }
 .funnel .v { font: 600 28px "Lorica Mono"; text-align: right; font-variant-numeric: tabular-nums; }
 .funnel.tight .st { margin: 6px 0; }
 .funnel.tight .barw { height: 36px; }
+/* 8. n-gram: c ve c_j tanımları */
+.defs { margin: 4px 0 10px; padding: 10px 16px; border-left: 4px solid var(--rule); }
+.defs p { font-size: 21px; line-height: 1.4; margin: 0 0 6px; }
+.defs p:last-child { margin-bottom: 0; }
+.defs i { font: italic 400 24px "Lorica Serif"; color: var(--ink); margin-right: 2px; }
+.defs code { font-size: 18px; }
 /* 22. Sınırlılıklar */
 .lim h3 { font-size: 30px; display: flex; align-items: center; gap: 12px; }
 .lim h3 .sq { width: 18px; height: 18px; border-radius: 4px; flex: none; }
@@ -645,10 +651,14 @@ body.still #metro *, body.still svg g { transition: none !important; }
         <svg class="chart hashbar" width="720" height="120"></svg>
         <div class="caption" style="margin-top:4px">Çubuktaki 15 çizgi, <code>admin</code> n-gramlarının gerçek sütunları.</div>
       </div>
-      <div class="f" data-f="3" style="margin-top:26px">
+      <div class="f" data-f="3" style="margin-top:14px">
         <h3>L2 normu ve ek özellikler</h3>
         <div class="eq" style="font-size:30px;padding:4px 0">x<sub>j</sub> = c<sub>j</sub> / ‖c‖</div>
-        <p class="small">Uzun bir değer yalnızca uzun olduğu için yüksek puan almaz. Vektörün sonuna alanın konumu (one-hot), çözme turu sayısı ve değerin uzunluğu eklenir. Bir milyondan fazla sütunun en çok birkaç yüzü sıfırdan farklıdır.</p>
+        <div class="defs">
+          <p><i>c<sub>j</sub></i>: j sütununa düşen n-gramların değerde kaç kez geçtiği (admin'de hepsi 1, SQL örneğinde <code>'</code> için 5).</p>
+          <p><i>c</i>: değerin bütün sayımlarının vektörü; ‖c‖ = √(Σ c<sub>j</sub>²) onun uzunluğu (admin'de √15 ≈ 3,87).</p>
+        </div>
+        <p class="small">Uzun bir değer yalnızca uzun olduğu için yüksek puan almaz. Sona alanın konumu (one-hot), çözme turu sayısı ve uzunluk eklenir. Bir milyon sütunun en çok birkaç yüzü sıfırdan farklıdır.</p>
       </div>
     </div>
   </div>
@@ -656,7 +666,7 @@ body.still #metro *, body.still svg g { transition: none !important; }
     <p>Sonraki dört slayt benim modelim, v6. Model kelimeye değil karaktere bakıyor, çünkü saldırının izi çoğu zaman sembollerde. Değeri önce normalleştiriyoruz: kodlamaları çözüyoruz ve üç karakterden kısa değerleri puanlamıyoruz.</p>
     <p>[İleri] Sonra değerin 1'den 5'e kadar bütün karakter parçalarını sayıyoruz. <em>admin</em> değerinde 5 tek karakter, 4 ikili, 3 üçlü, 2 dörtlü ve 1 beşli var, toplam 15 n-gram.</p>
     <p>[İleri] Olası n-gram sayısı çok büyük, bu yüzden sözlük tutmuyoruz. Her n-gramı MurmurHash3 ile bir milyon sütundan birine düşürüyoruz. Çubuktaki çizgiler <em>admin</em>'in gerçek sütunları. Eğitimde hiç görülmemiş bir n-gram da bir sütun buluyor.</p>
-    <p>[İleri] Sayım vektörünü L2 normuna bölüyoruz, böylece uzun değer sırf uzun diye yüksek puan almıyor. Sona konum, çözme turu ve uzunluk ekleniyor.</p>
+    <p>[İleri] c<sub>j</sub>, j sütununa düşen parçaların değerde kaç kez geçtiği: admin'de her parça bir kez geçtiği için hepsi 1, SQL enjeksiyonu örneğinde tırnak işareti için 5. c bütün bu sayımlar, ‖c‖ de onun uzunluğu. Sayım vektörünü bu uzunluğa bölüyoruz, böylece uzun değer sırf uzun diye yüksek puan almıyor. Sona konum, çözme turu ve uzunluk ekleniyor.</p>
   </aside>
 </section>
 

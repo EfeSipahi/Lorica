@@ -247,6 +247,12 @@ svg.chart .thr-lab { fill: var(--crit-ink); font-weight: 600; }
 .funnel .v { font: 600 28px "Lorica Mono"; text-align: right; font-variant-numeric: tabular-nums; }
 .funnel.tight .st { margin: 6px 0; }
 .funnel.tight .barw { height: 36px; }
+/* 8. n-gram: c ve c_j tanımları */
+.defs { margin: 4px 0 10px; padding: 10px 16px; border-left: 4px solid var(--rule); }
+.defs p { font-size: 21px; line-height: 1.4; margin: 0 0 6px; }
+.defs p:last-child { margin-bottom: 0; }
+.defs i { font: italic 400 24px "Lorica Serif"; color: var(--ink); margin-right: 2px; }
+.defs code { font-size: 18px; }
 /* 22. Sınırlılıklar */
 .lim h3 { font-size: 30px; display: flex; align-items: center; gap: 12px; }
 .lim h3 .sq { width: 18px; height: 18px; border-radius: 4px; flex: none; }
