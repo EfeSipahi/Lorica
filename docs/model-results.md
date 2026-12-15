@@ -503,7 +503,7 @@ groups together.
 - After a restart of WSL, `systemd-run --user --scope -p MemoryMax=...` put the run into
   `app.slice`, and there the memory controller was off. So the limit did nothing, and the first
   two runs (URL values, swap values) have no memory peak. The fix: `--slice=lorica.slice`. A
-  test (600 MB under a 300 MB limit) must stop with "Killed". The [README](../README.md) now
+  test (600 MB under a 300 MB limit) must stop with "Killed". The [technical README](teknik-readme.md) now
   has this command and the test.
 - The first chain of runs was stopped after the swap run, and a new chain with the fix ran the
   rest. The swap run had finished normally.

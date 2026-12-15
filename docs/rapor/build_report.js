@@ -1,4 +1,4 @@
-// Builds docs/rapor/Lorica-Proje-Raporu.docx from docs/rapor/lorica-rapor.md.
+// Builds Lorica-Proje-Raporu.docx (top folder of the repository) from docs/rapor/lorica-rapor.md.
 //
 // Usage: node build_report.js <out.docx> [pages.json]
 // pages.json maps heading text -> page number for the table of contents (made by
@@ -19,7 +19,7 @@ const {
 
 const HERE = __dirname;
 const SRC = path.join(HERE, "lorica-rapor.md");
-const OUT = process.argv[2] || path.join(HERE, "Lorica-Proje-Raporu.docx");
+const OUT = process.argv[2] || path.join(HERE, "..", "..", "Lorica-Proje-Raporu.docx");
 const PAGES = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3], "utf8")) : {};
 
 const FONT = "Times New Roman";
@@ -232,9 +232,9 @@ function cover() {
     centered("PROJE ADI:", { bold: true }),
     centered("Lorica: HTTP Değer Modeli ve Saldırı Türüne Özel Akış Modelleriyle Çok Katmanlı Saldırı Tespiti", { after: 600 }),
     centered("PROJE EKİBİ:", { bold: true }),
-    centered("Efe [Soyad] – [Öğrenci No]"),
-    centered("Tuna [Soyad] – [Öğrenci No]"),
-    centered("Yiğit [Soyad] – [Öğrenci No]", { after: 600 }),
+    centered("Efe Sipahioğlu"),
+    centered("Alp Tuna Uçar"),
+    centered("Yiğit Eren Karabaş", { after: 600 }),
     centered("PROJE DANIŞMANI:", { bold: true }),
     centered("Dr. Öğr. Üyesi Turgut DOĞAN", { after: 900 }),
     centered("Edirne - 2026"),
